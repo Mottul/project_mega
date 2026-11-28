@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.2.1",
+    "datum": "2026-11-28",
+    "punkte": [
+      "Unter Windows zeigen Taskleiste, Startmenü und Desktop das MottulBox-Logo statt des Electron-Symbols."
+    ]
+  },
+  {
     "version": "0.2.0",
     "datum": "2026-11-28",
     "punkte": [
