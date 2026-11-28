@@ -41,7 +41,8 @@ jobs:
             # weil sich das dafür nötige Paket winCodeSign lokal ohne Admin-Recht nicht entpacken
             # lässt (macOS-Symlinks); der Runner darf das. Ohne zeigen Taskleiste, Startmenü und
             # Desktop das Electron-Logo. Signiert wird trotzdem nicht – es gibt kein Zertifikat.
-            ziel: --win -c.win.signAndEditExecutable=true
+            # Nur die lange Form: „-c.win…“ hält electron-builder 26 für den Pfad einer Datei.
+            ziel: --win --config.win.signAndEditExecutable=true
             dateien: dist/*.exe
           # Der Runner hat Apple Silicon; das Intel-Paket entsteht daneben (eigene Electron-Binary
           # und das darwin-x64-Binary von better-sqlite3), geprüft wird das passende arm64

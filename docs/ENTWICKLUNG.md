@@ -388,7 +388,7 @@ Der erste `package`-Lauf lädt electron-builder einmalig in den npx-Cache, nicht
 - **Symbol in der `.exe`:** Ohne den Schritt oben trug die `.exe` das Symbol und die
   Versionsangaben von Electron – Taskleiste, Startmenü und Desktop zeigten das Electron-Logo (bis
   0.2.0). Der Ablauf „Installer bauen“ schaltet ihn deshalb unter Windows wieder ein
-  (`-c.win.signAndEditExecutable=true` in `.github/workflows/installer.yml`): Der Runner darf
+  (`--config.win.signAndEditExecutable=true` in `.github/workflows/installer.yml`): Der Runner darf
   `winCodeSign` entpacken, rcedit schreibt Symbol und Versionsangaben, signiert wird ohne
   Zertifikat nicht. Ein Schritt danach bricht ab, wenn sich die installierte `.exe` nicht als
   „Mottulbox“ meldet. Lokal gebaute Installer behalten das Electron-Symbol. Die App meldet sich
