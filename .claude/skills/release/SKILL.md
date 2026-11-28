@@ -10,7 +10,8 @@ Grundablauf in `docs/ENTWICKLUNG.md` („Release veröffentlichen“), der Ablau
 Korrekturen nur mit einem neuen Installer bei den Anwendern an – vor allem die Chromium-Patches
 eines Electron-Updates (Skill `abhaengigkeiten`, Schritt „Ausliefern“). Ab 0.2.0 meldet die App
 eine neue Version selbst (S5: Startbildschirm „0.3.0 ist da“, `services/appUpdate/`), wer 0.1.0
-hat, erfährt es nur so. Das erste Release war `v0.1.0` am 24.11.2026.
+hat, erfährt es nur so. Das erste Release war `v0.1.0` am 24.11.2026, `v0.2.0` folgte am
+28.11.2026 – das erste mit Neuigkeiten und Meldung in der App.
 
 ## Vorher
 
@@ -30,6 +31,11 @@ hat, erfährt es nur so. Das erste Release war `v0.1.0` am 24.11.2026.
   Tag vorab (deshalb den Pfad der Datei nie ändern). Mit Version und Punkten fragen, dann warten.
 - **main grün:** Der letzte CI-Lauf auf main muss genau den Commit geprüft haben, der den Tag
   bekommt (`gh run list --workflow ci.yml --branch main --limit 1`, `headSha` vergleichen).
+  Läuft er noch, weil der Versions-PR gerade gemergt ist: Hat der Commit denselben Baum wie der
+  Stand, den die CI des PR grün geprüft hat (`git rev-parse <sha>^{tree}` gegen den Kopf des PR),
+  ist genau dieser Code geprüft – `ci.yml` kennt für main keine eigenen Jobs. Dann nicht warten
+  (und den Lauf nicht im Takt abfragen); so bei `v0.2.0`. Wurde main seit dem PR-Lauf anders,
+  gilt wieder nur der Lauf auf main.
 
 ## Taggen
 
@@ -42,16 +48,22 @@ git tag v0.2.0 <sha von origin/main>
 git push origin v0.2.0
 ```
 
-Der Tag startet „Installer bauen“: zuerst der Vergleich von Tag und `package.json` (bricht vor dem
-Bauen ab), dann je System bauen, den Installer ausführen und die App daraus starten
+Der Tag startet „Installer bauen“: zuerst der Vergleich von Tag, `package.json` und Neuigkeiten
+(bricht vor dem Bauen ab), dann je System bauen, den Installer ausführen und die App daraus starten
 (`e2e/paket.mjs`), zuletzt der Job „Release“ – nur wenn alle drei bestanden haben. Dauer bei
-`v0.1.0`: Linux 2, macOS und Windows je 4 Minuten, der Release-Job unter 1 Minute.
+`v0.1.0`: Linux 2, macOS und Windows je 4 Minuten, der Release-Job unter 1 Minute; bei `v0.2.0`
+Windows 5½ Minuten, alles zusammen 7. Den Lauf nicht im Takt abfragen: einmal nach dem Taggen
+nachsehen, ob er läuft, und den Release prüfen, wenn der Nutzer sich meldet.
 
 ## Danach prüfen
 
 - `gh release view v0.2.0 --json isDraft,isPrerelease,assets`: vier Dateien im Zustand
   `uploaded` – `Mottulbox-<Version>-setup.exe`, `-arm64.dmg`, `-x64.dmg` und `.AppImage`
-  (bei `v0.1.0` 190 bis 285 MB je Datei).
+  (bei `v0.1.0` 190 bis 285 MB je Datei, bei `v0.2.0` 192 bis 285 MB).
+- **Was die App liest:** `curl -s -o /dev/null -w "%{redirect_url}"
+  https://github.com/Mottul/project_mega/releases/latest` zeigt auf den neuen Tag, und
+  `https://raw.githubusercontent.com/Mottul/project_mega/<tag>/src/shared/neuigkeiten.json`
+  antwortet mit 200 – sonst sähen ältere Versionen „ist da“ ohne Punkte.
 - **Text:** oben „Neu in 0.2.0“ mit den Punkten aus `src/shared/neuigkeiten.json`, eine Zeile zu
   Signatur, NDI und `docs/INSTALL.md`, darunter die Pull Requests seit dem letzten Tag, von GitHub
   erzeugt und mit den Dependabot-PRs. Das erste Release listete alle 252 bis dahin. Kürzen geht
