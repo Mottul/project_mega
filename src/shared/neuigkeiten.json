@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.2.0",
+    "datum": "2026-11-28",
+    "punkte": [
+      "Alle Rechner sind neu aufgebaut: Die Antwort steht oben, du wählst per Knopf, und sie merken sich deine Eingaben.",
+      "Der RTA hat Knopfgruppen statt Listen und lässt sich quer nutzen – im breiten Fenster wie am Handy.",
+      "Der Video-Generator zeigt alles auf einer Arbeitsfläche, ohne Scrollen.",
+      "Im LED-Wall-Konfigurator baust du ein Kreissegment auch aus der Bogenlänge, mit der Liste aller baubaren Stichhöhen.",
+      "Auf dem Startbildschirm sind Namen und Beschreibungen der Werkzeuge ganz zu lesen.",
+      "Neben dem Namen der App stehen die Version und „Was ist neu“, und eine neue Version meldet die App von selbst."
+    ]
+  },
+  {
     "version": "0.1.0",
     "datum": "2026-11-24",
     "punkte": ["Erstes Release mit Installern für Windows, macOS und Linux."]
