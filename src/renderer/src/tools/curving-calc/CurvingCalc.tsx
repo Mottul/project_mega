@@ -135,7 +135,10 @@ export function CurvingCalc(): JSX.Element {
             </div>
             {form === 'segment' ? (
               <>
-                <div className="grid grid-cols-2 items-end gap-3">
+                {/* Die Stichhöhe etwas breiter: Über ihr steht „→ 0,509 m“ neben der Beschriftung,
+                    schon mit der Schrift des iPhones zu eng für eine halbe Breite. Die Bogenlänge
+                    nie schmaler als ihre Beschriftung (320 px). */}
+                <div className="grid grid-cols-[minmax(min-content,2fr)_minmax(0,3fr)] items-end gap-3">
                   <ZahlBlock
                     label={bogen ? 'Bogenlänge' : 'Sehne'}
                     hint={
@@ -227,11 +230,14 @@ function Antwort({ a }: { a: CurvingAntwort | null }): JSX.Element {
           />
         </span>
       </div>
-      <dl className="mt-1 grid grid-cols-3 gap-2">
+      {/* nebeneinander, so breit wie ihr Text – in gleichen Dritteln brach „5,89 × 0,58 m“ mit
+          etwas breiterer Schrift (macOS, iPhone) um; erst bei 320 px rückt ein Wert in die
+          nächste Zeile */}
+      <dl className="mt-1 flex flex-wrap justify-between gap-x-3 gap-y-1">
         {werte.map(([label, wert]) => (
-          <div key={label} className="min-w-0">
+          <div key={label}>
             <dt className="text-[11px] text-muted-foreground">{label}</dt>
-            <dd className="text-sm font-semibold tabular-nums" data-wert={label}>
+            <dd className="whitespace-nowrap text-sm font-semibold tabular-nums" data-wert={label}>
               {wert}
             </dd>
           </div>

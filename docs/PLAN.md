@@ -185,7 +185,7 @@ ohne Tastatur):
 | Projektionsverhältnis | passt: 522 px (vor K6 556; mit beiden Karten offen 654) | Leinwand 424 offen, Objektiv 50 zugeklappt (vor K6 337 und 171) | – (vor K6 Seitenverhältnis (6)) | K6 erledigt (26. November 2026) |
 | DMX-Dip-Schalter | passt | eine (287; vor K3 mit der Zeile „Adresse“ 389) | – | nichts |
 | Kreisrechner | passt | eine (267) | – | nichts |
-| Curving-Rechner | passt genau: 657 px (28. November 2026) | eine (625) | – (die Liste der baubaren Stichhöhen scrollt in sich, knapp vier Zeilen) | neu mit G14 (28. November 2026) |
+| Curving-Rechner | passt genau: 657 px (28. November 2026) | eine (625) | – (die Liste der baubaren Stichhöhen scrollt in sich, knapp vier Zeilen) | neu mit G14 (29. November 2026) |
 
 **Wo die Antwort steht:** In jeder Karte mit eigener Antwort steht das hervorgehobene Ergebnis
 über den Feldern – in der Stromlast seit K5 (vorher endete „Max. Geräte“ bei 757 px von 710), in
@@ -405,7 +405,7 @@ für jedes weitere kleine Werkzeug gilt, steht unter den Regeln, Ideen unter „
 Zwölf Werkzeuge stehen in `SMALL_TOOLS` (`src/shared/toolWindows.ts`):
 Kreisrechner, DMX-Dip-Schalter, Projektionsverhältnis, Audio-Delay & SPL, RTA, Testtongenerator,
 Beamer-Lumen, Timecode-Rechner, Stromlast, Kameraobjektiv, Rigging-Last, Curving-Rechner (seit
-G14, 28. November 2026). Jedes öffnet sich im
+G14, 29. November 2026). Jedes öffnet sich im
 eigenen kleinen Fenster (Höhe folgt dem Inhalt, schmal bis 320 px) und läuft unverändert in der PWA
 (`src/pwa/tools.ts`). Zehn davon sind Formulare aus den Bausteinen in `tools/_calc/ui.tsx`; um sie
 geht es hier. Gerechnet wird je Rechner in einem geprüften Kern neben der Komponente (`math.ts` mit
@@ -1496,7 +1496,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   …/releases/latest; ist die Version neuer, steht rechts „0.3.0 ist da“ (in Werkzeugen nur ein
   Punkt am Menü), „Herunterladen“ öffnet die Seite des Release. Geladen wird nichts – das
   direkte Aktualisieren bleibt S3.
-  Curving-Rechner (G14, 28. November, gewünscht am selben Tag; Skizzen
+  Curving-Rechner (G14, 29. November, gewünscht am 28.; Skizzen
   `docs/bilder/curving-rechner-handy.svg` und `…-fenster.svg`, freigegeben): das Curving des
   LED-Wall-Konfigurators als kleines Werkzeug in App und PWA – Kreissegment aus Bogenlänge oder
   Sehne und Vollkreis, Antwort, Draufsicht in fester Höhe, Winkel je Modul als Gruppen, Liste der

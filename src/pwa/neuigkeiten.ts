@@ -15,7 +15,7 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
-    datum: '2026-11-28',
+    datum: '2026-11-29',
     punkte: [
       'Neu: der Curving-Rechner fürs uS2+ – Kreissegment und Vollkreis mit Draufsicht und den Winkeln je Modul.',
       'Gib die Bogenlänge vor, und die Liste zeigt alle baubaren Stichhöhen. Ein Tipp auf eine Zeile übernimmt sie.'

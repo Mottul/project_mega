@@ -163,6 +163,15 @@ Leitbild und Teil K.
   Beschriftung, in einem Rahmen mit `relative`; die beiden Felder stehen mit `items-end` auf
   einer Höhe, auch wenn ein Kopf zweizeilig wird. Breiten mit `getBoundingClientRect` prüfen:
   Überlappung sieht man im verkleinerten Bildschirmfoto kaum.
+- **Die Schrift entscheidet mit:** Gemessen wird unter Windows (Segoe UI), das iPhone schreibt
+  mit SF – etwas breiter. Der Curving-Rechner passte unter Windows genau in 657 px, in der CI
+  unter macOS war er 685 px hoch, unter Linux 787 (dort ist die Standardschrift breiter als jede
+  Handy-Schrift). Ursache: Zeilen, die nur knapp passten, brachen um („5,89 × 0,58 m“ in
+  gleichen Dritteln, „→ 0,509 m“ neben „Stichhöhe ⓘ“ in halber Breite). Vor dem Abschluss im
+  Browser-Bereich mit breiterer Schrift nachmessen (eingefügter Stil `*{font-family:Tahoma
+  !important}` ≈ macOS, `Verdana` ≈ Linux-Runner) und knappe Zeilen so bauen, dass sie mit Tahoma
+  noch passen: Werte so breit wie ihr Text statt in gleichen Spalten, das Feld mit dem längeren
+  Kopf breiter. Eine Höhengrenze im E2E gilt nur unter Windows und macOS.
 - **Tastaturen:** `inputMode="decimal"` hat am iPhone kein Minus (WebKit-Fehler 193825) – Felder
   mit negativen Werten bekommen `signed` (`NumField` öffnet dann die volle Tastatur,
   `inputMode="text"`; Audio-Delay: Temperatur). Eingaben nur aus Ziffern bekommen `digits`
