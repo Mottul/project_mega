@@ -608,7 +608,8 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
   (auch als Start für den Builder), freier Segment-Builder und Squircle. Die Form bestimmt
   Modulzahl und Breite der Wand mit.
   - **Kreissegment:** Die **Vorgabe** sagt, was die Breite der Wand meint. **Sehne** (gerade
-    gemessen): gesucht wird der größte Bogen, der in Breite × Stichhöhe passt. **Bogenlänge**: die
+    gemessen): gesucht wird der größte Bogen – die meisten Module, dann der größte Winkel –, der
+    in Breite × Stichhöhe passt, gemessen an der gebauten Form. **Bogenlänge**: die
     LED-Fläche entlang der Kurve, auf ganze Module gerundet (6 m sind 12 Module) – so lassen sich
     bei fester Breite Stichhöhen ausprobieren, die Modulzahl bleibt. Weil die Winkel im
     2,5°-Raster liegen, gibt es dazu nur bestimmte Stichhöhen: Gebaut wird die baubare, die der

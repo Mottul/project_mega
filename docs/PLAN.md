@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B15 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
-| **5 – Mehr Nutzen** | F19 → G14 · F2, F4, F6 bis F17, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf; G14 (Curving-Rechner) nach F19 und B15 |
+| **5 – Mehr Nutzen** | G14 · F2, F4, F6 bis F17, F20, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf; G14 (Curving-Rechner) nach B15 |
 | **Nebenher** | E1 bis E10 · U1 bis U3 · H1 bis H4 · S1, S2, S4 · ST6 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8); ST6 macht den macOS-Lauf der CI wieder verlässlich |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
@@ -695,7 +695,7 @@ Fünf ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnun
 | **F2** | Show-Datei: OSC, Jingle, Timer, Packliste in der `.mottul` | M je Werkzeug | – |
 | **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | besser nach W2 |
 | **F4** | Steuer-Schnittstelle dokumentieren | S | – |
-| **F19** | LED-Wall: Kreissegment aus Sehne findet den größten Bogen | S | – |
+| **F20** | LED-Wall: Kreissegment aus Sehne – Winkel bis zum Halbkreis | S | Antwort auf die offene Frage |
 
 ### F1 – Sicherung und Umzug auf einen anderen Rechner
 
@@ -742,25 +742,25 @@ OSC und Jingle), `api/state` zum Lesen, je ein Beispiel mit `curl`. Hinweis: ohn
 `Origin`-Kopfzeile schicken (Herkunftsprüfung). Ein Test hält die Liste der Befehle in der
 Doku und im Code gleich.
 
-### F19 – LED-Wall: Kreissegment aus Sehne findet den größten Bogen
+### F20 – LED-Wall: Kreissegment aus Sehne – Winkel bis zum Halbkreis
 
-**Heute** (beim Bau von F18 gemessen, 27. November 2026, nicht geändert): `calcArc` in
-`tools/led-wall/math.ts` prüft jede Form zuerst grob am Idealkreis (Sehne oder Stichhöhe mehr als
-0,1 m über der Vorgabe → überspringen) und erst danach an der echten Form. Die echte Form
-(2,5°-Verteilung, höhere Winkel mittig) ist bei tiefen Bögen aber um mehr als 0,1 m schmaler als
-der Idealkreis – dann wirft der Vorfilter Formen weg, die passen. Im Raster Sehne 1 bis 12 m ×
-Stichhöhe 0,1 m bis zum Halbkreis bekamen 169 von 2.125 Eingaben ein Modul zu wenig. Beispiele:
-Sehne 4,6 m und Stichhöhe 1,65 m ergeben 11 Module (155°, Sehne 3,869 m) – 12 Module (135°,
-Sehne 4,596 m) passten genau; Sehne 5 m und Stichhöhe 2,1 m ergeben 13 statt 14 Module (Sehne
-4,19 statt 4,97 m).
+**Heute** (beim Bau von F19 gemessen, 28. November 2026, nicht geändert): `calcArc` in
+`tools/led-wall/math.ts` sucht den Gesamtwinkel nur in einem Fenster bis 10° über dem Idealkreis.
+Die Modulzahl stimmt damit immer, der Winkel nicht überall: Im Raster Sehne 1 bis 12 m in
+0,1-m-Schritten × Stichhöhe 0,1 m bis zum Halbkreis (3.580 Eingaben) ergibt eine Suche bis 180°
+bei gleicher Modulzahl in 169 Fällen einen anderen Winkel. In 73 davon wird es mehr als ein
+Halbkreis, die Enden biegen nach innen – Sehne 4 m und Stichhöhe 2 m ergeben 12 Module mit 185°
+(Sehne 3,652 m), der Halbkreis aus 12 Modulen (Sehne 3,820 m, Stichhöhe 1,910 m) passte auch. In
+96 bleibt der Bogen flacher als möglich, wenn weniger Module passen als beim Idealkreis – Sehne
+1,2 m und Stichhöhe 0,2 m ergeben 2 Module mit 85°, 90° passten.
 
-**So:** Der Vorfilter darf nichts Passendes verwerfen – weiter fassen oder weglassen und jede Form
-an der echten Form messen, wie es `arcOptions` (F18) für die Bogenlänge tut.
+**Offene Frage:** Soll `calcArc` den Winkel wie `arcOptions` bis zum Halbkreis suchen – und über
+den Halbkreis hinaus nur, wenn die Stichhöhe größer ist als die halbe Sehne (heute geht das, etwa
+Sehne 2 m und Stichhöhe 1,5 m: 237,5°)?
 
-**Abnahme:** Unit-Test: Für das Raster oben findet `calcArc` dieselbe Form wie eine Suche ohne
-Vorfilter (größte Modulzahl, dann größter Winkel; Sehne und Stichhöhe der echten Form innerhalb
-der Vorgaben); die beiden Beispiele als eigene Fälle. Die bisherigen Tests von `calcArc` bleiben
-grün.
+**Abnahme** (nach der Antwort): Unit-Test: Im Raster oben wird es nie mehr als ein Halbkreis,
+und `calcArc` findet dieselbe Form wie eine Suche bis 180° (größte Modulzahl, dann größter
+Winkel); Sehne 4 m und Stichhöhe 2 m ergeben 12 Module mit 180°.
 
 ### Wünsche je Werkzeug
 
@@ -1396,6 +1396,9 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
     Import.)
 13. **Welche neuen Werkzeuge** aus Teil G überhaupt – und welches zuerst? (Offen. Gewünscht und
     als Paket ausgearbeitet ist G14, der Curving-Rechner – siehe unten.)
+14. **LED-Wall: Kreissegment aus Sehne bis zum Halbkreis** ([F20](#f20--led-wall-kreissegment-aus-sehne--winkel-bis-zum-halbkreis))
+    – soll der Winkel nur bis 180° gesucht werden, darüber nur bei einer Stichhöhe über der halben
+    Sehne? (Ja.)
 
 Entschieden – damit nichts neu gefragt wird:
 

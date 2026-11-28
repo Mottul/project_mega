@@ -208,7 +208,8 @@ export interface ArcResult {
 }
 
 /** Kreissegment aus Sehne + Stichhöhe – sucht den größten Bogen, der INNERHALB
- *  der Vorgaben bleibt (2,5°-Raster, max. 45°/Modul, 0,5 m Modulbreite). */
+ *  der Vorgaben bleibt (2,5°-Raster, max. 45°/Modul, 0,5 m Modulbreite): größte
+ *  Modulzahl, dann größter Winkel. */
 export function calcArc(chord: number, sag: number): ArcResult | null {
   if (chord <= 0 || sag <= 0) return null
   const rIdeal = (chord * chord) / (8 * sag) + sag / 2
@@ -218,19 +219,14 @@ export function calcArc(chord: number, sag: number): ArcResult | null {
   for (let n = nIdeal + 2; n >= 1; n--) {
     const maxTd = Math.min(n * 45, Math.ceil(rad2deg(thetaIdeal) / 2.5) * 2.5 + 10)
     for (let td = maxTd; td >= 2.5; td -= 2.5) {
-      const tr = deg2rad(td)
-      const r = (n * MODULE_W) / tr
-      const ca = 2 * r * Math.sin(tr / 2)
-      const sa = r * (1 - Math.cos(tr / 2))
-      // grobe Vorauswahl ueber die Idealkreis-Form (spart Geometrieberechnung) ...
-      if (ca > chord + 0.1 || sa > sag + 0.1) continue
-      // ... entschieden wird aber an der ECHTEN Form: die 2,5°-Verteilung (hoehere
-      // Winkel mittig) baut minimal anders als der Idealkreis.
+      // Jede Form an der ECHTEN Form messen, ohne Vorauswahl am Idealkreis: Die 2,5°-Verteilung
+      // (höhere Winkel mittig) baut bei tiefen Bögen um mehr als 0,1 m schmaler als der
+      // Idealkreis – eine Vorauswahl dort warf Formen weg, die passen (F19, ein Modul zu wenig).
       const dist = distributeAngles(td, n)
       const measured = measureArc(computeModuleShapes(dist.angles))
       if (measured.chord <= chord + 0.001 && measured.sag <= sag + 0.001) {
         return {
-          r,
+          r: (n * MODULE_W) / deg2rad(td),
           totalDeg: td,
           arcLen: n * MODULE_W,
           mods: n,
