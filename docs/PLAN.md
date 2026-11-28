@@ -520,16 +520,18 @@ der ganze Dialog im Fenster.
 
 ### B9 – „Über und Diagnose“: Version, Protokoll, Datenordner
 
-**Heute:** Die App-Version steht nirgends. Das Protokoll (`avtoolbox-debug.log`) erreicht man
-nur über einen Knopf in der Manuals-Bibliothek.
+**Heute:** Die Version der App steht seit S5 (28. November 2026) neben dem Namen auf dem
+Startbildschirm und im App-Menü, daneben „Was ist neu“ mit den mitgelieferten Neuigkeiten jeder
+Version (das war der Wunsch vom 27. November 2026). Die Versionen von Electron, Chromium und
+Node stehen nirgends; das Protokoll (`avtoolbox-debug.log`) erreicht man nur über einen Knopf in
+der Manuals-Bibliothek.
 
 **So:** Vierter Reiter **Über** im Dialog aus B7: Version der App, von Electron, Chromium und
 Node, ffmpeg und yt-dlp (beides gibt es schon), Betriebssystem. Knöpfe „Protokoll zeigen“
 (`api.getLogPath` und `api.showItemInFolder` gibt es), „Datenordner öffnen“, „Angaben
 kopieren“ (alles als Text, für eine Fehlermeldung). Neuer Kanal für die Versionsangaben nach
-Skill `ipc-kanal`. Dazu (Vorschlag, Wunsch vom 27. November 2026: „anzuzeigen, was mit jedem
-release neu dazugekommen ist“): „Was ist neu“ wie in der Handy-App (K11), hier mit den Texten
-der Releases – in der App mitgeliefert, nicht aus dem Netz geholt.
+Skill `ipc-kanal`. Der Abschnitt „Mottulbox“ des App-Menüs (Version, neue Version, „Was ist neu“)
+zieht mit in den Reiter.
 
 **Abnahme:** E2E: Reiter öffnen, die Version gleicht `package.json`; „Angaben kopieren“ füllt
 die Zwischenablage (über die Brücke lesen).
@@ -1015,7 +1017,7 @@ Was die App heute schützt, steht in [SICHERHEIT.md](SICHERHEIT.md). Offen:
 | ----- | ------ | ----- | ------- |
 | **S1** | **PIN oder Token für die Fernsteuerungen** (optional): Sie sind ohne Passwort; Befehle werden geprüft, Uploads begrenzt, Websites abgewiesen – wer im selben Netz ist, kann aber steuern. Voraussetzung für die ATEM-Steuerung vom Handy (AT8) | M | – |
 | **S2** | **CSP ohne `'unsafe-inline'`** für Skripte im Produktiv-Build; braucht eine eigene Dev-CSP, weil der Vite-Dev-Server eine Inline-Präambel lädt. (`'unsafe-eval'` ist bereits entfernt.) | M | – |
-| **S3** | **App-Aktualisierung** (`electron-updater` über GitHub Releases): Electron mit Chromium und alle npm-Pakete kommen heute nur mit einem neuen Installer – selbst aktuell halten sich nur ffmpeg und yt-dlp. Die Installer baut die CI schon und legt sie bei einem Tag `v*` als GitHub Release ab („Installer bauen“); `electron-updater` braucht dort zusätzlich die `latest*.yml` und `.blockmap`-Dateien. Windows warnt ohne Signatur beim Installieren, macOS geht nur mit einem Apple-Entwicklerzertifikat | L | – |
+| **S3** | **App-Aktualisierung** (`electron-updater` über GitHub Releases): Electron mit Chromium und alle npm-Pakete kommen heute nur mit einem neuen Installer – selbst aktuell halten sich nur ffmpeg und yt-dlp. Seit S5 (28. November 2026) meldet die App eine neue Version und führt zur Seite des Release; offen ist das direkte Aktualisieren (laden, beim Beenden installieren – nie neu starten, solange etwas läuft). Die Installer baut die CI schon und legt sie bei einem Tag `v*` als GitHub Release ab („Installer bauen“); `electron-updater` braucht dort zusätzlich die `latest*.yml` und `.blockmap`-Dateien. Windows warnt ohne Signatur beim Installieren, macOS geht nur mit einem Apple-Entwicklerzertifikat | L | – |
 | **S4** | **NDI im Installer:** Die Lizenz erlaubt die Weitergabe mit Auflagen, die die App noch nicht erfüllt – siehe [NDI.md](NDI.md) | M | S3 |
 
 ## E – Aufräumen und Qualität
@@ -1397,6 +1399,10 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **Neue Version melden und „Was ist neu“** (28. November 2026, an der Skizze: „So bauen“, „Ja,
+  ab Werk an“): Die Version steht klein neben dem Namen auf dem Startbildschirm, nicht in jeder
+  Kopfleiste; „0.3.0 ist da“ nur auf dem Startbildschirm, in Werkzeugen nur ein Punkt am Menü;
+  die Prüfung bei GitHub ist ab Werk an und im App-Menü abschaltbar. Umgesetzt mit S5.
 - **Curving-Rechner als kleines Werkzeug** (28. November 2026, an der Skizze: „So bauen“,
   „Segment und Vollkreis“, „Nur uS2+“, „Nein, später mit V1“): G14 kommt nach der Skizze in App
   und PWA. Formen Segment und Vollkreis – Builder und Squircle bleiben im LED-Wall-Konfigurator;
@@ -1585,6 +1591,14 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   entlang der Kurve, also eine feste Modulzahl. Gebaut wird die baubare Stichhöhe, die der
   eingegebenen am nächsten liegt; die Liste zeigt alle (bei 6 m 72, gemessen an der gebauten
   Form), ein Tipp übernimmt eine Zeile. Abschnitt `ledWall` Version 7 (`segWidth`).
+  Neue Version melden und „Was ist neu“ (S5, 28. November, gewünscht am selben Tag vor dem
+  Release 0.2.0; Skizze `docs/bilder/update-hinweis.svg`, freigegeben): Die Version steht klein
+  neben dem Namen auf dem Startbildschirm, daneben „Was ist neu“ mit den mitgelieferten
+  Neuigkeiten jeder Version (`src/shared/neuigkeiten.json`, auch oben im Text des Release).
+  Eine Minute nach dem Start und danach einmal am Tag liest die App die Weiterleitung von
+  …/releases/latest; ist die Version neuer, steht rechts „0.3.0 ist da“ (in Werkzeugen nur ein
+  Punkt am Menü), „Herunterladen“ öffnet die Seite des Release. Geladen wird nichts – das
+  direkte Aktualisieren bleibt S3.
 - **Show-Härtung davor:** Fehlergrenzen je Werkzeug, globale Fehler-Handler, Hinweise in der App
   statt stiller Fehler, Wiederherstellung von `settings.json` und der Player-Bibliothek,
   versionierte Stores.

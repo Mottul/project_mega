@@ -85,6 +85,11 @@ Einstellungen, Bibliotheken und yt-dlp liegen unter `~/.config/Mottulbox`.
 
 ## Aktualisieren
 
+Ab Version 0.2.0 meldet die App eine neue Version selbst: Auf dem Startbildschirm steht dann
+rechts oben zum Beispiel „0.3.0 ist da“, ein Klick zeigt, was sie bringt, und „Herunterladen“
+öffnet die Seite mit den Installern. Was jede Version gebracht hat, steht unter „Was ist neu“
+neben dem Namen der App.
+
 Neue Version installieren: unter Windows den neuen Installer ausführen, unter
 macOS die App aus dem neuen DMG über die alte in *Programme* kopieren, unter Linux
 das neue AppImage verwenden. Einstellungen, Projekte und die geladene yt-dlp-Binary

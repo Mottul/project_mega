@@ -1,7 +1,10 @@
-// App-Menü „Mottulbox ▾“: alles, was die GANZE App betrifft – Design, Akzentfarbe, Dichte, der
-// Projektordner (mehrere Werkzeuge speichern dort) und die mitgelieferten Programme (ffmpeg, yt-dlp). Steht links in der Kopfleiste jedes Werkzeugs
+// App-Menü „Mottulbox ▾“: alles, was die GANZE App betrifft – Version und neue Versionen (S5),
+// Design, Akzentfarbe, Dichte, der Projektordner (mehrere Werkzeuge speichern dort) und die
+// mitgelieferten Programme (ffmpeg, yt-dlp). Steht links in der Kopfleiste jedes Werkzeugs
 // und rechts auf dem Startbildschirm. Werkzeug-Einstellungen gehören nie hierher, sondern in
-// die Schublade des Werkzeugs – so kann man beides nicht verwechseln.
+// die Schublade des Werkzeugs – so kann man beides nicht verwechseln. Gibt es eine neue Version,
+// trägt der Knopf in der Kopfleiste eines Werkzeugs nur einen Punkt – kein Hinweis mitten in der
+// Arbeit; den Hinweis mit Text zeigt der Startbildschirm.
 import { useEffect, useRef, useState } from 'react'
 import { Building2, ChevronDown, Monitor, Moon, Rows2, Rows4, Settings2, Sun } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
@@ -11,12 +14,15 @@ import { ACCENTS, accentSwatch } from '@renderer/lib/accent'
 import { useSettings } from '@renderer/lib/settings'
 import { cn } from '@renderer/lib/utils'
 import { DEFAULT_FIRMENPROFIL, type ThemeMode, type UiDensity } from '@shared/types'
+import { AppUpdateSettings } from './AppUpdateSettings'
 import { FfmpegSettings } from './FfmpegSettings'
 import { FirmenprofilDialog } from './FirmenprofilDialog'
 import { OnlineSettings } from './OnlineSettings'
 import { ProjectsSettings } from './ProjectsSettings'
 import { YtdlpSettings } from './YtdlpSettings'
 import { useAppearance } from './useAppearance'
+import { useAppUpdate } from './useAppUpdate'
+import { WasIstNeuDialog } from './WasIstNeu'
 
 const THEMES: { value: ThemeMode; label: string; Icon: typeof Moon }[] = [
   { value: 'dark', label: 'Dunkel', Icon: Moon },
@@ -47,8 +53,12 @@ export function AppMenu({
   const look = useAppearance()
   const [open, setOpen] = useState(false)
   const [profilOffen, setProfilOffen] = useState(false)
+  const [neuOffen, setNeuOffen] = useState(false)
   const profil = useSettings((s) => s.firmenprofil)
+  const update = useAppUpdate()
   const ref = useRef<HTMLDivElement>(null)
+  // Punkt nur in der Kopfleiste eines Werkzeugs – auf dem Startbildschirm steht der Hinweis als Text
+  const punkt = variant === 'brand' && update.hinweis
 
   // Klick außerhalb / Escape schließt das Menü.
   useEffect(() => {
@@ -74,8 +84,12 @@ export function AppMenu({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((o) => !o)}
-        title="Einstellungen der ganzen App: Design, Akzentfarbe, Projektordner, ffmpeg, yt-dlp"
-        className="gap-2 px-2.5"
+        title={
+          punkt
+            ? `Mottulbox ${update.status?.latest?.version} ist da – und die Einstellungen der ganzen App`
+            : 'Einstellungen der ganzen App: Version, Design, Akzentfarbe, Projektordner, ffmpeg, yt-dlp'
+        }
+        className="relative gap-2 px-2.5"
       >
         {variant === 'brand' ? (
           <>
@@ -88,6 +102,16 @@ export function AppMenu({
           </>
         )}
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
+        {punkt && (
+          <>
+            <span
+              aria-hidden="true"
+              className="absolute right-1 top-1 size-2 rounded-full bg-primary"
+              data-testid="app-update-punkt"
+            />
+            <span className="sr-only">(neue Version)</span>
+          </>
+        )}
       </Button>
       {open && (
         <div
@@ -102,6 +126,19 @@ export function AppMenu({
             Gilt für die ganze App. Die Einstellungen eines Werkzeugs stehen in seiner Schublade
             („Einstellungen“ neben dem Werkzeugnamen).
           </p>
+
+          <section className="space-y-2">
+            <Heading>Mottulbox</Heading>
+            <AppUpdateSettings
+              update={update}
+              onWasIstNeu={() => {
+                setOpen(false)
+                setNeuOffen(true)
+              }}
+            />
+          </section>
+
+          <div className="h-px bg-border" />
 
           <section className="space-y-2">
             <Heading>Design</Heading>
@@ -198,6 +235,7 @@ export function AppMenu({
           onClose={() => setProfilOffen(false)}
         />
       )}
+      {neuOffen && <WasIstNeuDialog update={update} onClose={() => setNeuOffen(false)} />}
     </div>
   )
 }

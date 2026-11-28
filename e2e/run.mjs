@@ -28,7 +28,8 @@ const all = [
   'ndi',
   'stream',
   'youtube',
-  'ffmpeg-update'
+  'ffmpeg-update',
+  'app-update'
 ]
 const nurAufWunsch = ['paket']
 const wanted = process.argv.slice(2)

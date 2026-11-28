@@ -8,8 +8,9 @@ description: Ein Release der Mottulbox veröffentlichen – Version wählen, Tag
 Grundablauf in `docs/ENTWICKLUNG.md` („Release veröffentlichen“), der Ablauf selbst in
 `.github/workflows/installer.yml`. Ohne `electron-updater` (Paket S3 im Gesamtplan) kommen
 Korrekturen nur mit einem neuen Installer bei den Anwendern an – vor allem die Chromium-Patches
-eines Electron-Updates (Skill `abhaengigkeiten`, Schritt „Ausliefern“). Das erste Release war
-`v0.1.0` am 24.11.2026.
+eines Electron-Updates (Skill `abhaengigkeiten`, Schritt „Ausliefern“). Ab 0.2.0 meldet die App
+eine neue Version selbst (S5: Startbildschirm „0.3.0 ist da“, `services/appUpdate/`), wer 0.1.0
+hat, erfährt es nur so. Das erste Release war `v0.1.0` am 24.11.2026.
 
 ## Vorher
 
@@ -19,6 +20,14 @@ eines Electron-Updates (Skill `abhaengigkeiten`, Schritt „Ausliefern“). Das 
   (`git ls-remote --tags origin`). Sonst zuerst per Pull Request erhöhen:
   `npm version 0.2.0 --no-git-tag-version` (ändert auch `package-lock.json`). Eine Version mit
   Bindestrich (`v1.0.0-beta.1`) wird Vorabversion.
+- **Neuigkeiten im selben Pull Request:** oben in `src/shared/neuigkeiten.json` ein Eintrag
+  `{ version, datum, punkte }` – Datum = geplanter Tag des Release, aus den Pull Requests seit
+  dem letzten Tag (`gh pr list --state merged --search "merged:>…"`) die sichtbaren Änderungen in
+  kurzen Sätzen mit „du“, ohne Paket-Kennungen und Dateinamen, das Wichtigste zuerst, höchstens
+  zwölf Punkte. Der Test in `shared/appUpdate.test.ts` verlangt, dass der neueste Eintrag die
+  Version aus `package.json` ist; fehlt er, bricht „Installer bauen“ vor dem Bauen ab. Die Punkte
+  stehen in „Was ist neu“, oben im Text des Release – und ältere Versionen lesen sie am neuen
+  Tag vorab (deshalb den Pfad der Datei nie ändern). Mit Version und Punkten fragen, dann warten.
 - **main grün:** Der letzte CI-Lauf auf main muss genau den Commit geprüft haben, der den Tag
   bekommt (`gh run list --workflow ci.yml --branch main --limit 1`, `headSha` vergleichen).
 
@@ -43,9 +52,14 @@ Bauen ab), dann je System bauen, den Installer ausführen und die App daraus sta
 - `gh release view v0.2.0 --json isDraft,isPrerelease,assets`: vier Dateien im Zustand
   `uploaded` – `Mottulbox-<Version>-setup.exe`, `-arm64.dmg`, `-x64.dmg` und `.AppImage`
   (bei `v0.1.0` 190 bis 285 MB je Datei).
-- **Text:** eine Zeile zu Signatur, NDI und `docs/INSTALL.md`, darunter die Pull Requests seit dem
-  letzten Tag, von GitHub erzeugt und mit den Dependabot-PRs. Das erste Release listete alle 252
-  bis dahin. Kürzen geht danach auf GitHub.
+- **Text:** oben „Neu in 0.2.0“ mit den Punkten aus `src/shared/neuigkeiten.json`, eine Zeile zu
+  Signatur, NDI und `docs/INSTALL.md`, darunter die Pull Requests seit dem letzten Tag, von GitHub
+  erzeugt und mit den Dependabot-PRs. Das erste Release listete alle 252 bis dahin. Kürzen geht
+  danach auf GitHub.
+- **Die Meldung in der App:** Eine installierte ältere Version (ab 0.2.0) zeigt nach spätestens
+  einem Tag oder beim nächsten Start „0.3.0 ist da“ mit den neuen Punkten (App-Menü → „Jetzt
+  prüfen“ sofort). `/releases/latest` nennt nur Releases ohne Bindestrich – eine Vorabversion
+  meldet die App nie.
 - Dem Nutzer den Link nennen. Am Gerät installieren lohnt sich, wenn ohnehin eine Abnahme ansteht:
   SmartScreen und Gatekeeper warnen, weil nichts signiert ist (`docs/INSTALL.md`); das Protokoll
   `avtoolbox-debug.log` im Benutzerordner schreibt auch die gepackte App.

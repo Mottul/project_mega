@@ -1312,6 +1312,26 @@ export interface FfmpegToolStatus {
   lastError: string | null
 }
 
+/** Neue Version der Mottulbox bei GitHub (services/appUpdate, Kern in shared/appUpdate.ts) */
+export interface AppUpdateStatus {
+  /** laufende Version (package.json, ohne „v“) */
+  current: string
+  /** neuere Version bei GitHub; null = keine bekannt (aktuell oder noch nicht geprüft) */
+  latest: {
+    version: string
+    /** Tag des Release aus seinen Neuigkeiten, null = sie ließen sich nicht lesen */
+    datum: string | null
+    /** was sie bringt (ihre neuigkeiten.json), leer = unbekannt */
+    punkte: string[]
+  } | null
+  /** Prüfung möglich; sonst steht der Grund in unsupportedReason (Entwicklung) */
+  supported: boolean
+  unsupportedReason: string | null
+  checking: boolean
+  lastCheck: number | null
+  lastError: string | null
+}
+
 export interface YtEnqueueRequest {
   url: string
   format: YtFormatId
@@ -1940,6 +1960,8 @@ export interface AppSettings {
   ytdlpAutoUpdate: boolean
   /** ffmpeg in der fertigen App aktuell halten (Windows/Linux; gilt ab dem nächsten Start). */
   ffmpegAutoUpdate: boolean
+  /** Beim Start (danach einmal am Tag) bei GitHub nach einer neuen Version der App fragen. */
+  appUpdateCheck: boolean
   /** Zuletzt benutzte Ordner der Datei-Dialoge: Seit Electron 43 merkt sie sich das
    *  Betriebssystem nicht mehr, ohne Vorgabe öffnet jeder Dialog im Downloads-Ordner. */
   dialogDirs: Record<DialogDirKind, string | null>
@@ -2000,6 +2022,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   uiDensity: 'normal',
   ytdlpAutoUpdate: true,
   ffmpegAutoUpdate: true,
+  appUpdateCheck: true,
   dialogDirs: {
     dateien: null,
     ordner: null,

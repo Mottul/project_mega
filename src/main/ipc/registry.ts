@@ -13,6 +13,7 @@ import { resolveVgenFile } from '../services/convert/videoGenCache'
 import { resolveVgenSource } from '../services/convert/videoGenSources'
 import { fileResponse } from '../services/serveFile'
 import { getSettings, onSettingsChange, setSettings } from '../services/store'
+import { registerAppUpdateHandlers } from './appUpdate.handlers'
 import { registerAtemHandlers } from './atem.handlers'
 import { registerBausteineHandlers } from './bausteine.handlers'
 import { registerBeendenHandlers } from './beenden.handlers'
@@ -164,6 +165,7 @@ export function registerIpcHandlers(): void {
 
   registerDialogHandlers()
   registerFfmpegHandlers()
+  registerAppUpdateHandlers()
   registerManualsHandlers()
   registerPatternHandlers()
   registerPlayerHandlers()
