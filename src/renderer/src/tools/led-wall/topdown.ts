@@ -28,6 +28,16 @@ function esc(n: number): string {
   return (Math.round(n * 1000) / 1000).toString()
 }
 
+/** Zahl für eine Beschriftung, mit Komma wie überall in der App: höchstens `digits` Stellen und
+ *  ohne überflüssige Nullen („2,5°“, „5°“), mit `fest` immer alle Stellen („Sehne: 5,893 m“).
+ *  Nicht `esc` – das schreibt Koordinaten fürs SVG und braucht den Punkt. */
+function zahl(n: number, digits: number, fest = false): string {
+  return n.toLocaleString('de-DE', {
+    minimumFractionDigits: fest ? digits : 0,
+    maximumFractionDigits: digits
+  })
+}
+
 export function topDownMarkup(angles: number[], opts: TopDownOptions = {}): string {
   if (!angles.length) return ''
   const shapes = computeModuleShapes(angles)
@@ -94,7 +104,7 @@ export function topDownMarkup(angles: number[], opts: TopDownOptions = {}): stri
     )
     if (isCurved) {
       parts.push(
-        `<text x="${esc(s.c.x)}" y="${esc(s.c.y)}" text-anchor="middle" dominant-baseline="central" fill="${GOLD}" font-size="${esc(labelFs)}" font-weight="700" font-family="system-ui">${Math.abs(s.angle)}°</text>`
+        `<text x="${esc(s.c.x)}" y="${esc(s.c.y)}" text-anchor="middle" dominant-baseline="central" fill="${GOLD}" font-size="${esc(labelFs)}" font-weight="700" font-family="system-ui">${zahl(Math.abs(s.angle), 2)}°</text>`
       )
     }
   }
@@ -109,7 +119,7 @@ export function topDownMarkup(angles: number[], opts: TopDownOptions = {}): stri
     )
     if (opts.chordLabel != null) {
       parts.push(
-        `<text x="${esc((first.x + last.x) / 2)}" y="${esc(Math.max(first.y, last.y) + dimFs * 1.3)}" text-anchor="middle" fill="${RED}" font-size="${esc(dimFs)}" font-weight="600" font-family="system-ui">Sehne: ${opts.chordLabel.toFixed(3)} m</text>`
+        `<text x="${esc((first.x + last.x) / 2)}" y="${esc(Math.max(first.y, last.y) + dimFs * 1.3)}" text-anchor="middle" fill="${RED}" font-size="${esc(dimFs)}" font-weight="600" font-family="system-ui">Sehne: ${zahl(opts.chordLabel, 3, true)} m</text>`
       )
     }
     if (opts.sagLabel != null) {
@@ -126,7 +136,7 @@ export function topDownMarkup(angles: number[], opts: TopDownOptions = {}): stri
       }
       parts.push(
         `<line x1="${esc(sagPt.x)}" y1="${esc(first.y)}" x2="${esc(sagPt.x)}" y2="${esc(sagPt.y)}" stroke="${VIOLET}" stroke-width="${esc(1.6 * mPerPx)}" stroke-dasharray="${esc(w / 80)} ${esc(w / 120)}"/>` +
-          `<text x="${esc(sagPt.x + dimFs * 0.4)}" y="${esc((first.y + sagPt.y) / 2)}" fill="${VIOLET}" font-size="${esc(dimFs)}" font-weight="600" font-family="system-ui">h: ${opts.sagLabel.toFixed(3)} m</text>`
+          `<text x="${esc(sagPt.x + dimFs * 0.4)}" y="${esc((first.y + sagPt.y) / 2)}" fill="${VIOLET}" font-size="${esc(dimFs)}" font-weight="600" font-family="system-ui">h: ${zahl(opts.sagLabel, 3, true)} m</text>`
       )
     }
   }

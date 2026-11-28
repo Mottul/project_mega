@@ -113,6 +113,13 @@ export function gridSvg(
 }
 
 const num = (n: number): string => n.toLocaleString('de-DE')
+/** Dezimalzahl mit Komma und festen Stellen – die Werte aus computeWall kommen als Text mit
+ *  Punkt (toFixed), weil sie dort weitergerechnet werden. */
+const dez = (n: number | string, digits: number): string =>
+  Number(n).toLocaleString('de-DE', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  })
 
 /** Prozessor, Ports und Last je Signalkette – mit den Warnungen (keine Sperre) */
 function signalTable(g: GroupLoad, wallId: string | undefined): string {
@@ -192,8 +199,8 @@ th{background:#f7f7f7;font-weight:600;width:44%}
   html += `<h1>LEDWall Konfiguration${wn ? ` – ${wn}` : ''}</h1><div class="meta">${pn ? `Projekt: <b>${pn}</b> · ` : ''}${cn ? `Kunde: <b>${cn}</b> · ` : ''}Datum: ${dt} · Modul: <b>${esc(d.mod.name)}</b> · Aufbau: <b>${d.buildMode === 'stacked' ? 'Ground-Stack (LSU)' : 'Fliegend (Traverse)'}</b></div>`
 
   html += `<div class="g2"><div><h2>Wandkonfiguration</h2><table>
-<tr><th>Modul</th><td>${esc(d.mod.name)} (PP ${d.mod.pitch} mm, ${d.mod.ip})</td></tr>
-<tr><th>Wandgröße</th><td>${d.actualW} × ${d.actualH} m</td></tr>
+<tr><th>Modul</th><td>${esc(d.mod.name)} (PP ${num(d.mod.pitch)} mm, ${d.mod.ip})</td></tr>
+<tr><th>Wandgröße</th><td>${dez(d.actualW, 3)} × ${dez(d.actualH, 3)} m</td></tr>
 <tr><th>Module</th><td>${d.cols} × ${d.rows} = ${d.total} Stk.</td></tr>
 <tr><th>Auflösung</th><td>${d.resX} × ${d.resY} px (${d.ratioW}:${d.ratioH})</td></tr></table>`
   if (d.fit169) {
@@ -202,16 +209,17 @@ th{background:#f7f7f7;font-weight:600;width:44%}
       html += `<div class="bar">16:9: ${d.fit169.barPx} px Rand ${d.fit169.side === 'lr' ? 'links/rechts' : 'oben/unten'} (Nutzfläche ${d.fit169.cw}×${d.fit169.ch} px)</div>`
   }
   html += `</div><div><h2>Technische Daten</h2><table>
-<tr><th>Gewicht</th><td>${d.weightKg} kg</td></tr>
-<tr><th>Leistung (typ.)</th><td>${d.powerTypW} W (${d.ampsTyp} A)</td></tr>
-<tr><th>Leistung (max.)</th><td>${d.powerMaxW} W (${d.ampsMax} A)</td></tr>
+<tr><th>Gewicht</th><td>${dez(d.weightKg, 1)} kg</td></tr>
+<tr><th>Leistung (typ.)</th><td>${d.powerTypW} W (${dez(d.ampsTyp, 1)} A)</td></tr>
+<tr><th>Leistung (max.)</th><td>${d.powerMaxW} W (${dez(d.ampsMax, 1)} A)</td></tr>
 <tr><th>Helligkeit</th><td>${d.mod.brightnessMax ? `${d.mod.brightness} (max ${d.mod.brightnessMax})` : d.mod.brightness} nit</td></tr>
 <tr><th>Kontrast</th><td>&gt; ${d.mod.contrast}</td></tr>
 <tr><th>Tiefe</th><td>${d.mod.dimD} mm</td></tr>
 <tr><th>IMs je Modul</th><td>${d.mod.ims.count} (${esc(d.mod.ims.layout)})</td></tr></table>`
   if (d.buildMode === 'stacked')
     html += `<div class="bar"><b>Ground-Stack:</b> ${d.baseUnits} Standfüße × ${d.ballastPerBase} kg = <b>${d.totalBallast} kg Ballast</b></div>`
-  else html += `<div class="bar"><b>Fliegend:</b> Gesamtgewicht ${d.weightKg} kg an Traverse</div>`
+  else
+    html += `<div class="bar"><b>Fliegend:</b> Gesamtgewicht ${dez(d.weightKg, 1)} kg an Traverse</div>`
   html += `</div></div>`
 
   // Curving: Draufsicht + Winkel je Modul (eine Reihe)
@@ -222,10 +230,10 @@ th{background:#f7f7f7;font-weight:600;width:44%}
         const abs = Math.abs(a)
         const col = abs === 0 ? '#14b8a6' : a > 0 ? '#b8860b' : '#7c3aed'
         const bg = abs === 0 ? '#e7f8f5' : a > 0 ? '#fdf6dd' : '#f1ecfd'
-        return `<span class="ap" style="color:${col};background:${bg}">${abs}°${a < 0 ? ' &#8634;' : ''}</span>`
+        return `<span class="ap" style="color:${col};background:${bg}">${num(abs)}°${a < 0 ? ' &#8634;' : ''}</span>`
       })
       .join('')
-    html += `<h2>Curving – ${esc(c.modeLabel)}</h2><div style="margin-bottom:6px;font-size:11px">${c.mods} Module/Reihe · belegte Fläche ${c.footprintW.toFixed(2)} × ${c.footprintD.toFixed(2)} m</div>`
+    html += `<h2>Curving – ${esc(c.modeLabel)}</h2><div style="margin-bottom:6px;font-size:11px">${c.mods} Module/Reihe · belegte Fläche ${dez(c.footprintW, 2)} × ${dez(c.footprintD, 2)} m</div>`
     html += `<div style="max-width:${d.landscape ? 640 : 480}px;margin-bottom:6px">${c.svg}</div>`
     html += `<div style="font-size:10px;color:#555;margin-bottom:3px">Winkelverteilung je Modul:</div><div>${pills}</div>`
   }

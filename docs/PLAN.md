@@ -275,7 +275,7 @@ alles andere lässt sich vorziehen.
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B15 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
 | **5 – Mehr Nutzen** | G14 · F2, F4, F6 bis F17, F20, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf; G14 (Curving-Rechner) nach B15 |
 | **Nebenher** | E1 bis E10 · U1 bis U3 · H1 bis H4 · S1, S2, S4 · ST6 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8); ST6 macht den macOS-Lauf der CI wieder verlässlich |
@@ -461,7 +461,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
 | **B13** | Helles Design: Akzent als Schrift lesbar | S | – |
 | **B14** | Bibliothek des Players: Zustände auf Deutsch, Knöpfe per Tastatur, „Bibliothek leeren“ nennt die Playlist | S | – |
-| **B15** | LED-Wall: Zahlen in Draufsicht und PDF mit Komma | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -626,21 +625,6 @@ mitgeht und stoppt, was läuft (wie „Playlist leeren …“).
 **Abnahme:** Unit-Test der Bezeichnungen (jeder `ConvertStatus` hat ein deutsches Wort).
 `e2e/player-layout.mjs`: Tab bis auf den Papierkorb einer Kachel – seine Knopfleiste hat die
 Deckkraft 1; die Rückfrage von „Bibliothek leeren …“ (Stub schreibt mit) nennt die Playlist.
-
-### B15 – LED-Wall: Zahlen in Draufsicht und PDF mit Komma
-
-**Heute** (beim Bau von F18 gesehen, 27. November 2026, nicht geändert): Die Draufsicht
-(`led-wall/topdown.ts`, dieselbe Grafik in App und PDF) beschriftet mit Punkt – die Winkel je
-Modul „2.5°“, „Sehne: 5.893 m“, „h: 0.509 m“ (`toFixed` bzw. die Zahl roh); ebenso die
-Winkel-Pillen im PDF (`printHtml.ts`). Die Pillen in der App (`Curving.tsx`) und alle übrigen
-Zahlen des Werkzeugs schreiben mit Komma.
-
-**So:** Beschriftungen der Draufsicht und Pillen des PDF mit Komma, ohne überflüssige Nullen bei
-den Winkeln (wie `fmt` in `tools/_calc/ui.tsx`), Sehne und Stichhöhe weiter mit drei Stellen.
-
-**Abnahme:** Unit-Test: Das Markup eines 35°-Segments aus 12 Modulen enthält „2,5°“,
-„Sehne: 5,893 m“ und „h: 0,509 m“ und in keiner Beschriftung einen Dezimalpunkt; die Pillen im
-PDF-HTML lauten „2,5°“.
 
 ## D – Rückgängig
 
