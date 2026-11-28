@@ -15,6 +15,13 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
+    datum: '2026-11-28',
+    punkte: [
+      'Neu: der Curving-Rechner fürs uS2+ – Kreissegment und Vollkreis mit Draufsicht und den Winkeln je Modul.',
+      'Gib die Bogenlänge vor, und die Liste zeigt alle baubaren Stichhöhen. Ein Tipp auf eine Zeile übernimmt sie.'
+    ]
+  },
+  {
     datum: '2026-11-27',
     punkte: [
       'Den RTA kannst du quer halten: Spektrum und Wasserfall nutzen die ganze Höhe, die Bedienung steht rechts daneben.',

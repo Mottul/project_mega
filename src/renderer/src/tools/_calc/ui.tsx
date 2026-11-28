@@ -424,9 +424,59 @@ export function NumField({
   placeholder?: string
 }): JSX.Element {
   const id = useId()
-  const bad = value.trim() !== '' && (invalid || parse(value) == null)
   return (
     <FieldRow label={label} hint={hint} htmlFor={id}>
+      <NumInput
+        id={id}
+        unit={unit}
+        value={value}
+        onChange={onChange}
+        onFocus={onFocus}
+        derived={derived}
+        invalid={invalid}
+        signed={signed}
+        digits={digits}
+        parse={parse}
+        placeholder={placeholder}
+      />
+    </FieldRow>
+  )
+}
+
+/**
+ * Das Feld von `NumField` ohne Beschriftung – für ein Feld unter einem `FieldBlock`, wenn rechts
+ * neben der Beschriftung ein Wert steht (Curving-Rechner: „→ 0,509 m“ über der Stichhöhe).
+ * Fehleingaben wie bei `NumField`. Der Aufrufer gibt ihm einen Rahmen mit `relative` (die
+ * Einheit steht darin rechts).
+ */
+export function NumInput({
+  id,
+  unit,
+  value,
+  onChange,
+  onFocus,
+  derived,
+  invalid,
+  signed,
+  digits,
+  parse = parseNum,
+  placeholder
+}: {
+  id: string
+  unit?: string
+  value: string
+  onChange?: (v: string) => void
+  onFocus?: () => void
+  derived?: boolean
+  invalid?: boolean
+  signed?: boolean
+  digits?: boolean
+  parse?: (text: string) => unknown
+  placeholder?: string
+}): JSX.Element {
+  const bad = value.trim() !== '' && (invalid || parse(value) == null)
+  return (
+    <>
       <Input
         id={id}
         // Die Dezimaltastatur hat am iPhone kein Minus (WebKit-Fehler 193825) – Felder mit
@@ -446,7 +496,7 @@ export function NumField({
         )}
       />
       {unit && <FieldUnit>{unit}</FieldUnit>}
-    </FieldRow>
+    </>
   )
 }
 

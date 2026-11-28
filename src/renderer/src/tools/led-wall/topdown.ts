@@ -3,6 +3,7 @@
 // türkis, Winkel je Modul); optional Sehne + Stichhöhe als Maßlinien.
 // Beschriftungen werden in Ziel-PIXELN gewählt (über das skalierte svg-Maß
 // zurückgerechnet) -> auf jeder Wandgröße gut lesbar.
+// Läuft auch in der Handy-PWA (Curving-Rechner): kein `api`, nichts außer ./math einbinden.
 
 import { computeModuleShapes, measureArc, type Pt } from './math'
 
@@ -22,7 +23,14 @@ export interface TopDownOptions {
   /** ganze verfügbare Fläche nutzen statt der Faustgröße (110 px je Meter, mind. 280 px) */
   fill?: boolean
   audienceLabel?: boolean
+  /** Winkel am Modul nur, wenn jede Beschriftung in die Länge ihres Moduls passt – sonst keine
+   *  (Curving-Rechner: 12 Module auf 327 px sind je 25 px, „2,5°“ stieße an den Nachbarn und an
+   *  „h:“). Ohne die Option immer, wie im Konfigurator und im PDF. */
+  angleLabelsIfRoom?: boolean
 }
+
+/** Schriftgröße der Winkel am Modul (px) */
+const ANGLE_PX = 13
 
 function esc(n: number): string {
   return (Math.round(n * 1000) / 1000).toString()
@@ -36,6 +44,22 @@ function zahl(n: number, digits: number, fest = false): string {
     minimumFractionDigits: fest ? digits : 0,
     maximumFractionDigits: digits
   })
+}
+
+/**
+ * Passen alle Winkel in ihr Modul? Alle Module sind gleich lang (Länge der Vorderkante am
+ * Bildschirm); die Breite einer Beschriftung ist aus der Zeichenzahl geschätzt – fett in 13 px
+ * ist eine Ziffer rund 0,6 em breit, dazu 4 px Luft zum Nachbarn.
+ */
+function anglesFit(angles: number[], front: Pt[], mPerPx: number): boolean {
+  let len = 0
+  for (let i = 1; i < front.length; i++)
+    len += Math.hypot(front[i].x - front[i - 1].x, front[i].y - front[i - 1].y)
+  const zeichen = Math.max(
+    0,
+    ...angles.filter((a) => Math.abs(a) > 0).map((a) => `${zahl(Math.abs(a), 2)}°`.length)
+  )
+  return zeichen * ANGLE_PX * 0.6 + 4 <= len / mPerPx
 }
 
 export function topDownMarkup(angles: number[], opts: TopDownOptions = {}): string {
@@ -82,8 +106,10 @@ export function topDownMarkup(angles: number[], opts: TopDownOptions = {}): stri
   const svgW = opts.maxHeightPx ? Math.min(natural, (opts.maxHeightPx * w) / h) : natural
   const mPerPx = w / svgW
   const sw = 1.4 * mPerPx // Modulkontur ~1,4 px
-  const labelFs = 13 * mPerPx // Winkel/Maße ~13 px
+  const labelFs = ANGLE_PX * mPerPx // Winkel/Maße ~13 px
   const dimFs = 14 * mPerPx
+  const winkelText = (a: number): string => `${zahl(Math.abs(a), 2)}°`
+  const showAngles = !opts.angleLabelsIfRoom || anglesFit(angles, shapes[0].frontPts, mPerPx)
 
   const parts: string[] = []
   for (const s of tShapes) {
@@ -102,9 +128,9 @@ export function topDownMarkup(angles: number[], opts: TopDownOptions = {}): stri
     parts.push(
       `<path d="${d}" fill="${isCurved ? 'rgba(234,179,8,0.16)' : 'rgba(20,184,166,0.12)'}" stroke="${isCurved ? GOLD : TEAL}" stroke-width="${esc(sw)}" stroke-linejoin="round"/>`
     )
-    if (isCurved) {
+    if (isCurved && showAngles) {
       parts.push(
-        `<text x="${esc(s.c.x)}" y="${esc(s.c.y)}" text-anchor="middle" dominant-baseline="central" fill="${GOLD}" font-size="${esc(labelFs)}" font-weight="700" font-family="system-ui">${zahl(Math.abs(s.angle), 2)}°</text>`
+        `<text x="${esc(s.c.x)}" y="${esc(s.c.y)}" text-anchor="middle" dominant-baseline="central" fill="${GOLD}" font-size="${esc(labelFs)}" font-weight="700" font-family="system-ui">${winkelText(s.angle)}</text>`
       )
     }
   }

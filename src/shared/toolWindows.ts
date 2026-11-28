@@ -64,7 +64,8 @@ export const SMALL_TOOLS: Readonly<Record<string, { width: number; background?: 
   timecode: { width: ONE_COLUMN },
   'power-load': { width: TWO_COLUMNS },
   'camera-lens': { width: TWO_COLUMNS },
-  rigging: { width: TWO_COLUMNS }
+  rigging: { width: TWO_COLUMNS },
+  'curving-calc': { width: TWO_COLUMNS }
 }
 
 /** Kennzeichen in der Route (`/tool/<id>?fenster=1`): Das Werkzeug läuft in seinem eigenen Fenster. */

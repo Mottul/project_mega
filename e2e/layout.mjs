@@ -92,7 +92,8 @@ const SMALL = [
   'camera-lens',
   'rigging',
   'rta',
-  'tone-generator'
+  'tone-generator',
+  'curving-calc'
 ]
 const TWO_COLUMNS = ['power-load', 'camera-lens', 'rigging', 'rta']
 /** Die Rechner, die sich ihre Eingaben merken (K4) – alle kleinen Werkzeuge außer RTA und
@@ -1446,6 +1447,94 @@ try {
           await waitFor(async () => JSON.stringify(await reihen()) === '[2,2]'),
           `Reihen bei 320 px: ${JSON.stringify(await reihen())}`
         )
+        await toolWin(id, 'setContentSize', 880, (await winInfo(id)).content[1])
+        await closeToolWindow(id)
+      }
+    ],
+    [
+      'Curving-Rechner (G14): breit zwei Spalten, am Handy ohne Scrollen, ein Tipp übernimmt eine Zeile, Sehne und Kreis',
+      async () => {
+        const id = 'curving-calc'
+        const text = (w, testId) => w.getByTestId(testId).textContent()
+        const stich = (w, label = 'Stichhöhe') => w.getByLabel(label, { exact: true })
+        // ab Werk im eigenen Fenster (880 px): eine Karte in zwei Spalten – links die Antwort,
+        // rechts die Eingaben; die Antwort steht über dem ersten Feld
+        let w = await openSmall(id)
+        assert.equal((await winInfo(id)).content[0], 880)
+        const antwort = await w.getByTestId('curving-antwort').boundingBox()
+        const feld = await w.getByLabel('Bogenlänge', { exact: true }).boundingBox()
+        assert.ok(
+          antwort.x + antwort.width <= feld.x,
+          `nicht nebeneinander: Antwort bis ${antwort.x + antwort.width} px, Feld ab ${feld.x} px`
+        )
+        assert.ok(antwort.y < feld.y, `Antwort bei ${antwort.y} px, erstes Feld bei ${feld.y} px`)
+        assert.equal(await text(w, 'curving-module'), '12 Module · 35°')
+        assert.equal(await text(w, 'curving-gebaut'), '→ 0,509 m')
+        await keineKurzeListe(w, id)
+
+        // eine Spalte wie am Handy: höchstens 657 px hoch, die Liste scrollt in sich
+        w = await mitBreite(id, 393)
+        await assertFits(w, id)
+        const hoehe = await w.evaluate(() =>
+          Math.ceil(
+            document
+              .querySelector('[data-testid=tool-content]')
+              .firstElementChild.getBoundingClientRect().height
+          )
+        )
+        assert.ok(hoehe <= 657, `bei 393 px ${hoehe} px hoch`)
+        const liste = () => w.getByRole('radiogroup', { name: 'Baubare Stichhöhen' })
+        assert.ok(
+          await liste().evaluate(
+            (el) => el.parentElement.scrollHeight > el.parentElement.clientHeight
+          ),
+          'die Liste scrollt nicht in sich'
+        )
+        const a1 = await oberkante(w.getByTestId('curving-antwort'))
+        const f1 = await oberkante(w.getByLabel('Bogenlänge', { exact: true }))
+        assert.ok(a1 < f1, `einspaltig: Antwort bei ${a1} px, erstes Feld bei ${f1} px`)
+
+        // Tipp auf die Zeile 72,5°: ihre Stichhöhe im Feld, gebaut 1,005 m, es bleiben 12 Module
+        const zeile = liste().getByRole('radio', { name: /, 72,5°$/ })
+        await zeile.scrollIntoViewIfNeeded()
+        await zeile.click()
+        assert.ok(
+          await waitFor(async () => (await stich(w).inputValue()) === '1,005'),
+          `Stichhöhe im Feld: ${await stich(w).inputValue()}`
+        )
+        await expectAttr(zeile, 'aria-checked', 'true', 'Zeile 72,5°')
+        assert.equal(await text(w, 'curving-gebaut'), '→ 1,005 m')
+        assert.equal(await text(w, 'curving-module'), '12 Module · 72,5°')
+
+        // Vorgabe Sehne mit 6 m und 1,5 m: 13 Module, ohne Liste
+        await knopf(w, 'Vorgabe', 'Sehne').click()
+        await stich(w, 'Stichhöhe max.').fill('1,5')
+        assert.ok(
+          await waitFor(async () => (await text(w, 'curving-module')) === '13 Module · 105°'),
+          `Sehne 6 m / 1,5 m: ${await text(w, 'curving-module')}`
+        )
+        await expectCount(liste(), 0, 'Liste bei Vorgabe Sehne')
+
+        // Kreis: die acht Vollkreise, ab Werk 30° je Modul – R 0,955 m
+        await knopf(w, 'Form', 'Kreis').click()
+        assert.ok(
+          await waitFor(async () => /^R 0,955/.test(await text(w, 'curving-radius'))),
+          `Kreis: ${await text(w, 'curving-radius')}`
+        )
+        await expectCount(
+          w.getByRole('radiogroup', { name: 'Vollkreis' }).getByRole('radio'),
+          8,
+          'Vollkreise'
+        )
+
+        // gemerkt: Fenster zu und wieder auf – der Kreis ist noch gewählt
+        await closeToolWindow(id)
+        w = await openSmall(id)
+        await expectAttr(knopf(w, 'Form', 'Kreis'), 'aria-pressed', 'true', 'Kreis nach dem Öffnen')
+        assert.match(await text(w, 'curving-radius'), /^R 0,955/)
+
+        // Beispielwerte und Breite wie ab Werk – spätere Schritte erwarten beides
+        await zuruecksetzen(w)
         await toolWin(id, 'setContentSize', 880, (await winInfo(id)).content[1])
         await closeToolWindow(id)
       }

@@ -1,6 +1,7 @@
 // Stammdaten des LED-Wall-Konfigurators: Modultypen des Bestands, Ballast-Tabelle
 // (kg pro LSU-Standfuß nach Wandhöhe) und die Farbpaletten der Verkabelungs-Ketten.
 // Quelle: bestehender Konfigurator (LEDWall-Konfigurator-v2) – Werte unverändert.
+// Läuft auch in der Handy-PWA (Curving-Rechner): kein `api`, nichts einbinden.
 
 export interface LedModule {
   name: string
