@@ -37,7 +37,12 @@ jobs:
         include:
           - os: windows-latest
             name: Windows
-            ziel: --win
+            # Symbol und Versionsangaben in die exe (rcedit). electron-builder.yml schaltet das aus,
+            # weil sich das dafür nötige Paket winCodeSign lokal ohne Admin-Recht nicht entpacken
+            # lässt (macOS-Symlinks); der Runner darf das. Ohne zeigen Taskleiste, Startmenü und
+            # Desktop das Electron-Logo. Signiert wird trotzdem nicht – es gibt kein Zertifikat.
+            # Nur die lange Form: „-c.win…“ hält electron-builder 26 für den Pfad einer Datei.
+            ziel: --win --config.win.signAndEditExecutable=true
             dateien: dist/*.exe
           # Der Runner hat Apple Silicon; das Intel-Paket entsteht daneben (eigene Electron-Binary
           # und das darwin-x64-Binary von better-sqlite3), geprüft wird das passende arm64
@@ -122,6 +127,23 @@ jobs:
           esac
           test -f "$exe"
           echo "MOTTULBOX_PAKET_EXE=$exe" >> "$GITHUB_ENV"
+      # Dieselbe rcedit-Runde schreibt Symbol und Versionsangaben: Meldet sich die exe als
+      # „Electron“, fehlt auch das Symbol (Taskleiste, Startmenü, Desktop)
+      - name: Symbol und Versionsangaben der exe
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $v = (Get-Item $env:MOTTULBOX_PAKET_EXE).VersionInfo
+          $version = node -p "require('./package.json').version"
+          "Produkt: $($v.ProductName) · Beschreibung: $($v.FileDescription) · Version: $($v.FileVersion)"
+          if ($v.ProductName -ne 'Mottulbox') {
+            Write-Error "Die exe meldet sich als '$($v.ProductName)' statt 'Mottulbox' – Symbol und Versionsangaben fehlen"
+            exit 1
+          }
+          if (-not "$($v.FileVersion)".StartsWith($version)) {
+            Write-Error "Version der exe '$($v.FileVersion)' passt nicht zu $version aus package.json"
+            exit 1
+          }
       - name: Installierte App starten (virtuelles Display)
         if: runner.os == 'Linux'
         run: xvfb-run -a --server-args="-screen 0 1920x1080x24" node e2e/run.mjs paket

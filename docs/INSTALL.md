@@ -36,6 +36,10 @@ Electron-Version 45 nicht mehr.
 
 Einstellungen, Bibliotheken und yt-dlp liegen unter `%APPDATA%\Mottulbox`.
 
+Bis Version 0.2.0 zeigten Taskleiste, Startmenü und Desktop das Symbol von Electron (ein Atom)
+statt des MottulBox-Logos. Bleibt es nach dem Update auf einer angehefteten Taskleiste stehen:
+Windows hält Symbole zwischen – die App von der Taskleiste lösen und neu anheften.
+
 ## macOS
 
 1. `Mottulbox-<Version>.dmg` öffnen und **Mottulbox** in den Ordner *Programme* ziehen.

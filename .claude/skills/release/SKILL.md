@@ -68,6 +68,10 @@ nachsehen, ob er läuft, und den Release prüfen, wenn der Nutzer sich meldet.
   Signatur, NDI und `docs/INSTALL.md`, darunter die Pull Requests seit dem letzten Tag, von GitHub
   erzeugt und mit den Dependabot-PRs. Das erste Release listete alle 252 bis dahin. Kürzen geht
   danach auf GitHub.
+- **Windows-Symbol:** Seit 0.2.1 trägt die `.exe` Symbol und Versionsangaben der Mottulbox
+  (`--config.win.signAndEditExecutable=true` nur im Ablauf, Schritt „Symbol und Versionsangaben der
+  exe“ prüft es). Bis 0.2.0 zeigten Taskleiste, Startmenü und Desktop das Electron-Logo; eine
+  alte Anheftung behält es, bis man sie löst und neu anheftet (`docs/INSTALL.md`).
 - **Die Meldung in der App:** Eine installierte ältere Version (ab 0.2.0) zeigt nach spätestens
   einem Tag oder beim nächsten Start „0.3.0 ist da“ mit den neuen Punkten (App-Menü → „Jetzt
   prüfen“ sofort). `/releases/latest` nennt nur Releases ohne Bindestrich – eine Vorabversion

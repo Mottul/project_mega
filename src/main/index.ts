@@ -1,7 +1,7 @@
 import { app, BrowserWindow, Menu, protocol } from 'electron'
 import { existsSync, renameSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { APP_NAME, PREVIOUS_APP_NAMES } from '@shared/brand'
+import { APP_ID, APP_NAME, PREVIOUS_APP_NAMES } from '@shared/brand'
 import { FOTO_PROTOCOL } from '@shared/fotos'
 import { JINGLE_PROTOCOL, MANUAL_PROTOCOL, MEDIA_PROTOCOL } from '@shared/ipc-contracts'
 import { registerFotoProtocol } from './ipc/fotos.handlers'
@@ -120,6 +120,12 @@ if (!ersteInstanz) {
   console.log('Mottulbox läuft bereits – das vorhandene Fenster kommt nach vorn.')
   app.exit(0)
 }
+
+// Windows ordnet Fenster, angeheftetes Symbol und Startmenü über eine Kennung zu. Die
+// Verknüpfungen des Installers tragen die appId – meldet sich die App unter derselben, landen ihre
+// Fenster auf dem angehefteten Knopf statt auf einem zweiten. Nur gepackt: Beim Entwickeln
+// (electron.exe) fasste Windows sonst die Entwicklungs-App mit der installierten zusammen.
+if (process.platform === 'win32' && app.isPackaged) app.setAppUserModelId(APP_ID)
 
 // Das Hauptfenster nimmt beim Schließen die Vollbild-Ausgaben (Testbild/Player/Timer) mit;
 // Zusatzfenster (z.B. parallel geöffnete große Werkzeuge) lassen sie weiterlaufen. Die kleinen

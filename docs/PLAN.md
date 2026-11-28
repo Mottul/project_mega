@@ -1609,7 +1609,9 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
 - **Technik:** Electron 40 → 45, better-sqlite3 13 (N-API, kein Rebuild je Electron-Version),
   pdfjs-dist 6, react-router 7; Dependabot mit 7 Tagen Abstand, Electron-Binary gegen Prüfsumme;
   ffmpeg hält sich beim Entwickeln und in der fertigen App aktuell; CI auf Linux, Windows und
-  macOS mit Unit-Tests, Build und allen E2E-Skripten.
+  macOS mit Unit-Tests, Build und allen E2E-Skripten. Die Windows-Installer aus „Installer bauen“
+  tragen Symbol und Versionsangaben der Mottulbox in der `.exe`, die App meldet sich unter ihrer
+  appId (28. November – vorher zeigten Taskleiste, Startmenü und Desktop das Electron-Logo).
 - **Sicherheit:** Fenster-Wächter für alle Fenster, Berechtigungen nach Allowlist,
   Fernsteuer-Befehle feldweise geprüft, Uploads begrenzt, CSP ohne `unsafe-eval`, yt-dlp nur mit
   http(s)-Adressen.

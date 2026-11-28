@@ -383,8 +383,18 @@ Der erste `package`-Lauf lädt electron-builder einmalig in den npx-Cache, nicht
   wollte electron-builder jede `.exe` signieren – auch `ffmpeg.exe`/`ffprobe.exe` – und dafür das
   `winCodeSign`-Paket laden, dessen Entpacken unter Windows an macOS-Symlinks scheitert („Dem
   Client fehlt ein erforderliches Recht“). Für den privaten Gebrauch ist kein Zertifikat
-  vorgesehen; die Folgen sind fehlende Icon-/Versions-Metadaten in der `.exe` und die Warnungen
-  von SmartScreen und Gatekeeper (siehe [INSTALL.md](INSTALL.md)).
+  vorgesehen; Folge sind die Warnungen von SmartScreen und Gatekeeper (siehe
+  [INSTALL.md](INSTALL.md)).
+- **Symbol in der `.exe`:** Ohne den Schritt oben trug die `.exe` das Symbol und die
+  Versionsangaben von Electron – Taskleiste, Startmenü und Desktop zeigten das Electron-Logo (bis
+  0.2.0). Der Ablauf „Installer bauen“ schaltet ihn deshalb unter Windows wieder ein
+  (`--config.win.signAndEditExecutable=true` in `.github/workflows/installer.yml`): Der Runner darf
+  `winCodeSign` entpacken, rcedit schreibt Symbol und Versionsangaben, signiert wird ohne
+  Zertifikat nicht. Ein Schritt danach bricht ab, wenn sich die installierte `.exe` nicht als
+  „Mottulbox“ meldet. Lokal gebaute Installer behalten das Electron-Symbol. Die App meldet sich
+  bei Windows unter der appId (`APP_ID` in `src/shared/brand.ts`, gleich `appId` in
+  `electron-builder.yml`, prüft ein Test), wie die Verknüpfungen des Installers – so landen ihre
+  Fenster auf dem angehefteten Knopf.
 - Ins Paket kommen `out/`, das ffmpeg des Zielsystems, das App-Icon und – falls eingerichtet – die
   Laufzeitdateien des NDI-Bindings ([NDI.md](NDI.md)).
 
