@@ -95,4 +95,24 @@ describe('PDF-Doku der LED-Wall', () => {
     const start = (h: string): string | undefined => /<circle cx="([\d.]+)"/.exec(h)?.[1]
     expect(start(vorne)).not.toBe(start(hinten))
   })
+
+  it('Zahlen mit Komma: Pixelabstand, Wandgröße, Gewicht, Ampere, Fläche, Winkel-Pillen (B15)', () => {
+    const curve = {
+      modeLabel: 'Kreissegment',
+      mods: 4,
+      angles: [2.5, 5, 5, 2.5],
+      footprintW: 1.98,
+      footprintD: 0.6,
+      svg: ''
+    }
+    const { html } = ledWallPrintHtml(daten({ buildMode: 'flying', curve }))
+    expect(html).toContain('<span class="ap" style="color:#b8860b;background:#fdf6dd">2,5°</span>')
+    expect(html).toContain('<span class="ap" style="color:#b8860b;background:#fdf6dd">5°</span>')
+    expect(html).toContain('belegte Fläche 1,98 × 0,60 m')
+    expect(html).toContain('(PP 2,06 mm, IP40)')
+    expect(html).toContain('<td>1,984 × 0,992 m</td>')
+    // Nirgends eine Zahl mit Punkt vor einer Einheit (das Datum und „6.000:1“ sind keine).
+    const text = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n')
+    expect(text.match(/\d\.\d+\s?(?:m|mm|kg|A|W|°)(?![\wäöü])/g)).toBeNull()
+  })
 })
