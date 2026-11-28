@@ -92,7 +92,8 @@ starten.
      (zwei Fragen: zuklappbare `FoldCard`s wie in der Stromlast, dem Pilot des neuen Aufbaus –
      Antwort als `summary` und als erste Zeile der Karte, die zweite `defaultOpen="nebeneinander"`),
      Formeln/Hintergrund/Beispiel als `hint` (ⓘ) an Karte, Feld oder Ergebnis – keine Absätze;
-     Zeilen aus `FieldRow` (Beschriftung links, beliebiges Element rechts): `NumField` (umrandet
+     Zeilen aus `FieldRow` (Beschriftung links, beliebiges Element rechts; ein Zahlenfeld unter
+     einer Beschriftung mit Wert daneben: `NumInput`, Muster `ZahlBlock` im Curving-Rechner): `NumField` (umrandet
      selbst rot und mit `aria-invalid`, was `parseNum` nicht liest – leer ist nie ein Fehler;
      dazu `invalid` für Werte, die lesbar, aber nicht rechenbar sind, z. B. Gain 0 – das sagt der
      Rechenkern; `signed` für Felder mit negativen Werten, sonst fehlt am iPhone das Minus;

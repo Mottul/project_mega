@@ -6,6 +6,7 @@
 import { audioDelayTool } from '@renderer/tools/audio-delay'
 import { cameraLensTool } from '@renderer/tools/camera-lens'
 import { circleCalcTool } from '@renderer/tools/circle-calc'
+import { curvingCalcTool } from '@renderer/tools/curving-calc'
 import { dmxAddressTool } from '@renderer/tools/dmx-address'
 import { powerLoadTool } from '@renderer/tools/power-load'
 import { projectorLumenTool } from '@renderer/tools/projector-lumen'
@@ -28,7 +29,8 @@ export const PWA_TOOLS: ToolModule[] = [
   rtaTool,
   toneGeneratorTool,
   riggingTool,
-  timecodeTool
+  timecodeTool,
+  curvingCalcTool
 ]
 
 export function findPwaTool(id: string | undefined): ToolModule | undefined {

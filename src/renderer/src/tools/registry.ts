@@ -2,6 +2,7 @@ import { atemControlTool } from './atem-control'
 import { audioDelayTool } from './audio-delay'
 import { cameraLensTool } from './camera-lens'
 import { circleCalcTool } from './circle-calc'
+import { curvingCalcTool } from './curving-calc'
 import { dmxAddressTool } from './dmx-address'
 import { hapConverterTool } from './hap-converter'
 import { jinglePlayerTool } from './jingle-player'
@@ -43,6 +44,7 @@ export const tools: ToolModule[] = [
   youtubeDlTool,
   stageTimerTool,
   ledWallTool,
+  curvingCalcTool,
   packingListTool,
   miniManualTool,
   circleCalcTool,

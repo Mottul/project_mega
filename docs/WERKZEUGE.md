@@ -622,6 +622,40 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
     und PDF zeigen beide Vorgaben gleich.
 - **PDF-Projektdoku** inklusive Draufsicht, Winkeln und Verkabelungsplänen.
 
+### Curving-Rechner (uS2+)
+
+Das Curving des LED-Wall-Konfigurators als kleines Werkzeug – zum schnellen Rechnen vor Ort, in
+der App im eigenen Fenster und am Handy (PWA). Gerechnet wird mit demselben Kern wie im
+Konfigurator, die Formen sind gleich; Builder und Squircle gibt es nur dort, eine Übergabe in den
+Konfigurator noch nicht.
+
+- **Eine Karte „Curving · uS2+“:** oben fest die Antwort – Module und Gesamtwinkel groß, rechts
+  der Radius, darunter Sehne, Stichhöhe und Fläche B × T der gebauten Form (mit Modultiefe); beim
+  Vollkreis Winkel je Modul, Durchmesser und Umfang. Der Radius ist der des Kreises mit gleicher
+  Bogenlänge und gleichem Gesamtwinkel; bei flachen Bögen stehen außen gerade Module, dort ist
+  die Form kein Kreisbogen – das sagt das ⓘ am Radius.
+- **Draufsicht** wie im Konfigurator mit Sehne und Stichhöhe, in fester Höhe (am Handy 96 px):
+  Tiefe Bögen werden schmaler, darunter verrutscht nichts. Die Winkel am Modul nur, wenn alle
+  hineinpassen (bei 12 Modulen weder am Handy noch im Fenster); sie stehen ohnehin in der Zeile
+  **Winkel je Modul**, von links nach rechts in Gruppen („5 × 2,5° · 2 × 5° · 5 × 2,5°“).
+- **Eingaben unter dem Strich:** Form (Segment | Kreis) und Vorgabe (Sehne | Bogenlänge, ab Werk
+  Bogenlänge) als Knopfgruppen, darunter Bogenlänge bzw. Sehne und Stichhöhe nebeneinander. Über
+  der Stichhöhe steht, was gebaut wird („→ 0,509 m“) – auch beim Tippen sichtbar, wenn die
+  Tastatur die Antwort verdeckt. Bei Bogenlänge darunter die **Liste aller baubaren Stichhöhen**
+  wie im Konfigurator (scrollt in sich, die markierte Zeile mittig, ein Tipp übernimmt sie); ist
+  die Stichhöhe zu flach oder zu tief, wird die Form am Rand der Liste gebaut („→ 1,910 m ·
+  tiefste“). Bei Sehne: größter Bogen in Sehne × Stichhöhe, ohne Liste. Beim Kreis statt der
+  Felder die acht Vollkreise.
+- Ab Werk 6 m Bogenlänge und 0,5 m Stichhöhe: 12 Module, 35°, gebaut 0,509 m, Sehne 5,893 m,
+  R 9,822 m, Fläche 5,89 × 0,58 m.
+- Fehleingaben rot; ohne gültige Stichhöhe „–“ und keine Draufsicht, die Liste bleibt zum
+  Wählen. Breiten über 500 m (das größte Raster des Konfigurators) rechnet er nicht.
+- Am Handy (393 × 710) füllt die Karte die Höhe genau und scrollt nicht, nur die Liste (knapp
+  vier Zeilen). Im Fenster der App 880 px breit dieselbe Karte in zwei Spalten: links Antwort,
+  Draufsicht über die übrige Höhe und Winkel, rechts Eingaben und Liste mit acht Zeilen (rund
+  510 px hoch); schmaler als 768 px eine Spalte wie am Handy. Gemerkt werden Form, Vorgabe,
+  Breite, Stichhöhe und der Vollkreis.
+
 ### Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen
 
 - **Projektionsverhältnis:** Throw Ratio, Bildmaße und Projektionsabstand – das passende
@@ -1190,8 +1224,9 @@ Testsignale fürs Einmessen, Kanäle prüfen und Proben – im eigenen kleinen F
 
 ### Rechner fürs Handy (PWA)
 
-Alle elf kleinen Werkzeuge – Kreis, Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen,
-DMX-Dip-Schalter, Stromlast, Audio-Delay, RTA, Testtongenerator, Rigging-Last und Timecode – gibt es zusätzlich als
+Alle zwölf kleinen Werkzeuge – Kreis, Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen,
+DMX-Dip-Schalter, Stromlast, Audio-Delay, RTA, Testtongenerator, Rigging-Last, Timecode und
+Curving-Rechner – gibt es zusätzlich als
 eigenständige Web-App „MottulBox“ ohne die übrige Mottulbox: https://mottul.github.io/project_mega/ im
 Browser öffnen, über „Installieren“ bzw.
 „Zum Home-Bildschirm“ als App ablegen, danach läuft sie **offline**. Dieselben Rechner wie am

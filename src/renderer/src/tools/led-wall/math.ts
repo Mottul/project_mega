@@ -1,5 +1,6 @@
 // Geometrie & Kennzahlen des LED-Wall-Konfigurators (reine Funktionen, getestet
 // gegen den bestehenden HTML-Konfigurator – identische Ergebnisse).
+// Läuft auch in der Handy-PWA (Curving-Rechner): kein `api`, nichts außer ./data einbinden.
 
 import { BALLAST, MODULE_D, MODULE_W } from './data'
 
@@ -242,7 +243,7 @@ export function calcArc(chord: number, sag: number): ArcResult | null {
 
 /** Größte Modulzahl, für die die Liste der Formen gerechnet wird (= größtes Raster je Seite in
  *  config.ts; darüber legt das Werkzeug ohnehin keine Wand an). */
-const ARC_MODS_MAX = 1000
+export const ARC_MODS_MAX = 1000
 const arcCache = new Map<number, ArcResult[]>()
 
 /**

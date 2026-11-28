@@ -46,6 +46,8 @@ Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Down
 
 - **LED-Wall-Konfigurator** – Auflösung, Gewicht, Strom, Ballast, Verkabelungspläne,
   Curving-Planung, PDF-Doku; Planungen als Projektdatei (`.mottul`) speichern und öffnen.
+- **Curving-Rechner** – Kreissegment und Vollkreis fürs uS2+ mit Draufsicht und Winkeln je
+  Modul, auch am Handy.
 - **Projektionsverhältnis**, **Kameraobjektiv**, **Beamer-Lumen** – Objektiv-, Bildausschnitt-
   und Lumen-Rechner.
 
@@ -77,7 +79,7 @@ Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Down
   Feedback-Finder.
 - **Testtongenerator** – Sinus, Sweep, rosa und weißes Rauschen, Metronom (mit „Tippen“),
   Kanal-Kennung, Polaritätspuls und Gegenphase; Pegel gedeckelt, am Handy auch im Stumm-Modus.
-- **Fürs Handy:** Alle elf kleinen Werkzeuge (auch RTA und Testtongenerator) gibt es zusätzlich
+- **Fürs Handy:** Alle zwölf kleinen Werkzeuge (auch RTA, Testtongenerator und Curving-Rechner) gibt es zusätzlich
   als eigenständige, offline-fähige Web-App (PWA) – ohne den Rest der Mottulbox:
   https://mottul.github.io/project_mega/
 

@@ -32,6 +32,11 @@ Leitbild und Teil K.
   und in `src/pwa/index.html` nachziehen. Jede Änderung, die die PWA erreicht, meldet sich am
   Handy als „Neue Version bereit“; was man dort sieht, gehört auch in „Was ist neu“ (siehe
   „Version und ‚Was ist neu‘“).
+- **Rechenkern eines großen Werkzeugs mitnehmen** (Curving-Rechner, G14): Er nimmt `math.ts`,
+  `topdown.ts` und `data.ts` aus `tools/led-wall/` statt eines zweiten Kerns – die drei Dateien
+  stehen einzeln in `src/pwa/build/sources.ts` (nie der ganze Ordner, der Konfigurator braucht
+  `api`), oben in jeder ein Satz, dass sie auch in der PWA laufen. Was der Rechner selbst
+  entscheidet (Antwort je Form, Gruppen der Winkel, `invalid`), steht in seinem eigenen `math.ts`.
 
 ## Rechnen
 
@@ -146,7 +151,27 @@ Leitbild und Teil K.
   die Stromlast ihre gemessenen 508 px auf wenige Pixel. Zwei Knopfgruppen nebeneinander passen,
   wenn ihre natürlichen Breiten (Text plus 20 px je Knopf, 6 px je Gruppe) samt 12 px Abstand in
   327 px gehen („Segment | Kreis“ und „Sehne | Bogenlänge“: 303 px) – in zwei gleich breiten
-  Hälften (je 157 px) nicht, „Sehne | Bogenlänge“ allein braucht 160.
+  Hälften (je 157 px) nicht, „Sehne | Bogenlänge“ allein braucht 160. Gebaut traf der
+  Curving-Rechner die vorab gerechneten 657 px erst nach zwei Korrekturen (gemessen 674): Die
+  Antwortbox mit `py-2.5` war 92,5 statt 86 px, der Strich mit `gap-y-4` und `pt-4` 33 statt 24
+  px. Darum immer im Browser-Bereich nachmessen und die Liste (die in sich scrollt) zuletzt auf
+  die Pixel einstellen – dort 129 px, knapp vier Zeilen.
+- **Ein Wert neben einer Beschriftung über einem halb breiten Feld** („→ 0,509 m“ über der
+  Stichhöhe): `FieldBlock` lässt ihn nicht umbrechen – „→ 1,910 m · tiefste“ lag am Handy 30 px
+  über „Stichhöhe ⓘ“. Der Curving-Rechner baut den Kopf deshalb mit `flex-wrap` selbst (Wert mit
+  `ml-auto` und `whitespace-nowrap`) und darunter `NumInput` – das Feld von `NumField` ohne
+  Beschriftung, in einem Rahmen mit `relative`; die beiden Felder stehen mit `items-end` auf
+  einer Höhe, auch wenn ein Kopf zweizeilig wird. Breiten mit `getBoundingClientRect` prüfen:
+  Überlappung sieht man im verkleinerten Bildschirmfoto kaum.
+- **Die Schrift entscheidet mit:** Gemessen wird unter Windows (Segoe UI), das iPhone schreibt
+  mit SF – etwas breiter. Der Curving-Rechner passte unter Windows genau in 657 px, in der CI
+  unter macOS war er 685 px hoch, unter Linux 787 (dort ist die Standardschrift breiter als jede
+  Handy-Schrift). Ursache: Zeilen, die nur knapp passten, brachen um („5,89 × 0,58 m“ in
+  gleichen Dritteln, „→ 0,509 m“ neben „Stichhöhe ⓘ“ in halber Breite). Vor dem Abschluss im
+  Browser-Bereich mit breiterer Schrift nachmessen (eingefügter Stil `*{font-family:Tahoma
+  !important}` ≈ macOS, `Verdana` ≈ Linux-Runner) und knappe Zeilen so bauen, dass sie mit Tahoma
+  noch passen: Werte so breit wie ihr Text statt in gleichen Spalten, das Feld mit dem längeren
+  Kopf breiter. Eine Höhengrenze im E2E gilt nur unter Windows und macOS.
 - **Tastaturen:** `inputMode="decimal"` hat am iPhone kein Minus (WebKit-Fehler 193825) – Felder
   mit negativen Werten bekommen `signed` (`NumField` öffnet dann die volle Tastatur,
   `inputMode="text"`; Audio-Delay: Temperatur). Eingaben nur aus Ziffern bekommen `digits`
