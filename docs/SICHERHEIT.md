@@ -39,6 +39,14 @@ aufgesetzt:
   die Übertragung, nicht das Release selbst), Selbsttest (Encoder, Filter, Probe-Kodierung) und
   Aktivierung erst beim nächsten Start; „Mitgeliefertes verwenden“ sperrt den Build. macOS
   aktualisiert nicht in der App: evermeet.cx liefert nur GPG-Signaturen, keine Prüfsummen.
+- **Neue Version der App** (abschaltbar im App-Menü, ab Werk an): eine Minute nach dem Start und
+  danach einmal am Tag eine Anfrage an `github.com/Mottul/project_mega/releases/latest`, ohne
+  Daten des Nutzers. Gelesen wird nur die Weiterleitung, und nur ein Tag `vX.Y.Z` dieses
+  Repositorys gilt; ist er neuer, dazu höchstens 256 KB Neuigkeiten von `raw.githubusercontent.com`
+  (geprüft gelesen, nur als Text gezeigt). Geladen oder ausgeführt wird nichts: „Herunterladen“
+  öffnet die Seite des Release im Browser, die Adresse baut der main-Prozess aus dem geprüften
+  Tag – weder die Antwort noch der Renderer können eine andere unterschieben
+  (`services/appUpdate/appUpdate.ts`, Kern `shared/appUpdate.ts`).
 
 ### Installation
 

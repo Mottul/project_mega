@@ -25,6 +25,7 @@ import {
 } from './services/beenden/rueckfrage'
 import { killAllFfmpeg } from './services/convert/runFfmpeg'
 import { beendeWachhalten, starteWachhalten } from './services/energie/wachhalten'
+import { initAppUpdates } from './services/appUpdate/appUpdate'
 import { initFfmpegUpdates } from './services/ffmpeg/ffmpegUpdate'
 import { logLine } from './services/log'
 import { hasRunningWork, stopAllWork } from './services/shutdown'
@@ -161,6 +162,8 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(menu && Menu.buildFromTemplate(menu))
   // vor jedem ffmpeg-Aufruf: bereitliegenden Build aktivieren, tägliche Prüfung planen
   initFfmpegUpdates()
+  // neue Version der App bei GitHub: erste Prüfung nach einer Minute, dann einmal am Tag
+  initAppUpdates()
   logLine('appPath=', app.getAppPath())
   logLine('resourcesPath=', process.resourcesPath)
   logLine('userData=', app.getPath('userData'))

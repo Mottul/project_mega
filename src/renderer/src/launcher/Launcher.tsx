@@ -5,6 +5,8 @@ import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { Input } from '@renderer/components/ui/input'
 import { AppMenu } from '@renderer/components/app/AppMenu'
+import { useAppUpdate } from '@renderer/components/app/useAppUpdate'
+import { StartVersion, UpdateKnopf, WasIstNeuDialog } from '@renderer/components/app/WasIstNeu'
 import { api } from '@renderer/lib/api'
 import { APP_NAME } from '@shared/brand'
 import { isSmallTool } from '@shared/toolWindows'
@@ -90,6 +92,9 @@ export function Launcher(): JSX.Element {
   const [drag, setDrag] = useState<DragItem | null>(null)
   // Ansage für Screenreader nach dem Verschieben per Pfeil
   const [announce, setAnnounce] = useState('')
+  // Version, „Was ist neu“ und der Hinweis auf eine neue Version (S5)
+  const update = useAppUpdate()
+  const [neuOffen, setNeuOffen] = useState(false)
 
   // Übersicht -> Fenstertitel zurück auf den App-Namen.
   useEffect(() => {
@@ -171,8 +176,10 @@ export function Launcher(): JSX.Element {
             {/* themetreu: folgt der Textfarbe in Hell/Dunkel */}
             <MottulboxLogo height={40} className="shrink-0 text-foreground" title="" />
             <h1 className="text-2xl font-semibold tracking-tight">{APP_NAME}</h1>
+            <StartVersion update={update} onOpen={() => setNeuOffen(true)} />
           </div>
           <div className="flex items-center gap-1">
+            <UpdateKnopf update={update} onOpen={() => setNeuOffen(true)} />
             <RemoteAppButton status={remoteApp} />
             <AppMenu variant="plain" align="right" />
           </div>
@@ -272,6 +279,7 @@ export function Launcher(): JSX.Element {
           </div>
         )}
       </main>
+      {neuOffen && <WasIstNeuDialog update={update} onClose={() => setNeuOffen(false)} />}
     </div>
   )
 }

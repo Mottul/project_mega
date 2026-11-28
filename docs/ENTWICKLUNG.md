@@ -48,7 +48,8 @@ npm run dev         # App mit Hot Reload
   mit dem vorhandenen weiter. Sofort aktualisieren: `npm run ff:update`. Die **fertige App**
   hält sich unter Windows und Linux selbst aktuell (`services/ffmpeg/ffmpegUpdate.ts`, Ablage
   `userData/ffmpeg/`; E2E `ffmpeg-update` mit lokalem Schein-Server über
-  `MOTTULBOX_FFMPEG_RELEASES_URL`). ffmpeg-Pfade immer über `ffmpegBinPath()` – es liefert den
+  `MOTTULBOX_FFMPEG_RELEASES_URL`; ebenso meldet die fertige App neue Versionen von sich selbst,
+  E2E `app-update` über `MOTTULBOX_UPDATE_URL`). ffmpeg-Pfade immer über `ffmpegBinPath()` – es liefert den
   in der App aktualisierten Build, wenn einer aktiv ist. So fallen
   Verhaltensänderungen beim Entwickeln auf, nicht erst im Installer (Beispiel: Farbort-Wechsel im
   Video-Generator, Oktober 2026).
@@ -366,11 +367,15 @@ Der erste `package`-Lauf lädt electron-builder einmalig in den npx-Cache, nicht
   NDI braucht, baut Windows weiter selbst.
 - **Release veröffentlichen:** Bei einem Tag `v*` hängt der Job „Release“ desselben Ablaufs die
   vier Installer an ein GitHub Release – erst wenn alle drei Systeme gebaut und zur Probe
-  gestartet sind, nie ein halbes. Der Text entsteht aus den Pull Requests seit dem letzten Tag;
+  gestartet sind, nie ein halbes. Oben im Text stehen die Neuigkeiten der Version aus
+  `src/shared/neuigkeiten.json`, darunter die Pull Requests seit dem letzten Tag;
   eine Version mit Bindestrich (`v1.0.0-beta.1`) wird Vorabversion. Läuft der Ablauf zum selben
   Tag noch einmal, ersetzt er nur die Dateien. Ablauf:
   1. Version in `package.json` per Pull Request erhöhen (`npm version 0.2.0 --no-git-tag-version`
-     ändert auch `package-lock.json`).
+     ändert auch `package-lock.json`) und im selben Pull Request oben in
+     `src/shared/neuigkeiten.json` die Neuigkeiten der Version eintragen: kurze Sätze mit „du“,
+     ohne Paket-Kennungen. Ein Test hält beides gleich. Die App zeigt sie unter „Was ist neu“,
+     ältere Versionen lesen sie am neuen Tag vorab – den Pfad deshalb nie ändern.
   2. Nach dem Merge auf dem aktuellen `main`: `git tag v0.2.0` und `git push origin v0.2.0`.
   3. Passt der Tag nicht zur Version in `package.json`, bricht der Ablauf vor dem Bauen ab – dann
      den Tag löschen (`git push origin :refs/tags/v0.2.0`, `git tag -d v0.2.0`) und neu setzen.

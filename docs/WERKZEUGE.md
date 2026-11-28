@@ -23,9 +23,9 @@ eine eigene Seite: [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 
 Jedes Werkzeug ist gleich aufgebaut:
 
-- **Kopfleiste:** links das Menü **„Mottulbox ▾“** mit allem, was die ganze App betrifft (Design,
-  Akzentfarbe, Anzeige, Projektordner, ffmpeg, yt-dlp), dann „Start“, das Werkzeug und sein Knopf
-  **„Einstellungen“**; rechts nur Aktionen des Werkzeugs: „Eigenes Fenster“, „Kundenansicht“.
+- **Kopfleiste:** links das Menü **„Mottulbox ▾“** mit allem, was die ganze App betrifft (Version,
+  Design, Akzentfarbe, Anzeige, Projektordner, ffmpeg, yt-dlp), dann „Start“, das Werkzeug und sein
+  Knopf **„Einstellungen“**; rechts nur Aktionen des Werkzeugs: „Eigenes Fenster“, „Kundenansicht“.
 - **Ausgabe-Leiste** direkt darunter, in jedem Werkzeug am selben Platz: Monitor, Vollbild, NDI,
   Handy und rechts, was gerade läuft. Solange etwas live ist, ist sie **rot umrandet** und trägt
   „Live“ – Rot ist dafür reserviert (es gibt auch keine rote Akzentfarbe). Werkzeuge ohne
@@ -117,6 +117,19 @@ Jedes Werkzeug ist gleich aufgebaut:
   (Standard), Hell oder wie das System; 13 Akzentfarben (Gold, Bernstein, Türkis, Blau, Violett,
   Pink, Grün, Limette, Cyan, Indigo, Orchidee, Rosé, Silber); eine kompakte Anzeige setzt die
   ganze Oberfläche etwas kleiner. Ergebnisse in den Rechnern stehen in der Akzentfarbe.
+- **Version und „Was ist neu“:** Neben dem Namen auf dem Startbildschirm steht klein die Version
+  und **„Was ist neu“** – es öffnet, was jede Version gebracht hat (neueste zuerst; dieselben
+  Punkte stehen oben im Release auf GitHub). Bringt die laufende Version Neues seit dem letzten
+  Blick, trägt der Link einen Punkt, bis man ihn öffnet; beim allerersten Start nicht.
+- **Neue Version:** Eine Minute nach dem Start und danach einmal am Tag fragt die App bei GitHub
+  nach der neuesten Version (ohne Daten von dir; ohne Netz bleibt alles still). Gibt es eine
+  neuere, steht auf dem Startbildschirm rechts **„0.3.0 ist da“**: Ein Klick zeigt in „Was ist
+  neu“ oben, was sie bringt, **„Herunterladen“** öffnet die Seite des Release im Browser (dort
+  liegen die Installer), **„Später“** blendet den Hinweis bis zur nächsten Version aus. Geladen
+  oder installiert wird nichts von selbst. In der Kopfleiste eines Werkzeugs trägt das Menü
+  „Mottulbox“ dann nur einen Punkt – kein Fenster, kein Hinweis mitten in der Arbeit, nichts in
+  Ausgabefenstern, kleinen Werkzeugen und der Kundenansicht. Im Menü stehen Version, Stand,
+  **„Jetzt prüfen“** und der Schalter für die Prüfung beim Start (ab Werk an).
 - **Beenden mit Rückfrage:** Läuft beim Beenden noch etwas, fragt die App „Wirklich beenden?“
   und nennt es – Ausgaben von Video-Player, Stage-Timer und Testbild (auch NDI), laufende oder
   wartende Aufträge, die Vorschau des Video-Generators, verbundene Geräte der Fernsteuerungen

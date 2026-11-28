@@ -71,6 +71,7 @@ import type {
   PlayerTick,
   ProbeResult,
   FfmpegToolStatus,
+  AppUpdateStatus,
   RemoteAppStatus,
   RemoteStatus,
   SelectPathsOptions,
@@ -175,6 +176,18 @@ export const Channels = {
     /** Ab dem nächsten Start wieder das mitgelieferte ffmpeg (falls ein Build Ärger macht). */
     useBundled: anfrage<() => FfmpegToolStatus>('ffmpeg:useBundled'),
     onStatus: ereignis<(status: FfmpegToolStatus) => void>('ffmpeg:statusUpdate')
+  },
+
+  /** Neue Version der App melden (S5): geladen oder installiert wird nichts. */
+  appUpdate: {
+    /** Laufende Version, neuere bei GitHub und Stand der Prüfung */
+    status: anfrage<() => AppUpdateStatus>('appUpdate:status'),
+    /** Jetzt bei GitHub nachsehen – auch wenn die Prüfung beim Start aus ist */
+    check: anfrage<() => AppUpdateStatus>('appUpdate:check'),
+    /** Seite des neuesten Release im Browser öffnen. Die Adresse baut main aus dem geprüften Tag,
+     *  der Renderer gibt keine vor; liefert sie zurück, null = keine neuere Version bekannt. */
+    openDownload: anfrage<() => string | null>('appUpdate:openDownload'),
+    onStatus: ereignis<(status: AppUpdateStatus) => void>('appUpdate:statusUpdate')
   },
 
   converter: {
