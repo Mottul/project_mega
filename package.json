@@ -1,7 +1,7 @@
 {
   "name": "mottulbox",
   "productName": "Mottulbox",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Plattformuebergreifende AV-Werkzeug-App (Video-Player, Video-Konverter, Medien-Info, Testbild, ...)",
   "author": "Matthias",
