@@ -2,9 +2,7 @@
   {
     "version": "0.2.2",
     "datum": "2026-11-29",
-    "punkte": [
-      "Curving-Rechner ist nun auch in der Desktop App enthalten."
-    ]
+    "punkte": ["Curving-Rechner ist nun auch in der Desktop App enthalten."]
   },
   {
     "version": "0.2.1",
