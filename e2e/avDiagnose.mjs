@@ -29,7 +29,11 @@ export async function starteDiagnose(app, { st6 = process.env.MOTTULBOX_E2E_ST6 
       globalThis.__avDiag = d
       win.webContents.on('paint', (_e, _dirty, image) => {
         if (d.paints.length > 5000) return
-        const { width, height } = image.getSize()
+        // Bildfläche ohne die Leiste mit der Kennung darunter (8 CSS-px, mit Bildschirm-Skalierung
+        // mehr Zeilen – wie in der Erfassung, shared/bildkennung.ts)
+        const { width, height: paintHoehe } = image.getSize()
+        const [, ch] = win.getContentSize()
+        const height = paintHoehe - (ch > 8 ? Math.round((8 * paintHoehe) / ch) : 0)
         const px = image
           .crop({
             x: Math.floor(width / 2) - 2,

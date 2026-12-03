@@ -19,6 +19,12 @@ interface EngineProps {
    *  main-Prozess melden (api.player.ndiAudio). MediaElementSource koppelt die
    *  Elemente dabei von den Lautsprechern ab -> kein doppelter Ton. */
   audioTap?: boolean
+  /** Spiegel für NDI und Stream (ST6): Videobilder selbst in eine Leinwand zeichnen, im Rückruf
+   *  jedes Bildes, und dabei melden, zu welcher Wanduhr (ms) das Bild steht. Was im Rückruf
+   *  gezeichnet wird, landet im selben paint – auch die Kennung, die der Spiegel damit unter das
+   *  Bild schreibt (shared/bildkennung.ts). Ein <video>, das der Compositor selbst zeigt, landete
+   *  je nach System im selben paint oder eines später. */
+  onGezeichnet?: (wanduhrMs: number) => void
 }
 
 // Gemeinsame Wiedergabe-Engine. Zwei Ebenen (0/1), jede hält ein <video> ODER
@@ -38,7 +44,8 @@ export function PlaybackEngine({
   debug = false,
   passive = false,
   showFps = false,
-  audioTap = false
+  audioTap = false,
+  onGezeichnet
 }: EngineProps): JSX.Element {
   const [state, setState] = useState<PlayerState>(EMPTY_PLAYER_STATE)
   const [active, setActive] = useState(0)
@@ -47,6 +54,13 @@ export function PlaybackEngine({
   const stateRef = useRef<PlayerState>(EMPTY_PLAYER_STATE)
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([null, null])
   const imgRefs = useRef<(HTMLImageElement | null)[]>([null, null])
+  // Selbst zeichnen (Spiegel für NDI und Stream): je Ebene eine Leinwand, das <video> bleibt
+  // verborgen (display:none – es dekodiert, spielt und ruft zurück wie sichtbar)
+  const selbst = onGezeichnet != null
+  const canvasRefs = useRef<(HTMLCanvasElement | null)[]>([null, null])
+  const slotFits = useRef<('fill' | 'contain')[]>([objectFit, objectFit])
+  const gezeichnetRef = useRef(onGezeichnet)
+  gezeichnetRef.current = onGezeichnet
   const slotItems = useRef<(MediaItem | null)[]>([null, null])
   const activeRef = useRef(0)
   const lastSeek = useRef(-1)
@@ -124,12 +138,15 @@ export function PlaybackEngine({
     clearPauseTimer(slot)
     const v = videoRefs.current[slot]
     const img = imgRefs.current[slot]
+    // nur beim Selbstzeichnen da: zeigt das Video statt des <video>
+    const c = canvasRefs.current[slot]
     slotItems.current[slot] = item
     if (!v || !img) return
     // Unverändert übernommene Medien haben nicht die Wandgröße: ganz zeigen, mit Rändern
     const fit = item?.fitMode === 'original' ? 'contain' : objectFit
     v.style.objectFit = fit
     img.style.objectFit = fit
+    slotFits.current[slot] = fit
     if (!item) {
       v.pause()
       v.removeAttribute('src')
@@ -137,6 +154,7 @@ export function PlaybackEngine({
       v.style.display = 'none'
       img.removeAttribute('src')
       img.style.display = 'none'
+      if (c) c.style.display = 'none'
       return
     }
     if (item.kind === 'image') {
@@ -146,15 +164,59 @@ export function PlaybackEngine({
       v.removeAttribute('src')
       v.load()
       v.style.display = 'none'
+      if (c) c.style.display = 'none'
     } else {
       if (v.getAttribute('src') !== item.url) {
         v.src = item.url
         v.load()
+        // bis sein erstes Bild da ist schwarz wie ein <video> – nicht das vorige Medium
+        if (c) leeren(c)
       }
-      v.style.display = 'block'
+      if (c) c.style.display = 'block'
+      else v.style.display = 'block'
       img.removeAttribute('src')
       img.style.display = 'none'
     }
+  }
+
+  // Leinwand undurchsichtig (anfangs schwarz); getContext immer mit denselben Optionen
+  const leinwand = (c: HTMLCanvasElement): CanvasRenderingContext2D | null =>
+    c.getContext('2d', { alpha: false })
+
+  function leeren(c: HTMLCanvasElement): void {
+    const ctx = leinwand(c)
+    if (!ctx) return
+    ctx.fillStyle = '#000'
+    ctx.fillRect(0, 0, c.width, c.height)
+  }
+
+  /** Aktuelles Bild der Ebene in ihre Leinwand – so, wie object-fit es zeigen würde */
+  function zeichne(slot: number, wanduhrMs: number): void {
+    const v = videoRefs.current[slot]
+    const c = canvasRefs.current[slot]
+    if (!v || !c || !v.videoWidth || !v.videoHeight) return
+    // in Gerätepixeln der Fläche (Bildschirm-Skalierung) – sonst skalierte der Compositor die
+    // Leinwand noch einmal, und das Bild würde weicher als bisher
+    const dpr = window.devicePixelRatio || 1
+    const w = Math.max(1, Math.round(c.clientWidth * dpr))
+    const h = Math.max(1, Math.round(c.clientHeight * dpr))
+    if (c.width !== w || c.height !== h) {
+      c.width = w
+      c.height = h
+    }
+    const ctx = leinwand(c)
+    if (!ctx) return
+    if (slotFits.current[slot] === 'contain') {
+      const s = Math.min(w / v.videoWidth, h / v.videoHeight)
+      const dw = v.videoWidth * s
+      const dh = v.videoHeight * s
+      ctx.fillStyle = '#000'
+      ctx.fillRect(0, 0, w, h)
+      ctx.drawImage(v, (w - dw) / 2, (h - dh) / 2, dw, dh)
+    } else {
+      ctx.drawImage(v, 0, 0, w, h)
+    }
+    gezeichnetRef.current?.(wanduhrMs)
   }
 
   function startImageTimer(
@@ -408,6 +470,52 @@ export function PlaybackEngine({
     }
   }, [tapCors, audioTap])
 
+  // Selbst zeichnen: jedes Bild im Rückruf seines Videos, mit der Wanduhr des Frames, in dem es
+  // erscheint (`now`). Umgerechnet je Bild über Date.now(): performance.now() und die Wanduhr
+  // laufen über Stunden auseinander, der main misst mit der Wanduhr.
+  useEffect(() => {
+    if (!selbst) return
+    let aktiv = true
+    const offen = new Map<HTMLVideoElement, number>()
+    const abmelden: (() => void)[] = []
+    videoRefs.current.forEach((v, slot) => {
+      if (!v) return
+      if (typeof v.requestVideoFrameCallback === 'function') {
+        const cb: VideoFrameRequestCallback = (now) => {
+          if (!aktiv) return
+          offen.set(v, v.requestVideoFrameCallback(cb))
+          zeichne(slot, Date.now() - (performance.now() - now))
+        }
+        offen.set(v, v.requestVideoFrameCallback(cb))
+      }
+      // Bild ohne Wiedergabe (vorgeladen für die Überblendung, im Stand gesprungen): dafür ruft
+      // das verborgene Video nicht sicher zurück
+      const jetzt = (): void => zeichne(slot, Date.now())
+      const leer = (): void => {
+        const c = canvasRefs.current[slot]
+        if (c) leeren(c)
+      }
+      v.addEventListener('loadeddata', jetzt)
+      v.addEventListener('seeked', jetzt)
+      v.addEventListener('emptied', leer)
+      abmelden.push(() => {
+        v.removeEventListener('loadeddata', jetzt)
+        v.removeEventListener('seeked', jetzt)
+        v.removeEventListener('emptied', leer)
+      })
+    })
+    // andere Fenstergröße: neu zeichnen – sonst zeigte ein stehendes Video die alte Leinwand gestreckt
+    const groesse = (): void => [0, 1].forEach((s) => zeichne(s, Date.now()))
+    window.addEventListener('resize', groesse)
+    return () => {
+      aktiv = false
+      for (const [v, id] of offen) v.cancelVideoFrameCallback(id)
+      abmelden.forEach((f) => f())
+      window.removeEventListener('resize', groesse)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selbst])
+
   // Wann übergibt der Spiegel ein Videobild – und wie spät gegenüber der Medien-Uhr, nach der auch
   // der Ton läuft? Gesammelt und mit dem nächsten Tonblock an den main: Der Stream misst daraus,
   // um wie viel das Bild hinter dem Ton liegt, und legt den Ton so viel später
@@ -550,6 +658,12 @@ export function PlaybackEngine({
               background: '#000'
             }}
           />
+          {selbst && (
+            <canvas
+              ref={(el) => (canvasRefs.current[i] = el)}
+              style={{ width: '100%', height: '100%', display: 'none' }}
+            />
+          )}
         </div>
       ))}
 

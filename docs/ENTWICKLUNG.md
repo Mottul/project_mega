@@ -120,7 +120,8 @@ src/
 │       ├── ffmpeg/           # ffmpeg-Pfade, Medien-Info (ffprobe-Analyse, Parser, Cache)
 │       ├── remote/           # Fernsteuer-Basis (remoteHttp), Fernsteuer-App (remoteApp*), Web-App (remotePwa)
 │       ├── erfassung/        # Offscreen-Erfassung: EIN unsichtbares Fenster je Werkzeug für NDI und Stream;
-│       │                     #   Weg des Bildes vom Spiegel bis zum paint (bildweg, rein)
+│       │                     #   beim Player die Kennung je Bild aus der Leiste unter dem Bild lesen
+│       │                     #   (shared/bildkennung); Weg des Bildes vom Spiegel bis zum paint (bildweg, rein)
 │       ├── ndi/              # Binding laden (ndi), NDI-Sender für Timer und Player (ndiSender), Frames (rein)
 │       ├── stream/           # Stream fürs Heimnetz: Sender, ffmpeg-Argumente, Ton-Takt, Raster von ffmpeg,
 │       │                     #   Anteil des Spiegels, Verteiler (rein), Wächter fürs Stocken des main

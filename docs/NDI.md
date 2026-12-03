@@ -82,6 +82,12 @@ abgewartet. Ein Stopp oder zweiter Start mitten im Start baut den gerade erstell
 ab, statt sich an die Erfassung zu hängen und unbemerkt weiterzusenden. Tonblöcke aus dem Spiegel
 werden geprüft (gleich lange Float32-Kanäle), bevor das Binding sie liest.
 
+Der Spiegel des Players zeichnet jedes Videobild selbst in eine Leinwand und schreibt im selben
+Rückruf in eine 8 px hohe Leiste unter dem Bild, wann (Kennung, `shared/bildkennung.ts`) – so weiß
+der main aus jedem paint, wann genau dieses Bild im Spiegel stand. Das Fenster ist um die Leiste
+höher; die Erfassung liest die Kennung und schneidet die Leiste ab, NDI und Stream bekommen das
+Bild ohne sie. Der Stage-Timer hat keine Leiste.
+
 Was die Erfassung absichert: `closed` zählt nur vom aktuellen Fenster; ein Bild wird nur
 umgewandelt, wenn ein Ausgang es gerade braucht (NDI nicht, solange ein Bild im Flug ist); im Takt
 neu gezeichnet wird nur, solange NDI sendet. Läuft der Stream fürs Heimnetz parallel, bestimmt NDI

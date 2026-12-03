@@ -11,8 +11,13 @@
 // Größe, Bildrate und Route ergeben sich aus den Ausgängen (planeErfassung): Ein Ausgang mit
 // fester Größe (NDI) bestimmt das Fenster, der Stream skaliert selbst. Ändert sich das, wird das
 // Fenster angepasst bzw. die Route neu geladen.
+//
+// Der Spiegel des Players schreibt unter jedes Bild eine Leiste mit seiner Kennung (wann er es
+// gezeichnet hat, shared/bildkennung.ts): Sein Fenster ist um die Leiste höher, die Erfassung liest
+// sie und gibt das Bild ohne sie weiter – NDI und Stream sehen sie nie.
 
 import { BrowserWindow } from 'electron'
+import { KENNUNG_HOEHE, kennungZeit, leistenZeilen, liesKennung } from '@shared/bildkennung'
 import { logLine } from '../log'
 import { loadRoute, secureWebPreferences } from '../windows/appWindows'
 import { Bildweg, type BildwegStand, type BildwegZaehler, type Uebergabe } from './bildweg'
@@ -24,6 +29,9 @@ export interface ErfassungsBild {
   data: Buffer
   /** Wanduhr (ms), zu der der paint im main ankam – der Stream misst daran, wo es landet */
   zeit: number
+  /** Wanduhr (ms), zu der der Spiegel das Bild gezeichnet hat (Leiste unter dem Bild); null: keine
+   *  gültige darin (noch kein Video gezeichnet); fehlt: Fenster ohne Leiste (Stage-Timer) */
+  kennung?: number | null
 }
 
 /** Was ein Ausgang vom Fenster braucht */
@@ -99,6 +107,8 @@ export interface ErfassungsRoute {
   route(plan: ErfassungsPlan): string
   /** Die Seite spielt Medien ohne Nutzergeste ab (Player-Spiegel) */
   autoplay?: boolean
+  /** Die Seite schreibt unter das Bild die Leiste mit der Kennung (Player-Spiegel) */
+  kennung?: boolean
 }
 
 export class OffscreenErfassung {
@@ -197,7 +207,7 @@ export class OffscreenErfassung {
       logLine(this.tag, 'Fenster:', `${plan.width}x${plan.height}@${plan.fps}`, route)
     } else {
       const groesse = !vorher || vorher.width !== plan.width || vorher.height !== plan.height
-      if (groesse) win.setContentSize(plan.width, plan.height)
+      if (groesse) win.setContentSize(plan.width, this.fensterHoehe(plan))
       if (vorher?.fps !== plan.fps) win.webContents.setFrameRate(plan.fps)
       // Andere Route (Ton an, andere Darstellung): Die Seite lädt neu – der Spiegel holt sich
       // den Wiedergabestand vom main, der Ton-Abgriff beginnt mit neuer Sample-Zählung.
@@ -214,11 +224,16 @@ export class OffscreenErfassung {
     this.setzeTakt(win, plan)
   }
 
+  /** Höhe des Fensters: das Bild, beim Spiegel des Players darunter die Leiste mit der Kennung */
+  private fensterHoehe(plan: ErfassungsPlan): number {
+    return plan.height + (this.opts.kennung ? KENNUNG_HOEHE : 0)
+  }
+
   private oeffnen(plan: ErfassungsPlan): BrowserWindow {
     const win = new BrowserWindow({
       show: false,
       width: plan.width,
-      height: plan.height,
+      height: this.fensterHoehe(plan),
       frame: false,
       // macOS hält ein Fenster sonst im Bildschirm
       enableLargerThanScreen: true,
@@ -232,13 +247,13 @@ export class OffscreenErfassung {
     // Unter Windows mit 1080p-Bildschirm und Taskleiste malte die Vorgabe des Streams (1920 × 1080)
     // nur 1920 × 1032, eine breite Wand für NDI nur Bildschirmgröße (ST7) – auch mit
     // enableLargerThanScreen. Danach noch einmal gesetzt, gilt die volle Größe.
-    win.setContentSize(plan.width, plan.height)
+    win.setContentSize(plan.width, this.fensterHoehe(plan))
     this.win = win
     win.webContents.setFrameRate(plan.fps)
     // Nur Bilder des AKTUELLEN Fensters (wie bei 'closed'): Ein spätes Bild eines alten Fensters
     // in anderer Größe ließe den Stream sonst ffmpeg neu starten.
     win.webContents.on('paint', (_e, _dirty, image) => {
-      if (this.win === win) this.onPaint(image)
+      if (this.win === win) this.onPaint(win, image)
     })
     // Von außen geschlossen (App-Ende) -> alle Ausgänge hören auf. Nur das AKTUELLE Fenster:
     // 'closed' kann nach einem Neuaufbau kommen, wenn schon das neue in `win` steht.
@@ -255,8 +270,20 @@ export class OffscreenErfassung {
     return win
   }
 
-  private onPaint(image: Electron.NativeImage): void {
-    const { width, height } = image.getSize()
+  private onPaint(win: BrowserWindow, image: Electron.NativeImage): void {
+    const { width, height: paintHoehe } = image.getSize()
+    // Leiste: so viele Zeilen wie ihre CSS-Pixel im paint – mit Bildschirm-Skalierung mehr. Maßstab
+    // ist die Fenstergröße, nicht der Plan: Sie kann vom Plan abweichen (Bildschirm zu klein).
+    let leiste = 0
+    let skala = 1
+    if (this.opts.kennung) {
+      const [cw, ch] = win.getContentSize()
+      if (cw > 0 && ch > KENNUNG_HOEHE) {
+        leiste = leistenZeilen(paintHoehe, ch - KENNUNG_HOEHE)
+        skala = width / cw
+      }
+    }
+    const height = paintHoehe - leiste
     if (width < 2 || height < 2) return
     this.groesse = { width, height }
     const zeit = Date.now()
@@ -265,8 +292,30 @@ export class OffscreenErfassung {
     for (const a of this.ausgaenge) {
       if (!a.willBilder()) continue
       // eine Kopie für alle: Die Ausgänge lesen sie nur (NDI-Send, Schreiben an ffmpeg)
-      bild ??= { width, height, data: image.toBitmap(), zeit }
+      bild ??= this.umwandeln(image, width, height, leiste, skala, zeit)
       a.bild(bild)
+    }
+  }
+
+  /** paint in ein Bild für die Ausgänge: ohne die Leiste, mit der Kennung daraus */
+  private umwandeln(
+    image: Electron.NativeImage,
+    width: number,
+    height: number,
+    leiste: number,
+    skala: number,
+    zeit: number
+  ): ErfassungsBild {
+    const data = image.toBitmap()
+    if (!leiste) return { width, height, data, zeit }
+    const unten = liesKennung(data, width, height + leiste, leiste, skala)
+    return {
+      width,
+      height,
+      // die Zeilen über der Leiste – ohne Kopie, die Zeilen liegen ohne Lücke hintereinander
+      data: data.subarray(0, width * height * 4),
+      zeit,
+      kennung: unten === null ? null : kennungZeit(unten, zeit)
     }
   }
 

@@ -848,10 +848,7 @@ ffmpeg“ sah das nicht). Offen für die Mottulbox:
 | ----- | ------ | ----- | ------- |
 | **ST4** | Ankündigen per mDNS (Dienst _mottulbox._tcp, TXT: Name, Pfad /live.ts, Werkzeug), Feld „Name“ im Bereich „Stream fürs Heimnetz“; abmelden beim Stoppen und Beenden | M | Stufe 3 im Heimkino-Projekt (Empfang mit Adresse von Hand) |
 | **ST5** | Doku für Anwender (Seite oder Abschnitt zum Stream, Eintrag im README) | S | ST4 |
-| **ST6** | Entwurf: [PLAN-BILDZEIT.md](PLAN-BILDZEIT.md) (Messung abgeschlossen in #250, Empfehlung: der Spiegel zeichnet Video und Kennung selbst). **Entschieden wird nach der Abnahme am Mac** (Matthias, 22.11.2026): Stockt der main dort so wie auf dem macOS-Runner? Das zeigt seit #253 die Protokollzeile „main-Prozess stockte“ ([Abnahmen am Gerät](#abnahmen-am-gerät)). Bilder mit Zeitstempeln aus dem Spiegel statt aus dem main. Heute stempelt ffmpeg ein Bild beim Lesen; stockt der main-Prozess, kommt das paint zu spät, und das Bild liegt so viel zu spät im Strom (macOS-Runner, #249: paint bis 200 ms nach der Anzeige im Spiegel, Blitz −92 ms; der Ton ist davon frei, er bekommt seine Zeit im Spiegel). Bauen: ffmpeg zählt die Bilder (`setpts` wie `asetpts` beim Ton), der Sender legt jedes Bild nach seiner Anzeigezeit in den Takt und füllt Lücken; Hänger, Neustart und Standbild wie heute. Bis dahin ist der macOS-Lauf der CI im Schritt „Ton lippensynchron“ wackelig. Abnahme: macOS-Job mehrmals neu gestartet grün, Laufnummern im PR | L | Abnahme am Mac |
-
-- **Offene Frage aus dem Entwurf:** nur Video-Player und Stage-Timer – oder später auch
-  Testbildgenerator und die Vorschau des Video-Generators?
+| **ST6** | Entwurf: [PLAN-BILDZEIT.md](PLAN-BILDZEIT.md) (Messung abgeschlossen in #250, Empfehlung: der Spiegel zeichnet Video und Kennung selbst). **Entschieden am 3. Dezember 2026: ST6 wird gebaut, ohne die Abnahme am Mac abzuwarten** (Matthias: „ST6 jetzt bauen“, nach Aufwand – mehrere Tage – und Risiko – Ausgabeweg der Show); vorher sollte die Abnahme am Mac entscheiden (22.11.2026). **Am selben Tag festgelegt** (siehe [Entschieden](#entscheidungen)): Kennung nur für den Video-Player, als 8 px hohe Leiste unter dem Bild (NDI und Stream bekommen das Bild ohne sie), der Stage-Timer bekommt nur den Bildtakt mit der Ankunftszeit; zwei PRs – erst „Spiegel zeichnet selbst“, dann „Bildtakt“. Bilder mit Zeitstempeln aus dem Spiegel statt aus dem main. Heute stempelt ffmpeg ein Bild beim Lesen; stockt der main-Prozess, kommt das paint zu spät, und das Bild liegt so viel zu spät im Strom (macOS-Runner, #249: paint bis 200 ms nach der Anzeige im Spiegel, Blitz −92 ms; der Ton ist davon frei, er bekommt seine Zeit im Spiegel). Bauen: ffmpeg zählt die Bilder (`setpts` wie `asetpts` beim Ton), der Sender legt jedes Bild nach seiner Anzeigezeit in den Takt und füllt Lücken; Hänger, Neustart und Standbild wie heute. Bis dahin ist der macOS-Lauf der CI im Schritt „Ton lippensynchron“ wackelig. Abnahme: macOS-Job mehrmals neu gestartet grün, Laufnummern im PR | L | – |
 
 ## G – Neue Werkzeuge
 
@@ -1276,6 +1273,22 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **ST6: Umfang, Kennung, Bildtakt, zwei PRs** (3. Dezember 2026, „Ja, alle vier so“):
+  1. Die Kennung bekommt nur der Video-Player. Der Stage-Timer bekommt nur den Bildtakt, mit der
+     Ankunftszeit wie heute; Werkzeuge, die später dazukommen (Testbildgenerator, Vorschau des
+     Video-Generators), nutzen denselben Baustein.
+  2. Die Kennung steht in einer 8 px hohen Leiste unter dem Bild; NDI und Stream bekommen das
+     Bild ohne die Leiste – nicht in den untersten Bits des Bildes.
+  3. Bildtakt: Lücken nach einem Hänger auf einmal füllen, mit gestauten echten Bildern, sonst
+     das letzte wiederholen. Ein Neustart von ffmpeg bekommt einen neuen Startpunkt wie beim Ton,
+     die Zeit springt nie zurück. Kommt ffmpeg nicht nach, das letzte Bild wiederholen; ab 3 s
+     Rückstand Neustart mit Protokollzeile.
+  4. Zwei PRs: zuerst „Spiegel zeichnet selbst“ (Zeiten wie heute, Ausgabe gleich), dann
+     „Bildtakt“ mit der Abnahme über mehrere macOS-Läufe.
+- **ST6 ohne Abnahme am Mac bauen** (3. Dezember 2026, „ST6 jetzt bauen“, nachdem Aufwand –
+  mehrere Tage – und Risiko – der Ausgabeweg der Show – erklärt waren): Bisher sollte erst die
+  Abnahme am Mac zeigen, ob der main dort so stockt wie auf dem macOS-Runner. Die Abnahme bleibt
+  als Prüfung danach.
 - **Neue Version melden und „Was ist neu“** (28. November 2026, an der Skizze: „So bauen“, „Ja,
   ab Werk an“): Die Version steht klein neben dem Namen auf dem Startbildschirm, nicht in jeder
   Kopfleiste; „0.3.0 ist da“ nur auf dem Startbildschirm, in Werkzeugen nur ein Punkt am Menü;

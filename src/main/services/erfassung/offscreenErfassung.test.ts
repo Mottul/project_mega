@@ -9,7 +9,13 @@ const h = vi.hoisted(() => {
     destroyed = false
     closed: (() => void)[] = []
     paint: ((e: unknown, dirty: unknown, image: unknown) => void) | null = null
-    setContentSize = vi.fn()
+    groesse: [number, number] = [0, 0]
+    setContentSize = vi.fn((w: number, hoehe: number) => {
+      this.groesse = [w, hoehe]
+    })
+    getContentSize(): [number, number] {
+      return this.groesse
+    }
     webContents = {
       id: ++nextId,
       setFrameRate: vi.fn(),
@@ -45,7 +51,9 @@ vi.mock('../log', () => ({ logLine: vi.fn() }))
 const { OffscreenErfassung, planeErfassung } = await import('./offscreenErfassung')
 type Wunsch = import('./offscreenErfassung').ErfassungsWunsch
 type Ausgang = import('./offscreenErfassung').ErfassungsAusgang
+type Bild = import('./offscreenErfassung').ErfassungsBild
 const { loadRoute } = await import('../windows/appWindows')
+const { KENNUNG_FELD, KENNUNG_HOEHE, kennungFelder } = await import('@shared/bildkennung')
 
 const NDI: Wunsch = {
   width: 3840,
@@ -249,6 +257,59 @@ describe('Offscreen-Erfassung – ein Fenster für NDI und Stream', () => {
     e.ton({ sampleRate: 48000, channels: [new Float32Array(2)], frame: 0, uebergaben })
     expect(e.bildwegStand).toMatchObject({ ms: 21, weg: 15, spaet: 6, proben: 40 })
     expect(stream.ton).toHaveBeenCalled()
+    e.trenne(stream)
+  })
+
+  it('Spiegel mit Kennung: Fenster um die Leiste höher, Bild ohne Leiste weiter, Kennung gelesen', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(1_796_300_295_400)
+    const e = new OffscreenErfassung('[t]', { route, kennung: true })
+    const klein: Wunsch = { ...STREAM, width: 320, height: 180 }
+    const stream = ausgang(klein)
+    e.verbinde(stream)
+    const win = lastWindow()
+    expect(win.opts).toMatchObject({ width: 320, height: 180 + KENNUNG_HOEHE })
+    expect(win.setContentSize).toHaveBeenLastCalledWith(320, 180 + KENNUNG_HOEHE)
+    // paint wie vom Spiegel: Bild grau, darunter die Leiste mit der Zeit des Zeichnens
+    const gezeichnet = Date.now() - 12
+    const leiste = (felder: boolean[] | null): Record<string, unknown> => {
+      const w = 320
+      const h = 180 + KENNUNG_HOEHE
+      const px = Buffer.alloc(w * h * 4, 0x80)
+      for (let y = 180; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const k = Math.floor(x / KENNUNG_FELD)
+          px.fill(
+            felder && k < felder.length && felder[k] ? 0xff : 0x00,
+            (y * w + x) * 4,
+            (y * w + x + 1) * 4
+          )
+        }
+      }
+      return { getSize: () => ({ width: w, height: h }), toBitmap: () => px }
+    }
+    win.paint?.(null, null, leiste(kennungFelder(gezeichnet)))
+    const b: Bild = stream.bilder.mock.calls[0][0]
+    expect([b.width, b.height, b.data.length]).toEqual([320, 180, 320 * 180 * 4])
+    expect(b.data.every((v) => v === 0x80)).toBe(true) // keine Zeile der Leiste dabei
+    expect(b.kennung).toBe(gezeichnet)
+    // der Stream startet ffmpeg mit der Größe des Bildes, nicht der des Fensters
+    expect(e.bildGroesse).toEqual({ width: 320, height: 180 })
+    // noch nichts gezeichnet (Leiste schwarz): keine Kennung
+    win.paint?.(null, null, leiste(null))
+    expect(stream.bilder.mock.calls[1][0].kennung).toBeNull()
+    e.trenne(stream)
+  })
+
+  it('ohne Leiste (Stage-Timer): Fenster in Bildgröße, Bild wie gemalt, keine Kennung', () => {
+    const e = new OffscreenErfassung('[t]', { route })
+    const stream = ausgang({ ...STREAM, width: 4, height: 2 })
+    e.verbinde(stream)
+    expect(lastWindow().opts).toMatchObject({ width: 4, height: 2 })
+    lastWindow().paint?.(null, null, bild())
+    const b: Bild = stream.bilder.mock.calls[0][0]
+    expect([b.width, b.height, b.data.length]).toEqual([4, 2, 32])
+    expect(b.kennung).toBeUndefined()
     e.trenne(stream)
   })
 

@@ -4,9 +4,10 @@
 drankommt, steht im [Gesamtplan](PLAN.md#st--stream-fürs-heimnetz-heimkino-box).** Nach der
 Umsetzung in WERKZEUGE und die Skills überführen und diesen Entwurf löschen.
 
-**Status (23.11.2026):** Messung abgeschlossen (#250), Empfehlung B. Entschieden wird nach der
-Abnahme am Mac ([Gesamtplan](PLAN.md#abnahmen-am-gerät)): Seit #253 zählt der Stream im Protokoll,
-wie oft der main stockt („main-Prozess stockte“). Von B ist noch nichts gebaut.
+**Status (3.12.2026):** Messung abgeschlossen (#250), Empfehlung B. **Entschieden am 3. Dezember
+2026: B wird gebaut, ohne die Abnahme am Mac abzuwarten** (Matthias: „ST6 jetzt bauen“). Die
+Abnahme am Mac ([Gesamtplan](PLAN.md#abnahmen-am-gerät)) bleibt als Prüfung danach: Seit #253
+zählt der Stream im Protokoll, wie oft der main stockt („main-Prozess stockte“).
 
 ## Heute
 
@@ -151,9 +152,12 @@ Aufwand für B (eher L als M):
 - Der Sender legt jedes Bild auf den Platz, der seiner Anzeigezeit entspricht; fehlt ein Platz
   (Stocken, Standbild), wiederholt er das letzte Bild; ist ein Platz schon geschrieben, fällt das
   Bild weg.
-- Offen: Hänger von 0,8 s heißen 24 Wiederholungen auf einmal; ein Neustart von ffmpeg braucht
-  einen neuen Startpunkt (wie heute `-copyts`); kommt ffmpeg dauerhaft nicht nach, darf der
-  Rückstand nicht wachsen.
+- Entschieden am 3. Dezember 2026 („Ja, alle vier so“, [Gesamtplan](PLAN.md#entscheidungen)):
+  Lücken nach einem Hänger auf einmal füllen, mit gestauten echten Bildern, sonst das letzte
+  wiederholen; ein Neustart von ffmpeg bekommt einen neuen Startpunkt wie beim Ton, die Zeit
+  springt nie zurück; kommt ffmpeg nicht nach, das letzte Bild wiederholen, ab 3 s Rückstand
+  Neustart mit Protokollzeile. Die Kennung bekommt nur der Video-Player (8 px hohe Leiste unter
+  dem Bild, NDI und Stream ohne sie), der Stage-Timer nur den Bildtakt mit der Ankunftszeit.
 
 ## Stolpersteine
 
@@ -163,6 +167,6 @@ Aufwand für B (eher L als M):
 
 ## Offene Fragen
 
-- Wie wichtig ist der Fall? Stockt der main beim Nutzer so wie auf dem macOS-Runner? Die Antwort
-  kommt aus der Abnahme am Mac (Protokollzeile „main-Prozess stockte“, `stream/stockWaechter.ts`).
-  „Bild spät an ffmpeg“ taugt dafür nicht: Die Erfassung stempelt das paint erst bei der Ankunft.
+- Keine mehr. Ob der main beim Nutzer so stockt wie auf dem macOS-Runner, zeigt die Abnahme am
+  Mac danach (Protokollzeile „main-Prozess stockte“, `stream/stockWaechter.ts`); gebaut wird ohne
+  sie (Entscheidung vom 3. Dezember 2026).
