@@ -9,6 +9,9 @@
 // Alles nur im Test eingehängt (app.evaluate, executeJavaScript) – der Produktcode bleibt frei.
 
 const SR = 48000
+/** Testclip (stream.mjs): 30 Bilder/s, ein Blitz ab Medienzeit 1, 3, 5 … s für drei Bilder */
+const BILD_MS = 1000 / 30
+const imBlitz = (m) => (m - 1) % 2 >= -0.001 && (m - 1) % 2 < 0.09
 
 /** Spiegelfenster des Players im main finden (Offscreen, Route #/player-ndi) */
 const SPIEGEL = `(BrowserWindow) =>
@@ -128,6 +131,23 @@ export async function starteDiagnose(app) {
   return true
 }
 
+/**
+ * Nur fürs Labor: die Seite des Spiegels drosseln (DevTools wie in spiegel.mjs) – er schafft dann
+ * wie der Linux-Runner ohne GPU nur gut 20 Bilder/s und lässt Bilder aus. `rate` 1 hebt es auf.
+ */
+export async function spiegelDrosseln(app, rate) {
+  await app.evaluate(
+    async ({ BrowserWindow }, { finde, rate }) => {
+      const wc = eval(finde)(BrowserWindow)?.webContents
+      if (!wc) return
+      if (!wc.debugger.isAttached()) wc.debugger.attach('1.3')
+      await wc.debugger.sendCommand('Emulation.setCPUThrottlingRate', { rate })
+      if (rate === 1) wc.debugger.detach()
+    },
+    { finde: SPIEGEL, rate }
+  )
+}
+
 /** Messwerte einsammeln */
 export async function holeDiagnose(app) {
   return app.evaluate(async ({ BrowserWindow }, finde) => {
@@ -237,7 +257,6 @@ export function werteDiagnoseAus(d, { bildwegMs = 0 } = {}) {
   const ohneKennung = d.paints.filter((p) => p.kennung === null).length
 
   // Blitze im Spiegel: erstes Bild mit Medienzeit 1, 3, 5 … s
-  const imBlitz = (m) => (m - 1) % 2 >= -0.001 && (m - 1) % 2 < 0.09
   const blitze = rv.filter((x, i) => imBlitz(x.m) && !(i > 0 && imBlitz(rv[i - 1].m)))
   // Pieps: erstes lautes Sample nach mindestens 0,5 s Ruhe, eingeordnet wie im Ton-Takt
   const pieps = []
@@ -298,9 +317,17 @@ function wanduhrAusPts(pts) {
  * Ausreißer entsteht: Bild nicht auf seinem Platz (Bildtakt, main beschäftigt) oder Ton falsch
  * eingeordnet (Ton-Takt). Ruhig erwartet: Bild um den Versatz im Takt neben der Kennung (höchstens
  * ein halbes Bild), Ton etwa um den Weg des Bildes, den der Sender ausgleicht.
+ *
+ * Dazu `ausgelassen`: wie viele Bilder vom Anfang des Blitzes kein paint zeigte (0 bis 2). Schafft
+ * der Spiegel keine 30 Bilder/s (Linux-Runner ohne GPU: 21 bis 24), fehlt mal das erste Bild eines
+ * Blitzes, mal auch das zweite – im Strom beginnt der Blitz dann ein oder zwei Bilder später, obwohl
+ * jedes Bild an seinem Platz liegt. Gezählt an der Medienzeit des ersten hellen paints, nicht an
+ * Wanduhren: Lag ein gezeichnetes Bild neben seinem Platz, zählt das nicht hierzu (`bildMs` zeigt
+ * es), ebenso wenig ein Spiegel, der zu spät zeichnet.
  */
 export function streamZuordnung(d, paare) {
   const hell = d.paints.filter((p, i) => p.hell > 128 && (i === 0 || d.paints[i - 1].hell <= 128))
+  const rv = d.rvfc.filter((x) => Number.isFinite(x.m) && Number.isFinite(x.frame))
   const pieps = []
   let letzter = -Infinity
   for (const b of d.ton) {
@@ -319,11 +346,33 @@ export function streamZuordnung(d, paare) {
       (a, b) => Math.abs(a.kennung - bild) - Math.abs(b.kennung - bild)
     )[0]
     const piep = pieps.find((t) => Math.abs(t - ton) < 300)
+    const m = paint ? medienzeitDesPaints(rv, paint) : null
     return {
       bildMs: paint ? Math.round(bild - paint.kennung) : null,
-      tonMs: piep === undefined ? null : Math.round(ton - piep)
+      tonMs: piep === undefined ? null : Math.round(ton - piep),
+      ausgelassen: m !== null && imBlitz(m) ? Math.round((((m - 1) % 2) * 1000) / BILD_MS) : 0
     }
   })
+}
+
+/**
+ * Medienzeit des Bildes, das ein paint zeigt. Seine Kennung ist die Wanduhr des Rückrufs, der es
+ * zeichnete, weitergerückt um die Bilder, die das Video da schon weiter war (PlaybackEngine,
+ * `bildDesVideos`). Gesucht wird wie in spiegel.mjs ein Rückruf j Bilder vor der Kennung (±2 ms),
+ * der kleinste j zuerst – aber nur Rückrufe vor der Ankunft des paints: Auf einem langsamen Rechner
+ * liegt der nächste Rückruf oft genau ein Bild später und meldet schon das übernächste Bild.
+ * Ohne passenden Rückruf null (dann wird nichts abgezogen).
+ */
+function medienzeitDesPaints(rv, paint) {
+  let beste = null
+  for (const r of rv) {
+    if (r.frame > paint.t + 2) continue
+    const rate = r.rate > 0 ? r.rate : 1
+    const j = Math.round(((paint.kennung - r.frame) * rate) / BILD_MS)
+    if (j < 0 || j > 7 || Math.abs(paint.kennung - r.frame - (j * BILD_MS) / rate) > 2) continue
+    if (!beste || j < beste.j) beste = { j, m: r.m + (j * BILD_MS) / 1000 }
+  }
+  return beste?.m ?? null
 }
 
 /** Eine Zeile für das Protokoll des Tests */

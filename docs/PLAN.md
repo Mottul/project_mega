@@ -1221,12 +1221,14 @@ lokal unter Windows 0 bis −10 ms, in jedem Lauf an allen Blitzen gleich, auch 
 des main; in der CI auf allen drei Systemen meist 0 bis −10 ms, einzelne Blitze zwischen −38 und
 30 ms, fast immer nach einem Hänger – der Spiegel sprang um ein Bild, und der Ausgleich zog erst
 nach zwei bis drei Sekunden nach; einmal schon davor, als ein Bild im Strom einen Platz später lag
-(Linux-Runner, der nur 21 Bilder/s zeichnete); auf einem macOS-Runner liefen Medien-Uhr und Ton
-um 3 ms je Sekunde auseinander. Gemessen wird nur bis ffmpeg, ohne Decoder und Lautsprecher des
-Empfängers)? Dazu die Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel
-später; lokal unter Windows −32 bis 23 ms: Spiegel −21 bis 12 ms nach der Medien-Uhr, dazu −12 bis
-14 ms im Takt – beides je Start anders) und unter Last nachsehen, ob „Renderzeit zu früh“ oder „Ton
-nachgeführt“ im Protokoll steht.
+(Linux-Runner, der nur 21 Bilder/s zeichnete). Zeichnet der Spiegel den Anfang eines Blitzes gar
+nicht, beginnt der Blitz im Strom ein oder zwei Bilder später (bis −70 ms) – das E2E rechnet diese
+Bilder heraus. Auf einem macOS-Runner liefen Medien-Uhr und Ton um 3 ms je Sekunde auseinander.
+Gemessen wird nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers)? Dazu die
+Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel später; lokal unter
+Windows −32 bis 23 ms: Spiegel −21 bis 12 ms nach der Medien-Uhr, dazu −12 bis 14 ms im Takt –
+beides je Start anders) und unter Last nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“
+im Protokoll steht.
 **Nach ST6 (Bildzeit aus dem Spiegel), mit echtem Empfänger – Heimkino-Box und NDI:** den Stream
 des Video-Players eine Viertelstunde auf der Heimkino-Box (oder in VLC am Fernseher) ansehen und
 dabei am Rechner normal arbeiten – ein Video konvertieren, die Playlist umsortieren, die Ausgabe

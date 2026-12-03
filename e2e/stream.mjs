@@ -13,6 +13,7 @@ import { blitzUndPiep, mitschneiden, zeitachse } from './tsMitschnitt.mjs'
 import {
   diagnoseZeile,
   holeDiagnose,
+  spiegelDrosseln,
   starteDiagnose,
   streamZuordnung,
   werteDiagnoseAus
@@ -82,6 +83,8 @@ const BEWEGUNG =
   "[bg][mv]overlay=x='mod(n*13,960)':y=480"
 const BLITZ = "drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='lt(mod(t-1,2),0.1)'"
 const PIEP = '0.5*sin(2*PI*1000*t)*lt(mod(t-1,2),0.1)'
+/** Abstand zweier Bilder im Testclip (30 Bilder/s) */
+const BILD_MS = 1000 / 30
 /**
  * Erlaubter Versatz Ton − Bild. Gemessen ±12 ms (ein Bild Raster bei 30 fps); 60 ms ist die
  * EBU-Grenze für Ton nach dem Bild und lässt langsameren Rechnern Luft (dort dauert das Zeichnen
@@ -523,10 +526,15 @@ try {
             stockungen.push([ms, Math.round(performance.now() - t)])
           }
         }
+        // Nur fürs Labor (MOTTULBOX_E2E_DROSSEL=3): die Seite des Spiegels gedrosselt – er lässt
+        // dann wie auf dem Linux-Runner Bilder aus. In der CI nicht gesetzt.
+        const drossel = Number(process.env.MOTTULBOX_E2E_DROSSEL) || 1
+        if (drossel > 1) await spiegelDrosseln(app, drossel)
         const [m] = await Promise.all([
           mitschneiden(playerUrl, 20_000, { waehrend: haenger, datei }),
           last()
-        ])
+        ]).finally(() => (drossel > 1 ? spiegelDrosseln(app, 1) : undefined))
+        if (drossel > 1) console.log(`    Spiegel gedrosselt (Labor): ${drossel}-fach`)
         if (stockungen.length) {
           const summe = stockungen.reduce((s, [ms]) => s + ms, 0)
           console.log(
@@ -615,13 +623,27 @@ try {
             r.paare.map((p) => `${p.versatzMs}${gewertet.includes(p) ? '' : '*'}`).join(' ') +
             ' (* im Hänger oder am Ende, nicht gewertet)'
         )
-        if (diagDaten) {
-          // Auf welcher Seite entsteht ein Ausreißer? Bild im Strom gegen seine Kennung, Piep im
-          // Strom gegen seine Renderzeit (ein Ausreißer zeigt sich nur auf einer Seite)
-          const z = streamZuordnung(diagDaten, r.paare)
+        // Auf welcher Seite entsteht ein Ausreißer? Bild im Strom gegen seine Kennung, Piep im
+        // Strom gegen seine Renderzeit (ein Ausreißer zeigt sich nur auf einer Seite)
+        const z = diagDaten ? streamZuordnung(diagDaten, r.paare) : null
+        if (z) {
           console.log(
             '    je Blitz im Strom: Bild nach der Kennung / Piep nach der Renderzeit (ms): ' +
               z.map((x) => `${x.bildMs ?? '?'}/${x.tonMs ?? '?'}`).join(' ')
+          )
+        }
+        // Zeigte kein paint den Anfang eines Blitzes (der Spiegel schafft auf dem Linux-Runner nur
+        // 21 bis 24 Bilder/s), beginnt er im Strom ein oder zwei Bilder später, obwohl jedes Bild
+        // an seinem Platz liegt – kein Versatz (gesehen: −70 ms bei sonst −3). Gewertet wird ohne
+        // diese Bilder; ein Bild neben seinem Platz bleibt drin. Ohne Diagnose wird nichts abgezogen.
+        const ausgelassen = (p) => z?.[r.paare.indexOf(p)]?.ausgelassen ?? 0
+        const versatz = (p) => Math.round(p.versatzMs + ausgelassen(p) * BILD_MS)
+        if (r.paare.some((p) => ausgelassen(p) > 0)) {
+          console.log(
+            '    ohne die Bilder vom Anfang des Blitzes, die kein paint zeigte (je Blitz ' +
+              r.paare.map(ausgelassen).join(' ') +
+              '): Ton − Bild (ms) ' +
+              r.paare.map((p) => `${versatz(p)}${gewertet.includes(p) ? '' : '*'}`).join(' ')
           )
         }
         // Wanduhr eines Bildes im Strom: wann es beim Empfänger ankam (wenige 100 ms nach dem paint)
@@ -636,7 +658,7 @@ try {
             haengerBei.map((ms) => seitStart(t0Wand + ms)).join(' ')
         )
         for (const p of r.paare) {
-          if (Math.abs(p.versatzMs) > LIPPENSYNCHRON_MS) {
+          if (Math.abs(versatz(p)) > LIPPENSYNCHRON_MS) {
             console.log(
               `    Ausreißer bei ${p.blitz.toFixed(2)} s (Ende ${r.ende.toFixed(2)} s), ` +
                 `Helligkeit um den Blitz: ${p.hell.join(' ')}`
@@ -647,7 +669,11 @@ try {
         const nachHaenger = gewertet.filter((p) => p.blitz > haengerPts.at(-1))
         assert.ok(nachHaenger.length >= 1, 'kein Paar nach den Hängern')
         for (const p of gewertet) {
-          assert.ok(Math.abs(p.versatzMs) <= LIPPENSYNCHRON_MS, `Versatz ${p.versatzMs} ms`)
+          const v = versatz(p)
+          assert.ok(
+            Math.abs(v) <= LIPPENSYNCHRON_MS,
+            `Versatz ${v} ms` + (ausgelassen(p) ? ` (gemessen ${p.versatzMs} ms)` : '')
+          )
         }
       }
     ],
