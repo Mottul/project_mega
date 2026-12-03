@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.2.3",
+    "datum": "2026-12-03",
+    "punkte": [
+      "Die App enthält die neuesten Sicherheitskorrekturen des eingebauten Browsers (Chromium)."
+    ]
+  },
+  {
     "version": "0.2.2",
     "datum": "2026-11-29",
     "punkte": ["Curving-Rechner ist nun auch in der Desktop App enthalten."]
