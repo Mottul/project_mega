@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { Bildtakt, BILDTAKT_VORGABE, rasterStart, rueckstau, uhrGesprungen } from './bildtakt'
+import {
+  Bildtakt,
+  BILDTAKT_VORGABE,
+  rasterStart,
+  rueckstandOhneAnlauf,
+  rueckstau,
+  uhrGesprungen
+} from './bildtakt'
 
 const FPS = 30
 const T = 1000 / FPS
@@ -327,6 +334,28 @@ describe('Bildtakt – Rückstau bei ffmpeg', () => {
     expect(rueckstau(91 * BYTES, BYTES, FPS)).toBe('neustart')
     // in Sekunden gemessen, nicht in Bildern: bei 15 Bildern/s schon ab 46
     expect(rueckstau(46 * BYTES, BYTES, 15)).toBe('neustart')
+  })
+
+  it('der Anlauf (Plätze bis zur Verbindung, auf einmal geschrieben) ist kein Rückstand', () => {
+    // ffmpeg verband sich erst nach 4 s: 120 Plätze mit dem ersten Bild auf einmal
+    const anlauf = 120 * BYTES
+    expect(rueckstandOhneAnlauf(anlauf, anlauf, anlauf)).toBe(0)
+    // ein neues Bild dahinter, ffmpeg hat noch nichts gelesen: nur das zählt
+    expect(rueckstandOhneAnlauf(anlauf + BYTES, anlauf + BYTES, anlauf)).toBe(BYTES)
+    // ffmpeg hat 100 Plätze gelesen, 20 Bilder kamen dazu: 20 vom Anlauf + 20 neue warten
+    const gesendet = anlauf + 20 * BYTES
+    expect(rueckstandOhneAnlauf(40 * BYTES, gesendet, anlauf)).toBe(20 * BYTES)
+    expect(rueckstau(rueckstandOhneAnlauf(40 * BYTES, gesendet, anlauf), BYTES, FPS)).toBe(
+      'schreiben'
+    )
+  })
+
+  it('nach dem Anlauf zählt wieder alles, was wartet', () => {
+    const anlauf = 36 * BYTES
+    // Anlauf ganz hinaus, danach staut sich ffmpeg: 31 Bilder warten – kommt nicht nach
+    expect(rueckstandOhneAnlauf(31 * BYTES, anlauf + 40 * BYTES, anlauf)).toBe(31 * BYTES)
+    // ohne Anlauf (0) ist es der Rückstand selbst
+    expect(rueckstandOhneAnlauf(31 * BYTES, 500 * BYTES, 0)).toBe(31 * BYTES)
   })
 })
 

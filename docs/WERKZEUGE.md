@@ -276,9 +276,9 @@ Playlist-Player für LED-Wände und Beamer.
   Hänger das Bild im Spiegel, zieht der Ausgleich nach zwei bis drei Sekunden nach. Was trotzdem
   schiefgeht, steht im Protokoll: ein Bild, das erst nach seinem Platz ankam (der Rechner hing
   länger als 0,2 s: „Bild zu spät für seinen Platz“), ein Encoder, der nicht nachkommt („ffmpeg
-  kommt nicht nach“, über 3 s Rückstand startet er neu), und jeder Hänger ab 50 ms
-  („main-Prozess stockte“). Eine
-  Wand in anderem Seitenverhältnis steht eingepasst mit schwarzem Rand im Bild. Das Bild kommt in
+  kommt nicht nach“ – gemeldet erst ab 3 s nach dem Start, so lange startet der Encoder noch; über
+  3 s Rückstand startet er neu), und jeder Hänger ab 50 ms („main-Prozess stockte“). Eine Wand in
+  anderem Seitenverhältnis steht eingepasst mit schwarzem Rand im Bild. Das Bild kommt in
   voller Auflösung, auch wenn der Bildschirm des Rechners kleiner ist. Auflösung,
   Bildrate, Qualität und Port in der Schublade unter „Stream fürs Heimnetz“; dort stehen auch die
   Adressen, Empfänger und Datenrate. Laufen NDI und Stream gleichzeitig, spielt der Spiegel das

@@ -75,6 +75,10 @@ export function rasterStart(jetztMs: number, fps: number): { startMs: number; k0
 export const RUECKSTAU_WIEDERHOLEN_S = 1
 /** Darüber kommt ffmpeg dauerhaft nicht nach: neu starten, statt den Speicher zu füllen */
 export const RUECKSTAU_NEUSTART_S = 3
+/** So lange (ms) nach der Verbindung liest ffmpeg oft noch keine Bilder: Es öffnet den Ton-Eingang
+ *  und startet den Encoder (Quick Sync lokal über 1 s). Wiederholt wird auch dann (Speicher), als
+ *  „kommt nicht nach“ gemeldet erst danach – sonst stünde es nach manchem Start im Protokoll. */
+export const RUECKSTAU_ANLAUF_MS = 3000
 
 /**
  * Was mit dem nächsten Bild geschieht, je nachdem, wie viel ffmpeg noch nicht gelesen hat
@@ -91,6 +95,20 @@ export function rueckstau(
   if (sekunden > RUECKSTAU_NEUSTART_S) return 'neustart'
   if (sekunden > RUECKSTAU_WIEDERHOLEN_S) return 'wiederholen'
   return 'schreiben'
+}
+
+/**
+ * Rückstand ohne den Rest des Anlaufs. Beim ersten Schreiben nach dem Start gehen alle Plätze
+ * seit dem Startpunkt auf einmal hinaus – so lange brauchte ffmpeg, bis es sich verband, und alle
+ * zeigen das erste Bild (ein Puffer). Das ist kein „kommt nicht nach“: ffmpeg liest ihn als
+ * Erstes und holt ihn auf. Zählte er mit, hieße jeder Start über 1 s „kommt nicht nach“, und
+ * echte Bilder fielen weg; über 3 s (Kaltstart, Virenscanner) startete ffmpeg immer wieder neu.
+ * `wartend`: noch nicht an ffmpeg gegangen, `gesendet`: alle je geschriebenen Bytes, `anlaufBis`:
+ * so viele davon gehörten zum Anlauf.
+ */
+export function rueckstandOhneAnlauf(wartend: number, gesendet: number, anlaufBis: number): number {
+  const hinaus = gesendet - wartend
+  return Math.max(0, wartend - Math.max(0, anlaufBis - hinaus))
 }
 
 /** Weiter (s) liegt der Strom nur neben der Uhr, wenn sie verstellt wurde */

@@ -1217,10 +1217,12 @@ springt die Anzeige? Das E2E stellt die Hänger nur mit einer Warteschleife im m
 die Skalierung mit `--force-device-scale-factor` nach. Offen seit Stufe 1: Empfang auf der
 TV-Box über WLAN, NVENC und AMF, macOS. **Seit Stufe 2 (Video-Player mit Ton):** ein Video mit
 Sprache in VLC am Fernseher oder Handy – passt der Ton zu den Lippen (das E2E misst seit ST6
-unter Windows an jedem Blitz 0 ms, auch über zwei Hänger des main hinweg – aber nur bis ffmpeg,
-ohne Decoder und Lautsprecher des Empfängers)? Dazu die Protokollzeile „Weg des Bildes“ notieren
-(der Sender legt den Ton um so viel später; lokal unter Windows rund 10 ms) und unter Last
-nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“ im Protokoll steht.
+lokal unter Windows 0 bis −10 ms, in jedem Lauf an allen Blitzen gleich, auch nach zwei Hängern
+des main – aber nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers)? Dazu die
+Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel später; lokal unter
+Windows 0 bis 23 ms: Spiegel −13 bis 12 ms nach der Medien-Uhr, dazu −9 bis 14 ms im Takt –
+beides je Start anders) und unter Last nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“
+im Protokoll steht.
 **Nach ST6 (Bildzeit aus dem Spiegel), mit echtem Empfänger – Heimkino-Box und NDI:** den Stream
 des Video-Players eine Viertelstunde auf der Heimkino-Box (oder in VLC am Fernseher) ansehen und
 dabei am Rechner normal arbeiten – ein Video konvertieren, die Playlist umsortieren, die Ausgabe

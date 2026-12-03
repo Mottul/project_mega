@@ -530,13 +530,23 @@ alten Stand 3,98 s Rückstand), dann behoben.
   (gefunden im Test des Bildtakts, bevor es gebaut war). Heute füllt er erst, wenn länger als die
   Geduld (200 ms) kein neues Bild kam – wie der Ton-Takt mit Stille. Im Review bei jedem Takt,
   der „fehlende“ Daten erzeugt, fragen: Was, wenn die echten gerade in der Schlange stehen?
+- **Rückstand gleich nach dem Start ist Anlauf, kein „kommt nicht nach“.** Der Stream schreibt beim
+  Verbinden alle Plätze seit dem Startpunkt auf einmal (das erste Bild), und danach liest ffmpeg oft
+  noch über eine Sekunde nichts – es öffnet den Ton und startet den Encoder (Quick Sync). Zählte
+  das mit, stünde nach manchem Start „ffmpeg kommt nicht nach“ im Protokoll (lokal in zwei von
+  vier Läufen), und dauerte das Verbinden über 3 s, startete ffmpeg immer wieder neu. Heute zählt
+  der Anlauf nicht als Rückstand (`rueckstandOhneAnlauf`), und gemeldet wird erst ab 3 s nach der
+  Verbindung. Im Review bei jeder Schwelle für „kommt nicht nach“ fragen: Was misst sie in den
+  ersten Sekunden?
 - **Wann ein Bild entstand, sagt nur eine Kennung im selben Bild.** Ein Bild aus einem anderen
   Prozess (paint des Offscreen-Fensters) lässt sich weder nach der Reihenfolge noch über eine
   Marke, die im Rückruf daneben gezeichnet wird, sicher zuordnen: Die Marke landete je nach System
   im selben paint oder eines später (macOS 31 % zu 68 %), „erster paint nach der Anzeige“ traf
   unter Last jedes fünfte Mal ein anderes Bild, und 4–5 % der Bilder wurden nie gemalt (ST6,
   #250). Sicher ist nur, was im selben Rückruf in dieselbe Leinwand gezeichnet wird – der Spiegel
-  des Players zeichnet darum selbst, mit der Kennung darunter (`shared/bildkennung.ts`). Im
+  des Players zeichnet darum selbst, mit der Kennung darunter (`shared/bildkennung.ts`; selten ist
+  es schon das nächste Bild: Chromium wechselt es auf dem Compositor-Thread, mitten zwischen
+  Rückruf und `drawImage`). Im
   Review bei jeder Zuordnung über Prozessgrenzen fragen: Woran erkennt der Empfänger, welches
   Bild es ist?
 - **Im paint-Handler nichts Teures, und nichts ohne Abnehmer.** Bei Bildschirm-Skalierung über

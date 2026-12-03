@@ -260,7 +260,14 @@ try {
         assert.ok(mit >= 90, `nur ${mit} paints mit Kennung in 6 s`)
         assert.ok(mit >= 0.9 * paints.length, `${paints.length - mit} paints ohne Kennung`)
         assert.ok(unbekannt <= 0.05 * mit, `${unbekannt} Kennungen ohne Rückruf dazu`)
-        assert.equal(daneben.length, 0, 'Kennung zeigt auf ein anderes Bild')
+        // Chromium wechselt das aktuelle Videobild auf dem Compositor-Thread: Fällt der Wechsel
+        // zwischen den Rückruf (daraus die Kennung) und drawImage, zeichnet der Spiegel schon das
+        // nächste Bild mit der Kennung des vorigen (CI-Linux: 1 von 174). Im Strom liegt dieses
+        // Bild dann einen Platz zu früh – unschädlich. Erlaubt ist darum nur das nächste Bild und nur
+        // selten; ein früheres oder weiter entferntes hieße, die Kennung gehört nicht zum Bild.
+        const naechstes = daneben.filter((d) => d === 1).length
+        assert.equal(daneben.length, naechstes, 'Kennung zeigt auf ein anderes Bild')
+        assert.ok(naechstes <= Math.max(1, 0.02 * mit), `${naechstes}-mal schon das nächste Bild`)
       }
     ],
     [

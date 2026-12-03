@@ -43,7 +43,9 @@ import { lanUrls } from '../remote/remoteHttp'
 import {
   Bildtakt,
   rasterStart,
+  rueckstandOhneAnlauf,
   rueckstau,
+  RUECKSTAU_ANLAUF_MS,
   RUECKSTAU_NEUSTART_S,
   RUECKSTAU_WIEDERHOLEN_S,
   uhrGesprungen
@@ -132,6 +134,11 @@ export class StreamSender implements ErfassungsAusgang {
   private startMs = 0
   /** zuletzt an ffmpeg geschriebenes Bild – kommt ffmpeg nicht nach, geht es noch einmal */
   private zuletzt: Buffer | null = null
+  /** Bytes an ffmpeg seit seinem Start, davon so viele im Anlauf (rueckstandOhneAnlauf) */
+  private gesendet = 0
+  private anlaufBis = 0
+  /** Wanduhr (ms), als sich ffmpeg verband – Wiederholungen kurz danach meldet es nicht */
+  private verbunden = 0
   /** Bild, das kam, bevor sich ffmpeg verbunden hat: geht hinaus, sobald die Verbindung steht */
   private wartend: ErfassungsBild | null = null
   /** Takt, der Plätze ohne neues Bild füllt (Standbild) und die Uhr prüft */
@@ -345,20 +352,33 @@ export class StreamSender implements ErfassungsAusgang {
     }
     const takt = this.takt
     if (!takt || this.uhrVerstellt(takt)) return
-    this.schreibe(proc, takt.bild(b.data, b.zeit, b.kennung ?? null))
+    const anlauf = takt.position === 0
+    this.schreibe(proc, takt.bild(b.data, b.zeit, b.kennung ?? null), anlauf)
   }
 
   /**
    * Bilder des Takts an ffmpeg, der Reihe nach – jedes ist ein Platz im Strom. Kommt ffmpeg nicht
    * nach, geht statt eines neuen Bildes das zuletzt geschriebene noch einmal (ein Verweis auf
-   * denselben Puffer, der Speicher wächst nicht); liegt es über 3 s zurück, startet es neu.
+   * denselben Puffer, der Speicher wächst nicht); liegt es über 3 s zurück, startet es neu. Der
+   * Anlauf – das erste Schreiben, alle Plätze seit dem Start – geht ungeprüft hinaus und zählt
+   * danach nicht als Rückstand (bildtakt.ts).
    */
-  private schreibe(proc: Ffmpeg, bilder: Buffer[]): void {
+  private schreibe(proc: Ffmpeg, bilder: Buffer[], anlauf = false): void {
     const socket = this.bildWeg?.socket
     if (!socket || this.ffmpeg !== proc || !bilder.length) return
+    if (anlauf) {
+      for (const data of bilder) {
+        socket.write(data)
+        this.gesendet += data.length
+      }
+      this.zuletzt = bilder[bilder.length - 1]
+      this.anlaufBis = this.gesendet
+      return
+    }
     const fps = this.config?.fps ?? 30
     for (const data of bilder) {
-      const lage = rueckstau(socket.writableLength, data.length, fps)
+      const wartend = rueckstandOhneAnlauf(socket.writableLength, this.gesendet, this.anlaufBis)
+      const lage = rueckstau(wartend, data.length, fps)
       if (lage === 'neustart') {
         logLine(
           this.tag,
@@ -369,8 +389,12 @@ export class StreamSender implements ErfassungsAusgang {
         return
       }
       const raus = lage === 'wiederholen' && this.zuletzt ? this.zuletzt : data
-      if (raus !== data) this.meldung.rueckstau++
+      // kurz nach der Verbindung liest ffmpeg oft noch nicht (Encoder startet) – kein Fehler
+      if (raus !== data && Date.now() - this.verbunden > RUECKSTAU_ANLAUF_MS) {
+        this.meldung.rueckstau++
+      }
       socket.write(raus)
+      this.gesendet += raus.length
       this.zuletzt = raus
     }
     this.bilderImProtokoll()
@@ -630,6 +654,8 @@ export class StreamSender implements ErfassungsAusgang {
     this.startMs = startMs
     this.takt = new Bildtakt<Buffer>(startMs, { fps: cfg.fps, geduldMs: BILD_GEDULD_MS })
     this.zuletzt = null
+    this.gesendet = 0
+    this.anlaufBis = 0
     this.wartend = null
     this.meldung = { verworfen: 0, rueckstau: 0, gemeldet: 0 }
     this.encoder = enc.label
@@ -684,7 +710,8 @@ export class StreamSender implements ErfassungsAusgang {
     this.pump = setInterval(() => {
       const takt = this.takt
       if (!takt || !this.bildWeg?.socket || this.uhrVerstellt(takt)) return
-      this.schreibe(proc, takt.tick(Date.now(), intervall))
+      const anlauf = takt.position === 0
+      this.schreibe(proc, takt.tick(Date.now(), intervall), anlauf)
     }, intervall)
     this.stock.start()
     this.emit()
@@ -709,6 +736,7 @@ export class StreamSender implements ErfassungsAusgang {
       socket.setNoDelay(true)
       // EPIPE/ECONNRESET beim Beenden von ffmpeg ist erwartet
       socket.on('error', () => {})
+      this.verbunden = Date.now()
       const wartend = this.wartend
       this.wartend = null
       if (wartend) this.bild(wartend)
