@@ -1482,7 +1482,8 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   Eine Minute nach dem Start und danach einmal am Tag liest die App die Weiterleitung von
   …/releases/latest; ist die Version neuer, steht rechts „0.3.0 ist da“ (in Werkzeugen nur ein
   Punkt am Menü), „Herunterladen“ öffnet die Seite des Release. Geladen wird nichts – das
-  direkte Aktualisieren bleibt S3.
+  direkte Aktualisieren bleibt S3. Am Gerät bestätigt: Die installierte 0.2.2 meldete das Release
+  0.2.3 (Matthias, 3. Dezember 2026: „update hat funktioniert“).
   Curving-Rechner (G14, 29. November, gewünscht am 28.; Skizzen
   `docs/bilder/curving-rechner-handy.svg` und `…-fenster.svg`, freigegeben): das Curving des
   LED-Wall-Konfigurators als kleines Werkzeug in App und PWA – Kreissegment aus Bogenlänge oder
