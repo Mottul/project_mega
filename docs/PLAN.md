@@ -1218,7 +1218,10 @@ die Skalierung mit `--force-device-scale-factor` nach. Offen seit Stufe 1: Empfa
 TV-Box über WLAN, NVENC und AMF, macOS. **Seit Stufe 2 (Video-Player mit Ton):** ein Video mit
 Sprache in VLC am Fernseher oder Handy – passt der Ton zu den Lippen (das E2E misst seit ST6
 lokal unter Windows 0 bis −10 ms, in jedem Lauf an allen Blitzen gleich, auch nach zwei Hängern
-des main – aber nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers)? Dazu die
+des main; in der CI auf allen drei Systemen meist 0 bis −10 ms, nach einem Hänger einzelne Blitze
+zwischen −38 und 26 ms – der Spiegel sprang um ein Bild, und der Ausgleich zog erst nach zwei bis
+drei Sekunden nach; auf einem macOS-Runner liefen Medien-Uhr und Ton um 3 ms je Sekunde
+auseinander. Gemessen wird nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers)? Dazu die
 Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel später; lokal unter
 Windows −32 bis 23 ms: Spiegel −21 bis 12 ms nach der Medien-Uhr, dazu −12 bis 14 ms im Takt –
 beides je Start anders) und unter Last nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“

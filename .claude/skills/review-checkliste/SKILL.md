@@ -548,8 +548,11 @@ alten Stand 3,98 s Rückstand), dann behoben.
   Rückruf gilt die Zeit nur für das Bild, das gezeichnet wird: Chromium wechselt das Bild des
   Videos auf einem anderen Thread, unter Last war es bei `drawImage(video)` oft schon das nächste
   (CI-Linux 25 von 140). Darum `new VideoFrame(video)` zeichnen und die Zeit um
-  `timestamp − mediaTime` schieben (`bildDesVideos` in `PlaybackEngine.tsx`). Im Review bei jeder
-  Zuordnung über Prozessgrenzen fragen: Woran erkennt der Empfänger, welches Bild es ist?
+  `timestamp − mediaTime` schieben (`bildDesVideos` in `PlaybackEngine.tsx`). Und die Kennung gilt
+  dem Bild, das man sieht: Zeichnet die verborgene Ebene (nächstes Medium vorgeladen, Fenstergröße
+  geändert), bleibt die Leiste – sonst trüge das stehende Bild eine neue Zeit, und im Stream nähme
+  es dem nächsten echten Bild den Platz. Im Review bei jeder Zuordnung über Prozessgrenzen fragen:
+  Woran erkennt der Empfänger, welches Bild es ist?
 - **Im paint-Handler nichts Teures, und nichts ohne Abnehmer.** Bei Bildschirm-Skalierung über
   100 % malt ein Offscreen-Fenster nicht genau in der eingestellten Größe (gemessen 641 × 362 statt
   640 × 360 bei 150 %). „Passt die Größe nicht, skalieren“ lief deshalb bei JEDEM Bild im

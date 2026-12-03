@@ -93,6 +93,8 @@ export function PlaybackEngine({
   gezeichnetRef.current = onGezeichnet
   const slotItems = useRef<(MediaItem | null)[]>([null, null])
   const activeRef = useRef(0)
+  // bis wann (performance.now()) die Ebene, aus der ausgeblendet wird, noch zu sehen ist
+  const sichtbarBis = useRef([0, 0])
   const lastSeek = useRef(-1)
   const engaged = useRef<{ id: string | null; playing: boolean }>({ id: null, playing: false })
 
@@ -254,7 +256,12 @@ export function PlaybackEngine({
       // sonst hält der Frame einen Puffer des Decoders, bis aufgeräumt wird
       bild.frame?.close()
     }
-    gezeichnetRef.current?.(wanduhrMs + bild.versatzMs)
+    // Die Kennung gilt dem Bild, das man sieht. Zeichnet die verborgene Ebene (das nächste Medium
+    // vorgeladen, Fenstergröße geändert), bleibt die Leiste: Sonst trüge das stehende Bild eine
+    // neue Zeit, und im Stream nähme es dem nächsten echten Bild den Platz (stream/bildtakt.ts).
+    if (slot === activeRef.current || performance.now() < sichtbarBis.current[slot]) {
+      gezeichnetRef.current?.(wanduhrMs + bild.versatzMs)
+    }
   }
 
   function startImageTimer(
@@ -362,6 +369,7 @@ export function PlaybackEngine({
       // Abschluss der Blende und unabhängig vom Audio (läuft auch muted weiter)
       // -> echter Overlap statt eingefrorenem Schlussbild.
       const old = a
+      sichtbarBis.current[old] = performance.now() + xMs
       clearPauseTimer(old)
       fadeAudio(old, 0, xMs || 80)
       pauseTimers.current[old] = setTimeout(
