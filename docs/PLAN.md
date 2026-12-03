@@ -841,7 +841,7 @@ den Ton nur um die Änderung, vom Spiegel gelten nur Sprünge, die Bilder gehen 
 stdin), NDI und Stream in voller Größe auch auf kleinem Bildschirm (#251: Electron begrenzte das
 unsichtbare Fenster auf die Arbeitsfläche, 1920 × 1080 kam als 1920 × 1032), und der Stream
 zählt im Protokoll, wie oft der main stockt (#253: „main-Prozess stockte“ – „Bild spät an
-ffmpeg“ sah das nicht). Seit ST6 (Dezember 2026, #289 und der PR „Bildtakt im Stream“) liegen
+ffmpeg“ sah das nicht). Seit ST6 (Dezember 2026, #289 und #290) liegen
 die Bilder des Players im Strom nach ihrer Kennung: Der Spiegel zeichnet Video und Kennung
 selbst, ffmpeg zählt die Bilder, und der Bildtakt legt jedes auf seinen Platz – auch wenn der
 main stockte und die paints gestaut ankommen; der Stage-Timer bekommt den Bildtakt mit der
@@ -1425,7 +1425,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   2 m: 185° statt 180°), in 96 blieb der Bogen flacher als möglich. Der Test prüft das Raster
   gegen eine Suche bis 180°.
 - **Dezember 2026:** Bildzeit aus dem Spiegel (ST6, 3. Dezember, zwei PRs: #289 „Spiegel
-  zeichnet selbst“ und „Bildtakt im Stream“): Der Spiegel des Players zeichnet jedes Videobild
+  zeichnet selbst“ und #290 „Bildtakt“): Der Spiegel des Players zeichnet jedes Videobild
   selbst und schreibt darunter, wann (Kennung); ffmpeg zählt die Bilder, und der Bildtakt legt
   jedes nach seiner Kennung auf seinen Platz im Strom – vorher stempelte ffmpeg beim Lesen, und
   stockte der main, lag das Bild so viel zu spät im Strom (macOS-Runner: bis −126 ms). Messung,
