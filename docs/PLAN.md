@@ -1220,7 +1220,7 @@ Sprache in VLC am Fernseher oder Handy – passt der Ton zu den Lippen (das E2E 
 lokal unter Windows 0 bis −10 ms, in jedem Lauf an allen Blitzen gleich, auch nach zwei Hängern
 des main – aber nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers)? Dazu die
 Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel später; lokal unter
-Windows 0 bis 23 ms: Spiegel −13 bis 12 ms nach der Medien-Uhr, dazu −9 bis 14 ms im Takt –
+Windows −32 bis 23 ms: Spiegel −21 bis 12 ms nach der Medien-Uhr, dazu −12 bis 14 ms im Takt –
 beides je Start anders) und unter Last nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“
 im Protokoll steht.
 **Nach ST6 (Bildzeit aus dem Spiegel), mit echtem Empfänger – Heimkino-Box und NDI:** den Stream

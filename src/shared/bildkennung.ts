@@ -4,12 +4,12 @@
 // schwarz-weiße Felder, dazu Prüfbits. Was ein Rückruf zeichnet, landet im selben paint – der main
 // liest also aus jedem paint, zu welcher Zeit genau dieses Bild im Spiegel stand, auch wenn die
 // paints nach einem Stocken gestaut ankommen. Gemessen (Labor 3.12.2026, Windows): 1.100 von
-// 1.100 paints passten, auch bei 30 Stockungen des main bis 200 ms; selten zeichnet der Spiegel
-// schon das nächste Bild (Chromium wechselt es auf dem Compositor-Thread, der Wechsel fiel zwischen
-// Rückruf und drawImage – CI-Linux 1 von 174), im Strom dann ein Bild einen Platz zu früh. Eine
-// Marke im Rückruf neben einem <video>, das der Compositor selbst zeigt, landete dagegen je nach
-// System im selben paint oder eines später (Messung #250: macOS 31 % zu 68 %; Skill
-// review-checkliste).
+// 1.100 paints passten, auch bei 30 Stockungen des main bis 200 ms. Unter Last hat das Video beim
+// Zeichnen oft schon das nächste Bild (Chromium wechselt es auf einem anderen Thread; CI-Linux 25
+// von 140) – der Spiegel zeichnet dann dieses als VideoFrame und rückt die Kennung um den Abstand
+// weiter (PlaybackEngine). Eine Marke im Rückruf neben einem <video>, das der Compositor selbst
+// zeigt, landete dagegen je nach System im selben paint oder eines später (Messung #250: macOS
+// 31 % zu 68 %; Skill review-checkliste).
 //
 // Schwarz und Weiß statt der untersten Bits einzelner Pixel: Farbprofil (macOS) und Bildschirm-
 // Skalierung verändern Zwischenwerte, Schwarz und Weiß bleiben. NDI und Stream bekommen das Bild

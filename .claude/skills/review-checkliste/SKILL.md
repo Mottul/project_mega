@@ -544,11 +544,12 @@ alten Stand 3,98 s Rückstand), dann behoben.
   im selben paint oder eines später (macOS 31 % zu 68 %), „erster paint nach der Anzeige“ traf
   unter Last jedes fünfte Mal ein anderes Bild, und 4–5 % der Bilder wurden nie gemalt (ST6,
   #250). Sicher ist nur, was im selben Rückruf in dieselbe Leinwand gezeichnet wird – der Spiegel
-  des Players zeichnet darum selbst, mit der Kennung darunter (`shared/bildkennung.ts`; selten ist
-  es schon das nächste Bild: Chromium wechselt es auf dem Compositor-Thread, mitten zwischen
-  Rückruf und `drawImage`). Im
-  Review bei jeder Zuordnung über Prozessgrenzen fragen: Woran erkennt der Empfänger, welches
-  Bild es ist?
+  des Players zeichnet darum selbst, mit der Kennung darunter (`shared/bildkennung.ts`). Auch im
+  Rückruf gilt die Zeit nur für das Bild, das gezeichnet wird: Chromium wechselt das Bild des
+  Videos auf einem anderen Thread, unter Last war es bei `drawImage(video)` oft schon das nächste
+  (CI-Linux 25 von 140). Darum `new VideoFrame(video)` zeichnen und die Zeit um
+  `timestamp − mediaTime` schieben (`bildDesVideos` in `PlaybackEngine.tsx`). Im Review bei jeder
+  Zuordnung über Prozessgrenzen fragen: Woran erkennt der Empfänger, welches Bild es ist?
 - **Im paint-Handler nichts Teures, und nichts ohne Abnehmer.** Bei Bildschirm-Skalierung über
   100 % malt ein Offscreen-Fenster nicht genau in der eingestellten Größe (gemessen 641 × 362 statt
   640 × 360 bei 150 %). „Passt die Größe nicht, skalieren“ lief deshalb bei JEDEM Bild im

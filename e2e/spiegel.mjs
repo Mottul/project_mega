@@ -161,6 +161,23 @@ try {
         await cmd({ type: 'goto', index: 0 })
         await cmd({ type: 'play' })
         await sleep(1500)
+        // Der Spiegel zeichnet jedes Bild als VideoFrame – dessen Zeitstempel rückt die Kennung
+        // mit, wenn das Video schon weiter ist. Das geht nur mit Medien ohne fremde Herkunft
+        // (crossOrigin im Spiegel mit Ton); sonst zeichnete er still wieder das Video selbst, und
+        // unter Last trüge ein Bild die Kennung des vorigen.
+        const videoFrame = await app.evaluate(async ({ BrowserWindow }, finde) => {
+          return eval(finde)(BrowserWindow).webContents.executeJavaScript(`(() => {
+            const v = [...document.querySelectorAll('video')].find((x) => x.readyState >= 2)
+            if (!v) return 'kein Video mit Bild'
+            try {
+              new VideoFrame(v).close()
+              return 'ok'
+            } catch (e) {
+              return String(e)
+            }
+          })()`)
+        }, SPIEGEL)
+        assert.equal(videoFrame, 'ok', `VideoFrame aus dem Video des Spiegels: ${videoFrame}`)
         // paint im main: Bildnummer des Clips oben links und Kennung aus der Leiste – gelesen wie
         // in der Erfassung (je Feld die Mitte, Prüfsumme CRC-8)
         await app.evaluate(({ BrowserWindow }, finde) => {
@@ -236,38 +253,50 @@ try {
           const bilder = await win.webContents.executeJavaScript('window.__bilder')
           return { paints: d.paints, bilder }
         }, SPIEGEL)
-        const nachKennung = new Map(bilder.map(([ms, m]) => [ms % 2 ** 32, Math.round(m * 30)]))
+        // Bildnummer zu einer Kennung: vom letzten Rückruf davor bis zur Kennung weitergerechnet.
+        // Chromium wechselt das Bild des Videos auf einem anderen Thread; hat es beim Zeichnen
+        // schon das nächste (unter Last oft: CI-Linux 25 von 140), zeichnet der Spiegel dieses und
+        // rückt die Kennung um den Abstand der Bilder weiter (PlaybackEngine, bildDesVideos). Sie
+        // liegt dann zwischen zwei Rückrufen und zeigt trotzdem genau auf das gezeichnete Bild.
+        const reihe = bilder.map(([ms, m]) => [ms % 2 ** 32, m]).sort((a, b) => a[0] - b[0])
+        const sollZu = (k) => {
+          let i = -1
+          for (let lo = 0, hi = reihe.length - 1; lo <= hi;) {
+            const mitte = (lo + hi) >> 1
+            if (reihe[mitte][0] <= k + 1) {
+              i = mitte
+              lo = mitte + 1
+            } else hi = mitte - 1
+          }
+          if (i < 0 || k - reihe[i][0] > 100) return undefined
+          const [ms, m] = reihe[i]
+          return { nr: Math.round(m * 30 + ((k - ms) * 30) / 1000), mitgerueckt: k - ms > 1 }
+        }
         let mit = 0
         let passt = 0
+        let mitgerueckt = 0
         let unbekannt = 0
         const daneben = []
         for (const p of paints) {
           if (p.kennung === null) continue
           mit++
-          const soll =
-            nachKennung.get(p.kennung) ??
-            nachKennung.get(p.kennung - 1) ??
-            nachKennung.get(p.kennung + 1)
+          const soll = sollZu(p.kennung)
           if (soll === undefined) unbekannt++
-          else if (soll === p.nr) passt++
-          else daneben.push(p.nr - soll)
+          else if (soll.nr === p.nr) {
+            passt++
+            if (soll.mitgerueckt) mitgerueckt++
+          } else daneben.push(p.nr - soll.nr)
         }
         console.log(
-          `    ${paints.length} paints, ${mit} mit Kennung: ${passt} passend, ` +
+          `    ${paints.length} paints, ${mit} mit Kennung: ${passt} passend ` +
+            `(${mitgerueckt} davon schon das nächste Bild, Kennung mitgerückt), ` +
             `${daneben.length} daneben${daneben.length ? ` (${daneben.slice(0, 8).join(' ')})` : ''}, ` +
             `${unbekannt} ohne Rückruf dazu; ${bilder.length} Bilder im Spiegel`
         )
         assert.ok(mit >= 90, `nur ${mit} paints mit Kennung in 6 s`)
         assert.ok(mit >= 0.9 * paints.length, `${paints.length - mit} paints ohne Kennung`)
         assert.ok(unbekannt <= 0.05 * mit, `${unbekannt} Kennungen ohne Rückruf dazu`)
-        // Chromium wechselt das aktuelle Videobild auf dem Compositor-Thread: Fällt der Wechsel
-        // zwischen den Rückruf (daraus die Kennung) und drawImage, zeichnet der Spiegel schon das
-        // nächste Bild mit der Kennung des vorigen (CI-Linux: 1 von 174). Im Strom liegt dieses
-        // Bild dann einen Platz zu früh – unschädlich. Erlaubt ist darum nur das nächste Bild und nur
-        // selten; ein früheres oder weiter entferntes hieße, die Kennung gehört nicht zum Bild.
-        const naechstes = daneben.filter((d) => d === 1).length
-        assert.equal(daneben.length, naechstes, 'Kennung zeigt auf ein anderes Bild')
-        assert.ok(naechstes <= Math.max(1, 0.02 * mit), `${naechstes}-mal schon das nächste Bild`)
+        assert.equal(daneben.length, 0, 'Kennung zeigt auf ein anderes Bild')
       }
     ],
     [
