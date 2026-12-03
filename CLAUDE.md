@@ -130,8 +130,10 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   `grandiose` ist optional + lazy (rollup-external, siehe `docs/NDI.md`). Offscreen-Ausgaben (NDI,
   Stream fürs Heimnetz) nur über die gemeinsame Erfassung `services/erfassung/offscreenErfassung.ts`
   (EIN Fenster je Werkzeug) mit den Sendern `ndi/ndiSender.ts` und `stream/streamSender.ts` (Timer
-  und Player sind dünne Hüllen); die Ton-Zeit des Streams legt `stream/tontakt.ts` fest, die
-  Bilder gehen über TCP an ffmpeg (nie stdin: unter macOS 8 KB Puffer, ein Bild käme zu spät).
+  und Player sind dünne Hüllen). ffmpeg zählt im Stream Bilder und Samples: Den Platz jedes
+  Bildes legt `stream/bildtakt.ts` fest (beim Player nach der Kennung, die sein Spiegel unter
+  jedes Bild schreibt, `shared/bildkennung.ts`), den des Tons `stream/tontakt.ts`; die Bilder
+  gehen über TCP an ffmpeg (nie stdin: unter macOS 8 KB Puffer).
 
 ## Konventionen
 
@@ -165,7 +167,7 @@ RTA – mit Messwerten je Werkzeug), Pakete mit Kennung (B3, K5, W1 …), Reihen
 Gerät, Entscheidungen. Ein Auftrag lautet „Setze Paket B3 aus docs/PLAN.md um“; der Ablauf steht
 dort, Erledigtes wird dort gestrichen. Große Vorhaben haben zusätzlich einen Entwurf
 `docs/PLAN-*.md` (Messwerte, Festlegungen, Stolpersteine – heute ATEM, Mini-Manual,
-Video-Generator, Bildzeit des Streams; Stand und Reihenfolge stehen auch für sie im Gesamtplan) – vor der Umsetzung
+Video-Generator; Stand und Reihenfolge stehen auch für sie im Gesamtplan) – vor der Umsetzung
 lesen, offene Fragen klären, nach der Umsetzung in WERKZEUGE überführen und löschen.
 Wiederkehrende Abläufe als Projekt-Skills in `.claude/skills/` (`ipc-kanal`, `neues-werkzeug`,
 `abschluss-check`, `electron-e2e`, `fernsteuerung-seite`, `konvertierungs-kern`, `ffmpeg-labor`,

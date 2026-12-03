@@ -516,11 +516,11 @@ export function PlaybackEngine({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selbst])
 
-  // Wann übergibt der Spiegel ein Videobild – und wie spät gegenüber der Medien-Uhr, nach der auch
-  // der Ton läuft? Gesammelt und mit dem nächsten Tonblock an den main: Der Stream misst daraus,
-  // um wie viel das Bild hinter dem Ton liegt, und legt den Ton so viel später
-  // (erfassung/bildweg.ts). Der Weg zum paint im main: am Mac rund 19 ms, unter Windows 9; die
-  // Phase der Anzeige: je Start anders, bis zu einem Bild.
+  // Wie spät zeichnet der Spiegel ein Videobild gegenüber der Medien-Uhr, nach der auch der Ton
+  // läuft? Gesammelt und mit dem nächsten Tonblock an den main: Das Bild liegt im Stream bei seiner
+  // Kennung (wann es gezeichnet wurde), der Ton nach der Medien-Uhr – um den Unterschied legt der
+  // Stream den Ton später (stream/streamSender.ts). Die Phase der Anzeige: je Start anders, bis zu
+  // einem Bild.
   const uebergaben = useRef<[number, number][]>([])
   useEffect(() => {
     if (!audioTap) return
@@ -528,19 +528,21 @@ export function PlaybackEngine({
     const offen = new Map<HTMLVideoElement, number>()
     for (const v of videoRefs.current) {
       if (!v || typeof v.requestVideoFrameCallback !== 'function') continue
-      const cb: VideoFrameRequestCallback = (_now, meta) => {
+      const cb: VideoFrameRequestCallback = (now, meta) => {
         if (!aktiv) return
         offen.set(v, v.requestVideoFrameCallback(cb))
         if (v.paused || v.seeking || !(v.playbackRate > 0)) return
         // So weit ist die Medien-Uhr schon über das Bild hinaus (in Wanduhr-ms), abzüglich der
-        // Zeit seit der Übergabe: um so viel kam es nach der Uhr. currentTime gilt für jetzt –
-        // Chromium liest die Uhr beim ersten Zugriff seit dem letzten Microtask neu.
+        // Zeit seit dem Frame, in dem es gezeichnet wird (`now`, daraus die Kennung): um so viel
+        // kam es nach der Uhr. currentTime gilt für jetzt – Chromium liest die Uhr beim ersten
+        // Zugriff seit dem letzten Microtask neu.
         const jetzt = performance.now()
         const ueber = ((v.currentTime - meta.mediaTime) * 1000) / v.playbackRate
-        const spaet = ueber - (jetzt - meta.presentationTime)
+        const spaet = ueber - (jetzt - now)
         if (!Number.isFinite(spaet) || Math.abs(spaet) > 1000) return // Schleife, Sprung
         const liste = uebergaben.current
-        liste.push([performance.timeOrigin + meta.presentationTime, spaet])
+        // Wanduhr wie die Kennung (über Date.now() umgerechnet, nicht über timeOrigin)
+        liste.push([Date.now() - (jetzt - now), spaet])
         if (liste.length > 64) liste.splice(0, liste.length - 64)
       }
       offen.set(v, v.requestVideoFrameCallback(cb))

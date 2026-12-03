@@ -268,13 +268,16 @@ Playlist-Player für LED-Wände und Beamer.
   H.264 und AAC unter `http://<Rechner>:8094/live.ts` – für Geräte ohne NDI (Heimkino-Box, VLC am
   Rechner oder Handy). Eigener Port, damit Stage-Timer und Player gleichzeitig senden können;
   3–10 Mbit/s, läuft also auch über WLAN. Der Ton kommt vor dem Regler (unabhängig von Lautstärke
-  und „Stumm“, wie bei NDI) und bleibt lippensynchron, auch wenn der Rechner kurz hängt: Wie lange
-  das Bild bis in den Stream braucht, misst die Mottulbox laufend und legt den Ton um so viel
-  später (je Rechner und Start verschieden, der Wert steht im Protokoll). Verschiebt ein Hänger
-  das Bild, zieht der Ausgleich nach zwei bis drei Sekunden nach; auch auf einem ausgelasteten
-  Rechner bleibt der Ton an seinem Platz. Stockt der Rechner kurz, liegen nur die Bilder aus
-  diesem Moment zu spät im Stream – wie oft und wie lange, steht im Protokoll („main-Prozess
-  stockte“, ab 50 ms). Eine
+  und „Stumm“, wie bei NDI) und bleibt lippensynchron, auch wenn der Rechner kurz hängt: Unter
+  jedes Bild schreibt die Mottulbox, wann es gezeichnet wurde, und der Stream legt es genau dorthin
+  – auch wenn es nach einem Hänger verspätet ankommt; fehlt ein Bild, steht das vorige einen
+  Moment länger. Den Ton legt sie um so viel später, wie das Bild neben der Medien-Uhr liegt (je
+  Rechner und Start verschieden, der Wert steht im Protokoll: „Weg des Bildes“). Verschiebt ein
+  Hänger das Bild im Spiegel, zieht der Ausgleich nach zwei bis drei Sekunden nach. Was trotzdem
+  schiefgeht, steht im Protokoll: ein Bild, das erst nach seinem Platz ankam (der Rechner hing
+  länger als 0,2 s: „Bild zu spät für seinen Platz“), ein Encoder, der nicht nachkommt („ffmpeg
+  kommt nicht nach“, über 3 s Rückstand startet er neu), und jeder Hänger ab 50 ms
+  („main-Prozess stockte“). Eine
   Wand in anderem Seitenverhältnis steht eingepasst mit schwarzem Rand im Bild. Das Bild kommt in
   voller Auflösung, auch wenn der Bildschirm des Rechners kleiner ist. Auflösung,
   Bildrate, Qualität und Port in der Schublade unter „Stream fürs Heimnetz“; dort stehen auch die
@@ -324,9 +327,10 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   VLC am Rechner: „Netzwerkstream öffnen“). 2–8 Mbit/s statt 100+ wie bei NDI, läuft also auch
   über WLAN; beliebig viele Empfänger. Kodiert wird nur, solange jemand zuschaut (GPU-Encoder,
   sonst libx264), eine Sekunde bis zum ersten Bild eines neuen Empfängers. Die Zeit im Strom
-  kommt von der Uhr: Hängt der Rechner kurz, steht das Bild beim Empfänger einen Moment und läuft
-  dann mit der Uhr weiter, statt nach einigen Hängern sekundenlang zu stocken (jeder Hänger ab
-  50 ms steht im Protokoll: „main-Prozess stockte“). Auflösung, Bildrate,
+  kommt von der Uhr, jedes Bild hat dort seinen festen Platz: Hängt der Rechner kurz, steht das
+  Bild beim Empfänger einen Moment und läuft dann mit der Uhr weiter, statt nach einigen Hängern
+  sekundenlang zu stocken (jeder Hänger ab 50 ms steht im Protokoll: „main-Prozess stockte“).
+  Auflösung, Bildrate,
   Qualität und Port in der Schublade unter „Stream fürs Heimnetz“; dort stehen auch die Adressen,
   Empfänger und Datenrate. Wie die Fernsteuerung ohne Passwort, nur im lokalen Netz. Läuft NDI
   gleichzeitig, malt die App die Anzeige nur einmal; der Stream rechnet das NDI-Bild selbst auf

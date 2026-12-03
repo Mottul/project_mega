@@ -515,12 +515,30 @@ Gemeldet aus VLC am PC und am Handy: Hänger von mehreren Sekunden, danach spran
 lief schneller. Nachgestellt in `e2e/stream.mjs` (fünf Hänger des main-Prozesses zu 0,8 s: am
 alten Stand 3,98 s Rückstand), dann behoben.
 
-- **Die Zeit eines Live-Stroms kommt von der Uhr, nie aus der Zahl der Bilder.** ffmpeg las rohe
-  Bilder von stdin und leitete die Zeit aus ihrer Anzahl ab; nach einem Hänger setzte der Sender
-  den Takt neu an, statt nachzuliefern. Jedes ausgelassene Bild fehlte der Zeit im Strom für
-  immer, bis der Puffer des Empfängers leer war. Heute stempelt ffmpeg jedes Bild mit der
-  Wanduhr (`-use_wallclock_as_timestamps 1`), der `fps`-Filter füllt Lücken mit dem letzten Bild
-  (`streamArgs.ts`). Im Review bei jedem „Takt neu ansetzen“ fragen: Geht dabei Zeit verloren?
+- **Die Zeit eines Live-Stroms kommt von der Uhr – auch wenn ffmpeg die Bilder zählt.** ffmpeg las
+  rohe Bilder von stdin und leitete die Zeit aus ihrer Anzahl ab; nach einem Hänger setzte der
+  Sender den Takt neu an, statt nachzuliefern. Jedes ausgelassene Bild fehlte der Zeit im Strom
+  für immer, bis der Puffer des Empfängers leer war. Danach stempelte ffmpeg jedes Bild beim Lesen
+  mit der Wanduhr – gestaute paints lagen nach einem Hänger auf einem Haufen, der Ton nicht (ST6).
+  Heute zählt ffmpeg die Bilder ab einem Rasterpunkt seit 1970 (`setpts`, `streamArgs.ts`), und
+  der Bildtakt schreibt jeden Platz genau einmal: das Bild zu seiner Zeit, fehlt eins, das vorige
+  (`stream/bildtakt.ts`). Im Review bei jedem „Takt neu ansetzen“ fragen: Geht dabei Zeit
+  verloren, und bekommt jeder Platz genau ein Bild?
+- **Ein Takt, der Lücken füllt, wartet, bis eine Weile nichts Neues kam.** Nach einem Hänger kommen
+  die gestauten paints nacheinander dran, die Schläge des Takts dazwischen. Füllte ein Schlag die
+  Plätze bis zur Uhr mit dem letzten Bild, fielen die echten Bilder danach als „zu spät“ weg
+  (gefunden im Test des Bildtakts, bevor es gebaut war). Heute füllt er erst, wenn länger als die
+  Geduld (200 ms) kein neues Bild kam – wie der Ton-Takt mit Stille. Im Review bei jedem Takt,
+  der „fehlende“ Daten erzeugt, fragen: Was, wenn die echten gerade in der Schlange stehen?
+- **Wann ein Bild entstand, sagt nur eine Kennung im selben Bild.** Ein Bild aus einem anderen
+  Prozess (paint des Offscreen-Fensters) lässt sich weder nach der Reihenfolge noch über eine
+  Marke, die im Rückruf daneben gezeichnet wird, sicher zuordnen: Die Marke landete je nach System
+  im selben paint oder eines später (macOS 31 % zu 68 %), „erster paint nach der Anzeige“ traf
+  unter Last jedes fünfte Mal ein anderes Bild, und 4–5 % der Bilder wurden nie gemalt (ST6,
+  #250). Sicher ist nur, was im selben Rückruf in dieselbe Leinwand gezeichnet wird – der Spiegel
+  des Players zeichnet darum selbst, mit der Kennung darunter (`shared/bildkennung.ts`). Im
+  Review bei jeder Zuordnung über Prozessgrenzen fragen: Woran erkennt der Empfänger, welches
+  Bild es ist?
 - **Im paint-Handler nichts Teures, und nichts ohne Abnehmer.** Bei Bildschirm-Skalierung über
   100 % malt ein Offscreen-Fenster nicht genau in der eingestellten Größe (gemessen 641 × 362 statt
   640 × 360 bei 150 %). „Passt die Größe nicht, skalieren“ lief deshalb bei JEDEM Bild im
@@ -531,8 +549,10 @@ alten Stand 3,98 s Rückstand), dann behoben.
   die Zeit im Strom einmal 11,5 s zurück, während die Bilder weiter im Takt kamen – das Zeichen
   eines neu gestarteten ffmpeg, dessen Zeitstempel wieder bei 0 begannen (nachgestellt durch ein
   größeres Offscreen-Fenster: 5,5 s zurück). Neu starten muss der Sender bei jeder anderen
-  Bildgröße (auch wenn NDI dazukommt oder geht). Heute behält `-copyts` die absolute Wanduhr, ein Neustart ist eine Lücke von gut
-  einer halben Sekunde; dazu zählen paint-Bilder nur vom aktuellen Fenster. Im Review bei jedem
+  Bildgröße (auch wenn NDI dazukommt oder geht). Heute behält `-copyts` die absoluten
+  Zeitstempel, jeder Start beginnt am nächsten Rasterpunkt der Uhr (`rasterStart`), ein Neustart
+  ist eine Lücke von gut einer halben Sekunde; dazu zählen paint-Bilder nur vom aktuellen
+  Fenster. Im Review bei jedem
   Neustart eines Live-Prozesses fragen: Was sieht der Empfänger danach?
 - **Ton eines Live-Stroms: die Zeit aus der Sample-Nummer, nicht aus dem Lesezeitpunkt** (Stufe
   2, im Labor gemessen, bevor gebaut wurde). Wanduhr-Stempel am Ton setzt ffmpeg erst am Ende

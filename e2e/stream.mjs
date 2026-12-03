@@ -13,13 +13,9 @@ import { blitzUndPiep, mitschneiden, zeitachse } from './tsMitschnitt.mjs'
 import {
   diagnoseZeile,
   holeDiagnose,
-  inhaltZeile,
-  inhaltZuordnung,
   starteDiagnose,
   streamZuordnung,
-  werteDiagnoseAus,
-  zeitbasisAusSpiegel,
-  zeitbasisZeile
+  werteDiagnoseAus
 } from './avDiagnose.mjs'
 
 const pexec = promisify(execFile)
@@ -77,27 +73,14 @@ const playerUrl = `http://127.0.0.1:${PLAYER_PORT}/live.ts`
 const playerCfg = { width: 1280, height: 720, fps: 30, port: PLAYER_PORT, bitrateKbps: 3000 }
 const WAND = { width: 1280, height: 720 }
 /**
- * Schwarz mit einem bewegten Testbild unten (320 × 180, 13 px je Bild): Aufeinanderfolgende Bilder
- * unterscheiden sich, sonst ließe sich ein Bild nicht an seinem Inhalt erkennen (ST6, D). Weg von
- * der Bildmitte, wo die Diagnose die Helligkeit misst; dunkle Bilder bleiben unter YAVG 23.
+ * Schwarz mit einem bewegten Testbild unten (320 × 180, 13 px je Bild): Jedes Bild ist anders wie in
+ * einem echten Video – jedes ein neuer paint, der Encoder hat zu tun. Weg von der Bildmitte, wo die
+ * Diagnose die Helligkeit misst; dunkle Bilder bleiben unter YAVG 23.
  */
 const BEWEGUNG =
   'testsrc2=s=320x180:r=30:d=60[mv];color=c=black:s=1280x720:r=30:d=60[bg];' +
   "[bg][mv]overlay=x='mod(n*13,960)':y=480"
 const BLITZ = "drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='lt(mod(t-1,2),0.1)'"
-/**
- * Bildnummer oben links als 16 Felder zu 16 px (weiß = 1, binär), über dem Blitz gezeichnet: Der
- * main liest sie aus jedem paint (avDiagnose.mjs), der Spiegel meldet je Bild die Medienzeit – so
- * gehören paint und Anzeige sicher zum selben Bild, auch wenn paints gestaut ankommen (ST6).
- */
-const NUMMER = [
-  'drawbox=x=0:y=0:w=256:h=16:color=black:t=fill',
-  ...Array.from(
-    { length: 16 },
-    (_, k) =>
-      `drawbox=x=${16 * k}:y=0:w=16:h=16:color=white:t=fill:enable='mod(floor(n/${2 ** k}),2)'`
-  )
-].join(',')
 const PIEP = '0.5*sin(2*PI*1000*t)*lt(mod(t-1,2),0.1)'
 /**
  * Erlaubter Versatz Ton − Bild. Gemessen ±12 ms (ein Bild Raster bei 30 fps); 60 ms ist die
@@ -234,8 +217,7 @@ try {
         assert.ok(z.rueckstand < 0.3, `Strom-Zeit bleibt ${z.rueckstand.toFixed(2)} s zurück`)
         assert.ok(Math.abs(z.bilderJeSekunde - 30) < 1.5, `${z.bilderJeSekunde} Bilder/s`)
         // Der Sender zählt die Hänger fürs Protokoll (stockWaechter.ts) – daran sieht man am Gerät,
-        // ob der main stockt; „Bild spät an ffmpeg“ sieht es nicht. Gesammelte Hänger meldet er
-        // bis zu 5 s nach dem ersten.
+        // ob der main stockt. Gesammelte Hänger meldet er bis zu 5 s nach dem ersten.
         const stockt = () => {
           const neu = readFileSync(logDatei, 'utf8').slice(logVorher)
           const treffer = [
@@ -442,7 +424,7 @@ try {
           ...['-v', 'error', '-y'],
           // 60 s: Während der Messung springt das Video nicht an den Anfang zurück – ein Loop
           // wäre eine Störung mehr, die mit dem Stream nichts zu tun hat.
-          ...['-f', 'lavfi', '-i', `${BEWEGUNG},${BLITZ},${NUMMER}`],
+          ...['-f', 'lavfi', '-i', `${BEWEGUNG},${BLITZ}`],
           ...['-f', 'lavfi', '-i', `aevalsrc='${PIEP}':s=48000:d=60`],
           ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p'],
           ...['-c:a', 'aac', '-ac', '2', '-shortest', clip]
@@ -522,7 +504,7 @@ try {
           console.log(`    Diagnose nicht eingehängt: ${e.message}`)
           return false
         })
-        // Nur fürs Labor (ST6, MOTTULBOX_E2E_LAST=1): der main-Prozess stockt immer wieder 40 bis
+        // Nur fürs Labor (MOTTULBOX_E2E_LAST=1): der main-Prozess stockt immer wieder 40 bis
         // 200 ms – so wie der macOS-Runner von sich aus. In der CI nicht gesetzt.
         const lastBis = performance.now() + 20_000
         const stockungen = []
@@ -562,7 +544,8 @@ try {
         const text = log()
         const wege = []
         // was der Sender meldet: Ton nachgeführt, neu angesetzt, Blöcke mit zu früher Renderzeit,
-        // Bilder spät an ffmpeg, Stocken des main (hier mindestens die zwei Hänger)
+        // Bilder zu spät für ihren Platz, ffmpeg kommt nicht nach, Uhr gesprungen, Stocken des
+        // main (hier mindestens die zwei Hänger)
         const meldungen = []
         let start = null
         for (const z of text.split(/\r?\n/)) {
@@ -572,7 +555,7 @@ try {
           const w = z.match(/\[player-stream\] Weg des Bildes: (-?\d+(?:\.\d+)?) ms(.*)$/)
           if (w) wege.push({ ms: Number(w[1]), nach, mehr: w[2].replace(/ – .*$/, '') })
           const t = z.match(
-            /\[player-stream\] (Ton nachgeführt: .*?|Ton neu angesetzt.*?|Renderzeit zu früh: .*?|Bild spät an ffmpeg: .*?|Spiegel wandert langsam: .*?|main-Prozess stockte: .*?)( – .*)?$/
+            /\[player-stream\] (Ton nachgeführt: .*?|Ton neu angesetzt.*?|Renderzeit zu früh: .*?|Bild zu spät für seinen Platz: .*?|ffmpeg kommt nicht nach: .*?|Uhr gesprungen: .*?|Spiegel wandert langsam: .*?|main-Prozess stockte: .*?)( – .*)?$/
           )
           if (t) meldungen.push(`${nach} s: ${t[1]}`)
         }
@@ -607,11 +590,6 @@ try {
             diagDaten = await holeDiagnose(app)
             const auswertung = werteDiagnoseAus(diagDaten, { bildwegMs })
             console.log(`    ${diagnoseZeile(auswertung)}`)
-            console.log(`    ${zeitbasisZeile(zeitbasisAusSpiegel(diagDaten, playerCfg.fps))}`)
-            // ST6, nur im Labor (MOTTULBOX_E2E_ST6=1): Bild am Inhalt erkennen
-            if (process.env.MOTTULBOX_E2E_ST6 === '1') {
-              console.log(`    ${inhaltZeile(inhaltZuordnung(diagDaten, playerCfg.fps))}`)
-            }
           } catch (e) {
             console.log(`    Diagnose nicht auswertbar: ${e.message}`)
           }
@@ -638,11 +616,11 @@ try {
             ' (* im Hänger oder am Ende, nicht gewertet)'
         )
         if (diagDaten) {
-          // Auf welcher Seite entsteht ein Ausreißer? Bild im Strom gegen seinen paint, Piep im
+          // Auf welcher Seite entsteht ein Ausreißer? Bild im Strom gegen seine Kennung, Piep im
           // Strom gegen seine Renderzeit (ein Ausreißer zeigt sich nur auf einer Seite)
           const z = streamZuordnung(diagDaten, r.paare)
           console.log(
-            '    je Blitz im Strom: Bild nach dem paint / Piep nach der Renderzeit (ms): ' +
+            '    je Blitz im Strom: Bild nach der Kennung / Piep nach der Renderzeit (ms): ' +
               z.map((x) => `${x.bildMs ?? '?'}/${x.tonMs ?? '?'}`).join(' ')
           )
         }

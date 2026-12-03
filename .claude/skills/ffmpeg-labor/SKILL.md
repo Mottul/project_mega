@@ -46,7 +46,10 @@ blieben 0,03 s, der nötige Puffer ist ein Hänger (0,83 s). Messen wie im Labor
 schreiben, mit Warteschleifen unterbrechen, den TS-Ausgang mit `e2e/tsMitschnitt.mjs` zerlegen
 (`tsParser`, `zeitachse`). Dazu `-copyts`: Ohne fängt jeder Eingang bei 0 an, und ein neu
 gestartetes ffmpeg dreht die Zeit für den Empfänger zurück; mit bleibt sie die absolute Wanduhr
-(im TS modulo 2³³, rund 26,5 Stunden – Empfänger kennen den Überlauf).
+(im TS modulo 2³³, rund 26,5 Stunden – Empfänger kennen den Überlauf). Die Wanduhr beim Lesen
+hatte aber eine Grenze: Gestaute Bilder nach einem Hänger des main lagen auf einem Haufen, der Ton
+nicht. Seit ST6 (Dezember 2026) zählt ffmpeg die Bilder wieder – ab einem Rasterpunkt seit 1970,
+und der Sender schreibt jeden Platz genau einmal (unten, „Gezählte Bilder“).
 
 **Ton dazu über einen zweiten Eingang (Stufe 2, gemessen November 2026)** – Blitz und Piep alle
 2 s, Versatz Ton − Bild im Ausgang (`blitzUndPiep` in `e2e/tsMitschnitt.mjs`):
@@ -65,38 +68,46 @@ gestartetes ffmpeg dreht die Zeit für den Empfänger zurück; mit bleibt sie di
   Strom begann bei 0 – aber dann beginnt auch jeder Neustart von ffmpeg wieder bei 0, die Zeit
   springt für den Empfänger zurück. Deshalb ohne.
 
-**Wo ein Bild im Strom landet (gemessen 22.11.2026):** Mit `-use_wallclock_as_timestamps 1`,
-`-copyts` und `fps=30` liegt das Raster absolut auf Vielfachen von 1/30 s seit 1970, nicht ab dem
-ersten Bild: Ein Bild erscheint zuerst auf `round(Ende des Schreibens / 33,3 ms) · 33,3 ms`
-(193 von 199 Bildern genau, 6 ein Raster später, wenn ffmpeg spät las). Der MPEG-TS-Muxer
-schiebt Bild und Ton gleich um 1,4 s. Das Raster verschiebt also jedes Bild um bis zu ±16,7 ms,
-je Start fest (Bilder und Raster laufen im selben Takt; im E2E vor dem Ausgleich je Lauf
-−21 … +6 ms, einmal sprang ein Blitz um ein Raster). Der Sender rechnet es je frischem Bild aus
-dem Ende des Schreibens nach (`stream/bildRaster.ts`, Mittel statt Median: an der
-Rundungsgrenze landen die Bilder abwechselnd davor und danach) und legt den Ton mit.
+**Wo ein Bild im Strom landet, mit Wanduhr (gemessen 22.11.2026, bis ST6):** Mit
+`-use_wallclock_as_timestamps 1`, `-copyts` und `fps=30` lag das Raster absolut auf Vielfachen von
+1/30 s seit 1970, nicht ab dem ersten Bild: Ein Bild erschien zuerst auf
+`round(Ende des Schreibens / 33,3 ms) · 33,3 ms` (193 von 199 Bildern genau, 6 ein Raster später,
+wenn ffmpeg spät las) – je Bild bis zu ±16,7 ms daneben, je Start fest.
 Messen: Bilder mit Nummer als **Streifenmuster** schreiben (ein Bit je Streifen, schwarz/weiß)
 und mit `scale=8:1:flags=area,format=gray` zurücklesen. Nicht über die Helligkeit: x264 rundet
 flache Flächen um mehrere Stufen, und `format=gray` liefert den begrenzten Bereich (16–235) –
 beides ergab ein Sägezahn-Muster von ±5 Bildern, das wie ein schwankendes Raster aussah.
 
-**Bild und Ton aus dem Spiegel des Players (Stufe 2):** Der Ton folgt der Medien-Uhr (Renderzeit
-im AudioWorklet), das Bild kommt erst mit dem paint im main – dazwischen liegen die Phase der
-Anzeige im Spiegel (Übergabe per `requestVideoFrameCallback` gegen `currentTime`, je Start
-−15 … +13 ms) und der Weg zum paint (Windows 9 ms, Linux 4, macOS-Runner 19), danach das
-Raster von ffmpeg (oben). Alles misst der Sender laufend (`erfassung/bildweg.ts`,
-`stream/bildRaster.ts`) und legt den Ton um die Summe später (Protokollzeile „Weg des Bildes“);
-ohne das lag der Ton am Mac bis zu zwei Bilder zu früh. Diagnose je Teilstrecke im E2E:
-`e2e/avDiagnose.mjs`. Nach einem Hänger kann der Spiegel ein Bild später zeigen und nach dem
-nächsten wieder pünktlich (CI, Linux-Runner ohne GPU, Lauf 44970466157: +33 ms nach dem ersten
-Hänger, zurück nach dem zweiten). Der Median der letzten 90 Proben zieht nach 2–3 s nach, jeder
-Wechsel rückt den Ton (eine kurze Lücke, deshalb erst ab 10 ms Änderung, bis #249 5): Blitze in dieser
-Zeit lagen ein Bild daneben (−38, +29 ms), danach wieder bei 0. Erwogen und verworfen: nur aus
-eng liegenden Proben nachführen – das hätte genau diese Sprünge verzögert und auf Rechnern mit
-breiter Streuung den Ausgleich eingefroren. Auch der Weg zum paint kann nach einem Hänger länger
-bleiben (Windows lokal: je Blitz 20–29 statt 9–12 ms, der Median nur 15); landet der Blitz dann
-jenseits einer Rundungsgrenze des Rasters, steht er ein Raster später im Strom (−23 … −30 ms).
-Ein Bild Genauigkeit ist mit 30 Bildern/s je Blitz also nicht garantiert, die Grenze im E2E ist
-60 ms.
+**Gezählte Bilder (gemessen 3.12.2026, ST6):** `setpts=(N+k0)/(<Rate>*TB)` am Anfang der
+Filterkette, k0 = Bilder seit 1970 (`ceil(jetzt · Rate)`), mit `-copyts` und ohne Wanduhr am
+Eingang: Bild n steht genau bei (k0 + n) / Rate (bei 30 Bildern/s je 3000 Ticks zu 90 kHz, ohne
+Ausnahme). Der Ton bekommt denselben Startpunkt: `asetpts=(N/SR+k0/<Rate>)/TB` – als Bruch, nicht
+als auf ms gerundete Sekunden. Liegt der Start nicht auf dem Raster, rutschen die Bilder darauf,
+der Ton nicht (bis 33 ms Versatz) – darum startet der Sender am nächsten Rasterpunkt
+(`rasterStart` in `stream/bildtakt.ts`). Kein `fps`-Filter: Er gibt ein Bild erst aus, wenn das
+nächste da ist, und jeden Platz schreibt ohnehin der Bildtakt genau einmal. Im MPEG-TS schiebt
+der Muxer Bild und Ton gleich um 1,4 s; AAC beginnt um sein Priming früher (−1920 Ticks =
+−21,3 ms): Das erste Paket trägt die Anlaufstille des Encoders, der Ton selbst beginnt am
+Startpunkt.
+
+**Bild und Ton aus dem Spiegel des Players (Stufe 2, seit ST6):** Der Ton folgt der Medien-Uhr
+(Renderzeit im AudioWorklet), das Bild seiner Kennung – der Wanduhr, zu der der Spiegel es
+gezeichnet hat (Leiste unter dem Bild, `shared/bildkennung.ts`). Der Bildtakt legt es danach auf
+seinen Platz, wann immer der paint im main ankommt; der Weg zum paint (Windows 9 ms, Linux 4,
+macOS-Runner 19, unter Last bis über 200) zählt nicht mehr. Dazwischen liegt nur noch, wie spät
+der Spiegel ein Bild nach der Medien-Uhr zeichnet (`requestVideoFrameCallback`: `currentTime`
+gegen `mediaTime`, zurückgerechnet auf den Frame `now`; je Start −15 … +13 ms), und um wie viel
+der Bildtakt es neben seine Kennung legt (Phase des Fensterrasters, höchstens ein halbes Bild,
+`versatzMs`). Um die Summe legt der Sender den Ton später (Protokollzeile „Weg des Bildes“,
+`stream/streamSender.ts`); ohne das lag der Ton am Mac bis zu zwei Bilder zu früh. Diagnose je
+Teilstrecke im E2E: `e2e/avDiagnose.mjs`. Nach einem Hänger kann der Spiegel ein Bild später
+zeigen und nach dem nächsten wieder pünktlich (CI, Linux-Runner ohne GPU, Lauf 44970466157:
++33 ms nach dem ersten Hänger, zurück nach dem zweiten). Der Median der letzten 90 Proben zieht
+nach 2–3 s nach, jeder Wechsel rückt den Ton (eine kurze Lücke, deshalb erst ab 10 ms Änderung,
+bis #249 5): Blitze in dieser Zeit lagen ein Bild daneben (−38, +29 ms), danach wieder bei 0.
+Erwogen und verworfen: nur aus eng liegenden Proben nachführen – das hätte genau diese Sprünge
+verzögert und auf Rechnern mit breiter Streuung den Ausgleich eingefroren. Ein Bild Genauigkeit
+ist mit 30 Bildern/s je Blitz also nicht garantiert, die Grenze im E2E ist 60 ms.
 
 **Unter Last (main f810d49, macOS-Runner: −126 ms am ersten Blitz):** Holt der Ton-Thread des
 Spiegels nach einem Stocken auf, steht `ctx.currentTime` schon weiter, und der Spiegel meldet die
@@ -112,21 +123,23 @@ Zweiter Weg zu so einem Ausreißer, von der Bildseite: Unter macOS und Linux geh
 des main-Prozesses, und ffmpeg stempelt erst, wenn es ganz da ist. Ist der main beschäftigt,
 liegt das Bild so viel zu spät im Strom – im roten Lauf stieg das Raster genau um den ersten
 Blitz von 14 auf 19 ms (über 300 Bilder gemittelt: die 20 Bilder dazwischen im Schnitt 44 ms
-später). Der Sender meldet solche Bilder („Bild spät an ffmpeg“, ab 50 ms), und das E2E zerlegt
-jeden Blitz in „Bild nach dem paint“ und „Piep nach der Renderzeit“ (PTS − 1,4 s gegen die
-Wanduhr) – ein Ausreißer zeigt sich nur auf einer Seite. Im nächsten macOS-Lauf genau so: erster
-Blitz −42 ms, davon das Bild 34 ms nach dem paint (sonst 0), der Piep normal. Grund: stdin eines
-Kindprozesses ist unter macOS ein Unix-Socket-Paar mit 8 KB Puffer je Seite – 3,7 MB brauchen
-Hunderte Runden. Seit #249 gehen die Bilder über TCP auf 127.0.0.1 (128 KB je Seite, wächst).
+später). Das E2E zerlegt jeden Blitz seither in Bild und Piep (PTS − 1,4 s gegen die Wanduhr;
+heute „Bild nach der Kennung“ und „Piep nach der Renderzeit“) – ein Ausreißer zeigt sich nur auf
+einer Seite. Im nächsten macOS-Lauf genau so: erster Blitz −42 ms, davon das Bild 34 ms nach dem
+paint (sonst 0), der Piep normal. Grund: stdin eines Kindprozesses ist unter macOS ein
+Unix-Socket-Paar mit 8 KB Puffer je Seite – 3,7 MB brauchen Hunderte Runden. Seit #249 gehen die
+Bilder über TCP auf 127.0.0.1 (128 KB je Seite, wächst).
 Drittens wanderte dort der Anteil des Spiegels: Er misst gegen `currentTime`, und die Medien-Uhr
 ging anders als die Ton-Uhr (−439 gegen −1542 ppm) – 27 ms in 25 s, während Ton und Bild im
 Spiegel zusammenblieben; der Sender wanderte mit und legte den Ton 14 ms zu früh. Seit #249
 gelten nach dem ersten Wert nur Sprünge (mehr als 10 ms in 3 s, `stream/spiegelAnteil.ts`) –
 echte Wechsel nach Hängern sind Sprünge, Wandern steht einmal als „Spiegel wandert langsam“ im
-Protokoll. Ein Stocken des main selbst sieht „Bild spät an ffmpeg“ nicht: Die Erfassung stempelt
-das paint erst bei der Ankunft, danach geht es schnell. Dafür zählt der Sender seit #253 jeden
-Takt, der mehr als 50 ms zu spät kommt (`stream/stockWaechter.ts`, Zeile „main-Prozess stockte“);
-Bilder aus so einem Moment liegen im Strom so viel zu spät, der Ton nicht (Paket ST6).
+Protokoll. Ein Stocken des main zählt der Sender seit #253 (jeder Takt, der mehr als 50 ms zu
+spät kommt: `stream/stockWaechter.ts`, Zeile „main-Prozess stockte“). Bis ST6 lagen die Bilder
+aus so einem Moment im Strom so viel zu spät, der Ton nicht; seither legt der Bildtakt sie nach
+ihrer Kennung auf ihre Plätze. Nur was länger als die Geduld (200 ms) ausblieb und erst nach
+seinem Platz kam, fällt weg – dort steht das vorige Bild noch einmal (Zeile „Bild zu spät für
+seinen Platz“). Ohne Kennung (Stage-Timer) gilt die Ankunft.
 
 **Audio-Testsignale (gemessen, Oktober 2026):** `aevalsrc=0.1*sin(2*PI*1000*t)` trifft den
 Pegel exakt (Spitze −20,0 dBFS; `sine` hat dagegen 1/8 Amplitude). `anoisesrc=color=pink` ist in

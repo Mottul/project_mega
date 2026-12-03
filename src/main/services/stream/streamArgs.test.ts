@@ -9,11 +9,14 @@ import {
 } from './streamArgs'
 
 const cfg = DEFAULT_TIMER_STREAM
-/** Eingang der Bilder: in der eingestellten Größe, Port des Senders */
+/** Rasterpunkt des Starts (Bilder seit 1970, bildtakt.ts: rasterStart) */
+const K0 = 53_889_247_858
+/** Eingang der Bilder: in der eingestellten Größe, Port des Senders, Rasterpunkt des Starts */
 const bilder = (width = cfg.width, height = cfg.height): StreamBildEingang => ({
   width,
   height,
-  port: 50123
+  port: 50123,
+  k0: K0
 })
 
 describe('Stream – Eingaben begrenzen', () => {
@@ -42,13 +45,16 @@ describe('Stream – ffmpeg-Argumente', () => {
     )
   })
 
-  it('Zeit von der Uhr: Wanduhr-Zeitstempel am Eingang, fester Takt per fps-Filter', () => {
+  it('Zeit aus der Bildzahl: Bild n liegt bei (k0 + n) / fps, keine Wanduhr am Eingang', () => {
     const a = buildStreamArgs('libx264', { ...cfg, fps: 25 }, bilder())
-    // Die Option gilt nur vor dem Eingang, den sie betrifft
-    expect(a.indexOf('-use_wallclock_as_timestamps')).toBeLessThan(a.indexOf('-i'))
-    expect(a[a.indexOf('-use_wallclock_as_timestamps') + 1]).toBe('1')
-    // fps zuletzt: Es verdoppelt fertige Bilder, statt jedes Doppel neu umzurechnen
-    expect(a[a.indexOf('-vf') + 1]).toMatch(/,fps=25$/)
+    // Die Wanduhr beim Lesen legte gestaute paints nach einem Hänger auf einen Haufen (ST6)
+    expect(a).not.toContain('-use_wallclock_as_timestamps')
+    const vf = a[a.indexOf('-vf') + 1]
+    // unabhängig von der Zeitbasis des Eingangs: in Sekunden gerechnet, dann in Ticks
+    expect(vf).toMatch(/^setpts=\(N\+53889247858\)\/\(25\*TB\),scale=/)
+    // kein fps-Filter: Jeden Platz schreibt der Bildtakt genau einmal, der Filter hielte nur ein
+    // Bild zurück (er gibt eines erst aus, wenn das nächste da ist)
+    expect(vf).not.toContain('fps=')
   })
 
   it('absolute Zeitstempel: Ein Neustart von ffmpeg dreht die Zeit nicht auf 0 zurück', () => {
@@ -62,17 +68,17 @@ describe('Stream – ffmpeg-Argumente', () => {
   it('bei Bildschirm-Skalierung: Eingang in der paint-Größe, ffmpeg skaliert auf die Ausgabe', () => {
     const a = buildStreamArgs('libx264', cfg, bilder(2880, 1620))
     expect(a.join(' ')).toContain('-s 2880x1620')
-    expect(a[a.indexOf('-vf') + 1]).toMatch(/^scale=w=1920:h=1080:/)
+    expect(a[a.indexOf('-vf') + 1]).toMatch(/^setpts=[^,]+,scale=w=1920:h=1080:/)
     expect(a[a.indexOf('-vf') + 1]).not.toContain('pad=')
   })
 
   it('anderes Seitenverhältnis (breite NDI-Wand): eingepasst mit Rand, nicht verzerrt', () => {
-    const vf = streamVideoFilter('nv12', cfg, { width: 3840, height: 1080 })
+    const vf = streamVideoFilter('nv12', cfg, { width: 3840, height: 1080 }, K0)
     expect(vf).toContain('force_original_aspect_ratio=decrease')
     expect(vf).toContain('force_divisible_by=2')
     expect(vf).toContain('pad=1920:1080:(ow-iw)/2:(oh-ih)/2')
-    // Rand auf yuv420p (sicher für pad), danach das Format des Encoders, dann der Takt
-    expect(vf).toMatch(/format=yuv420p,pad=.*,format=nv12,fps=30$/)
+    // Rand auf yuv420p (sicher für pad), danach das Format des Encoders
+    expect(vf).toMatch(/format=yuv420p,pad=.*,format=nv12$/)
   })
 
   it('ohne Ton: -an, kein zweiter Eingang', () => {
@@ -82,21 +88,19 @@ describe('Stream – ffmpeg-Argumente', () => {
   })
 
   it('mit Ton: Stereo-Float über TCP, Zeit = Start + Samples (absolut wie die Bilder), AAC', () => {
-    const a = buildStreamArgs('libx264', cfg, bilder(), { port: 51234, startMs: 1795000000123 })
+    const a = buildStreamArgs('libx264', cfg, bilder(), { port: 51234 })
     const s = a.join(' ')
     expect(a).not.toContain('-an')
     expect(s).toContain('-f f32le -sample_rate 48000 -ch_layout stereo -i tcp://127.0.0.1:51234')
     expect(s).toContain('-map 0:v -map 1:a')
-    expect(a[a.indexOf('-af') + 1]).toBe('asetpts=N/SR/TB+1795000000.123/TB')
+    // derselbe Rasterpunkt wie das erste Bild, genau (kein auf ms gerundeter Start)
+    expect(a[a.indexOf('-af') + 1]).toBe('asetpts=(N/SR+53889247858/30)/TB')
     // absolut auch mit Ton: Ein Neustart (NDI an oder aus) dreht die Zeit nicht zurück
     expect(a.filter((x) => x === '-copyts')).toHaveLength(1)
     expect(a).not.toContain('-avoid_negative_ts')
     expect(s).toContain('-c:a aac -b:a 160k')
-    // Wanduhr nur am Bild: Roh-PCM bekäme Stempel am Ende seiner 85-ms-Pakete
-    expect(a.filter((x) => x === '-use_wallclock_as_timestamps')).toHaveLength(1)
-    expect(a.indexOf('-use_wallclock_as_timestamps')).toBeLessThan(
-      a.indexOf('tcp://127.0.0.1:50123')
-    )
+    // keine Wanduhr: Roh-PCM bekäme Stempel am Ende seiner 85-ms-Pakete
+    expect(a).not.toContain('-use_wallclock_as_timestamps')
   })
 
   it('jeder Encoder: konstante Rate, Schlüsselbild jede Sekunde, keine B-Frames', () => {
