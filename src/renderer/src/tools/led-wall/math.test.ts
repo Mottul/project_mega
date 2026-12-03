@@ -134,7 +134,27 @@ describe('calcArc (Kreissegment aus Sehne+Stichhöhe, bleibt INNERHALB der Vorga
     expect(r?.sa).toBeLessThanOrEqual(2.1 + 0.001)
   })
 
-  it('Raster Sehne 1–12 m × Stich 0,1 m bis Halbkreis: dieselbe Form wie eine Suche ohne Vorfilter', () => {
+  // F20: Bis zum Halbkreis sucht calcArc den Winkel wie arcOptions – das frühere Fenster bis 10°
+  // über dem Idealkreis ließ die Enden nach innen biegen (über 180°) oder blieb flacher als möglich.
+  it('Sehne 4 m / Stich 2 m (Halbkreis): 12 Module mit 180°, nicht 185°', () => {
+    const r = calcArc(4, 2)
+    expect(r?.mods).toBe(12)
+    expect(r?.totalDeg).toBe(180)
+    expect(r?.sa).toBeLessThanOrEqual(2 + 0.001)
+  })
+
+  it('Sehne 1,2 m / Stich 0,2 m: 2 Module mit 90°, nicht 85°', () => {
+    const r = calcArc(1.2, 0.2)
+    expect(r?.mods).toBe(2)
+    expect(r?.totalDeg).toBe(90)
+  })
+
+  it('Stichhöhe größer als die halbe Sehne: über den Halbkreis hinaus wie bisher', () => {
+    // Sehne 2 m / Stich 1,5 m: schon der Idealkreis ist mehr als ein Halbkreis
+    expect(calcArc(2, 1.5)?.totalDeg).toBe(237.5)
+  })
+
+  it('Raster Sehne 1–12 m × Stich 0,1 m bis Halbkreis: dieselbe Form wie eine Suche bis zum Halbkreis, nie mehr als 180°', () => {
     // Jede Form einmal messen – sie hängt nur an Modulzahl und Gesamtwinkel, nicht an der Vorgabe.
     const gemessen = new Map<string, { chord: number; sag: number }>()
     const messe = (n: number, td: number): { chord: number; sag: number } => {
@@ -146,16 +166,13 @@ describe('calcArc (Kreissegment aus Sehne+Stichhöhe, bleibt INNERHALB der Vorga
       }
       return m
     }
-    // Ohne Vorfilter: jede Modulzahl, die überhaupt in Frage kommt (ein Bogen bis zum Halbkreis ist
-    // nie länger als Sehne plus zweimal Stichhöhe), jeden Winkel des Fensters von calcArc (höchstens
-    // 45° je Modul, bis 10° über den Idealkreis) an der echten Form gemessen. Größte Modulzahl
-    // zuerst, dann größter Winkel.
-    const ohneVorfilter = (chord: number, sag: number): { mods: number; deg: number } | null => {
-      const rIdeal = (chord * chord) / (8 * sag) + sag / 2
-      const thetaDeg = (2 * Math.atan2(chord / 2, rIdeal - sag) * 180) / Math.PI
+    // Ohne Vorfilter (F19) und bis zum Halbkreis (F20): jede Modulzahl, die überhaupt in Frage kommt
+    // (ein Bogen bis zum Halbkreis ist nie länger als Sehne plus zweimal Stichhöhe), jeden Winkel bis
+    // 180° (höchstens 45° je Modul) an der echten Form gemessen. Größte Modulzahl zuerst, dann
+    // größter Winkel.
+    const bisHalbkreis = (chord: number, sag: number): { mods: number; deg: number } | null => {
       for (let n = Math.ceil((chord + 2 * sag) / MODULE_W) + 2; n >= 1; n--) {
-        const maxDeg = Math.min(n * 45, Math.ceil(thetaDeg / 2.5) * 2.5 + 10)
-        for (let td = maxDeg; td >= 2.5; td -= 2.5) {
+        for (let td = Math.min(n * 45, 180); td >= 2.5; td -= 2.5) {
           const m = messe(n, td)
           if (m.chord <= chord + 0.001 && m.sag <= sag + 0.001) return { mods: n, deg: td }
         }
@@ -164,23 +181,30 @@ describe('calcArc (Kreissegment aus Sehne+Stichhöhe, bleibt INNERHALB der Vorga
     }
     const abweichend: string[] = []
     let eingaben = 0
-    for (let c2 = 2; c2 <= 24; c2++) {
-      const chord = c2 / 2
-      for (let s10 = 1; s10 <= chord * 5 + 1e-9; s10++) {
+    // Sehne in 0,1-m-Schritten, Stichhöhe bis zur halben Sehne (ganzzahlig gezählt, ohne Rundung)
+    for (let c10 = 10; c10 <= 120; c10++) {
+      const chord = c10 / 10
+      for (let s10 = 1; s10 <= Math.floor(c10 / 2); s10++) {
         const sag = s10 / 10
         eingaben++
-        const soll = ohneVorfilter(chord, sag)
+        const soll = bisHalbkreis(chord, sag)
         const ist = calcArc(chord, sag)
         const passt = ist && ist.ca <= chord + 0.001 && ist.sa <= sag + 0.001
-        if (!soll || !passt || ist.mods !== soll.mods || ist.totalDeg !== soll.deg)
+        if (
+          !soll ||
+          !passt ||
+          ist.totalDeg > 180 ||
+          ist.mods !== soll.mods ||
+          ist.totalDeg !== soll.deg
+        )
           abweichend.push(
             `${chord}/${sag}: ${ist?.mods}·${ist?.totalDeg}° statt ${soll?.mods}·${soll?.deg}°`
           )
       }
     }
-    expect(eingaben).toBe(742)
+    expect(eingaben).toBe(3580)
     expect(abweichend).toEqual([])
-  }, 30000)
+  }, 120000)
 })
 
 describe('arcOptions / fitArcLength (Kreissegment aus Bogenlänge + Stichhöhe, F18)', () => {

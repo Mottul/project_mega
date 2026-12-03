@@ -210,15 +210,22 @@ export interface ArcResult {
 
 /** Kreissegment aus Sehne + Stichhöhe – sucht den größten Bogen, der INNERHALB
  *  der Vorgaben bleibt (2,5°-Raster, max. 45°/Modul, 0,5 m Modulbreite): größte
- *  Modulzahl, dann größter Winkel. */
+ *  Modulzahl, dann größter Winkel. Höchstens ein Halbkreis, außer schon der Idealkreis ist mehr
+ *  (Stichhöhe größer als die halbe Sehne). */
 export function calcArc(chord: number, sag: number): ArcResult | null {
   if (chord <= 0 || sag <= 0) return null
   const rIdeal = (chord * chord) / (8 * sag) + sag / 2
   const thetaIdeal = 2 * Math.atan2(chord / 2, rIdeal - sag)
   const arcLenIdeal = rIdeal * thetaIdeal
   const nIdeal = Math.max(1, Math.round(arcLenIdeal / MODULE_W))
+  // Bis zum Halbkreis jeden Winkel wie arcOptions (F20): Das frühere Fenster bis 10° über dem
+  // Idealkreis ging über 180° hinaus – die Enden bogen nach innen (Sehne 4 m, Stich 2 m: 185°) –
+  // oder blieb flacher als möglich, wenn weniger Module passten (Sehne 1,2 m, Stich 0,2 m: 85°
+  // statt 90°). Bis 180° wächst die Stichhöhe mit dem Winkel, darüber nimmt sie wieder ab; über
+  // den Halbkreis deshalb nur, wenn ihn schon der Idealkreis überschreitet.
+  const grenze = sag > chord / 2 ? Math.ceil(rad2deg(thetaIdeal) / 2.5) * 2.5 + 10 : 180
   for (let n = nIdeal + 2; n >= 1; n--) {
-    const maxTd = Math.min(n * 45, Math.ceil(rad2deg(thetaIdeal) / 2.5) * 2.5 + 10)
+    const maxTd = Math.min(n * 45, grenze)
     for (let td = maxTd; td >= 2.5; td -= 2.5) {
       // Jede Form an der ECHTEN Form messen, ohne Vorauswahl am Idealkreis: Die 2,5°-Verteilung
       // (höhere Winkel mittig) baut bei tiefen Bögen um mehr als 0,1 m schmaler als der

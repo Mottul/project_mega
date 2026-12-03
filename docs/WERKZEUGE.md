@@ -609,7 +609,9 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
   Modulzahl und Breite der Wand mit.
   - **Kreissegment:** Die **Vorgabe** sagt, was die Breite der Wand meint. **Sehne** (gerade
     gemessen): gesucht wird der größte Bogen – die meisten Module, dann der größte Winkel –, der
-    in Breite × Stichhöhe passt, gemessen an der gebauten Form. **Bogenlänge**: die
+    in Breite × Stichhöhe passt, gemessen an der gebauten Form; höchstens ein Halbkreis, damit
+    die Enden nicht nach innen biegen (Sehne 4 m, Stichhöhe 2 m: 12 Module mit 180°). Mehr als
+    ein Halbkreis nur, wenn die Stichhöhe größer ist als die halbe Sehne. **Bogenlänge**: die
     LED-Fläche entlang der Kurve, auf ganze Module gerundet (6 m sind 12 Module) – so lassen sich
     bei fester Breite Stichhöhen ausprobieren, die Modulzahl bleibt. Weil die Winkel im
     2,5°-Raster liegen, gibt es dazu nur bestimmte Stichhöhen: Gebaut wird die baubare, die der
@@ -644,7 +646,8 @@ Konfigurator noch nicht.
   Tastatur die Antwort verdeckt. Bei Bogenlänge darunter die **Liste aller baubaren Stichhöhen**
   wie im Konfigurator (scrollt in sich, die markierte Zeile mittig, ein Tipp übernimmt sie); ist
   die Stichhöhe zu flach oder zu tief, wird die Form am Rand der Liste gebaut („→ 1,910 m ·
-  tiefste“). Bei Sehne: größter Bogen in Sehne × Stichhöhe, ohne Liste. Beim Kreis statt der
+  tiefste“). Bei Sehne: größter Bogen in Sehne × Stichhöhe, höchstens ein Halbkreis (außer die
+  Stichhöhe ist größer als die halbe Sehne), ohne Liste. Beim Kreis statt der
   Felder die acht Vollkreise.
 - Ab Werk 6 m Bogenlänge und 0,5 m Stichhöhe: 12 Module, 35°, gebaut 0,509 m, Sehne 5,893 m,
   R 9,822 m, Fläche 5,89 × 0,58 m.

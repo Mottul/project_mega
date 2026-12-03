@@ -37,6 +37,9 @@ Leitbild und Teil K.
   stehen einzeln in `src/pwa/build/sources.ts` (nie der ganze Ordner, der Konfigurator braucht
   `api`), oben in jeder ein Satz, dass sie auch in der PWA laufen. Was der Rechner selbst
   entscheidet (Antwort je Form, Gruppen der Winkel, `invalid`), steht in seinem eigenen `math.ts`.
+  Eine Änderung am gemeinsamen Kern wirkt in Konfigurator und Rechner zugleich (F20: `calcArc`
+  höchstens bis zum Halbkreis) – Test im Kern (`led-wall/math.test.ts`), Eintrag in „Was ist neu“
+  der PWA, beide Abschnitte in `docs/WERKZEUGE.md`.
 
 ## Rechnen
 
