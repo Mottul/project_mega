@@ -278,7 +278,7 @@ alles andere lässt sich vorziehen.
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
-| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F20, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
+| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E10 · U1 bis U3 · H1 bis H4 · S1, S2, S4 · ST6 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8); ST6 macht den macOS-Lauf der CI wieder verlässlich |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
@@ -673,7 +673,7 @@ wurde („Kachel wiederhergestellt“)?
 
 ## F – Mehr Nutzen
 
-Fünf ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
+Vier ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
@@ -681,7 +681,6 @@ Fünf ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnun
 | **F2** | Show-Datei: OSC, Jingle, Timer, Packliste in der `.mottul` | M je Werkzeug | – |
 | **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | besser nach W2 |
 | **F4** | Steuer-Schnittstelle dokumentieren | S | – |
-| **F20** | LED-Wall: Kreissegment aus Sehne – Winkel bis zum Halbkreis | S | Antwort auf die offene Frage |
 
 ### F1 – Sicherung und Umzug auf einen anderen Rechner
 
@@ -727,26 +726,6 @@ Werkzeug Adresse, Befehle mit Feldern und Grenzen (aus den Prüfern: `parseTimer
 OSC und Jingle), `api/state` zum Lesen, je ein Beispiel mit `curl`. Hinweis: ohne
 `Origin`-Kopfzeile schicken (Herkunftsprüfung). Ein Test hält die Liste der Befehle in der
 Doku und im Code gleich.
-
-### F20 – LED-Wall: Kreissegment aus Sehne – Winkel bis zum Halbkreis
-
-**Heute** (beim Bau von F19 gemessen, 28. November 2026, nicht geändert): `calcArc` in
-`tools/led-wall/math.ts` sucht den Gesamtwinkel nur in einem Fenster bis 10° über dem Idealkreis.
-Die Modulzahl stimmt damit immer, der Winkel nicht überall: Im Raster Sehne 1 bis 12 m in
-0,1-m-Schritten × Stichhöhe 0,1 m bis zum Halbkreis (3.580 Eingaben) ergibt eine Suche bis 180°
-bei gleicher Modulzahl in 169 Fällen einen anderen Winkel. In 73 davon wird es mehr als ein
-Halbkreis, die Enden biegen nach innen – Sehne 4 m und Stichhöhe 2 m ergeben 12 Module mit 185°
-(Sehne 3,652 m), der Halbkreis aus 12 Modulen (Sehne 3,820 m, Stichhöhe 1,910 m) passte auch. In
-96 bleibt der Bogen flacher als möglich, wenn weniger Module passen als beim Idealkreis – Sehne
-1,2 m und Stichhöhe 0,2 m ergeben 2 Module mit 85°, 90° passten.
-
-**Offene Frage:** Soll `calcArc` den Winkel wie `arcOptions` bis zum Halbkreis suchen – und über
-den Halbkreis hinaus nur, wenn die Stichhöhe größer ist als die halbe Sehne (heute geht das, etwa
-Sehne 2 m und Stichhöhe 1,5 m: 237,5°)?
-
-**Abnahme** (nach der Antwort): Unit-Test: Im Raster oben wird es nie mehr als ein Halbkreis,
-und `calcArc` findet dieselbe Form wie eine Suche bis 180° (größte Modulzahl, dann größter
-Winkel); Sehne 4 m und Stichhöhe 2 m ergeben 12 Module mit 180°.
 
 ### Wünsche je Werkzeug
 
@@ -1178,6 +1157,8 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   sich „Neue Version bereit“, lässt sich „Neu laden“ antippen, und danach steht unten auf der
   Startseite eine neue Version? „Was ist neu“ zeigt die Einträge; der Punkt an „Was ist neu?“
   kommt mit einem neueren Eintrag und verschwindet nach dem Öffnen.
+- **K9, K10 und G14 unter Android:** passt (Matthias, 3. Dezember 2026: „am Handy passt alles
+  (zumindest Android)“). Offen ist das iPhone in den drei Punkten darunter.
 - **Seit K9, iPhone und Android quer:** Auf einer Rechner-Seite fehlt die Kopfzeile, der runde
   Knopf „←“ steht oben links neben der Notch und führt zur Übersicht; nichts liegt unter Notch
   oder Home-Balken, auch nicht am rechten Rand. Startseite und „Was ist neu“ behalten ihre
@@ -1289,9 +1270,9 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
     Import.)
 13. **Welche neuen Werkzeuge** aus Teil G überhaupt – und welches zuerst? (Offen. Der gewünschte
     Curving-Rechner ist seit dem 28. November 2026 gebaut – siehe unten.)
-14. **LED-Wall: Kreissegment aus Sehne bis zum Halbkreis** ([F20](#f20--led-wall-kreissegment-aus-sehne--winkel-bis-zum-halbkreis))
-    – soll der Winkel nur bis 180° gesucht werden, darüber nur bei einer Stichhöhe über der halben
-    Sehne? (Ja.)
+14. **LED-Wall: Kreissegment aus Sehne bis zum Halbkreis** – entschieden am 3. Dezember 2026
+    („Vorschlag angenommen“): Der Winkel wird bis 180° gesucht, darüber nur bei einer Stichhöhe
+    über der halben Sehne. Umgesetzt mit F20 (siehe Erledigt).
 
 Entschieden – damit nichts neu gefragt wird:
 
@@ -1421,6 +1402,12 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Kreissegment aus der Sehne (LED-Wall und Curving-Rechner) höchstens ein
+  Halbkreis, darüber nur bei einer Stichhöhe über der halben Sehne (F20, 3. Dezember): Vorher
+  suchte `calcArc` nur bis 10° über dem Idealkreis – im Raster Sehne 1 bis 12 m × Stichhöhe bis
+  zum Halbkreis (3.580 Eingaben) bogen in 73 Fällen die Enden nach innen (Sehne 4 m, Stichhöhe
+  2 m: 185° statt 180°), in 96 blieb der Bogen flacher als möglich. Der Test prüft das Raster
+  gegen eine Suche bis 180°.
 - **November 2026:** Show-Härtung (kein Standardmenü von Electron, Zoom fest auf 100 %, kein
   Energiesparen, solange etwas läuft, eine Mottulbox je Benutzerordner, Fernsteuerungen weisen
   fremde Websites ab); drei kleine Fehler aus der Durchsicht (Medien ausliefern, Umlaute in
