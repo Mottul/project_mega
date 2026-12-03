@@ -1,6 +1,6 @@
-// Welcher Anteil des Spiegels am Weg des Bildes gilt (rein, getestet). Die Erfassung misst ihn als
-// Median über die letzten Bilder (erfassung/bildweg.ts): Übergabe im Spiegel gegen die Medien-Uhr
-// plus Weg zum paint. Der erste Wert gilt; danach ein neuer nur, wenn er gesprungen ist.
+// Welcher Anteil des Spiegels am Weg des Bildes gilt (rein, getestet). Der Sender misst ihn als
+// Median über die letzten Bilder (streamSender.ts): wie spät der Spiegel ein Bild nach der
+// Medien-Uhr zeichnet. Der erste Wert gilt; danach ein neuer nur, wenn er gesprungen ist.
 //
 // - Echte Wechsel sind Sprünge: Nach einem Hänger zeigt der Spiegel ein Bild früher oder später
 //   (Linux-Runner: +33 ms, der Median kippt binnen zwei, drei Sekunden).

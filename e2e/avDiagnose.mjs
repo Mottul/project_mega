@@ -1,12 +1,17 @@
 // Kein Skript: Diagnose für den Ton im Player-Stream (stream.mjs). Misst jede Teilstrecke für
 // sich, damit ein Versatz Ton − Bild im Strom eine Ursache bekommt:
-// - Spiegel: wann zeigt das Offscreen-Fenster den Blitz (requestVideoFrameCallback, Medien-Uhr)
-// - Bild: wann kommt dieses Bild als paint im main an (Helligkeit eines kleinen Ausschnitts)
+// - Spiegel: wann zeichnet das Offscreen-Fenster den Blitz (requestVideoFrameCallback: der Frame,
+//   in dem er gezeichnet wird – daraus seine Kennung –, und wie spät nach der Medien-Uhr)
+// - Bild: wann kommt dieses Bild als paint im main an, und welche Kennung trägt es (die Leiste
+//   unter dem Bild, src/shared/bildkennung.ts) – nach ihr legt der Bildtakt es in den Strom
 // - Ton: wann kommt der Block mit dem Piep im main an, und wie laufen die Sample-Nummern gegen
 //   die Uhr (die Uhr der Soundkarte ist nicht die des Rechners)
 // Alles nur im Test eingehängt (app.evaluate, executeJavaScript) – der Produktcode bleibt frei.
 
 const SR = 48000
+/** Testclip (stream.mjs): 30 Bilder/s, ein Blitz ab Medienzeit 1, 3, 5 … s für drei Bilder */
+const BILD_MS = 1000 / 30
+const imBlitz = (m) => (m - 1) % 2 >= -0.001 && (m - 1) % 2 < 0.09
 
 /** Spiegelfenster des Players im main finden (Offscreen, Route #/player-ndi) */
 const SPIEGEL = `(BrowserWindow) =>
@@ -14,167 +19,133 @@ const SPIEGEL = `(BrowserWindow) =>
     (w) => !w.isDestroyed() && w.webContents.isOffscreen() && w.webContents.getURL().includes('player-ndi')
   )`
 
-/**
- * Messung einhängen. Muss laufen, während der Player spielt und der Spiegel offen ist. `st6`:
- * zusätzlich die Messungen zu ST6 (Marke des Spiegels, Vorschaubilder für „Bild am Inhalt“) –
- * nur im Labor (`MOTTULBOX_E2E_ST6=1`): Das Vorschaubild kostet im Spiegel 3–15 ms je Bild, und
- * diese Last machte den Schritt „lippensynchron“ selbst wackeliger (Windows-Runner, #250).
- */
-export async function starteDiagnose(app, { st6 = process.env.MOTTULBOX_E2E_ST6 === '1' } = {}) {
-  const ok = await app.evaluate(
-    ({ BrowserWindow, ipcMain }, [finde, st6]) => {
-      const win = eval(finde)(BrowserWindow)
-      if (!win) return false
-      const d = { paints: [], ton: [] }
-      globalThis.__avDiag = d
-      win.webContents.on('paint', (_e, _dirty, image) => {
-        if (d.paints.length > 5000) return
-        // Bildfläche ohne die Leiste mit der Kennung darunter (8 CSS-px, mit Bildschirm-Skalierung
-        // mehr Zeilen – wie in der Erfassung, shared/bildkennung.ts)
-        const { width, height: paintHoehe } = image.getSize()
-        const [, ch] = win.getContentSize()
-        const height = paintHoehe - (ch > 8 ? Math.round((8 * paintHoehe) / ch) : 0)
-        const px = image
-          .crop({
-            x: Math.floor(width / 2) - 2,
-            y: Math.floor(height / 2) - 2,
-            width: 4,
-            height: 4
-          })
-          .toBitmap()
-        let summe = 0
-        for (let i = 0; i < px.length; i += 4) summe += (px[i] + px[i + 1] + px[i + 2]) / 3
-        // Fläche des Videos im paint: Der Clip (1280 × 720) liegt eingepasst wie im Player – auf dem
-        // Windows-Runner ist das Fenster nur 1024 breit, dort mit Rändern oben und unten
-        const s = Math.min(width / 1280, height / 720)
-        const vw = Math.round(1280 * s)
-        const vh = Math.round(720 * s)
-        const vx = Math.floor((width - vw) / 2)
-        const vy = Math.floor((height - vh) / 2)
-        // 16 Felder, Mitte hell = 1: oben links im Video die Bildnummer des Testclips (stream.mjs,
-        // Felder 16 px im Clip), unten links im Fenster die Marke des Spiegels (16 px, unten)
-        const lies = (x0, y0, feld) => {
-          const w = Math.ceil(16 * feld * 16)
-          const h = Math.ceil(16 * feld)
-          if (x0 + w > width || y0 + h > height) return -1
-          const code = image.crop({ x: x0, y: y0, width: w, height: h }).toBitmap()
-          let n = 0
-          for (let k = 0; k < 16; k++) {
-            const i = (Math.floor(8 * feld) * w + Math.floor((16 * k + 8) * feld)) * 4
-            if ((code[i] + code[i + 1] + code[i + 2]) / 3 > 128) n += 2 ** k
-          }
-          return n
-        }
-        const paint = {
-          t: Date.now(),
-          groesse: `${width}x${height}`,
-          hell: summe / (px.length / 4),
-          nr: lies(vx, vy, s)
-        }
-        if (st6) {
-          // ST6, D: Vorschaubild 32 × 18 (Helligkeit je Feld), wie der Spiegel es im Rückruf
-          // rechnet; die Zeit dafür zählt mit – im Produkt liefe das je paint im main
-          const v0 = performance.now()
-          const klein = image
-            .crop({ x: vx, y: vy, width: vw, height: vh })
-            .resize({ width: 32, height: 18, quality: 'good' })
-            .toBitmap()
-          const th = new Array(32 * 18)
-          for (let i = 0; i < th.length; i++) {
-            th[i] = Math.round((klein[i * 4] + klein[i * 4 + 1] + klein[i * 4 + 2]) / 3)
-          }
-          paint.marke = lies(0, height - 16, 1)
-          paint.th = th
-          paint.thMs = performance.now() - v0
-        }
-        d.paints.push(paint)
-      })
-      ipcMain.on('player:ndiAudio', (_e, chunk) => {
-        if (d.ton.length > 5000 || !chunk?.channels?.[0]) return
-        const ch = chunk.channels[0]
-        let onset = -1
-        for (let i = 0; i < ch.length; i++) {
-          if (Math.abs(ch[i]) > 0.05) {
-            onset = i
-            break
-          }
-        }
-        d.ton.push({
-          t: Date.now(),
-          gerendert: chunk.gerendert,
-          frame: chunk.frame ?? -1,
-          len: ch.length,
-          onset
+/** Messung einhängen. Muss laufen, während der Player spielt und der Spiegel offen ist. */
+export async function starteDiagnose(app) {
+  const ok = await app.evaluate(({ BrowserWindow, ipcMain }, finde) => {
+    const win = eval(finde)(BrowserWindow)
+    if (!win) return false
+    const d = { paints: [], ton: [] }
+    globalThis.__avDiag = d
+    // Kennung wie in der Erfassung (shared/bildkennung.ts): 40 Felder zu 6 CSS-px, je Feld die
+    // Mitte, 32 Bit Wanduhr und CRC-8
+    const crc8 = (wert) => {
+      let c = 0xff
+      for (let i = 0; i < 4; i++) {
+        c ^= (wert >>> (8 * i)) & 0xff
+        for (let b = 0; b < 8; b++) c = c & 0x80 ? ((c << 1) ^ 0x07) & 0xff : (c << 1) & 0xff
+      }
+      return c
+    }
+    const ZWEI32 = 2 ** 32
+    const volleZeit = (unten, t) => {
+      const basis = t - (((t % ZWEI32) + ZWEI32) % ZWEI32)
+      let beste = basis + unten
+      for (const k of [basis - ZWEI32 + unten, basis + ZWEI32 + unten]) {
+        if (Math.abs(k - t) < Math.abs(beste - t)) beste = k
+      }
+      return beste
+    }
+    win.webContents.on('paint', (_e, _dirty, image) => {
+      if (d.paints.length > 5000) return
+      const t = Date.now()
+      // Bildfläche ohne die Leiste darunter (8 CSS-px, mit Bildschirm-Skalierung mehr Zeilen)
+      const { width, height: paintHoehe } = image.getSize()
+      const [cw, ch] = win.getContentSize()
+      const leiste = ch > 8 ? Math.round((8 * paintHoehe) / ch) : 0
+      const height = paintHoehe - leiste
+      const px = image
+        .crop({
+          x: Math.floor(width / 2) - 2,
+          y: Math.floor(height / 2) - 2,
+          width: 4,
+          height: 4
         })
-      })
-      return true
-    },
-    [SPIEGEL, st6]
-  )
-  if (!ok) return false
-  // Im Spiegel: jedes angezeigte Bild mit Medienzeit und erwarteter Anzeigezeit (Wanduhr)
-  await app.evaluate(
-    async ({ BrowserWindow }, [finde, st6]) => {
-      const win = eval(finde)(BrowserWindow)
-      await win.webContents.executeJavaScript(`(() => {
-        window.__rvfc = []
-        const st6 = ${st6 ? 'true' : 'false'}
-        // ST6: Marke mit der Bildnummer, gezeichnet im Rückruf des angezeigten Bildes – landet sie
-        // im selben paint wie das Bild oder eines später?
-        const marke = document.createElement('div')
-        marke.style.cssText =
-          'position:fixed;left:0;bottom:0;width:256px;height:16px;display:flex;z-index:2147483647'
-        const zellen = []
-        for (let k = 0; k < 16; k++) {
-          const z = document.createElement('div')
-          z.style.cssText = 'width:16px;height:16px;background:#000'
-          marke.appendChild(z)
-          zellen.push(z)
+        .toBitmap()
+      let summe = 0
+      for (let i = 0; i < px.length; i += 4) summe += (px[i] + px[i + 1] + px[i + 2]) / 3
+      let kennung = null
+      if (leiste > 0 && cw > 0) {
+        const skala = width / cw
+        const lw = Math.min(width, Math.ceil(240 * skala) + 2)
+        const l = image.crop({ x: 0, y: height, width: lw, height: leiste }).toBitmap()
+        const ly = Math.floor(leiste / 2)
+        let unten = 0
+        let pruef = 0
+        for (let k = 0; k < 40; k++) {
+          const i = (ly * lw + Math.floor((k * 6 + 3) * skala)) * 4
+          const hell = (l[i] + l[i + 1] + l[i + 2]) / 3 > 127
+          if (k < 32) unten += hell ? 2 ** k : 0
+          else if (hell) pruef |= 1 << (k - 32)
         }
-        if (st6) document.body.appendChild(marke)
-        // ST6, D: Vorschaubild genau des angezeigten Bildes (im Rückruf liefert drawImage dieses)
-        const leinwand = document.createElement('canvas')
-        leinwand.width = 32
-        leinwand.height = 18
-        const ctx = leinwand.getContext('2d', { willReadFrequently: true })
-        for (const v of document.querySelectorAll('video')) {
-          const cb = (now, meta) => {
-            let th
-            let thMs
-            if (st6) {
-              const n = Math.round(meta.mediaTime * 30)
-              for (let k = 0; k < 16; k++) {
-                zellen[k].style.background = Math.floor(n / 2 ** k) % 2 ? '#fff' : '#000'
-              }
-              const v0 = performance.now()
-              ctx.drawImage(v, 0, 0, 32, 18)
-              const px = ctx.getImageData(0, 0, 32, 18).data
-              th = new Array(32 * 18)
-              for (let i = 0; i < th.length; i++) {
-                th[i] = Math.round((px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]) / 3)
-              }
-              thMs = performance.now() - v0
-            }
-            if (window.__rvfc.length < 5000) {
-              window.__rvfc.push({
-                m: meta.mediaTime,
-                anz: performance.timeOrigin + meta.expectedDisplayTime,
-                jetzt: performance.timeOrigin + now,
-                praes: performance.timeOrigin + meta.presentationTime,
-                uhr: v.currentTime,
-                th,
-                thMs
-              })
-            }
-            v.requestVideoFrameCallback(cb)
+        if (pruef === crc8(unten)) kennung = volleZeit(unten, t)
+      }
+      d.paints.push({ t, hell: summe / (px.length / 4), kennung })
+    })
+    ipcMain.on('player:ndiAudio', (_e, chunk) => {
+      if (d.ton.length > 5000 || !chunk?.channels?.[0]) return
+      const ch = chunk.channels[0]
+      let onset = -1
+      for (let i = 0; i < ch.length; i++) {
+        if (Math.abs(ch[i]) > 0.05) {
+          onset = i
+          break
+        }
+      }
+      d.ton.push({
+        t: Date.now(),
+        gerendert: chunk.gerendert,
+        frame: chunk.frame ?? -1,
+        len: ch.length,
+        onset
+      })
+    })
+    return true
+  }, SPIEGEL)
+  if (!ok) return false
+  // Im Spiegel: jedes gezeichnete Bild mit Medienzeit, Wanduhr des Frames (wie die Kennung) und
+  // Medien-Uhr beim Rückruf – daraus, wie spät es nach der Uhr gezeichnet wurde
+  await app.evaluate(async ({ BrowserWindow }, finde) => {
+    const win = eval(finde)(BrowserWindow)
+    await win.webContents.executeJavaScript(`(() => {
+      window.__rvfc = []
+      for (const v of document.querySelectorAll('video')) {
+        const cb = (now, meta) => {
+          if (window.__rvfc.length < 5000 && !v.paused) {
+            const jetzt = performance.now()
+            window.__rvfc.push({
+              m: meta.mediaTime,
+              // wie im Spiegel über Date.now() umgerechnet
+              frame: Date.now() - (jetzt - now),
+              // Medien-Uhr beim Rückruf, so lange nach dem Frame
+              uhr: v.currentTime,
+              nachFrame: jetzt - now,
+              rate: v.playbackRate
+            })
           }
           v.requestVideoFrameCallback(cb)
         }
-      })()`)
-    },
-    [SPIEGEL, st6]
-  )
+        v.requestVideoFrameCallback(cb)
+      }
+    })()`)
+  }, SPIEGEL)
   return true
+}
+
+/**
+ * Nur fürs Labor: die Seite des Spiegels drosseln (DevTools wie in spiegel.mjs) – er lässt dann
+ * Bilder aus wie der Linux-Runner ohne GPU; wie viele, hängt vom Rechner ab. `rate` 1 hebt es auf.
+ */
+export async function spiegelDrosseln(app, rate) {
+  await app.evaluate(
+    async ({ BrowserWindow }, { finde, rate }) => {
+      const wc = eval(finde)(BrowserWindow)?.webContents
+      if (!wc) return
+      if (!wc.debugger.isAttached()) wc.debugger.attach('1.3')
+      await wc.debugger.sendCommand('Emulation.setCPUThrottlingRate', { rate })
+      if (rate === 1) wc.debugger.detach()
+    },
+    { finde: SPIEGEL, rate }
+  )
 }
 
 /** Messwerte einsammeln */
@@ -208,27 +179,28 @@ const median = (a) => {
 }
 
 /**
- * Auswertung: je Blitz die Übergabe des Bildes im Spiegel (presentationTime) als Bezug.
- * Bild = paint im main − Übergabe; Ton = Platz des Piep-Samples, eingeordnet wie im Ton-Takt
- * (Anker am pünktlichsten Block der ersten 2 s, danach nach Sample-Nummer) − Übergabe. Dazu die
- * Gänge der Uhren gegen die Wanduhr in ppm.
+ * Auswertung: je Blitz der Frame, in dem der Spiegel ihn zeichnet (seine Kennung), als Bezug.
+ * Bild = paint im main − Kennung (der Weg zum paint – der Bildtakt legt das Bild trotzdem nach der
+ * Kennung); Ton = Platz des Piep-Samples, eingeordnet wie im Ton-Takt (Anker am pünktlichsten
+ * Block der ersten 2 s, danach nach Sample-Nummer, dazu der Weg des Bildes laut Sender) − Kennung.
+ * Passt der Ausgleich, liegt der Ton um den Versatz im Takt neben der Kennung (Protokollzeile
+ * „Weg des Bildes“). Dazu die Gänge der Uhren gegen die Wanduhr in ppm.
  */
 export function werteDiagnoseAus(d, { bildwegMs = 0 } = {}) {
   // Medien-Uhr des Spiegels (Sekunden Medienzeit je Sekunde Wanduhr)
-  const rv = d.rvfc.filter((x) => Number.isFinite(x.m) && Number.isFinite(x.praes))
+  const rv = d.rvfc.filter((x) => Number.isFinite(x.m) && Number.isFinite(x.frame))
   const medienPpm =
     (steigung(
-      rv.map((x) => x.praes / 1000),
+      rv.map((x) => x.frame / 1000),
       rv.map((x) => x.m)
     ) -
       1) *
     1e6
-  const anzeigeNachUebergabe = median(rv.map((x) => x.anz - x.praes))
-  // Verzögerung der Übergabe gegen die Medien-Uhr: Medien-Uhr zum Übergabezeitpunkt − Medienzeit
-  // des Bildes (die Uhr läuft im Callback weiter: um jetzt − Übergabe zurückrechnen)
+  // Wie spät gezeichnet gegen die Medien-Uhr: Uhr beim Rückruf − Medienzeit des Bildes, abzüglich
+  // der Zeit seit dem Frame (so misst es auch der Spiegel, PlaybackEngine.tsx)
   const verzug = rv
-    .filter((x) => Number.isFinite(x.uhr))
-    .map((x) => (x.uhr - x.m) * 1000 - (x.jetzt - x.praes))
+    .filter((x) => Number.isFinite(x.uhr) && x.rate > 0)
+    .map((x) => ((x.uhr - x.m) * 1000) / x.rate - x.nachFrame)
   const verzugMs = median(verzug)
   const verzugSpanne = verzug.length
     ? [Math.round(Math.min(...verzug)), Math.round(Math.max(...verzug))]
@@ -269,25 +241,23 @@ export function werteDiagnoseAus(d, { bildwegMs = 0 } = {}) {
   const anker = ton.length ? Math.min(...ton.filter((x) => x.t < ton[0].t + 2000).map(spaet)) : 0
   // dazu der Weg des Bildes, um den der Sender den Ton später legt
   const platz = (f) => (f * 1000) / SR + anker + bildwegMs
-  const paintAbstand = median(d.paints.slice(1).map((p, i) => p.t - d.paints[i].t))
   // genaue Zeichenrate: Zahl der paints über die ganze Zeit (der Median rundet auf ganze ms)
   const paintHz =
     d.paints.length > 1 ? ((d.paints.length - 1) * 1000) / (d.paints.at(-1).t - d.paints[0].t) : NaN
-  const spiegelHz = rv.length > 1 ? ((rv.length - 1) * 1000) / (rv.at(-1).praes - rv[0].praes) : NaN
+  const spiegelHz = rv.length > 1 ? ((rv.length - 1) * 1000) / (rv.at(-1).frame - rv[0].frame) : NaN
   const tonAbstand = median(ton.slice(1).map((x, i) => x.t - ton[i].t))
+  // Weg zum paint: Ankunft gegen die Kennung, die er trägt (jede Kennung einmal, der erste paint)
+  const gesehen = new Set()
+  const wege = []
+  for (const p of d.paints) {
+    if (p.kennung === null || gesehen.has(p.kennung)) continue
+    gesehen.add(p.kennung)
+    wege.push(p.t - p.kennung)
+  }
+  const ohneKennung = d.paints.filter((p) => p.kennung === null).length
 
   // Blitze im Spiegel: erstes Bild mit Medienzeit 1, 3, 5 … s
-  const blitze = []
-  rv.forEach((x, i) => {
-    const r = (x.m - 1) % 2
-    const hell = r >= -0.001 && r < 0.09
-    const vorher = i > 0 && (rv[i - 1].m - 1) % 2 >= -0.001 && (rv[i - 1].m - 1) % 2 < 0.09
-    if (hell && !vorher) blitze.push(x)
-  })
-  // Blitz-paints: erstes helles Bild nach einer dunklen Folge
-  const paintBlitze = d.paints.filter(
-    (p, i) => p.hell > 128 && (i === 0 || d.paints[i - 1].hell <= 128)
-  )
+  const blitze = rv.filter((x, i) => imBlitz(x.m) && !(i > 0 && imBlitz(rv[i - 1].m)))
   // Pieps: erstes lautes Sample nach mindestens 0,5 s Ruhe, eingeordnet wie im Ton-Takt
   const pieps = []
   let letzterPiep = -Infinity
@@ -300,23 +270,27 @@ export function werteDiagnoseAus(d, { bildwegMs = 0 } = {}) {
   }
   const paare = []
   for (const b of blitze) {
-    const p = paintBlitze.find((x) => x.t >= b.praes - 50 && x.t < b.praes + 500)
-    const s = pieps.find((x) => Math.abs(x.t - b.praes) < 500)
+    // der erste paint mit der Kennung dieses Blitzes (± 2 ms: Spiegel und Diagnose rechnen die
+    // Wanduhr je für sich um, Date.now() hat ganze ms)
+    const p = d.paints.find((x) => x.kennung !== null && Math.abs(x.kennung - b.frame) <= 2)
+    const s = pieps.find((x) => Math.abs(x.t - b.frame) < 500)
     paare.push({
-      bildMs: p ? Math.round(p.t - b.praes) : null,
-      tonMs: s ? Math.round(s.t - b.praes) : null
+      bildMs: p ? Math.round(p.t - b.frame) : null,
+      tonMs: s ? Math.round(s.t - b.frame) : null
     })
   }
+  const r = (v) => (Number.isFinite(v) ? Math.round(v) : null)
   return {
-    medienPpm: Math.round(medienPpm),
-    tonPpm: Math.round(tonPpm),
-    anzeigeNachUebergabeMs: Math.round(anzeigeNachUebergabe),
-    ankunftNachRenderMs: Number.isFinite(ankunftNachRender) ? Math.round(ankunftNachRender) : null,
+    medienPpm: r(medienPpm),
+    tonPpm: r(tonPpm),
+    ankunftNachRenderMs: r(ankunftNachRender),
     renderZuFrueh: zuFrueh.length,
     renderZuFruehMaxMs: zuFrueh.length ? Math.round(Math.max(...zuFrueh)) : 0,
-    verzugMs: Math.round(verzugMs),
+    verzugMs: r(verzugMs),
     verzugSpanne,
-    paintAbstandMs: paintAbstand,
+    wegZumPaintMs: r(median(wege)),
+    wegZumPaintMaxMs: wege.length ? Math.round(Math.max(...wege)) : null,
+    ohneKennung,
     paintHz: Math.round(paintHz * 1000) / 1000,
     spiegelHz: Math.round(spiegelHz * 1000) / 1000,
     tonAbstandMs: tonAbstand,
@@ -327,8 +301,9 @@ export function werteDiagnoseAus(d, { bildwegMs = 0 } = {}) {
   }
 }
 
-/** Zeitstempel im Strom (PTS in s) -> Wanduhr (ms): ffmpeg stempelt mit der Wanduhr in 90 kHz
- *  (alle 2^33 Ticks von vorn), der MPEG-TS-Muxer schiebt Bild und Ton um 1,4 s (Skill ffmpeg-labor) */
+/** Zeitstempel im Strom (PTS in s) -> Wanduhr (ms): ffmpeg zählt die Bilder ab einem Rasterpunkt
+ *  seit 1970 (in 90 kHz, alle 2^33 Ticks von vorn), der MPEG-TS-Muxer schiebt Bild und Ton um
+ *  1,4 s (Skill ffmpeg-labor) */
 const UMLAUF_S = 2 ** 33 / 90000
 const MUX_S = 1.4
 function wanduhrAusPts(pts) {
@@ -337,14 +312,22 @@ function wanduhrAusPts(pts) {
 }
 
 /**
- * Je Paar aus dem Strom (`blitzUndPiep`): wie lange nach seinem paint im main das Blitzbild im
- * Strom liegt, und wie lange nach seiner Renderzeit der Piep. Daran steht, auf welcher Seite ein
- * Ausreißer entsteht: Bild spät an ffmpeg (Pipe, main beschäftigt) oder Ton falsch eingeordnet
- * (Ton-Takt). Ruhig erwartet: Bild etwa der Weg zu ffmpeg ± ein halbes Raster, Ton etwa der Weg
- * des Bildes, den der Sender ausgleicht.
+ * Je Paar aus dem Strom (`blitzUndPiep`): wie weit neben seiner Kennung das Blitzbild im Strom
+ * liegt, und wie lange nach seiner Renderzeit der Piep. Daran steht, auf welcher Seite ein
+ * Ausreißer entsteht: Bild nicht auf seinem Platz (Bildtakt, main beschäftigt) oder Ton falsch
+ * eingeordnet (Ton-Takt). Ruhig erwartet: Bild um den Versatz im Takt neben der Kennung (höchstens
+ * ein halbes Bild), Ton etwa um den Weg des Bildes, den der Sender ausgleicht.
+ *
+ * Dazu `ausgelassen`: wie viele Bilder vom Anfang des Blitzes kein paint zeigte (0 bis 2). Schafft
+ * der Spiegel keine 30 Bilder/s (Linux-Runner ohne GPU: 21 bis 24), fehlt mal das erste Bild eines
+ * Blitzes, mal auch das zweite – im Strom beginnt der Blitz dann ein oder zwei Bilder später, obwohl
+ * jedes Bild an seinem Platz liegt. Gezählt an der Medienzeit des ersten hellen paints, nicht an
+ * Wanduhren: Lag ein gezeichnetes Bild neben seinem Platz, zählt das nicht hierzu (`bildMs` zeigt
+ * es), ebenso wenig ein Spiegel, der zu spät zeichnet.
  */
 export function streamZuordnung(d, paare) {
   const hell = d.paints.filter((p, i) => p.hell > 128 && (i === 0 || d.paints[i - 1].hell <= 128))
+  const rv = d.rvfc.filter((x) => Number.isFinite(x.m) && Number.isFinite(x.frame))
   const pieps = []
   let letzter = -Infinity
   for (const b of d.ton) {
@@ -357,208 +340,39 @@ export function streamZuordnung(d, paare) {
   return paare.map((p) => {
     const bild = wanduhrAusPts(p.blitz)
     const ton = wanduhrAusPts(p.blitz + p.versatzMs / 1000)
-    const paint = hell.filter((x) => x.t <= bild + 50 && x.t > bild - 500).at(-1)
+    // der helle paint, dessen Kennung dem Platz des Blitzbildes am nächsten liegt
+    const kandidaten = hell.filter((x) => x.kennung !== null && Math.abs(x.kennung - bild) < 500)
+    const paint = kandidaten.sort(
+      (a, b) => Math.abs(a.kennung - bild) - Math.abs(b.kennung - bild)
+    )[0]
     const piep = pieps.find((t) => Math.abs(t - ton) < 300)
+    const m = paint ? medienzeitDesPaints(rv, paint) : null
     return {
-      bildMs: paint ? Math.round(bild - paint.t) : null,
-      tonMs: piep === undefined ? null : Math.round(ton - piep)
+      bildMs: paint ? Math.round(bild - paint.kennung) : null,
+      tonMs: piep === undefined ? null : Math.round(ton - piep),
+      ausgelassen: m !== null && imBlitz(m) ? Math.round((((m - 1) % 2) * 1000) / BILD_MS) : 0
     }
   })
 }
 
-/** Wert beim Anteil `p` (0 … 1) einer Liste */
-const anteil = (a, p) => {
-  if (!a.length) return NaN
-  const s = [...a].sort((x, y) => x - y)
-  return s[Math.min(s.length - 1, Math.floor(s.length * p))]
-}
-
 /**
- * ST6: Taugen die Anzeigezeiten des Spiegels als Zeitbasis für die Bilder im Strom? Je Bild des
- * Testclips – Nummer aus dem paint (stream.mjs zeichnet sie), Medienzeit und Anzeige aus
- * requestVideoFrameCallback:
- * - paint nach der Anzeige: wann das paint dieses Bildes im main ankam. Hier wirkt jedes Stocken
- *   des main; vor der Anzeige (negativ) hieße, die gemeldete Anzeigezeit ist zu spät.
- * - Zuordnung nach Reihenfolge: wie oft der erste paint nach einer Anzeige ein anderes Bild zeigt
- *   – so ordnet erfassung/bildweg.ts heute zu.
- * - Anzeige gegen Bildnummer: Abstand der Anzeigezeiten von ihrer Ausgleichsgeraden über der
- *   Bildnummer. Schmal heißt: als Takt brauchbar, auch wenn der main stockt.
+ * Medienzeit des Bildes, das ein paint zeigt. Seine Kennung ist die Wanduhr des Rückrufs, der es
+ * zeichnete, weitergerückt um die Bilder, die das Video da schon weiter war (PlaybackEngine,
+ * `bildDesVideos`). Gesucht wird wie in spiegel.mjs ein Rückruf j Bilder vor der Kennung (±2 ms),
+ * der kleinste j zuerst – aber nur Rückrufe vor der Ankunft des paints: Auf einem langsamen Rechner
+ * liegt der nächste Rückruf oft genau ein Bild später und meldet schon das übernächste Bild.
+ * Ohne passenden Rückruf null (dann wird nichts abgezogen).
  */
-export function zeitbasisAusSpiegel(d, fps = 30) {
-  const rv = d.rvfc
-    .filter((x) => Number.isFinite(x.m) && Number.isFinite(x.praes))
-    .map((x) => ({ n: Math.round(x.m * fps), praes: x.praes }))
-    .sort((a, b) => a.praes - b.praes)
-  const mitNummer = d.paints.filter((p) => p.nr >= 0)
-  const ankunft = new Map()
-  for (const p of mitNummer) if (!ankunft.has(p.nr)) ankunft.set(p.nr, p.t)
-  const nachAnzeige = rv.filter((x) => ankunft.has(x.n)).map((x) => ankunft.get(x.n) - x.praes)
-  // angezeigt, aber nie gemalt: dann käme zu einer Anzeige kein paint (Möglichkeit C im Entwurf)
-  const ungemalt = rv.filter((x) => !ankunft.has(x.n)).length
-  const basis = median(nachAnzeige)
-  // heutige Zuordnung: erster paint ab 1 ms vor der Anzeige
-  let falsch = 0
-  let gezaehlt = 0
-  const daneben = []
-  let j = 0
-  for (const x of rv) {
-    while (j < d.paints.length && d.paints[j].t < x.praes - 1) j++
-    const p = d.paints[j]
-    if (!p || p.nr < 0) continue
-    gezaehlt++
-    if (p.nr !== x.n) {
-      falsch++
-      daneben.push(p.nr - x.n)
-    }
+function medienzeitDesPaints(rv, paint) {
+  let beste = null
+  for (const r of rv) {
+    if (r.frame > paint.t + 2) continue
+    const rate = r.rate > 0 ? r.rate : 1
+    const j = Math.round(((paint.kennung - r.frame) * rate) / BILD_MS)
+    if (j < 0 || j > 7 || Math.abs(paint.kennung - r.frame - (j * BILD_MS) / rate) > 2) continue
+    if (!beste || j < beste.j) beste = { j, m: r.m + (j * BILD_MS) / 1000 }
   }
-  const b = steigung(
-    rv.map((x) => x.n),
-    rv.map((x) => x.praes)
-  )
-  const mn = rv.reduce((s, x) => s + x.n, 0) / (rv.length || 1)
-  const mp = rv.reduce((s, x) => s + x.praes, 0) / (rv.length || 1)
-  const rest = rv.map((x) => x.praes - (mp + b * (x.n - mn)))
-  const r = (v) => (Number.isFinite(v) ? Math.round(v) : null)
-  // Marke des Spiegels gegen die Bildnummer im selben paint (0 = gleiches Bild)
-  const marke = {}
-  for (const p of mitNummer) {
-    if (!(p.marke >= 0)) continue
-    const k = Math.abs(p.marke - p.nr) <= 3 ? String(p.marke - p.nr) : 'sonst'
-    marke[k] = (marke[k] ?? 0) + 1
-  }
-  return {
-    marke,
-    bilder: rv.length,
-    ungemalt,
-    ohneNummer: d.paints.length - mitNummer.length,
-    // Stichprobe, falls die Nummern nicht zusammenpassen (Windows-Runner: alle „daneben“):
-    // gelesen aus den paints um die Mitte der Messung, Größe des paints, Medienzeit-Nummern dazu
-    probe: (() => {
-      const mitte = Math.floor(mitNummer.length / 2)
-      const nah = mitNummer.slice(mitte, mitte + 4)
-      const t0 = nah[0]?.t ?? 0
-      const rvNah = rv.filter((x) => x.praes <= t0).slice(-4)
-      return {
-        paints: nah.map((x) => x.nr),
-        marken: nah.map((x) => x.marke ?? '–'),
-        groesse: d.paints[0]?.groesse ?? null,
-        medien: rvNah.map((x) => x.n)
-      }
-    })(),
-    paintNachAnzeige: {
-      median: r(basis),
-      p90: r(anteil(nachAnzeige, 0.9)),
-      max: r(nachAnzeige.length ? Math.max(...nachAnzeige) : NaN),
-      vorher: nachAnzeige.filter((v) => v < 0).length,
-      gestaut: nachAnzeige.filter((v) => v > basis + 50).length
-    },
-    zuordnung: { falsch, gezaehlt, bis: daneben.length ? Math.max(...daneben.map(Math.abs)) : 0 },
-    takt: {
-      ppm: r(((b * fps) / 1000 - 1) * 1e6),
-      p10: r(anteil(rest, 0.1)),
-      p90: r(anteil(rest, 0.9)),
-      ueber20: rest.filter((v) => Math.abs(v) > 20).length
-    }
-  }
-}
-
-/**
- * ST6, Möglichkeit D: das Bild im paint an seinem Inhalt erkennen. Der Spiegel rechnet im Rückruf
- * jedes Bildes ein Vorschaubild (32 × 18 Felder, Helligkeit), der main dasselbe aus jedem paint;
- * je paint gewinnt das ähnlichste Bild der letzten 1,5 s (Summe der Abstände; die unterste Zeile
- * mit der Marke des Spiegels zählt nicht). Prüfstein ist die Bildnummer im paint. „Gleich gut“:
- * Das richtige Bild war praktisch genauso nah – gleiche Bilder hintereinander, dort ist die Wahl
- * egal.
- */
-export function inhaltZuordnung(d, fps = 30) {
-  const felder = 17 * 32
-  const rv = d.rvfc
-    .filter((x) => Array.isArray(x.th) && Number.isFinite(x.praes) && Number.isFinite(x.m))
-    .map((x) => ({ n: Math.round(x.m * fps), praes: x.praes, th: x.th }))
-    .sort((a, b) => a.praes - b.praes)
-  let richtig = 0
-  let gleich = 0
-  let falsch = 0
-  let ohneRueckruf = 0
-  let ohne = 0
-  const daneben = []
-  for (const p of d.paints) {
-    if (!(p.nr >= 0) || !Array.isArray(p.th)) continue
-    const kandidaten = rv.filter((x) => x.praes <= p.t + 1 && x.praes > p.t - 1500)
-    if (!kandidaten.length) {
-      ohne++
-      continue
-    }
-    const abstand = kandidaten.map((x) => {
-      let s = 0
-      for (let i = 0; i < felder; i++) s += Math.abs(x.th[i] - p.th[i])
-      return s
-    })
-    const min = Math.min(...abstand)
-    const gewaehlt = kandidaten[abstand.indexOf(min)]
-    if (gewaehlt.n === p.nr) {
-      richtig++
-      continue
-    }
-    const r = kandidaten.findIndex((x) => x.n === p.nr)
-    if (r >= 0 && abstand[r] <= min * 1.02 + felder * 0.05) gleich++
-    else {
-      falsch++
-      // fehlte zum richtigen Bild der Rückruf des Spiegels? Dann gab es kein Vorschaubild dafür
-      if (r < 0) ohneRueckruf++
-      daneben.push(Math.abs(gewaehlt.n - p.nr))
-    }
-  }
-  const zeiten = (liste) => {
-    const ms = liste.filter((x) => Number.isFinite(x.thMs)).map((x) => x.thMs)
-    return ms.length
-      ? { median: Math.round(median(ms) * 10) / 10, max: Math.round(Math.max(...ms) * 10) / 10 }
-      : { median: null, max: null }
-  }
-  return {
-    richtig,
-    gleich,
-    falsch,
-    ohneRueckruf,
-    ohne,
-    bis: daneben.length ? Math.max(...daneben) : 0,
-    spiegel: zeiten(d.rvfc),
-    main: zeiten(d.paints)
-  }
-}
-
-/** Zeile zu inhaltZuordnung */
-export function inhaltZeile(z) {
-  const n = z.richtig + z.gleich + z.falsch
-  return (
-    `Bild am Inhalt (ST6, D): richtig ${z.richtig} von ${n}, gleich gut ${z.gleich}, falsch ` +
-    `${z.falsch} (bis ${z.bis} Bilder daneben; davon ohne Rückruf zum richtigen Bild ` +
-    `${z.ohneRueckruf}), ohne Kandidat ${z.ohne}; Vorschaubild im Spiegel ` +
-    `Median ${z.spiegel.median} ms (größter ${z.spiegel.max}), im main Median ${z.main.median} ms ` +
-    `(größter ${z.main.max})`
-  )
-}
-
-/** Zeile zu zeitbasisAusSpiegel */
-export function zeitbasisZeile(z) {
-  const p = z.paintNachAnzeige
-  return (
-    `Zeitbasis Spiegel (ST6): ${z.bilder} Bilder (${z.ungemalt} nie gemalt); paint nach der ` +
-    `Anzeige Median ${p.median} ms ` +
-    `(p90 ${p.p90}, größter ${p.max}; vor der Anzeige ${p.vorher}, über Median + 50 ms ` +
-    `${p.gestaut}); erster paint nach der Anzeige ein anderes Bild: ${z.zuordnung.falsch} von ` +
-    `${z.zuordnung.gezaehlt} (bis ${z.zuordnung.bis} Bilder daneben); Anzeige gegen Bildnummer ` +
-    `${z.takt.p10} … ${z.takt.p90} ms um die Gerade (${z.takt.ppm} ppm), über 20 ms daneben ` +
-    `${z.takt.ueber20}; paints ohne Nummer ${z.ohneNummer} (Probe: paint ${z.probe.paints.join(',')}, ` +
-    `Marke ${z.probe.marken.join(',')}, Medienzeit ${z.probe.medien.join(',')}, paint ${z.probe.groesse}); ` +
-    `Marke des Spiegels gegen die ` +
-    `Bildnummer im selben paint: ${
-      Object.entries(z.marke)
-        .sort(([a], [b]) => (a === 'sonst' ? 1 : b === 'sonst' ? -1 : Number(a) - Number(b)))
-        .map(([k, n]) => `${k}: ${n}`)
-        .join(', ') || 'keine'
-    }`
-  )
+  return beste?.m ?? null
 }
 
 /** Eine Zeile für das Protokoll des Tests */
@@ -568,10 +382,11 @@ export function diagnoseZeile(a) {
     `Uhren gegen die Wanduhr: Medien ${a.medienPpm} ppm, Ton ${a.tonPpm} ppm; ` +
     `paint ${a.paintHz} Hz (Bilder im Spiegel ${a.spiegelHz} Hz), Tonblock alle ${a.tonAbstandMs} ms ` +
     `(Ankunft ${a.ankunftNachRenderMs ?? '?'} ms nach dem Rendern; Renderzeit ` +
-    `${a.renderZuFrueh} Blöcke ≥ 25 ms zu früh, bis ${a.renderZuFruehMaxMs} ms), ` +
-    `Anzeige ${a.anzeigeNachUebergabeMs} ms nach Übergabe, Übergabe ${a.verzugMs} ms nach der Medien-Uhr ` +
-    `(${a.verzugSpanne.join(' … ')}) ` +
+    `${a.renderZuFrueh} Blöcke ≥ 25 ms zu früh, bis ${a.renderZuFruehMaxMs} ms); ` +
+    `gezeichnet ${a.verzugMs} ms nach der Medien-Uhr (${a.verzugSpanne.join(' … ')}); ` +
+    `paint ${a.wegZumPaintMs ?? '?'} ms nach der Kennung (größter ${a.wegZumPaintMaxMs ?? '?'}, ` +
+    `${a.ohneKennung} paints ohne) ` +
     `(${a.bilder} Bilder im Spiegel, ${a.paints} paints, ${a.bloecke} Blöcke); ` +
-    `je Blitz Bild/Ton nach der Übergabe im Spiegel (ms): ${p}`
+    `je Blitz paint/Ton nach der Kennung (ms): ${p}`
   )
 }

@@ -1,7 +1,8 @@
 // Spiegel des Video-Players für NDI und Stream (ST6): Er zeichnet jedes Videobild selbst in eine
 // Leinwand und schreibt im selben Rückruf darunter, wann (Kennung, src/shared/bildkennung.ts).
-// Geprüft wird: Jede Kennung passt zu ihrem Bild, der Stream bekommt das Bild ohne die Leiste, und
-// der Spiegel sieht aus wie zuvor – Einpassen mit Rändern, Standbild, Überblendung, Ruhebild.
+// Geprüft wird: Jede Kennung passt zu ihrem Bild, auch unter Last (die Seite gedrosselt), der
+// Stream bekommt das Bild ohne die Leiste, und der Spiegel sieht aus wie zuvor – Einpassen mit
+// Rändern, Standbild, Überblendung, Ruhebild.
 // Ohne gebündeltes ffmpeg übersprungen (Testmedien; der Stream öffnet den Spiegel). Alle Medien
 // sind stumm, kein Fenster wird sichtbar.
 import assert from 'node:assert/strict'
@@ -53,6 +54,147 @@ const cmd = (c) => page.evaluate((x) => window.api.player.command(x), c)
 const nah = (rgb, ziel, tol = 45) => rgb.every((v, i) => Math.abs(v - ziel[i]) <= tol)
 const schwarz = (rgb) => Math.max(...rgb) < 28
 const text = (rgb) => `(${rgb.join(', ')})`
+/** So stark wird die Seite des Spiegels „unter Last“ gedrosselt (DevTools, Faktor) */
+const DROSSEL = 20
+
+/**
+ * Kennungen messen, `ms` lang. Im main je paint die Bildnummer des Clips oben links und die
+ * Kennung aus der Leiste – gelesen wie in der Erfassung (je Feld die Mitte, Prüfsumme CRC-8). Im
+ * Spiegel je Videobild die Wanduhr des Frames (wie der Spiegel sie rechnet) und die Medienzeit –
+ * daraus die Bildnummer, die zu einer Kennung gehört.
+ */
+async function kennungenMessen(ms) {
+  await app.evaluate(({ BrowserWindow }, finde) => {
+    const win = eval(finde)(BrowserWindow)
+    const d = { paints: [] }
+    globalThis.__kennungsProbe = d
+    const crc8 = (wert) => {
+      let c = 0xff
+      for (let i = 0; i < 4; i++) {
+        c ^= (wert >>> (8 * i)) & 0xff
+        for (let b = 0; b < 8; b++) c = c & 0x80 ? ((c << 1) ^ 0x07) & 0xff : (c << 1) & 0xff
+      }
+      return c
+    }
+    d.bei = (_e, _dirty, image) => {
+      if (d.paints.length > 3000) return
+      const { width, height: ph } = image.getSize()
+      if (width < 300) return
+      const [cw, ch] = win.getContentSize()
+      const leiste = Math.round((8 * ph) / ch)
+      const height = ph - leiste
+      const skala = width / cw
+      const hell = (px, w, x, y) => {
+        const i = (y * w + x) * 4
+        return (px[i] + px[i + 1] + px[i + 2]) / 3 > 127
+      }
+      const lw = Math.min(width, Math.ceil(240 * skala) + 2)
+      const l = image.crop({ x: 0, y: height, width: lw, height: leiste }).toBitmap()
+      const ly = Math.floor(leiste / 2)
+      let unten = 0
+      let pruef = 0
+      for (let k = 0; k < 40; k++) {
+        const b = hell(l, lw, Math.floor((k * 6 + 3) * skala), ly)
+        if (k < 32) unten += b ? 2 ** k : 0
+        else if (b) pruef |= 1 << (k - 32)
+      }
+      // Bildnummer: Clip 1280 × 720 eingepasst in die Bildfläche, Felder 16 px im Clip
+      const s = Math.min(width / 1280, height / 720)
+      const vx = Math.floor((width - 1280 * s) / 2)
+      const vy = Math.floor((height - 720 * s) / 2)
+      const nw = Math.ceil(256 * s)
+      const nh = Math.ceil(16 * s)
+      const n = image.crop({ x: vx, y: vy, width: nw, height: nh }).toBitmap()
+      let nr = 0
+      for (let k = 0; k < 16; k++) {
+        if (hell(n, nw, Math.floor((16 * k + 8) * s), Math.floor(8 * s))) nr += 2 ** k
+      }
+      d.paints.push({ nr, kennung: pruef === crc8(unten) ? unten : null })
+    }
+    win.webContents.on('paint', d.bei)
+  }, SPIEGEL)
+  // je Messung eigene Rückrufe; die der vorigen Messung hören auf
+  await app.evaluate(async ({ BrowserWindow }, finde) => {
+    await eval(finde)(BrowserWindow).webContents.executeJavaScript(`(() => {
+      window.__bilder = []
+      const lauf = (window.__bilderLauf = (window.__bilderLauf || 0) + 1)
+      for (const v of document.querySelectorAll('video')) {
+        const cb = (now, meta) => {
+          if (window.__bilderLauf !== lauf) return
+          if (window.__bilder.length < 5000) {
+            window.__bilder.push([Math.round(Date.now() - (performance.now() - now)), meta.mediaTime])
+          }
+          v.requestVideoFrameCallback(cb)
+        }
+        v.requestVideoFrameCallback(cb)
+      }
+    })()`)
+  }, SPIEGEL)
+  await sleep(ms)
+  return app.evaluate(async ({ BrowserWindow }, finde) => {
+    const win = eval(finde)(BrowserWindow)
+    const d = globalThis.__kennungsProbe
+    win.webContents.off('paint', d.bei)
+    const bilder = await win.webContents.executeJavaScript('window.__bilder')
+    return { paints: d.paints, bilder }
+  }, SPIEGEL)
+}
+
+/** Abstand der Bilder im Clip (ms) und so viele Abstände rückt der Spiegel höchstens weiter
+ *  (PlaybackEngine, BILD_VERSATZ_MAX_MS = 250) */
+const BILD_MS = 1000 / 30
+const WEITER_MAX = 7
+
+/**
+ * Bildnummer zu jeder Kennung: Gesucht wird der Rückruf, aus dem sie stammt. Chromium wechselt das
+ * Bild des Videos auf einem anderen Thread; ist es beim Zeichnen schon j Bilder weiter (unter Last
+ * oft: CI-Linux 25 von 140), zeichnet der Spiegel dieses und rückt die Kennung um j Abstände weiter
+ * (bildDesVideos). Dann stammt sie aus dem Rückruf j × 33,3 ms vor ihr, und im paint steht dessen
+ * Bildnummer + j. Vom letzten Rückruf vor der Kennung hochrechnen ginge daneben: `now` ist die Zeit
+ * des Frames im Fenster (60 Hz), nicht die des Videobildes – ein Rückruf einen halben Abstand vor
+ * der Kennung rundete mal auf das eine, mal auf das andere Bild (CI-Linux: eines von 176).
+ */
+function kennungenAuswerten(paints, bilder) {
+  // Bildnummern der Rückrufe nach ihrer Zeit (ms, 32 Bit wie die Leiste) – zwei Videos können im
+  // selben Frame zurückrufen
+  const nachMs = new Map()
+  for (const [ms, m] of bilder) {
+    const k = ms % 2 ** 32
+    nachMs.set(k, [...(nachMs.get(k) ?? []), Math.round(m * 30)])
+  }
+  // Spiegel und Probe rechnen die Zeit des Frames je für sich über Date.now() um: ±1 ms
+  const rueckrufeBei = (t) => {
+    const nummern = []
+    for (let d = -2; d <= 2; d++) nummern.push(...(nachMs.get(Math.round(t) + d) ?? []))
+    return nummern
+  }
+  const e = { mit: 0, passt: 0, mitgerueckt: 0, unbekannt: 0, daneben: [] }
+  for (const p of paints) {
+    if (p.kennung === null) continue
+    e.mit++
+    // erster Rückruf auf dem Weg zurück: Auf dieses Bild zeigte die Kennung sonst
+    let erstes
+    let weiter = -1
+    for (let j = 0; j <= WEITER_MAX && weiter < 0; j++) {
+      for (const n of rueckrufeBei(p.kennung - j * BILD_MS)) {
+        erstes ??= n + j
+        if (n + j === p.nr) weiter = j
+      }
+    }
+    if (weiter >= 0) {
+      e.passt++
+      if (weiter > 0) e.mitgerueckt++
+    } else if (erstes === undefined) e.unbekannt++
+    else e.daneben.push(p.nr - erstes)
+  }
+  const liste = e.daneben.length ? ` (${e.daneben.slice(0, 8).join(' ')})` : ''
+  e.zeile =
+    `    ${paints.length} paints, ${e.mit} mit Kennung: ${e.passt} passend ` +
+    `(${e.mitgerueckt} davon schon das nächste Bild, Kennung mitgerückt), ` +
+    `${e.daneben.length} daneben${liste}, ${e.unbekannt} ohne Rückruf dazu; ` +
+    `${bilder.length} Bilder im Spiegel`
+  return e
+}
 
 /**
  * Nächstes Bild des Spiegels als Vorschau 64 × 36 (RGB je Feld) – nur die Bildfläche, ohne die
@@ -161,106 +303,68 @@ try {
         await cmd({ type: 'goto', index: 0 })
         await cmd({ type: 'play' })
         await sleep(1500)
-        // paint im main: Bildnummer des Clips oben links und Kennung aus der Leiste – gelesen wie
-        // in der Erfassung (je Feld die Mitte, Prüfsumme CRC-8)
-        await app.evaluate(({ BrowserWindow }, finde) => {
-          const win = eval(finde)(BrowserWindow)
-          const d = { paints: [] }
-          globalThis.__kennungsProbe = d
-          const crc8 = (wert) => {
-            let c = 0xff
-            for (let i = 0; i < 4; i++) {
-              c ^= (wert >>> (8 * i)) & 0xff
-              for (let b = 0; b < 8; b++) c = c & 0x80 ? ((c << 1) ^ 0x07) & 0xff : (c << 1) & 0xff
-            }
-            return c
-          }
-          d.bei = (_e, _dirty, image) => {
-            if (d.paints.length > 3000) return
-            const { width, height: ph } = image.getSize()
-            if (width < 300) return
-            const [cw, ch] = win.getContentSize()
-            const leiste = Math.round((8 * ph) / ch)
-            const height = ph - leiste
-            const skala = width / cw
-            const hell = (px, w, x, y) => {
-              const i = (y * w + x) * 4
-              return (px[i] + px[i + 1] + px[i + 2]) / 3 > 127
-            }
-            const lw = Math.min(width, Math.ceil(240 * skala) + 2)
-            const l = image.crop({ x: 0, y: height, width: lw, height: leiste }).toBitmap()
-            const ly = Math.floor(leiste / 2)
-            let unten = 0
-            let pruef = 0
-            for (let k = 0; k < 40; k++) {
-              const b = hell(l, lw, Math.floor((k * 6 + 3) * skala), ly)
-              if (k < 32) unten += b ? 2 ** k : 0
-              else if (b) pruef |= 1 << (k - 32)
-            }
-            // Bildnummer: Clip 1280 × 720 eingepasst in die Bildfläche, Felder 16 px im Clip
-            const s = Math.min(width / 1280, height / 720)
-            const vx = Math.floor((width - 1280 * s) / 2)
-            const vy = Math.floor((height - 720 * s) / 2)
-            const nw = Math.ceil(256 * s)
-            const nh = Math.ceil(16 * s)
-            const n = image.crop({ x: vx, y: vy, width: nw, height: nh }).toBitmap()
-            let nr = 0
-            for (let k = 0; k < 16; k++) {
-              if (hell(n, nw, Math.floor((16 * k + 8) * s), Math.floor(8 * s))) nr += 2 ** k
-            }
-            d.paints.push({ nr, kennung: pruef === crc8(unten) ? unten : null })
-          }
-          win.webContents.on('paint', d.bei)
-        }, SPIEGEL)
-        // im Spiegel: je Videobild die Wanduhr des Frames (wie der Spiegel sie rechnet) und die
-        // Medienzeit – daraus die Bildnummer, die zu einer Kennung gehört
-        await app.evaluate(async ({ BrowserWindow }, finde) => {
-          await eval(finde)(BrowserWindow).webContents.executeJavaScript(`(() => {
-            window.__bilder = []
-            for (const v of document.querySelectorAll('video')) {
-              const cb = (now, meta) => {
-                if (window.__bilder.length < 5000) {
-                  window.__bilder.push([Math.round(Date.now() - (performance.now() - now)), meta.mediaTime])
-                }
-                v.requestVideoFrameCallback(cb)
-              }
-              v.requestVideoFrameCallback(cb)
+        // Der Spiegel zeichnet jedes Bild als VideoFrame – dessen Zeitstempel rückt die Kennung
+        // mit, wenn das Video schon weiter ist. Das geht nur mit Medien ohne fremde Herkunft
+        // (crossOrigin im Spiegel mit Ton); sonst zeichnete er still wieder das Video selbst, und
+        // unter Last trüge ein Bild die Kennung des vorigen.
+        const videoFrame = await app.evaluate(async ({ BrowserWindow }, finde) => {
+          return eval(finde)(BrowserWindow).webContents.executeJavaScript(`(() => {
+            const v = [...document.querySelectorAll('video')].find((x) => x.readyState >= 2)
+            if (!v) return 'kein Video mit Bild'
+            try {
+              new VideoFrame(v).close()
+              return 'ok'
+            } catch (e) {
+              return String(e)
             }
           })()`)
         }, SPIEGEL)
-        await sleep(6000)
-        const { paints, bilder } = await app.evaluate(async ({ BrowserWindow }, finde) => {
-          const win = eval(finde)(BrowserWindow)
-          const d = globalThis.__kennungsProbe
-          win.webContents.off('paint', d.bei)
-          const bilder = await win.webContents.executeJavaScript('window.__bilder')
-          return { paints: d.paints, bilder }
-        }, SPIEGEL)
-        const nachKennung = new Map(bilder.map(([ms, m]) => [ms % 2 ** 32, Math.round(m * 30)]))
-        let mit = 0
-        let passt = 0
-        let unbekannt = 0
-        const daneben = []
-        for (const p of paints) {
-          if (p.kennung === null) continue
-          mit++
-          const soll =
-            nachKennung.get(p.kennung) ??
-            nachKennung.get(p.kennung - 1) ??
-            nachKennung.get(p.kennung + 1)
-          if (soll === undefined) unbekannt++
-          else if (soll === p.nr) passt++
-          else daneben.push(p.nr - soll)
-        }
-        console.log(
-          `    ${paints.length} paints, ${mit} mit Kennung: ${passt} passend, ` +
-            `${daneben.length} daneben${daneben.length ? ` (${daneben.slice(0, 8).join(' ')})` : ''}, ` +
-            `${unbekannt} ohne Rückruf dazu; ${bilder.length} Bilder im Spiegel`
+        assert.equal(videoFrame, 'ok', `VideoFrame aus dem Video des Spiegels: ${videoFrame}`)
+        const { paints, bilder } = await kennungenMessen(6000)
+        const e = kennungenAuswerten(paints, bilder)
+        console.log(e.zeile)
+        assert.ok(e.mit >= 90, `nur ${e.mit} paints mit Kennung in 6 s`)
+        assert.ok(e.mit >= 0.9 * paints.length, `${paints.length - e.mit} paints ohne Kennung`)
+        assert.ok(e.unbekannt <= 0.05 * e.mit, `${e.unbekannt} Kennungen ohne Rückruf dazu`)
+        assert.equal(e.daneben.length, 0, 'Kennung zeigt auf ein anderes Bild')
+      }
+    ],
+    [
+      'unter Last (Seite gedrosselt): ist das Video beim Zeichnen schon weiter, rückt die Kennung mit',
+      async () => {
+        needMedien()
+        // Wie auf langsamen Runnern (CI-Linux: 24 Bilder/s, 25 von 140 Bildern waren beim Zeichnen
+        // schon die nächsten): die Seite des Spiegels per DevTools gedrosselt. Das Video wechselt
+        // seine Bilder auf einem anderen Thread weiter, der Rückruf und das Zeichnen kommen spät.
+        await app.evaluate(
+          async ({ BrowserWindow }, { finde, rate }) => {
+            const wc = eval(finde)(BrowserWindow).webContents
+            if (!wc.debugger.isAttached()) wc.debugger.attach('1.3')
+            await wc.debugger.sendCommand('Emulation.setCPUThrottlingRate', { rate })
+          },
+          { finde: SPIEGEL, rate: DROSSEL }
         )
-        assert.ok(mit >= 90, `nur ${mit} paints mit Kennung in 6 s`)
-        assert.ok(mit >= 0.9 * paints.length, `${paints.length - mit} paints ohne Kennung`)
-        assert.ok(unbekannt <= 0.05 * mit, `${unbekannt} Kennungen ohne Rückruf dazu`)
-        assert.equal(daneben.length, 0, 'Kennung zeigt auf ein anderes Bild')
+        let messung
+        try {
+          // gedrosselt kommen 4 bis 13 paints je Sekunde, bei etwa jedem zehnten ist das Video weiter
+          messung = await kennungenMessen(10_000)
+        } finally {
+          await app.evaluate(async ({ BrowserWindow }, finde) => {
+            const wc = eval(finde)(BrowserWindow).webContents
+            await wc.debugger.sendCommand('Emulation.setCPUThrottlingRate', { rate: 1 })
+            wc.debugger.detach()
+          }, SPIEGEL)
+        }
+        const e = kennungenAuswerten(messung.paints, messung.bilder)
+        console.log(e.zeile)
+        assert.ok(e.mit >= 20, `nur ${e.mit} paints mit Kennung in 10 s`)
+        assert.ok(e.unbekannt <= 0.05 * e.mit, `${e.unbekannt} Kennungen ohne Rückruf dazu`)
+        // Ohne die Korrektur trüge jedes Bild, mit dem das Video schon weiter war, die Kennung des
+        // vorigen – hier fiele es als „daneben“ auf (gegengeprüft: Korrektur abgeschaltet)
+        assert.equal(e.daneben.length, 0, 'Kennung zeigt auf ein anderes Bild')
+        if (e.mitgerueckt === 0) {
+          throw new Skip('das Video war beim Zeichnen nie schon weiter – nichts zu prüfen')
+        }
       }
     ],
     [

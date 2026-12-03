@@ -5,18 +5,19 @@
 //
 // - ffmpeg läuft nur, solange jemand zuschaut: Start beim ersten Empfänger, Ende kurz nach dem
 //   letzten. Der Server läuft, solange „Stream“ an ist.
-// - Jedes neue Bild geht sofort an ffmpeg, das die Wanduhr als Zeitstempel nimmt (streamArgs).
-//   Ein Hänger im main-Prozess wird so eine kurze Lücke statt dauerhaft verlorener Zeit; wie oft
-//   der main stockt, steht im Protokoll (stockWaechter.ts). Bei Standbildern kommt kein paint –
-//   dann wiederholt ein Takt das letzte Bild. Die Bilder gehen über einen lokalen TCP-Port, nicht
-//   über stdin (dort unter macOS nur 8 KB Puffer – ein Bild käme unter Last zu spät bei ffmpeg an
-//   und läge so viel zu spät im Strom).
+// - ffmpeg zählt die Bilder: Bild n liegt bei (k0 + n) / fps, ab einem Rasterpunkt seit 1970
+//   (streamArgs). Welches Bild auf welchen Platz kommt, entscheidet der Bildtakt (bildtakt.ts):
+//   beim Video-Player nach der Kennung aus dem Spiegel (wann er das Bild gezeichnet hat) – auch
+//   wenn der main stockte und die paints gestaut ankommen –, ohne Kennung (Stage-Timer) nach der
+//   Ankunft. Fehlt ein Bild (Standbild, Hänger), steht das vorige noch einmal da. Wie oft der main
+//   stockt, steht im Protokoll (stockWaechter.ts). Die Bilder gehen über einen lokalen TCP-Port,
+//   nicht über stdin (dort unter macOS nur 8 KB Puffer).
 // - Ton: ffmpeg verbindet sich mit einem lokalen TCP-Port und liest Stereo-Float ohne
 //   Zeitstempel; wohin jedes Sample gehört, entscheidet der Ton-Takt (tontakt.ts) nach der
-//   Sample-Nummer der Blöcke – auch wenn sie nach einem Hänger als Schub kommen. Um so viel, wie
-//   das Bild später in den Strom kommt (Spiegel, paint, Raster von ffmpeg), liegt der Ton später:
-//   erfassung/bildweg.ts und bildRaster.ts messen es laufend; vom Spiegel gelten nur Sprünge
-//   (spiegelAnteil.ts).
+//   Sample-Nummer der Blöcke – auch wenn sie nach einem Hänger als Schub kommen. Der Ton folgt der
+//   Medien-Uhr, das Bild seiner Kennung: Um so viel, wie der Spiegel ein Bild nach der Medien-Uhr
+//   zeichnet (er meldet es je Bild) und der Bildtakt es neben seine Zeit legt, liegt der Ton
+//   später; vom Spiegel gelten nur Sprünge (spiegelAnteil.ts).
 // - Im main-Prozess so wenig Arbeit wie möglich: Bilder nur, solange ffmpeg läuft, nie skalieren
 //   (das macht ffmpeg), nicht dauernd neu zeichnen lassen.
 // - Scheitert ein GPU-Encoder, einmal mit libx264 weiter (wie encodeWithFallback beim Konverter).
@@ -33,12 +34,22 @@ import type {
   ErfassungsBild,
   ErfassungsTon,
   ErfassungsWunsch,
-  OffscreenErfassung
+  OffscreenErfassung,
+  Uebergabe
 } from '../erfassung/offscreenErfassung'
 import { ffmpegBinPath } from '../ffmpeg/ffmpegPath'
 import { logLine } from '../log'
 import { lanUrls } from '../remote/remoteHttp'
-import { BildRaster } from './bildRaster'
+import {
+  Bildtakt,
+  rasterStart,
+  rueckstandOhneAnlauf,
+  rueckstau,
+  RUECKSTAU_ANLAUF_MS,
+  RUECKSTAU_NEUSTART_S,
+  RUECKSTAU_WIEDERHOLEN_S,
+  uhrGesprungen
+} from './bildtakt'
 import { buildStreamArgs, STREAM_TON_RATE, type StreamInput } from './streamArgs'
 import { SpiegelAnteil } from './spiegelAnteil'
 import { StockWaechter, STOCKEN_MS } from './stockWaechter'
@@ -50,8 +61,15 @@ import { TsVerteiler } from './tsVerteiler'
 const NACHLAUF_MS = 10_000
 /** Takt, in dem fehlender Ton als Stille nachgeschoben wird */
 const TON_TICK_MS = 20
+/** So lange (ms) wartet ein Platz im Strom auf ein neues Bild, bevor das vorige wiederholt wird –
+ *  so lange darf ein paint unterwegs sein (wie die Geduld des Ton-Takts) */
+const BILD_GEDULD_MS = 200
 /** Ist der Weg des Bildes so lange nach dem Start nicht gemessen, steht im Protokoll, warum */
 const BILDWEG_GEDULD_MS = 5000
+/** Verspätung des Spiegels gegen die Medien-Uhr: Median über so viele Bilder (drei Sekunden),
+ *  frühestens ab so vielen (eine Sekunde Video) */
+const SPIEGEL_PROBEN_MAX = 90
+const SPIEGEL_PROBEN_MIN = 30
 /** Weiter verschiebt der Sender den Ton nie (ms) – zeigt der Spiegel früh, auch nach vorn */
 const BILDWEG_MIN_MS = -100
 const BILDWEG_MAX_MS = 300
@@ -64,6 +82,11 @@ const BILDWEG_SPRUNG_MS = 10
 const AUSREISSER_MELDEN_MS = 5000
 
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err))
+
+const median = (werte: number[]): number => {
+  const s = [...werte].sort((a, b) => a - b)
+  return s[Math.floor(s.length / 2)]
+}
 
 export interface StreamSenderOptions {
   /** Ton aus dem Spiegel mitsenden (Video-Player) */
@@ -103,13 +126,26 @@ export class StreamSender implements ErfassungsAusgang {
   private mitTon = false
   private tonWeg: TonWeg | null = null
   private bildWeg: BildWeg | null = null
-  /** neuestes Bild – nur, solange ffmpeg läuft */
-  private frame: ErfassungsBild | null = null
   /** Eingangsgröße des laufenden ffmpeg */
   private inputSize: StreamInput | null = null
-  /** wann zuletzt ein Bild an ffmpeg ging (für den Takt bei Standbildern) */
-  private lastWrite = 0
+  /** welches Bild auf welchen Platz im Strom (je Start von ffmpeg neu) */
+  private takt: Bildtakt<Buffer> | null = null
+  /** Wanduhr (ms) am Rasterpunkt des Starts: Platz 0 der Bilder, Sample 0 des Tons */
+  private startMs = 0
+  /** zuletzt an ffmpeg geschriebenes Bild – kommt ffmpeg nicht nach, geht es noch einmal */
+  private zuletzt: Buffer | null = null
+  /** Bytes an ffmpeg seit seinem Start, davon so viele im Anlauf (rueckstandOhneAnlauf) */
+  private gesendet = 0
+  private anlaufBis = 0
+  /** Wanduhr (ms), als sich ffmpeg verband – Wiederholungen kurz danach meldet es nicht */
+  private verbunden = 0
+  /** Bild, das kam, bevor sich ffmpeg verbunden hat: geht hinaus, sobald die Verbindung steht */
+  private wartend: ErfassungsBild | null = null
+  /** Takt, der Plätze ohne neues Bild füllt (Standbild) und die Uhr prüft */
   private pump: ReturnType<typeof setInterval> | null = null
+  /** fürs Protokoll gesammelt: zu spät für den Platz (Stand des Zählers), Wiederholungen wegen
+   *  Rückstau, wann zuletzt gemeldet */
+  private meldung = { verworfen: 0, rueckstau: 0, gemeldet: 0 }
   private nachlauf: ReturnType<typeof setTimeout> | null = null
   /** GPU-Encoder ist gescheitert: bis zum Stopp mit libx264 */
   private cpuOnly = false
@@ -122,19 +158,20 @@ export class StreamSender implements ErfassungsAusgang {
   private bildweg: number | null = null
   /** „nicht messbar“ steht schon im Protokoll */
   private bildwegFehlt = false
-  /** wo ffmpeg die Bilder ins Raster legt (je Start von ffmpeg neu) */
-  private raster: BildRaster | null = null
-  /** wann zuletzt nach späten Bildern geschaut wurde (Wanduhr, ms) */
-  private spaetGemeldet = 0
+  /** wie spät der Spiegel die letzten Bilder nach der Medien-Uhr gezeichnet hat (ms) */
+  private spaeten: number[] = []
+  /** so viele Übergaben meldete der Spiegel seit dem Start (fürs Protokoll) */
+  private uebergaben = 0
   /** welcher Anteil des Spiegels am Weg des Bildes gilt (nur Sprünge, kein Wandern) */
   private spiegel = new SpiegelAnteil()
-  /** wie oft der main stockt, solange ffmpeg läuft – die Bilder aus dieser Zeit kommen zu spät */
+  /** wie oft der main stockt, solange ffmpeg läuft – gestaute paints mit Kennung kommen trotzdem
+   *  auf ihren Platz, Bilder ohne (Stage-Timer) liegen so viel zu spät */
   private readonly stock = new StockWaechter((s) =>
     logLine(
       this.tag,
       'main-Prozess stockte:',
-      `${s.n}-mal über ${STOCKEN_MS} ms, längstens ${s.maxMs} ms – Bilder aus dieser Zeit liegen ` +
-        'im Strom bis so viel zu spät (der Ton nicht)'
+      `${s.n}-mal über ${STOCKEN_MS} ms, längstens ${s.maxMs} ms – Bilder ohne Kennung aus dieser ` +
+        'Zeit liegen im Strom bis so viel zu spät'
     )
   )
   /** gemessene Datenrate: Bytes und Zeit beim letzten Statusabruf */
@@ -184,6 +221,8 @@ export class StreamSender implements ErfassungsAusgang {
     this.cpuOnly = false
     this.bildweg = null
     this.bildwegFehlt = false
+    this.spaeten = []
+    this.uebergaben = 0
     this.spiegel = new SpiegelAnteil()
     this.falscheRateGemeldet = false
 
@@ -267,7 +306,6 @@ export class StreamSender implements ErfassungsAusgang {
       this.server.closeAllConnections?.()
       this.server = null
     }
-    this.frame = null
     if (emit) {
       logLine(this.tag, 'gestoppt')
       this.emit()
@@ -297,35 +335,129 @@ export class StreamSender implements ErfassungsAusgang {
 
   bild(b: ErfassungsBild): void {
     const proc = this.ffmpeg
-    if (!proc) return
-    this.frame = b
-    // frisches Bild: messen, wo es im Strom landet (Wiederholungen des Standbilds zählen nicht)
-    const raster = this.raster
-    this.writeFrame(proc, (geschrieben) => {
-      if (!raster) return
-      raster.geschrieben(b.zeit, geschrieben)
-      this.spaeteBilderImProtokoll(raster, geschrieben)
-    })
+    const input = this.inputSize
+    if (!proc || !input) return
+    if (b.width !== input.width || b.height !== input.height) {
+      // Größe geändert (Bildschirm-Skalierung umgestellt, NDI dazu oder weg): ffmpeg neu
+      // starten, die Empfänger bleiben verbunden.
+      logLine(this.tag, 'Bildgröße geändert:', `${b.width}x${b.height}`)
+      this.neuStarten()
+      return
+    }
+    // ffmpeg noch nicht verbunden: Das neueste Bild wartet. Der Takt beginnt erst mit der
+    // Verbindung – was er vorher schriebe, fehlte im Strom, und jedes Bild danach läge zu früh.
+    if (!this.bildWeg?.socket) {
+      this.wartend = b
+      return
+    }
+    const takt = this.takt
+    if (!takt || this.uhrVerstellt(takt)) return
+    const anlauf = takt.position === 0
+    this.schreibe(proc, takt.bild(b.data, b.zeit, b.kennung ?? null), anlauf)
   }
 
   /**
-   * Bilder, die lange nach ihrem paint erst ganz bei ffmpeg waren, liegen im Strom so viel zu spät
-   * (ffmpeg stempelt beim Lesen) – gesammelt höchstens alle 5 s eine Zeile.
+   * Bilder des Takts an ffmpeg, der Reihe nach – jedes ist ein Platz im Strom. Kommt ffmpeg nicht
+   * nach, geht statt eines neuen Bildes das zuletzt geschriebene noch einmal (ein Verweis auf
+   * denselben Puffer, der Speicher wächst nicht); liegt es über 3 s zurück, startet es neu. Der
+   * Anlauf – das erste Schreiben, alle Plätze seit dem Start – geht ungeprüft hinaus und zählt
+   * danach nicht als Rückstand (bildtakt.ts).
    */
-  private spaeteBilderImProtokoll(raster: BildRaster, jetzt: number): void {
-    if (jetzt - this.spaetGemeldet < AUSREISSER_MELDEN_MS) return
-    this.spaetGemeldet = jetzt
-    const s = raster.spaeteAbholen()
-    if (s.n === 0) return
+  private schreibe(proc: Ffmpeg, bilder: Buffer[], anlauf = false): void {
+    const socket = this.bildWeg?.socket
+    if (!socket || this.ffmpeg !== proc || !bilder.length) return
+    if (anlauf) {
+      for (const data of bilder) {
+        socket.write(data)
+        this.gesendet += data.length
+      }
+      this.zuletzt = bilder[bilder.length - 1]
+      this.anlaufBis = this.gesendet
+      return
+    }
+    const fps = this.config?.fps ?? 30
+    for (const data of bilder) {
+      const wartend = rueckstandOhneAnlauf(socket.writableLength, this.gesendet, this.anlaufBis)
+      const lage = rueckstau(wartend, data.length, fps)
+      if (lage === 'neustart') {
+        logLine(
+          this.tag,
+          'ffmpeg kommt nicht nach:',
+          `über ${RUECKSTAU_NEUSTART_S} s Rückstand – ffmpeg startet neu`
+        )
+        this.neuStarten()
+        return
+      }
+      const raus = lage === 'wiederholen' && this.zuletzt ? this.zuletzt : data
+      // kurz nach der Verbindung liest ffmpeg oft noch nicht (Encoder startet) – kein Fehler
+      if (raus !== data && Date.now() - this.verbunden > RUECKSTAU_ANLAUF_MS) {
+        this.meldung.rueckstau++
+      }
+      socket.write(raus)
+      this.gesendet += raus.length
+      this.zuletzt = raus
+    }
+    this.bilderImProtokoll()
+  }
+
+  /**
+   * Was den Takt stört, steht gesammelt höchstens alle 5 s im Protokoll: Bilder, die erst nach
+   * ihrem Platz kamen (dort steht das vorige noch einmal), und Wiederholungen, weil ffmpeg nicht
+   * nachkam. Überzählige (mehr Bilder als Plätze) und Standbilder sind kein Fehler.
+   */
+  private bilderImProtokoll(): void {
+    const takt = this.takt
+    const m = this.meldung
+    if (!takt) return
+    const verworfen = takt.zaehler.verworfen - m.verworfen
+    if (verworfen === 0 && m.rueckstau === 0) return
+    const jetzt = Date.now()
+    if (jetzt - m.gemeldet < AUSREISSER_MELDEN_MS) return
+    if (verworfen > 0) {
+      logLine(
+        this.tag,
+        'Bild zu spät für seinen Platz:',
+        `${verworfen} Bilder kamen erst danach (main-Prozess über ${BILD_GEDULD_MS} ms ` +
+          'beschäftigt) – dort steht im Strom das vorige noch einmal'
+      )
+    }
+    if (m.rueckstau > 0) {
+      logLine(
+        this.tag,
+        'ffmpeg kommt nicht nach:',
+        `${m.rueckstau}-mal das vorige Bild statt eines neuen (über ${RUECKSTAU_WIEDERHOLEN_S} s ` +
+          'Rückstand)'
+      )
+    }
+    this.meldung = { verworfen: takt.zaehler.verworfen, rueckstau: 0, gemeldet: jetzt }
+  }
+
+  /**
+   * Uhr verstellt? Die Plätze rechnen mit der Wanduhr – dann ffmpeg mit neuem Startpunkt neu
+   * starten (wie bei einer anderen Bildgröße). Liefert true, wenn neu gestartet wird.
+   */
+  private uhrVerstellt(takt: Bildtakt<Buffer>): boolean {
+    const fps = this.config?.fps ?? 30
+    const jetzt = Date.now()
+    if (!uhrGesprungen(takt.position, this.startMs, jetzt, fps)) return false
+    const neben = (jetzt - this.startMs) / 1000 - takt.position / fps
     logLine(
       this.tag,
-      'Bild spät an ffmpeg:',
-      `${s.n} Bilder bis ${s.maxMs} ms nach dem paint – im Strom so viel zu spät (main-Prozess ` +
-        'beschäftigt oder ffmpeg liest nicht nach)'
+      'Uhr gesprungen:',
+      `der Strom liegt ${neben.toFixed(1)} s neben ihr – ffmpeg startet neu`
     )
+    this.neuStarten()
+    return true
+  }
+
+  /** ffmpeg neu starten; die Empfänger bleiben verbunden, der Strom macht an der Uhr weiter */
+  private neuStarten(): void {
+    this.stopEncoder()
+    void this.startEncoder()
   }
 
   ton(t: ErfassungsTon): void {
+    if (t.uebergaben?.length) this.uebergabenMerken(t.uebergaben)
     const weg = this.tonWeg
     if (!weg?.socket) return // ffmpeg hat sich noch nicht verbunden: Der Block läge davor
     if (t.sampleRate !== STREAM_TON_RATE) {
@@ -379,46 +511,58 @@ export class StreamSender implements ErfassungsAusgang {
     }
   }
 
+  /** Wie spät der Spiegel seine Bilder nach der Medien-Uhr gezeichnet hat – die letzten drei Sekunden */
+  private uebergabenMerken(liste: readonly Uebergabe[]): void {
+    this.uebergaben += liste.length
+    for (const [, spaet] of liste) this.spaeten.push(spaet)
+    if (this.spaeten.length > SPIEGEL_PROBEN_MAX) {
+      this.spaeten.splice(0, this.spaeten.length - SPIEGEL_PROBEN_MAX)
+    }
+  }
+
   /**
-   * Das Bild liegt im Strom später als der Ton, der der Medien-Uhr folgt: Übergabe im Spiegel
-   * nach der Uhr und Weg bis zum paint (gemessen von der Erfassung), dazu wo ffmpeg es ins Raster
-   * legt (BildRaster). Um die Summe den Ton später einordnen. Wackelt sie um wenige ms, bleibt
-   * der Wert – jeder Wechsel setzt den Ton neu an (eine kurze Lücke). Kommt aus dem Spiegel
-   * nichts, steht einmal im Protokoll, warum.
+   * Der Ton folgt der Medien-Uhr, das Bild seiner Kennung: Der Spiegel zeichnet ein Bild etwas nach
+   * (oder vor) der Medien-Uhr, der Bildtakt legt es etwas neben seine Kennung (versatzMs). Um die
+   * Summe den Ton später einordnen. Gesetzt wird erst mit beiden Teilen – jeder Wechsel setzt den
+   * Ton neu an (eine kurze Lücke), und ein Teil allein bliebe danach stehen, solange der andere
+   * weniger als BILDWEG_SPRUNG_MS ausmacht. Fehlt einer nach BILDWEG_GEDULD_MS, gilt der andere
+   * allein, und im Protokoll steht, warum. Wackelt die Summe um wenige ms, bleibt der Wert.
    */
   private bildwegFuerTon(weg: TonWeg): number {
-    const s = this.erfassung.bildwegStand
-    const spiegelMs = s ? this.spiegelAnteil(s.ms) : this.spiegel.ms
-    const imStrom = this.raster?.ms ?? null
-    if (spiegelMs !== null || imStrom !== null) {
-      const summe = (spiegelMs ?? 0) + (imStrom ?? 0)
+    const gemessen =
+      this.spaeten.length >= SPIEGEL_PROBEN_MIN ? Math.round(median(this.spaeten)) : null
+    const spiegelMs = gemessen === null ? this.spiegel.ms : this.spiegelAnteil(gemessen)
+    const versatz = this.takt?.versatzMs
+    const imTakt = versatz == null ? null : Math.round(versatz)
+    const geduldig = Date.now() - weg.seit <= BILDWEG_GEDULD_MS
+    if (spiegelMs === null && !geduldig && !this.bildwegFehlt) {
+      this.bildwegFehlt = true
+      logLine(
+        this.tag,
+        'Weg des Bildes nicht messbar:',
+        `${this.uebergaben} Übergaben aus dem Spiegel (gebraucht: ${SPIEGEL_PROBEN_MIN}) – im ` +
+          'Ausgleich fehlt der Anteil des Spiegels'
+      )
+    }
+    const bereit =
+      (spiegelMs !== null || imTakt !== null) &&
+      ((spiegelMs !== null && imTakt !== null) || !geduldig)
+    if (bereit) {
+      const summe = (spiegelMs ?? 0) + (imTakt ?? 0)
       if (this.bildweg === null || Math.abs(summe - this.bildweg) > BILDWEG_SPRUNG_MS) {
         this.bildweg = Math.max(BILDWEG_MIN_MS, Math.min(BILDWEG_MAX_MS, summe))
-        const spiegel = !s
-          ? spiegelMs === null
+        const spiegel =
+          spiegelMs === null
             ? 'Spiegel nicht gemessen'
-            : `Spiegel und paint ${spiegelMs} ms`
-          : spiegelMs !== s.ms
-            ? `Spiegel und paint ${spiegelMs} ms (gemessen ${s.ms}, langsam gewandert)`
-            : `paint ${s.weg} ms nach der Übergabe, Übergabe ${s.spaet} ms nach der Medien-Uhr ` +
-              `(${s.unten} … ${s.oben} ms, ${s.proben} Proben)`
-        const strom = imStrom === null ? '' : `, im Strom ${imStrom} ms nach dem paint`
+            : gemessen !== null && gemessen !== spiegelMs
+              ? `Spiegel ${spiegelMs} ms nach der Medien-Uhr (gemessen ${gemessen}, langsam gewandert)`
+              : `Spiegel ${spiegelMs} ms nach der Medien-Uhr`
+        const takt =
+          imTakt === null ? ', im Takt nicht gemessen' : `, im Takt ${imTakt} ms neben der Kennung`
         logLine(
           this.tag,
           'Weg des Bildes:',
-          `${summe} ms (${spiegel}${strom}) – der Ton liegt so viel später`
-        )
-      }
-    }
-    if (!s && !this.bildwegFehlt) {
-      if (Date.now() - weg.seit > BILDWEG_GEDULD_MS) {
-        this.bildwegFehlt = true
-        const z = this.erfassung.bildwegZaehler
-        logLine(
-          this.tag,
-          'Weg des Bildes nicht messbar:',
-          `${z.uebergaben} Übergaben aus dem Spiegel, ${z.paints} paints, ${z.verworfen} ohne ` +
-            'passenden paint – im Ausgleich fehlt der Anteil des Spiegels'
+          `${summe} ms (${spiegel}${takt}) – der Ton liegt so viel später`
         )
       }
     }
@@ -486,13 +630,13 @@ export class StreamSender implements ErfassungsAusgang {
 
     // Eingang in der Größe, in der die Erfassung malt; vor dem ersten Bild die eingestellte.
     const input = this.erfassung.bildGroesse ?? { width: cfg.width, height: cfg.height }
-    const startMs = Date.now()
+    // Start auf dem Raster der gezählten Bilder: Bild 0 und Sample 0 liegen genau dort – auch nach
+    // einem Neustart von ffmpeg geht die Zeit im Strom an der Uhr weiter, nie zurück
+    const { startMs, k0 } = rasterStart(Date.now(), cfg.fps)
     let proc: Ffmpeg
     try {
-      const ton = weg
-        ? { port: (weg.server.address() as net.AddressInfo).port, startMs }
-        : undefined
-      const eingang = { ...input, port: (bilder.server.address() as net.AddressInfo).port }
+      const ton = weg ? { port: (weg.server.address() as net.AddressInfo).port } : undefined
+      const eingang = { ...input, port: (bilder.server.address() as net.AddressInfo).port, k0 }
       proc = spawn(ffmpegBinPath('ffmpeg'), buildStreamArgs(enc.id, cfg, eingang, ton), {
         windowsHide: true,
         stdio: ['ignore', 'pipe', 'pipe']
@@ -507,8 +651,13 @@ export class StreamSender implements ErfassungsAusgang {
     this.ffmpeg = proc
     this.bildWeg = bilder
     this.inputSize = input
-    this.frame = null
-    this.raster = new BildRaster(cfg.fps, Date.now())
+    this.startMs = startMs
+    this.takt = new Bildtakt<Buffer>(startMs, { fps: cfg.fps, geduldMs: BILD_GEDULD_MS })
+    this.zuletzt = null
+    this.gesendet = 0
+    this.anlaufBis = 0
+    this.wartend = null
+    this.meldung = { verworfen: 0, rueckstau: 0, gemeldet: 0 }
     this.encoder = enc.label
     this.problem = null
     if (weg) {
@@ -555,13 +704,15 @@ export class StreamSender implements ErfassungsAusgang {
     // Gleich ein frisches Bild holen (bis eben wurde nichts umgewandelt); danach bringt jedes
     // paint das nächste.
     this.erfassung.neuZeichnen()
-    // Standbild: Chromium malt nicht neu, ffmpeg braucht trotzdem laufend Bilder – der fps-Filter
-    // gibt ein Bild erst aus, wenn das nächste kommt. Also das letzte wiederholen.
-    const takt = Math.round(1000 / cfg.fps)
-    this.lastWrite = 0
+    // Standbild: Chromium malt nicht neu, ffmpeg zählt trotzdem jeden Platz – kommt kein neues
+    // Bild, füllt der Takt die Plätze mit dem letzten (nach der Geduld, bildtakt.ts).
+    const intervall = Math.round(1000 / cfg.fps)
     this.pump = setInterval(() => {
-      if (Date.now() - this.lastWrite >= takt) this.writeFrame(proc)
-    }, takt)
+      const takt = this.takt
+      if (!takt || !this.bildWeg?.socket || this.uhrVerstellt(takt)) return
+      const anlauf = takt.position === 0
+      this.schreibe(proc, takt.tick(Date.now(), intervall), anlauf)
+    }, intervall)
     this.stock.start()
     this.emit()
   }
@@ -569,7 +720,7 @@ export class StreamSender implements ErfassungsAusgang {
   /**
    * Lokaler TCP-Port für die Bilder: nur 127.0.0.1, nur EINE Verbindung (ffmpeg). Nicht über
    * stdin – dort hätte ein Bild unter macOS nur 8 KB Puffer je Seite (streamArgs.ts). Sobald ffmpeg
-   * verbunden ist, geht das neueste Bild hinaus; bis dahin wartet es.
+   * verbunden ist, kommt das neueste Bild in den Takt; bis dahin wartet es.
    */
   private async oeffneBildWeg(): Promise<BildWeg | null> {
     const server = net.createServer()
@@ -585,7 +736,10 @@ export class StreamSender implements ErfassungsAusgang {
       socket.setNoDelay(true)
       // EPIPE/ECONNRESET beim Beenden von ffmpeg ist erwartet
       socket.on('error', () => {})
-      if (this.ffmpeg) this.writeFrame(this.ffmpeg)
+      this.verbunden = Date.now()
+      const wartend = this.wartend
+      this.wartend = null
+      if (wartend) this.bild(wartend)
     })
     try {
       await new Promise<void>((resolve, reject) => {
@@ -673,40 +827,15 @@ export class StreamSender implements ErfassungsAusgang {
     weg.socket?.destroy()
   }
 
-  /**
-   * Neuestes Bild an ffmpeg. Bei Rückstau auslassen – die Zeit kommt von der Uhr.
-   * `angekommen`: Wanduhr, sobald das Bild ganz im Puffer der Verbindung liegt – ffmpeg liest es
-   * gleich danach und stempelt es (Raster)
-   */
-  private writeFrame(proc: Ffmpeg, angekommen?: (geschriebenMs: number) => void): void {
-    const frame = this.frame
-    const input = this.inputSize
-    if (!frame || !input || this.ffmpeg !== proc) return
-    if (frame.width !== input.width || frame.height !== input.height) {
-      // Größe geändert (Bildschirm-Skalierung umgestellt, NDI dazu oder weg): ffmpeg neu
-      // starten, die Empfänger bleiben verbunden.
-      logLine(this.tag, 'Bildgröße geändert:', `${frame.width}x${frame.height}`)
-      this.stopEncoder()
-      void this.startEncoder()
-      return
-    }
-    // ffmpeg noch nicht verbunden: Das Bild wartet (this.frame), bis es da ist.
-    const socket = this.bildWeg?.socket
-    if (!socket) return
-    // ffmpeg kommt nicht nach -> Bild auslassen, statt den Speicher zu füllen. Die Lücke füllt
-    // der fps-Filter mit dem letzten Bild.
-    if (socket.writableLength > frame.data.length * 2) return
-    socket.write(frame.data, (err) => {
-      if (!err) angekommen?.(Date.now())
-    })
-    this.lastWrite = Date.now()
-  }
-
   /** Takt und Wächter laufen genau so lange wie ffmpeg (Stopp, Fehler, Ende) */
   private stopPump(): void {
     if (this.pump) clearInterval(this.pump)
     this.pump = null
     this.stock.stop()
+    // der nächste Start von ffmpeg bekommt einen neuen Takt; ein altes Bild hielte nur Speicher
+    this.takt = null
+    this.zuletzt = null
+    this.wartend = null
   }
 
   private stopEncoder(): void {

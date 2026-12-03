@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { RASTER_ANLAUF_MS } from './bildRaster'
-import { StockWaechter, type Stockungen } from './stockWaechter'
+import { ANLAUF_MS, StockWaechter, type Stockungen } from './stockWaechter'
 
 /** Wächter an der Wanduhr der falschen Timer – so lässt sich ein Stocken nachstellen */
 function waechter(): { w: StockWaechter; gemeldet: Stockungen[] } {
@@ -20,7 +19,7 @@ function stocken(ms: number): void {
 /** gestartet und über den Anlauf hinaus */
 function laeuft(w: StockWaechter): void {
   w.start()
-  vi.advanceTimersByTime(RASTER_ANLAUF_MS + 1000)
+  vi.advanceTimersByTime(ANLAUF_MS + 1000)
 }
 
 beforeEach(() => {
@@ -112,7 +111,7 @@ describe('Stockungen des main-Prozesses', () => {
     stocken(400)
     vi.advanceTimersByTime(20)
     expect(gemeldet).toHaveLength(2)
-    vi.advanceTimersByTime(RASTER_ANLAUF_MS)
+    vi.advanceTimersByTime(ANLAUF_MS)
     stocken(150)
     vi.advanceTimersByTime(20)
     expect(gemeldet.at(-1)).toEqual({ n: 1, maxMs: 150 })
