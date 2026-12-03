@@ -132,8 +132,8 @@ export async function starteDiagnose(app) {
 }
 
 /**
- * Nur fürs Labor: die Seite des Spiegels drosseln (DevTools wie in spiegel.mjs) – er schafft dann
- * wie der Linux-Runner ohne GPU nur gut 20 Bilder/s und lässt Bilder aus. `rate` 1 hebt es auf.
+ * Nur fürs Labor: die Seite des Spiegels drosseln (DevTools wie in spiegel.mjs) – er lässt dann
+ * Bilder aus wie der Linux-Runner ohne GPU; wie viele, hängt vom Rechner ab. `rate` 1 hebt es auf.
  */
 export async function spiegelDrosseln(app, rate) {
   await app.evaluate(

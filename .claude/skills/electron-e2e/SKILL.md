@@ -264,7 +264,10 @@ Schritt, der schon vorher grün ist, prüft nichts.
   stammt – nur Rückrufe vor der Ankunft des paints: Auf dem langsamen Rechner liegt der nächste
   Rückruf oft genau ein Bild später und meldet schon das übernächste Bild. Nie über Wanduhren
   zählen, sonst sähe ein Spiegel, der zu spät zeichnet, aus wie ausgelassene Bilder. Nachstellen:
-  `MOTTULBOX_E2E_DROSSEL=3` drosselt im Stream-E2E die Seite des Spiegels.
+  `MOTTULBOX_E2E_DROSSEL=16` drosselt im Stream-E2E die Seite des Spiegels. Am Windows-PC schaffte
+  er 8-fach noch 29 Bilder/s, 16-fach nur 15 – die ausgelassenen Bilder erkannte die Zählung dabei
+  richtig (−32 → 1 ms, −65 → 2 ms), der Schritt war aber zu Recht rot: Bei so viel Last werden die
+  Zeiten des Spiegels selbst unruhig (+64 und −99 ms ohne ausgelassenes Bild), mehr als am Runner.
 - **Zeitfehler, die nur unter Last kommen: mehrere Läufe je Betriebssystem.** Nach #248 waren
   zwei Branch-Läufe am Mac grün, main danach rot (−126 ms: eine zu früh gemeldete Renderzeit
   wurde zum Anker des Tons). Vor dem Melden den macOS-Job mehrmals neu starten

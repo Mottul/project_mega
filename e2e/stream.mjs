@@ -526,8 +526,9 @@ try {
             stockungen.push([ms, Math.round(performance.now() - t)])
           }
         }
-        // Nur fürs Labor (MOTTULBOX_E2E_DROSSEL=3): die Seite des Spiegels gedrosselt – er lässt
-        // dann wie auf dem Linux-Runner Bilder aus. In der CI nicht gesetzt.
+        // Nur fürs Labor (MOTTULBOX_E2E_DROSSEL=16): die Seite des Spiegels gedrosselt, er lässt
+        // dann Bilder aus wie auf dem Linux-Runner (Windows-PC: 8-fach noch 29 Bilder/s, 16-fach
+        // nur 15 mit unruhigen Zeiten – mehr Last als dort). In der CI nicht gesetzt.
         const drossel = Number(process.env.MOTTULBOX_E2E_DROSSEL) || 1
         if (drossel > 1) await spiegelDrosseln(app, drossel)
         const [m] = await Promise.all([
