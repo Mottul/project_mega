@@ -852,7 +852,7 @@ Ton-Ausgabe kurz aus, lag er vorher bis zu 40 ms zu früh (macOS-Runner). Offen 
 | ----- | ------ | ----- | ------- |
 | **ST4** | Ankündigen per mDNS (Dienst _mottulbox._tcp, TXT: Name, Pfad /live.ts, Werkzeug), Feld „Name“ im Bereich „Stream fürs Heimnetz“; abmelden beim Stoppen und Beenden | M | Stufe 3 im Heimkino-Projekt (Empfang mit Adresse von Hand) |
 | **ST5** | Doku für Anwender (Seite oder Abschnitt zum Stream, Eintrag im README) | S | ST4 |
-| **ST8** | Vorschlag: Bild nach der Medien-Uhr legen. Der Spiegel schreibt als Kennung, wann die Medien-Uhr das gezeichnete Bild zeigte (Wanduhr − (`currentTime` − Medienzeit des Bildes)), statt wann er es zeichnete – dann liegt jedes Bild genau dort, wo sein Ton liegt. Der Anteil des Spiegels am Weg des Bildes (Median über 90 Bilder, `stream/spiegelAnteil.ts`) fällt weg und mit ihm, dass er Sprüngen erst nach 2–3 s nachzieht und einzelne Bilder ein Bild daneben liegen (CI Dezember 2026: +28, −34, +30, −34 ms). `spiegel.mjs` prüft dann gegen die Medien-Uhr | M | Entscheidung 15 |
+| **ST8** | Vorschlag: Bild nach der Medien-Uhr legen. Der Spiegel schreibt als Kennung, wann die Medien-Uhr das gezeichnete Bild zeigte (Wanduhr − (`currentTime` − Medienzeit des Bildes)), statt wann er es zeichnete – dann liegt jedes Bild genau dort, wo sein Ton liegt. Der Anteil des Spiegels am Weg des Bildes (Median über 90 Bilder, `stream/spiegelAnteil.ts`) fällt weg und mit ihm, dass er Sprüngen erst nach 2–3 s nachzieht und einzelne Bilder ein Bild daneben liegen (CI Dezember 2026, vier Läufe: bis ±37 ms; am Mac kippte die Anzeige auch ohne Hänger zwischen zwei Lagen ein Bild auseinander). `spiegel.mjs` prüft dann gegen die Medien-Uhr | M | Entscheidung 15 |
 
 ## G – Neue Werkzeuge
 
@@ -1287,13 +1287,16 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
     über der halben Sehne. Umgesetzt mit F20 (siehe Erledigt).
 15. **Stream: Bild nach der Medien-Uhr legen (ST8)?** Heute liegt jedes Bild bei der Wanduhr, zu
     der der Spiegel es zeichnete, und der Ton um den Median dieser Verspätung später – einzelne
-    Bilder lagen in der CI bis ±38 ms daneben (nach einem Hänger oder wenn der Spiegel langsam
-    wandert, bis der Median nachzieht; ein Rückruf, der spät kam). Erster Lauf mit „je Blitz
-    zerlegt“ (CI 47270363608, alle drei Systeme, gewertete Blitze): Ton-Takt −9 … +2 ms, Spiegel
-    −2 … +37 ms, Rest −12 … +1 ms und einmal −35 (macOS: Bild einen Platz später als im Mittel des
-    Takts, ungeklärt). ST8 nähme die Spalte Spiegel weg, der Rest bliebe – die Bilder liegen auf
-    ganzen Plätzen. (Vorschlag: noch zwei, drei Läufe ansehen; bleibt der Spiegel der größte
-    Anteil, ST8 bauen.)
+    Bilder lagen in der CI bis ±37 ms daneben (nach einem Hänger oder wenn der Spiegel langsam
+    wandert, bis der Median nachzieht; ein Rückruf, der spät kam). Gemessen mit „je Blitz
+    zerlegt“ in vier CI-Läufen (4. Dezember 2026: 47270363608, 47281705487 mit Wiederholung,
+    47291960171 – zehnmal ein System, gewertete Blitze): Ton-Takt −11 … +3 ms, meist ±2; Rest
+    −12 … +1 ms und einmal −35 (macOS: Bild einen Platz später als im Mittel des Takts,
+    ungeklärt); Spiegel in sechs der zehn −3 … +11 ms, in den anderen vier bis ±32 … 37 ms. Am Mac
+    kippte die Anzeige dabei auch ohne Hänger zwischen zwei Lagen ein Bild auseinander (10 ms nach
+    und 21 ms vor der Medien-Uhr): Der Sender setzte den Weg fünfmal und lag trotzdem bei vier
+    Blitzen ein Bild daneben. Der Spiegel ist damit der größte Anteil; ST8 nähme ihn weg, der Rest
+    bliebe – die Bilder liegen auf ganzen Plätzen. (Vorschlag: ST8 bauen.)
 
 Entschieden – damit nichts neu gefragt wird:
 
