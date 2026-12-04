@@ -10,10 +10,13 @@ export interface StreamInput {
   height: number
 }
 
-/** Eingang der Bilder: Größe, in der die Erfassung malt, und der lokale Port des Senders */
+/** Eingang der Bilder: Größe, in der die Erfassung malt, der lokale Port des Senders und der Start */
 export interface StreamBildEingang extends StreamInput {
   /** lokaler TCP-Port (127.0.0.1), an dem der Sender die Bilder für ffmpeg bereitstellt */
   port: number
+  /** Rasterpunkt des Starts: Bild 0 liegt bei k0 / fps Sekunden seit 1970, der Ton auch
+   *  (bildtakt.ts: rasterStart) */
+  k0: number
 }
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -129,26 +132,34 @@ export function streamEncoderArgs(encoder: string, cfg: StreamConfig): string[] 
 export const STREAM_TON_RATE = 48000
 
 export interface StreamTon {
-  /** lokaler TCP-Port (127.0.0.1), an dem der Sender den Ton für ffmpeg bereitstellt */
+  /** lokaler TCP-Port (127.0.0.1), an dem der Sender den Ton für ffmpeg bereitstellt; Sample 0
+   *  liegt am Rasterpunkt des Starts wie Bild 0 (siehe tontakt.ts) */
   port: number
-  /** Wanduhr beim Start (ms): Hier liegt Sample 0 des Tons (siehe tontakt.ts) */
-  startMs: number
 }
 
 /**
- * Bildkette: auf die Ausgabegröße bringen, BT.709 im TV-Pegel, fester Takt. Kommt das Bild in
- * einem anderen Seitenverhältnis (die Erfassung malt in der Größe der NDI-Ausgabe, z. B. einer
- * breiten Wand), wird es eingepasst und mit Schwarz aufgefüllt statt verzerrt.
+ * Bildkette: Zeit aus der Bildzahl (Bild n bei (k0 + n) / fps), auf die Ausgabegröße bringen,
+ * BT.709 im TV-Pegel. Kommt das Bild in einem anderen Seitenverhältnis (die Erfassung malt in der
+ * Größe der NDI-Ausgabe, z. B. einer breiten Wand), wird es eingepasst und mit Schwarz aufgefüllt
+ * statt verzerrt. Kein fps-Filter: Jeden Platz schreibt der Bildtakt des Senders genau einmal, und
+ * der Filter hielte ein Bild zurück (er gibt eines erst aus, wenn das nächste da ist).
  */
-export function streamVideoFilter(pixFmt: string, cfg: StreamConfig, input: StreamInput): string {
+export function streamVideoFilter(
+  pixFmt: string,
+  cfg: StreamConfig,
+  input: StreamInput,
+  k0: number
+): string {
+  // in Sekunden gerechnet, dann in Ticks: gilt für jede Zeitbasis des Eingangs
+  const zeit = `setpts=(N+${k0})/(${cfg.fps}*TB)`
   const farbe = 'out_color_matrix=bt709:out_range=tv'
   const gleich = Math.abs(input.width / input.height - cfg.width / cfg.height) < 0.01
-  if (gleich) return `scale=w=${cfg.width}:h=${cfg.height}:${farbe},format=${pixFmt},fps=${cfg.fps}`
+  if (gleich) return `${zeit},scale=w=${cfg.width}:h=${cfg.height}:${farbe},format=${pixFmt}`
   return (
-    `scale=w=${cfg.width}:h=${cfg.height}:force_original_aspect_ratio=decrease:` +
+    `${zeit},scale=w=${cfg.width}:h=${cfg.height}:force_original_aspect_ratio=decrease:` +
     `force_divisible_by=2:${farbe},format=yuv420p,` +
     `pad=${cfg.width}:${cfg.height}:(ow-iw)/2:(oh-ih)/2:color=black,` +
-    `format=${pixFmt},fps=${cfg.fps}`
+    `format=${pixFmt}`
   )
 }
 
@@ -163,15 +174,17 @@ export function streamVideoFilter(pixFmt: string, cfg: StreamConfig, input: Stre
  * das Bild so viel zu spät im Strom (macOS-Runner: der erste Blitz 34 ms nach seinem paint statt
  * 0). TCP auf 127.0.0.1 beginnt mit 128 KB je Seite und wächst mit. stdin bleibt zu (-nostdin).
  *
- * Die Zeit im Strom kommt von der Uhr, nicht aus der Bildzahl: Jedes Bild bekommt beim Lesen
- * die Wanduhr als Zeitstempel, der fps-Filter macht daraus den festen Takt und füllt Lücken mit
- * dem letzten Bild. Stufe 1 zählte nur Bilder – jedes ausgelassene (main-Prozess hing, ffmpeg
- * kam nicht nach) ließ die Zeit im Strom dauerhaft hinter der Uhr zurück, bis der Empfänger leer
- * lief und sekundenlang stockte (gemessen: fünf Hänger zu 0,8 s = 4 s Rückstand).
+ * Die Zeit im Strom zählt ffmpeg aus der Bildzahl: Bild n liegt bei (k0 + n) / fps (setpts), auf
+ * einem Rasterpunkt seit 1970. Dass jeder Platz genau einmal kommt – Lücken nach einem Hänger
+ * gefüllt, kein Bild doppelt –, sorgt der Bildtakt des Senders (bildtakt.ts); wohin ein Bild
+ * gehört, sagt beim Video-Player seine Kennung aus dem Spiegel. Stufe 1 zählte auch, aber ohne
+ * Takt – jedes ausgelassene Bild ließ die Zeit dauerhaft hinter der Uhr zurück (fünf Hänger zu
+ * 0,8 s = 4 s Rückstand); danach stempelte ffmpeg beim Lesen mit der Wanduhr, und gestaute paints
+ * lagen nach einem Hänger auf einem Haufen, der Ton nicht (ST6, docs/PLAN.md).
  *
  * Mit Ton (Video-Player): Der Ton kommt ohne Zeitstempel über einen lokalen TCP-Port, lückenlos
- * vom Ton-Takt des Senders. asetpts legt Sample n auf Start + n / 48000 – auf dieselbe Uhr wie
- * die Bilder; -copyts behält beide Zeiten absolut, auch über einen Neustart von ffmpeg hinweg.
+ * vom Ton-Takt des Senders. asetpts legt Sample n auf k0 / fps + n / 48000 – derselbe Start wie die
+ * Bilder; -copyts behält beide Zeiten absolut, auch über einen Neustart von ffmpeg hinweg.
  * (-itsoffset greift bei Roh-PCM nicht: Ihre Pakete haben gar keinen Zeitstempel.)
  */
 export function buildStreamArgs(
@@ -196,7 +209,7 @@ export function buildStreamArgs(
         '-map',
         '1:a',
         '-af',
-        `asetpts=N/SR/TB+${(ton.startMs / 1000).toFixed(3)}/TB`
+        `asetpts=(N/SR+${input.k0}/${cfg.fps})/TB`
       ]
     : ['-an']
   const tonKodierung = ton ? ['-c:a', 'aac', '-b:a', '160k'] : []
@@ -205,8 +218,6 @@ export function buildStreamArgs(
     '-loglevel',
     'error',
     '-nostdin',
-    '-use_wallclock_as_timestamps',
-    '1',
     '-f',
     'rawvideo',
     '-pix_fmt',
@@ -218,17 +229,17 @@ export function buildStreamArgs(
     '-i',
     `tcp://127.0.0.1:${input.port}`,
     ...tonEingang,
-    // Die Zeitstempel bleiben die der Wanduhr, absolut statt ab 0: Startet ffmpeg neu (andere
-    // Bildgröße, NDI an oder aus), macht der neue Strom dort weiter, wo die Uhr steht – für den
-    // Empfänger eine kurze Lücke. Ab 0 sprang die Zeit zurück (nachgestellt: 5,5 s), und der
-    // Empfänger lief dauerhaft hinterher (einmal auf dem macOS-Runner gesehen: 11,5 s).
+    // Die Zeitstempel bleiben absolut (seit 1970) statt ab 0: Startet ffmpeg neu (andere
+    // Bildgröße, NDI an oder aus), macht der neue Strom am neuen Rasterpunkt weiter, wo die Uhr
+    // steht – für den Empfänger eine kurze Lücke. Ab 0 sprang die Zeit zurück (nachgestellt:
+    // 5,5 s), und der Empfänger lief dauerhaft hinterher (einmal auf dem macOS-Runner: 11,5 s).
     '-copyts',
     // Auf die Ausgabegröße bringt ffmpeg das Bild selbst (bei Bildschirm-Skalierung kommt es
     // größer) – im main-Prozess kostete das je Bild Zeit, in der er nichts anderes tun kann.
     // Begrenzter Bereich (TV-Pegel) und BT.709 ausdrücklich: sonst raten Decoder bei HD-Material
     // verschieden, und Schwarz wird grau.
     '-vf',
-    streamVideoFilter(pixFmt, cfg, input),
+    streamVideoFilter(pixFmt, cfg, input, input.k0),
     ...tonKodierung,
     '-color_primaries',
     'bt709',

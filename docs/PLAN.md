@@ -12,10 +12,9 @@ Die Punkte sind Vorschläge. Was umgesetzt wird und in welcher Reihenfolge, ents
 Was noch zu entscheiden ist, steht gesammelt unter [Entscheidungen](#entscheidungen); was sich nur
 am Gerät prüfen lässt, unter [Abnahmen am Gerät](#abnahmen-am-gerät).
 
-Vier große Vorhaben haben zusätzlich einen **Entwurf** mit Messwerten, Festlegungen und
-Stolpersteinen: [PLAN-ATEM.md](PLAN-ATEM.md), [PLAN-MINI-MANUAL.md](PLAN-MINI-MANUAL.md),
-[PLAN-VIDEO-GENERATOR.md](PLAN-VIDEO-GENERATOR.md) und [PLAN-BILDZEIT.md](PLAN-BILDZEIT.md)
-(Stream, ST6). Dort steht, **wie** gebaut wird. **Was** offen
+Drei große Vorhaben haben zusätzlich einen **Entwurf** mit Messwerten, Festlegungen und
+Stolpersteinen: [PLAN-ATEM.md](PLAN-ATEM.md), [PLAN-MINI-MANUAL.md](PLAN-MINI-MANUAL.md) und
+[PLAN-VIDEO-GENERATOR.md](PLAN-VIDEO-GENERATOR.md). Dort steht, **wie** gebaut wird. **Was** offen
 ist und **wann** es drankommt, steht nur hier.
 
 - [Leitbild: zwei Muster](#leitbild-zwei-muster) – [Arbeitsfläche](#muster-1-arbeitsfläche),
@@ -279,7 +278,7 @@ alles andere lässt sich vorziehen.
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
-| **Nebenher** | E1 bis E10 · U1 bis U3 · H1 bis H4 · S1, S2, S4 · ST6 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8); ST6 macht den macOS-Lauf der CI wieder verlässlich |
+| **Nebenher** | E1 bis E10 · U1 bis U3 · H1 bis H4 · S1, S2, S4 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
 **Laufend – Update-PRs von Dependabot:** jeden Montag durchsehen und nach grüner CI mergen (7 Tage
@@ -842,16 +841,16 @@ den Ton nur um die Änderung, vom Spiegel gelten nur Sprünge, die Bilder gehen 
 stdin), NDI und Stream in voller Größe auch auf kleinem Bildschirm (#251: Electron begrenzte das
 unsichtbare Fenster auf die Arbeitsfläche, 1920 × 1080 kam als 1920 × 1032), und der Stream
 zählt im Protokoll, wie oft der main stockt (#253: „main-Prozess stockte“ – „Bild spät an
-ffmpeg“ sah das nicht). Offen für die Mottulbox:
+ffmpeg“ sah das nicht). Seit ST6 (Dezember 2026, #289 und #290) liegen
+die Bilder des Players im Strom nach ihrer Kennung: Der Spiegel zeichnet Video und Kennung
+selbst, ffmpeg zählt die Bilder, und der Bildtakt legt jedes auf seinen Platz – auch wenn der
+main stockte und die paints gestaut ankommen; der Stage-Timer bekommt den Bildtakt mit der
+Ankunftszeit. Offen für die Mottulbox:
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **ST4** | Ankündigen per mDNS (Dienst _mottulbox._tcp, TXT: Name, Pfad /live.ts, Werkzeug), Feld „Name“ im Bereich „Stream fürs Heimnetz“; abmelden beim Stoppen und Beenden | M | Stufe 3 im Heimkino-Projekt (Empfang mit Adresse von Hand) |
 | **ST5** | Doku für Anwender (Seite oder Abschnitt zum Stream, Eintrag im README) | S | ST4 |
-| **ST6** | Entwurf: [PLAN-BILDZEIT.md](PLAN-BILDZEIT.md) (Messung abgeschlossen in #250, Empfehlung: der Spiegel zeichnet Video und Kennung selbst). **Entschieden wird nach der Abnahme am Mac** (Matthias, 22.11.2026): Stockt der main dort so wie auf dem macOS-Runner? Das zeigt seit #253 die Protokollzeile „main-Prozess stockte“ ([Abnahmen am Gerät](#abnahmen-am-gerät)). Bilder mit Zeitstempeln aus dem Spiegel statt aus dem main. Heute stempelt ffmpeg ein Bild beim Lesen; stockt der main-Prozess, kommt das paint zu spät, und das Bild liegt so viel zu spät im Strom (macOS-Runner, #249: paint bis 200 ms nach der Anzeige im Spiegel, Blitz −92 ms; der Ton ist davon frei, er bekommt seine Zeit im Spiegel). Bauen: ffmpeg zählt die Bilder (`setpts` wie `asetpts` beim Ton), der Sender legt jedes Bild nach seiner Anzeigezeit in den Takt und füllt Lücken; Hänger, Neustart und Standbild wie heute. Bis dahin ist der macOS-Lauf der CI im Schritt „Ton lippensynchron“ wackelig. Abnahme: macOS-Job mehrmals neu gestartet grün, Laufnummern im PR | L | Abnahme am Mac |
-
-- **Offene Frage aus dem Entwurf:** nur Video-Player und Stage-Timer – oder später auch
-  Testbildgenerator und die Vorschau des Video-Generators?
 
 ## G – Neue Werkzeuge
 
@@ -1217,23 +1216,32 @@ Viertelstunde in VLC am Handy und am PC ansehen, dabei Timer und Uhr-Modus – s
 springt die Anzeige? Das E2E stellt die Hänger nur mit einer Warteschleife im main-Prozess und
 die Skalierung mit `--force-device-scale-factor` nach. Offen seit Stufe 1: Empfang auf der
 TV-Box über WLAN, NVENC und AMF, macOS. **Seit Stufe 2 (Video-Player mit Ton):** ein Video mit
-Sprache in VLC am Fernseher oder Handy – passt der Ton zu den Lippen (das E2E misst seit #248
-unter Windows und macOS meist −7 … 0 ms an Blitz und Piep, nach einem Hänger in einzelnen Läufen
-bis −36 ms, aber nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers; auf dem
-Linux-Runner liegen Blitze nach einem Hänger ein Bild daneben, bis der Sender nach 2–3 s
-nachzieht)? Am Mac dazu die Protokollzeile „Weg des Bildes“
-notieren (der Sender legt den Ton um so viel später; in der CI auf dem macOS-Runner 50 ms, unter
-Windows −11) und unter Last nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“ im
-Protokoll steht. **Vor der Entscheidung über ST6, am Mac:** den Stream des Video-Players eine
-Viertelstunde in VLC am Fernseher ansehen und dabei normal arbeiten – ein Video konvertieren,
-die Playlist umsortieren, die Ausgabe öffnen; notieren, ob das Bild in VLC kurz hakt. Danach im
-Protokoll (am Mac `~/Library/Application Support/Mottulbox/avtoolbox-debug.log`) nach
-„main-Prozess stockte“ suchen – seit #253 höchstens alle 5 s eine Zeile mit Anzahl und längster
-Dauer, gezählt ab 50 ms. Fehlt die Zeile oder steht sie nur selten da, ist ST6 nicht dringend;
-steht sie öfter, mit 100 ms und mehr, ST6 bauen. NDI und
-Stream gleichzeitig mit echten Empfängern (NDI Studio Monitor und VLC); NDI ein- und ausschalten,
-während VLC zuschaut – fängt sich das Bild nach dem kurzen Neustart von ffmpeg? Eine breite Wand
-(z. B. 3840 × 1080) mit NDI „Wand 1:1“: steht sie im Stream eingepasst mit schwarzem Rand?
+Sprache in VLC am Fernseher oder Handy – passt der Ton zu den Lippen (das E2E misst seit ST6
+lokal unter Windows 0 bis −10 ms, in jedem Lauf an allen Blitzen gleich, auch nach zwei Hängern
+des main; in der CI auf allen drei Systemen meist 0 bis −10 ms, einzelne Blitze zwischen −38 und
+30 ms, fast immer nach einem Hänger – der Spiegel sprang um ein Bild, und der Ausgleich zog erst
+nach zwei bis drei Sekunden nach; einmal schon davor, als ein Bild im Strom einen Platz später lag
+(Linux-Runner, der nur 21 Bilder/s zeichnete). Zeichnet der Spiegel den Anfang eines Blitzes gar
+nicht, beginnt der Blitz im Strom ein oder zwei Bilder später (bis −70 ms) – das E2E rechnet diese
+Bilder heraus. Auf einem macOS-Runner liefen Medien-Uhr und Ton um 3 ms je Sekunde auseinander.
+Gemessen wird nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers)? Dazu die
+Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel später; lokal unter
+Windows −32 bis 23 ms: Spiegel −21 bis 12 ms nach der Medien-Uhr, dazu −12 bis 14 ms im Takt –
+beides je Start anders) und unter Last nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“
+im Protokoll steht.
+**Nach ST6 (Bildzeit aus dem Spiegel), mit echtem Empfänger – Heimkino-Box und NDI:** den Stream
+des Video-Players eine Viertelstunde auf der Heimkino-Box (oder in VLC am Fernseher) ansehen und
+dabei am Rechner normal arbeiten – ein Video konvertieren, die Playlist umsortieren, die Ausgabe
+öffnen, zu einem Standbild überblenden; notieren, ob das Bild hakt oder Ton und Lippen
+auseinanderlaufen, vor allem nach einem Hänger. Danach im Protokoll (Windows
+`%APPDATA%\Mottulbox\avtoolbox-debug.log`, am Mac
+`~/Library/Application Support/Mottulbox/avtoolbox-debug.log`) nach „main-Prozess stockte“, „Bild
+zu spät für seinen Platz“ und „ffmpeg kommt nicht nach“ suchen (höchstens alle 5 s eine Zeile
+mit Anzahl). NDI und Stream gleichzeitig mit echten Empfängern (NDI Studio Monitor und
+Heimkino-Box bzw. VLC): Am unteren Rand des NDI-Bildes steht keine Leiste mit der Kennung; NDI
+ein- und ausschalten, während der Stream läuft – fängt sich das Bild nach dem kurzen Neustart von
+ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit NDI „Wand 1:1“: steht sie im Stream eingepasst
+mit schwarzem Rand?
 
 ## Entscheidungen
 
@@ -1276,6 +1284,22 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **ST6: Umfang, Kennung, Bildtakt, zwei PRs** (3. Dezember 2026, „Ja, alle vier so“):
+  1. Die Kennung bekommt nur der Video-Player. Der Stage-Timer bekommt nur den Bildtakt, mit der
+     Ankunftszeit wie heute; Werkzeuge, die später dazukommen (Testbildgenerator, Vorschau des
+     Video-Generators), nutzen denselben Baustein.
+  2. Die Kennung steht in einer 8 px hohen Leiste unter dem Bild; NDI und Stream bekommen das
+     Bild ohne die Leiste – nicht in den untersten Bits des Bildes.
+  3. Bildtakt: Lücken nach einem Hänger auf einmal füllen, mit gestauten echten Bildern, sonst
+     das letzte wiederholen. Ein Neustart von ffmpeg bekommt einen neuen Startpunkt wie beim Ton,
+     die Zeit springt nie zurück. Kommt ffmpeg nicht nach, das letzte Bild wiederholen; ab 3 s
+     Rückstand Neustart mit Protokollzeile.
+  4. Zwei PRs: zuerst „Spiegel zeichnet selbst“ (Zeiten wie heute, Ausgabe gleich), dann
+     „Bildtakt“ mit der Abnahme über mehrere macOS-Läufe.
+- **ST6 ohne Abnahme am Mac bauen** (3. Dezember 2026, „ST6 jetzt bauen“, nachdem Aufwand –
+  mehrere Tage – und Risiko – der Ausgabeweg der Show – erklärt waren): Bisher sollte erst die
+  Abnahme am Mac zeigen, ob der main dort so stockt wie auf dem macOS-Runner. Die Abnahme bleibt
+  als Prüfung danach.
 - **Neue Version melden und „Was ist neu“** (28. November 2026, an der Skizze: „So bauen“, „Ja,
   ab Werk an“): Die Version steht klein neben dem Namen auf dem Startbildschirm, nicht in jeder
   Kopfleiste; „0.3.0 ist da“ nur auf dem Startbildschirm, in Werkzeugen nur ein Punkt am Menü;
@@ -1408,6 +1432,13 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   zum Halbkreis (3.580 Eingaben) bogen in 73 Fällen die Enden nach innen (Sehne 4 m, Stichhöhe
   2 m: 185° statt 180°), in 96 blieb der Bogen flacher als möglich. Der Test prüft das Raster
   gegen eine Suche bis 180°.
+- **Dezember 2026:** Bildzeit aus dem Spiegel (ST6, 3. Dezember, zwei PRs: #289 „Spiegel
+  zeichnet selbst“ und #290 „Bildtakt“): Der Spiegel des Players zeichnet jedes Videobild
+  selbst und schreibt darunter, wann (Kennung); ffmpeg zählt die Bilder, und der Bildtakt legt
+  jedes nach seiner Kennung auf seinen Platz im Strom – vorher stempelte ffmpeg beim Lesen, und
+  stockte der main, lag das Bild so viel zu spät im Strom (macOS-Runner: bis −126 ms). Messung,
+  Möglichkeiten und Lehren stehen in den Skills `ffmpeg-labor`, `electron-e2e` und
+  `review-checkliste`.
 - **November 2026:** Show-Härtung (kein Standardmenü von Electron, Zoom fest auf 100 %, kein
   Energiesparen, solange etwas läuft, eine Mottulbox je Benutzerordner, Fernsteuerungen weisen
   fremde Websites ab); drei kleine Fehler aus der Durchsicht (Medien ausliefern, Umlaute in

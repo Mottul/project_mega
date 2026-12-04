@@ -27,6 +27,7 @@ const all = [
   'shutdown',
   'ndi',
   'stream',
+  'spiegel',
   'youtube',
   'ffmpeg-update',
   'app-update'

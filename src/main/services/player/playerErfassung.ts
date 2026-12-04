@@ -14,7 +14,9 @@ import { on } from '../../ipc/kanal'
 
 export const playerErfassung = new OffscreenErfassung('[player-erfassung]', {
   route: (p) => `/player-ndi?fit=${p.fit}&audio=${p.ton ? 1 : 0}`,
-  autoplay: true
+  autoplay: true,
+  // Der Spiegel zeichnet jedes Videobild selbst und schreibt darunter, wann (ST6)
+  kennung: true
 })
 
 let tonBloecke = 0
