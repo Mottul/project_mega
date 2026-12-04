@@ -623,16 +623,20 @@ try {
         // wird, was davor und danach kommt: Danach muss der Ton wieder genau passen. Ebenso
         // nicht der Blitz in der letzten halben Sekunde: silencedetect meldet am Ende der Tonspur
         // ein letztes silence_end, und ein Blitz kurz davor paarte sich damit (gesehen: −112 und
-        // −122 ms, je 30 ms vor dem Ende des Mitschnitts – kein Versatz, ein Schein-Piep).
+        // −122 ms, je 30 ms vor dem Ende des Mitschnitts – kein Versatz, ein Schein-Piep). Und
+        // nicht der Blitz im ersten Bild: Das Video beginnt erst am ersten Schlüsselbild, sein
+        // Anfang kann davor liegen, der Piep schon im Ton (macOS, CI 47270363608: −103 ms – im
+        // Mitschnitt nur noch das letzte helle Bild, gut drei Plätze nach der Kennung des ersten).
         const gewertet = r.paare.filter(
           (p) =>
             !haengerPts.some((h) => p.blitz > h - 0.3 && p.blitz < h + 1.5) &&
+            p.blitz > r.anfang &&
             p.blitz < r.ende - 0.5
         )
         console.log(
           `    ${r.blitze.length} Blitze, ${r.pieps.length} Pieps; Ton − Bild (ms): ` +
             r.paare.map((p) => `${p.versatzMs}${gewertet.includes(p) ? '' : '*'}`).join(' ') +
-            ' (* im Hänger oder am Ende, nicht gewertet)'
+            ' (* im Hänger, im ersten Bild oder am Ende, nicht gewertet)'
         )
         // Auf welcher Seite entsteht ein Ausreißer? Bild im Strom gegen seine Kennung, Piep im
         // Strom gegen seine Renderzeit (ein Ausreißer zeigt sich nur auf einer Seite)

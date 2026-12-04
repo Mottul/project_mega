@@ -1287,9 +1287,13 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
     über der halben Sehne. Umgesetzt mit F20 (siehe Erledigt).
 15. **Stream: Bild nach der Medien-Uhr legen (ST8)?** Heute liegt jedes Bild bei der Wanduhr, zu
     der der Spiegel es zeichnete, und der Ton um den Median dieser Verspätung später – einzelne
-    Bilder lagen in der CI bis ±34 ms daneben (nach einem Hänger, bis der Median nachzieht; ein
-    Rückruf, der spät kam). (Erst die Spalte „Rest“ in „je Blitz zerlegt“ aus mehreren CI-Läufen
-    ansehen: Liegt sie überall innerhalb ±5 ms, ST8 bauen – sonst bleibt es beim Median.)
+    Bilder lagen in der CI bis ±38 ms daneben (nach einem Hänger oder wenn der Spiegel langsam
+    wandert, bis der Median nachzieht; ein Rückruf, der spät kam). Erster Lauf mit „je Blitz
+    zerlegt“ (CI 47270363608, alle drei Systeme, gewertete Blitze): Ton-Takt −9 … +2 ms, Spiegel
+    −2 … +37 ms, Rest −12 … +1 ms und einmal −35 (macOS: Bild einen Platz später als im Mittel des
+    Takts, ungeklärt). ST8 nähme die Spalte Spiegel weg, der Rest bliebe – die Bilder liegen auf
+    ganzen Plätzen. (Vorschlag: noch zwei, drei Läufe ansehen; bleibt der Spiegel der größte
+    Anteil, ST8 bauen.)
 
 Entschieden – damit nichts neu gefragt wird:
 
