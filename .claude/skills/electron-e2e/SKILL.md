@@ -267,7 +267,11 @@ Schritt, der schon vorher grün ist, prüft nichts.
   von ffmpeg zeigte sich: Jeder Wechsel kam 2–3 s nach einem Hänger und glich einen echten Sprung
   der Anzeige um ein Bild aus (Blitz davor −38, danach −5; +29, danach 0) – die Sperre hätte ihn
   verzögert (22.11.2026). Deshalb gibt `e2e/stream.mjs` Blitze, Hänger und jeden Wechsel in
-  derselben Zeit aus.
+  derselben Zeit aus. Ein Wechsel braucht aber keinen Hänger davor: Auf einem macOS-Runner kippte
+  die Anzeige auch so zwischen zwei Lagen ein Bild auseinander (Spiegel 10 ms nach und 21 ms vor
+  der Medien-Uhr; CI 47281705487, Versuch 2, 4.12.2026). Der Sender setzte den Weg fünfmal und lag
+  trotzdem bei vier Blitzen ±33 ms daneben – kein Fehler im Sender, sondern der Median, der dem
+  Kippen nur verspätet folgt (Spalte „Spiegel“ in „je Blitz zerlegt“; Plan: ST8, Entscheidung 15).
 - **Lässt der Spiegel den Anfang eines Blitzes aus, ist das kein Versatz.** Auf dem Linux-Runner
   zeichnet der Spiegel nur 21–24 Bilder/s. Mal fehlte das erste Bild eines Blitzes (Ton − Bild −36
   statt −3 ms), einmal auch das zweite (−70 ms, rot; 3.12.2026) – dabei lag im Strom jedes Bild an
