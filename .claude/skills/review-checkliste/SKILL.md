@@ -547,12 +547,19 @@ alten Stand 3,98 s Rückstand), dann behoben.
   des Players zeichnet darum selbst, mit der Kennung darunter (`shared/bildkennung.ts`). Auch im
   Rückruf gilt die Zeit nur für das Bild, das gezeichnet wird: Chromium wechselt das Bild des
   Videos auf einem anderen Thread, unter Last war es bei `drawImage(video)` oft schon das nächste
-  (CI-Linux 25 von 140). Darum `new VideoFrame(video)` zeichnen und die Zeit um
-  `timestamp − mediaTime` schieben (`bildDesVideos` in `PlaybackEngine.tsx`). Und die Kennung gilt
-  dem Bild, das man sieht: Zeichnet die verborgene Ebene (nächstes Medium vorgeladen, Fenstergröße
-  geändert), bleibt die Leiste – sonst trüge das stehende Bild eine neue Zeit, und im Stream nähme
-  es dem nächsten echten Bild den Platz. Im Review bei jeder Zuordnung über Prozessgrenzen fragen:
-  Woran erkennt der Empfänger, welches Bild es ist?
+  (CI-Linux 25 von 140). Darum `new VideoFrame(video)` zeichnen und dessen Zeitstempel als
+  Medienzeit nehmen (`bildDesVideos` in `PlaybackEngine.tsx`). Und die Zeit muss die Uhr sein, nach
+  der auch der Ton liegt: Bis ST8 war die Kennung die Wanduhr des Zeichnens, und wie spät der
+  Spiegel nach der Medien-Uhr zeichnet, wechselte von Bild zu Bild (macOS-Runner: 10 ms nach, 21 ms
+  vor) – der Sender glich nur den Median aus, einzelne Bilder lagen bis ±37 ms neben dem Ton.
+  Seither trägt jedes Bild, wann die Medien-Uhr bei ihm stand (`kennungNachMedienUhr.ts`). Ebenso
+  die Umrechnung auf die Wanduhr: Die Renderzeit des Tons lief bis dahin über
+  `performance.timeOrigin + performance.now()`, die Kennung über `Date.now()` – die beiden laufen
+  über Stunden auseinander, der main misst mit `Date.now()`. Und die Kennung gilt dem Bild, das man
+  sieht: Zeichnet die verborgene Ebene (nächstes Medium vorgeladen, Fenstergröße geändert), bleibt
+  die Leiste – sonst trüge das stehende Bild eine neue Zeit, und im Stream nähme es dem nächsten
+  echten Bild den Platz. Im Review bei jeder Zuordnung über Prozessgrenzen fragen: Woran erkennt der
+  Empfänger, welches Bild es ist – und läuft seine Zeit nach derselben Uhr wie der Ton?
 - **Im paint-Handler nichts Teures, und nichts ohne Abnehmer.** Bei Bildschirm-Skalierung über
   100 % malt ein Offscreen-Fenster nicht genau in der eingestellten Größe (gemessen 641 × 362 statt
   640 × 360 bei 150 %). „Passt die Größe nicht, skalieren“ lief deshalb bei JEDEM Bild im

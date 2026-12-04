@@ -269,11 +269,12 @@ Playlist-Player für LED-Wände und Beamer.
   Rechner oder Handy). Eigener Port, damit Stage-Timer und Player gleichzeitig senden können;
   3–10 Mbit/s, läuft also auch über WLAN. Der Ton kommt vor dem Regler (unabhängig von Lautstärke
   und „Stumm“, wie bei NDI) und bleibt lippensynchron, auch wenn der Rechner kurz hängt: Unter
-  jedes Bild schreibt die Mottulbox, wann es gezeichnet wurde, und der Stream legt es genau dorthin
-  – auch wenn es nach einem Hänger verspätet ankommt; fehlt ein Bild, steht das vorige einen
-  Moment länger. Den Ton legt sie um so viel später, wie das Bild neben der Medien-Uhr liegt (je
-  Rechner und Start verschieden, der Wert steht im Protokoll: „Weg des Bildes“). Verschiebt ein
-  Hänger das Bild im Spiegel, zieht der Ausgleich nach zwei bis drei Sekunden nach. Setzt der Ton
+  jedes Bild schreibt die Mottulbox, wann die Uhr des Videos bei ihm stand – nach derselben Uhr
+  läuft der Ton –, und der Stream legt es genau dorthin, auch wenn es nach einem Hänger verspätet
+  ankommt; fehlt ein Bild, steht das vorige einen Moment länger. Die Bilder liegen auf festen
+  Plätzen (bei 30 Bildern/s alle 33 ms); um so viel, wie sie dabei im Mittel neben ihrer Zeit
+  liegen, legt die Mottulbox den Ton später (je Start verschieden, der Wert steht im Protokoll:
+  „Weg des Bildes“). Setzt der Ton
   im Rechner kurz aus oder läuft die Soundkarte anders als die Uhr, rückt der Stream den Ton nach,
   sobald er 10 ms neben seiner Zeit liegt – eine kurze Lücke („Ton nachgeführt“). Was trotzdem
   schiefgeht, steht im Protokoll: ein Bild, das erst nach seinem Platz ankam (der Rechner hing

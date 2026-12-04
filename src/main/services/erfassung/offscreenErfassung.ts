@@ -12,9 +12,9 @@
 // fester Größe (NDI) bestimmt das Fenster, der Stream skaliert selbst. Ändert sich das, wird das
 // Fenster angepasst bzw. die Route neu geladen.
 //
-// Der Spiegel des Players schreibt unter jedes Bild eine Leiste mit seiner Kennung (wann er es
-// gezeichnet hat, shared/bildkennung.ts): Sein Fenster ist um die Leiste höher, die Erfassung liest
-// sie und gibt das Bild ohne sie weiter – NDI und Stream sehen sie nie.
+// Der Spiegel des Players schreibt unter jedes Bild eine Leiste mit seiner Kennung (wann die
+// Medien-Uhr bei diesem Bild stand, shared/bildkennung.ts): Sein Fenster ist um die Leiste höher,
+// die Erfassung liest sie und gibt das Bild ohne sie weiter – NDI und Stream sehen sie nie.
 
 import { BrowserWindow } from 'electron'
 import { KENNUNG_HOEHE, kennungZeit, leistenZeilen, liesKennung } from '@shared/bildkennung'
@@ -28,8 +28,9 @@ export interface ErfassungsBild {
   data: Buffer
   /** Wanduhr (ms), zu der der paint im main ankam – ohne Kennung legt der Stream es danach */
   zeit: number
-  /** Wanduhr (ms), zu der der Spiegel das Bild gezeichnet hat (Leiste unter dem Bild); null: keine
-   *  gültige darin (noch kein Video gezeichnet); fehlt: Fenster ohne Leiste (Stage-Timer) */
+  /** Wanduhr (ms), zu der die Medien-Uhr des Spiegels bei diesem Bild stand (Leiste unter dem
+   *  Bild); null: keine gültige darin (noch kein Video gezeichnet); fehlt: Fenster ohne Leiste
+   *  (Stage-Timer) */
   kennung?: number | null
 }
 
@@ -49,12 +50,6 @@ export interface ErfassungsWunsch {
   fit?: 'fill' | 'contain'
 }
 
-/**
- * Ein Videobild, das der Spiegel gezeichnet hat: Wanduhr (ms, wie seine Kennung) und wie spät
- * gegenüber der Medien-Uhr (ms) – um so viel liegt das Bild hinter dem Ton, der ihr folgt.
- */
-export type Uebergabe = readonly [zeit: number, spaet: number]
-
 /** Tonblock aus dem Spiegelfenster (planare Float32-Kanäle; frame = Sample-Nummer des ersten,
  *  gerendert = Wanduhr in ms, zu der das letzte Sample gerendert wurde) */
 export interface ErfassungsTon {
@@ -62,8 +57,6 @@ export interface ErfassungsTon {
   channels: Float32Array[]
   frame?: number
   gerendert?: number
-  /** Videobilder seit dem letzten Block (der Stream legt den Ton danach) */
-  uebergaben?: Uebergabe[]
 }
 
 export interface ErfassungsAusgang {

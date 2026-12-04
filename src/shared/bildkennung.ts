@@ -1,16 +1,18 @@
 // Kennung je Bild im Spiegel des Video-Players (Paket ST6; rein, getestet). Der Spiegel zeichnet
 // jedes Videobild im Rückruf des Videos (requestVideoFrameCallback) selbst in eine Leinwand und
-// im selben Rückruf in eine Leiste unter dem Bild, wann er das getan hat: die Wanduhr in ms als
-// schwarz-weiße Felder, dazu Prüfbits. Was ein Rückruf zeichnet, landet im selben paint – der main
-// liest also aus jedem paint, zu welcher Zeit genau dieses Bild im Spiegel stand, auch wenn die
-// paints nach einem Stocken gestaut ankommen. Gemessen (Labor 3.12.2026, Windows): 1.100 von
-// 1.100 paints passten, auch bei 30 Stockungen des main bis 200 ms. Unter Last hat das Video beim
-// Zeichnen oft schon das nächste Bild (Chromium wechselt es auf einem anderen Thread; CI-Linux 25
-// von 140) – der Spiegel zeichnet dann dieses als VideoFrame und rückt die Kennung um den Abstand
-// weiter (PlaybackEngine). Die Kennung gilt dem Bild, das man sieht: Zeichnet die verborgene Ebene
-// (nächstes Medium vorgeladen), bleibt die Leiste. Eine Marke im Rückruf neben einem <video>, das
-// der Compositor selbst zeigt, landete dagegen je nach System im selben paint oder eines später
-// (Messung #250: macOS 31 % zu 68 %; Skill review-checkliste).
+// im selben Rückruf in eine Leiste unter dem Bild, wann die Medien-Uhr bei diesem Bild stand (ST8:
+// Wanduhr − (currentTime − Medienzeit des Bildes), in ms) als schwarz-weiße Felder, dazu Prüfbits.
+// Nach derselben Uhr läuft der Ton – so liegt jedes Bild im Stream dort, wo sein Ton liegt, gleich
+// wann der Spiegel es zeichnete. Steht das Video, gilt die Wanduhr des Zeichnens. Was ein Rückruf
+// zeichnet, landet im selben paint – der main liest also aus jedem paint die Zeit genau dieses
+// Bildes, auch wenn die paints nach einem Stocken gestaut ankommen. Gemessen (Labor 3.12.2026,
+// Windows): 1.100 von 1.100 paints passten, auch bei 30 Stockungen des main bis 200 ms. Unter
+// Last hat das Video beim Zeichnen oft schon das nächste Bild (Chromium wechselt es auf einem
+// anderen Thread; CI-Linux 25 von 140) – der Spiegel zeichnet dann dieses als VideoFrame, und die
+// Kennung gilt dessen Medienzeit (PlaybackEngine). Die Kennung gilt dem Bild, das man sieht:
+// Zeichnet die verborgene Ebene (nächstes Medium vorgeladen), bleibt die Leiste. Eine Marke im
+// Rückruf neben einem <video>, das der Compositor selbst zeigt, landete dagegen je nach System im
+// selben paint oder eines später (Messung #250: macOS 31 % zu 68 %; Skill review-checkliste).
 //
 // Schwarz und Weiß statt der untersten Bits einzelner Pixel: Farbprofil (macOS) und Bildschirm-
 // Skalierung verändern Zwischenwerte, Schwarz und Weiß bleiben. NDI und Stream bekommen das Bild
@@ -59,10 +61,10 @@ export function leistenZeilen(paintHoehe: number, bildHoehe: number): number {
 }
 
 /**
- * Kennung aus einem paint (BGRA, Zeilen ohne Lücke): die unteren 32 Bit der Wanduhr, zu der der
- * Spiegel das Bild gezeichnet hat – null, wenn keine gültige darin steht (noch nichts gezeichnet,
- * ein Prüfbit passt nicht). Gelesen wird je Feld ein Pixel in der Mitte der Leiste. `skala`:
- * paint-Breite durch geplante Breite.
+ * Kennung aus einem paint (BGRA, Zeilen ohne Lücke): die unteren 32 Bit der Wanduhr, zu der die
+ * Medien-Uhr des Spiegels bei diesem Bild stand – null, wenn keine gültige darin steht (noch
+ * nichts gezeichnet, ein Prüfbit passt nicht). Gelesen wird je Feld ein Pixel in der Mitte der
+ * Leiste. `skala`: paint-Breite durch geplante Breite.
  */
 export function liesKennung(
   bgra: Uint8Array,

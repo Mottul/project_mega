@@ -6,21 +6,21 @@
 // kamen die gestauten paints gesammelt an und lagen im Strom auf einem Haufen, der Ton nicht
 // (macOS-Runner bis −126 ms; Skill ffmpeg-labor).
 //
-// Wohin ein Bild gehört, sagt seine Kennung (shared/bildkennung.ts): die Wanduhr, zu der der
-// Spiegel es gezeichnet hat – auch nach einem Stocken. Ohne Kennung (Stage-Timer, Leiste nicht
-// lesbar, Zeit unglaubwürdig) gilt die Ankunft. Trägt ein paint dieselbe Kennung wie zuvor, hat
-// sich nur das Bild drumherum geändert (Video steht, Überblendung zu einem Standbild): Es gilt ab
-// seiner Ankunft, ein neues Videobild hat aber Vorrang – sonst verdrängten die Zwischenbilder
-// einer Überblendung die Videobilder. paints kommen in der Reihenfolge, in der sie entstanden:
-// Was später ankommt, ist das jüngere Bild.
+// Wohin ein Bild gehört, sagt seine Kennung (shared/bildkennung.ts): die Wanduhr, zu der die
+// Medien-Uhr des Spiegels bei ihm stand (ST8; nach ihr läuft auch der Ton) – auch nach einem
+// Stocken. Ohne Kennung (Stage-Timer, Leiste nicht lesbar, Zeit unglaubwürdig) gilt die Ankunft.
+// Trägt ein paint dieselbe Kennung wie zuvor, hat sich nur das Bild drumherum geändert (Video
+// steht, Überblendung zu einem Standbild): Es gilt ab seiner Ankunft, ein neues Videobild hat aber
+// Vorrang – sonst verdrängten die Zwischenbilder einer Überblendung die Videobilder. paints kommen
+// in der Reihenfolge, in der sie entstanden: Was später ankommt, ist das jüngere Bild.
 //
-// Die Bilder des Spiegels liegen im Raster seines Fensters, das nie genau auf dem Raster des
-// Stroms liegt. Läge es um einen halben Platz daneben, kippte jedes Zittern das Runden mal auf den
-// einen, mal auf den anderen Platz – Bilder fielen weg, andere stünden doppelt. Darum kommt ein
-// Bild im Takt des vorigen auf den Platz nach ihm, solange es dort nicht zu weit neben seiner Zeit
-// liegt; erst dann zählt wieder der nächste Platz zu seiner Zeit, gerundet um die gemessene Lage
-// des Fensterrasters (Phase). Um wie viel die Bilder so neben ihrer Zeit liegen, sagt versatzMs –
-// um so viel muss der Ton mit.
+// Die Kennungen liegen im Raster des Videos (seine Bilder auf der Medien-Uhr; ohne Kennung im
+// Raster des Fensters), das nie genau auf dem Raster des Stroms liegt. Läge es um einen halben
+// Platz daneben, kippte jedes Zittern das Runden mal auf den einen, mal auf den anderen Platz –
+// Bilder fielen weg, andere stünden doppelt. Darum kommt ein Bild im Takt des vorigen auf den
+// Platz nach ihm, solange es dort nicht zu weit neben seiner Zeit liegt; erst dann zählt wieder
+// der nächste Platz zu seiner Zeit, gerundet um die gemessene Lage des Rasters (Phase). Um wie
+// viel die Bilder so neben ihrer Zeit liegen, sagt versatzMs – um so viel muss der Ton mit.
 //
 // Wiederholt wird erst nach der Geduld (wie im Tontakt): So lange darf ein paint unterwegs sein.
 // Ein Takt nach einem Stocken des main kommt zu spät und füllt nichts – erst landen die gestauten
@@ -35,8 +35,10 @@ export interface BildtaktOptionen {
 
 export const BILDTAKT_VORGABE: BildtaktOptionen = { fps: 30, geduldMs: 200 }
 
-/** Kennung bis so weit (ms) nach der Ankunft gilt noch: Uhren der Prozesse nie ganz gleich */
-const VORAUS_MS = 50
+/** Kennung bis so weit (ms) nach der Ankunft gilt noch: Der Spiegel zeichnet ein Bild oft, bevor
+ *  die Medien-Uhr es erreicht (CI: bis 44 ms; der paint kommt kaum später an), und die Uhren der
+ *  Prozesse gehen nie ganz gleich */
+const VORAUS_MS = 100
 /** Ältere Kennung (ms) gilt nicht – die Leiste steht seit Sekunden, oder etwas stimmt nicht */
 const ALT_MS = 2000
 /** Ein Takt, der um mehr als so viele Abstände zu spät kommt, füllt nichts (main stockte) */
@@ -46,13 +48,14 @@ const SPAET_FAKTOR = 3
 const TAKT_ABSTAND = 0.75
 /** So weit (Plätze) darf ein Bild im Takt neben seiner Zeit liegen, sonst zählt seine Zeit */
 const TOLERANZ = 0.75
-/** Phase des Fensterrasters aus so vielen Bildern mit Kennung, frühestens ab so vielen */
+/** Phase des Rasters der Kennungen aus so vielen Bildern mit Kennung, frühestens ab so vielen */
 const PHASE_FENSTER = 15
 const PHASE_MIN = 5
 /** So gebündelt (mittlere Länge der Zeiger) müssen die Reste liegen, sonst bleibt die Phase –
  *  bei 25 oder 60 Bildern/s im 30er-Strom verteilen sie sich, ein gemeinsames Raster gibt es nicht */
 const PHASE_BUENDIG = 0.7
-/** Darüber springt die Phase um einen Platz (sie wandert langsam mit der Uhr des Fensters) */
+/** Darüber springt die Phase um einen Platz (sie wandert langsam, wenn die Medien-Uhr anders geht
+ *  als die Wanduhr) */
 const PHASE_GRENZE = 0.75
 /** Versatz aus so vielen geschriebenen Bildern mit Kennung, frühestens ab so vielen */
 const VERSATZ_FENSTER = 60
@@ -149,7 +152,7 @@ export class Bildtakt<T> {
   /** paints mit alter Kennung seit dem letzten neuen Bild, je ab dem Platz ihrer Ankunft */
   private readonly wechsel: { wert: T; ab: number }[] = []
   private letzteKennung = -Infinity
-  /** Lage des Fensterrasters in Plätzen: Ein Bild bei x gehört auf round(x − phase) */
+  /** Lage des Rasters der Kennungen in Plätzen: Ein Bild bei x gehört auf round(x − phase) */
   private phase: number | null = null
   private readonly reste: number[] = []
   private letztesSicheres: { x: number; k: number } | null = null
@@ -308,7 +311,7 @@ export class Bildtakt<T> {
     }
     if (Math.hypot(c, s) < PHASE_BUENDIG * this.reste.length) return
     let p = Math.atan2(s, c) / (2 * Math.PI)
-    // erst über der Grenze ein Platz weiter: Die Uhr des Fensters wandert langsam
+    // erst über der Grenze ein Platz weiter: Die Uhr der Bilder wandert langsam gegen die Wanduhr
     p += Math.round(bezug - p)
     if (p > PHASE_GRENZE) p -= 1
     else if (p < -PHASE_GRENZE) p += 1

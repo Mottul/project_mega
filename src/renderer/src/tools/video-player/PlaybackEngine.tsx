@@ -3,6 +3,7 @@ import { api } from '@renderer/lib/api'
 import { currentItem, EMPTY_PLAYER_STATE, nextIndex } from '@shared/player'
 import type { MediaItem, PatternId, PlayerState } from '@shared/types'
 import { IdlePattern } from './IdlePattern'
+import { kennungNachMedienUhr } from './kennungNachMedienUhr'
 import { NDI_AUDIO_WORKLET_SRC } from './ndiAudioWorkletSource'
 
 interface EngineProps {
@@ -20,41 +21,44 @@ interface EngineProps {
    *  Elemente dabei von den Lautsprechern ab -> kein doppelter Ton. */
   audioTap?: boolean
   /** Spiegel für NDI und Stream (ST6): Videobilder selbst in eine Leinwand zeichnen, im Rückruf
-   *  jedes Bildes, und dabei melden, zu welcher Wanduhr (ms) das Bild steht. Was im Rückruf
-   *  gezeichnet wird, landet im selben paint – auch die Kennung, die der Spiegel damit unter das
-   *  Bild schreibt (shared/bildkennung.ts). Ein <video>, das der Compositor selbst zeigt, landete
-   *  je nach System im selben paint oder eines später. */
+   *  jedes Bildes, und dabei melden, wann die Medien-Uhr das Bild zeigte (Wanduhr in ms, ST8). Was
+   *  im Rückruf gezeichnet wird, landet im selben paint – auch die Kennung, die der Spiegel damit
+   *  unter das Bild schreibt (shared/bildkennung.ts). Ein <video>, das der Compositor selbst
+   *  zeigt, landete je nach System im selben paint oder eines später. */
   onGezeichnet?: (wanduhrMs: number) => void
 }
 
 /** Weiter (ms) liegt das Bild des Videos nur nach einer Schleife oder einem Sprung neben dem des
- *  Rückrufs – dann bleibt die Kennung beim Rückruf */
+ *  Rückrufs – dann gilt die Medienzeit des Rückrufs */
 const BILD_VERSATZ_MAX_MS = 250
 
 /**
- * Das Bild, das das Video gerade hat, zum Zeichnen – und um wie viel (Wanduhr-ms) es nach dem Bild
- * des Rückrufs kommt (`medienzeit` in s). Chromium wechselt das Bild eines Videos auf einem anderen
- * Thread; unter Last hat das Video bis zum Zeichnen oft schon das nächste (CI-Linux: 25 von 140).
- * Ein VideoFrame hält das Bild fest und trägt seinen Zeitstempel: Die Kennung rückt um den
- * Unterschied weiter, und das Bild liegt im Strom an seinem eigenen Platz statt einen zu früh.
- * Ohne CORS (Spiegel ohne Ton) oder ohne Bild wirft der Konstruktor – dann das Video wie bisher.
+ * Das Bild, das das Video gerade hat, zum Zeichnen – mit seiner Medienzeit (s; ohne Rückruf keine)
+ * und um wie viel Wanduhr es nach dem Bild des Rückrufs kommt. Chromium wechselt das Bild eines
+ * Videos auf einem anderen Thread; unter Last hat das Video bis zum Zeichnen oft schon das nächste
+ * (CI-Linux: 25 von 140). Ein VideoFrame hält das Bild fest und trägt seinen Zeitstempel: Die
+ * Kennung gilt dann diesem Bild, und es liegt im Strom an seinem eigenen Platz statt einen zu früh.
+ * Ohne CORS (Spiegel ohne Ton) oder ohne Bild wirft der Konstruktor – dann das Video wie bisher,
+ * mit der Medienzeit des Rückrufs.
  */
 function bildDesVideos(
   v: HTMLVideoElement,
   medienzeit: number | undefined
-): { quelle: CanvasImageSource; frame: VideoFrame | null; versatzMs: number } {
+): { quelle: CanvasImageSource; frame: VideoFrame | null; medienzeit?: number; versatzMs: number } {
   if (medienzeit === undefined || typeof VideoFrame !== 'function') {
-    return { quelle: v, frame: null, versatzMs: 0 }
+    return { quelle: v, frame: null, medienzeit, versatzMs: 0 }
   }
   let frame: VideoFrame
   try {
     frame = new VideoFrame(v)
   } catch {
-    return { quelle: v, frame: null, versatzMs: 0 }
+    return { quelle: v, frame: null, medienzeit, versatzMs: 0 }
   }
   const versatz = (frame.timestamp / 1000 - medienzeit * 1000) / (v.playbackRate || 1)
-  const gilt = Number.isFinite(versatz) && Math.abs(versatz) <= BILD_VERSATZ_MAX_MS
-  return { quelle: frame, frame, versatzMs: gilt ? versatz : 0 }
+  if (!Number.isFinite(versatz) || Math.abs(versatz) > BILD_VERSATZ_MAX_MS) {
+    return { quelle: frame, frame, medienzeit, versatzMs: 0 }
+  }
+  return { quelle: frame, frame, medienzeit: frame.timestamp / 1e6, versatzMs: versatz }
 }
 
 // Gemeinsame Wiedergabe-Engine. Zwei Ebenen (0/1), jede hält ein <video> ODER
@@ -223,8 +227,9 @@ export function PlaybackEngine({
   }
 
   /** Aktuelles Bild der Ebene in ihre Leinwand – so, wie object-fit es zeigen würde. Mit der
-   *  `medienzeit` des Rückrufs das Bild, das das Video wirklich hat, und die Kennung dazu
-   *  (bildDesVideos). */
+   *  `medienzeit` des Rückrufs das Bild, das das Video wirklich hat, und die Kennung dazu nach der
+   *  Medien-Uhr (bildDesVideos, kennungNachMedienUhr); läuft die Uhr nicht, die Wanduhr des Frames,
+   *  in dem das Bild erscheint (`wanduhrMs`). */
   function zeichne(slot: number, wanduhrMs: number, medienzeit?: number): void {
     const v = videoRefs.current[slot]
     const c = canvasRefs.current[slot]
@@ -260,7 +265,9 @@ export function PlaybackEngine({
     // vorgeladen, Fenstergröße geändert), bleibt die Leiste: Sonst trüge das stehende Bild eine
     // neue Zeit, und im Stream nähme es dem nächsten echten Bild den Platz (stream/bildtakt.ts).
     if (slot === activeRef.current || performance.now() < sichtbarBis.current[slot]) {
-      gezeichnetRef.current?.(wanduhrMs + bild.versatzMs)
+      const nachUhr =
+        bild.medienzeit === undefined ? null : kennungNachMedienUhr(v, bild.medienzeit)
+      gezeichnetRef.current?.(nachUhr ?? wanduhrMs + bild.versatzMs)
     }
   }
 
@@ -516,10 +523,11 @@ export function PlaybackEngine({
     }
   }, [tapCors, audioTap])
 
-  // Selbst zeichnen: jedes Bild im Rückruf seines Videos, mit der Wanduhr des Frames, in dem es
-  // erscheint (`now`); hat das Video schon das nächste Bild, rückt die Kennung mit (bildDesVideos).
-  // Umgerechnet je Bild über Date.now(): performance.now() und die Wanduhr laufen über Stunden
-  // auseinander, der main misst mit der Wanduhr.
+  // Selbst zeichnen: jedes Bild im Rückruf seines Videos, die Kennung nach der Medien-Uhr (ohne
+  // laufende Uhr die Wanduhr des Frames, in dem es erscheint: `now`); hat das Video schon das
+  // nächste Bild, gilt die Kennung diesem (bildDesVideos). Umgerechnet je Bild über Date.now():
+  // performance.now() und die Wanduhr laufen über Stunden auseinander, der main misst mit der
+  // Wanduhr.
   useEffect(() => {
     if (!selbst) return
     let aktiv = true
@@ -563,45 +571,6 @@ export function PlaybackEngine({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selbst])
 
-  // Wie spät zeichnet der Spiegel ein Videobild gegenüber der Medien-Uhr, nach der auch der Ton
-  // läuft? Gesammelt und mit dem nächsten Tonblock an den main: Das Bild liegt im Stream bei seiner
-  // Kennung (wann es gezeichnet wurde), der Ton nach der Medien-Uhr – um den Unterschied legt der
-  // Stream den Ton später (stream/streamSender.ts). Die Phase der Anzeige: je Start anders, bis zu
-  // einem Bild. Zeichnet der Spiegel schon das nächste Bild, rückt dessen Kennung um den Abstand
-  // der beiden Bilder weiter – der Unterschied zur Medien-Uhr bleibt derselbe.
-  const uebergaben = useRef<[number, number][]>([])
-  useEffect(() => {
-    if (!audioTap) return
-    let aktiv = true
-    const offen = new Map<HTMLVideoElement, number>()
-    for (const v of videoRefs.current) {
-      if (!v || typeof v.requestVideoFrameCallback !== 'function') continue
-      const cb: VideoFrameRequestCallback = (now, meta) => {
-        if (!aktiv) return
-        offen.set(v, v.requestVideoFrameCallback(cb))
-        if (v.paused || v.seeking || !(v.playbackRate > 0)) return
-        // So weit ist die Medien-Uhr schon über das Bild hinaus (in Wanduhr-ms), abzüglich der
-        // Zeit seit dem Frame, in dem es gezeichnet wird (`now`, daraus die Kennung): um so viel
-        // kam es nach der Uhr. currentTime gilt für jetzt – Chromium liest die Uhr beim ersten
-        // Zugriff seit dem letzten Microtask neu.
-        const jetzt = performance.now()
-        const ueber = ((v.currentTime - meta.mediaTime) * 1000) / v.playbackRate
-        const spaet = ueber - (jetzt - now)
-        if (!Number.isFinite(spaet) || Math.abs(spaet) > 1000) return // Schleife, Sprung
-        const liste = uebergaben.current
-        // Wanduhr wie die Kennung (über Date.now() umgerechnet, nicht über timeOrigin)
-        liste.push([Date.now() - (jetzt - now), spaet])
-        if (liste.length > 64) liste.splice(0, liste.length - 64)
-      }
-      offen.set(v, v.requestVideoFrameCallback(cb))
-    }
-    return () => {
-      aktiv = false
-      for (const [v, id] of offen) v.cancelVideoFrameCallback(id)
-      uebergaben.current = []
-    }
-  }, [audioTap])
-
   // NDI-Audio-Tap: beide Video-Ebenen in einen AudioWorklet leiten (planare
   // Float32-Blöcke -> IPC -> NDI-Audioframes). Crossfades mischen sich dadurch
   // automatisch korrekt. Der Graph endet in Gain(0) -> lokal bleibt es stumm.
@@ -637,15 +606,16 @@ export function PlaybackEngine({
         // Wann wurde das letzte Sample gerendert? ctx.currentTime steht am Anfang des nächsten
         // Quantums – so weit ist der Ton-Kontext jetzt; was seit dem Blockende gerendert wurde,
         // geht von der Uhr ab. Kam die Nachricht spät an (Seite oder main beschäftigt), steckt
-        // der Verzug damit nicht in der Zeit, nach der der Stream den Ton einordnet.
+        // der Verzug damit nicht in der Zeit, nach der der Stream den Ton einordnet. Wanduhr über
+        // Date.now() wie die Kennung der Bilder: performance.timeOrigin + performance.now() läuft
+        // über Stunden von der Wanduhr weg, und der main legt Bild und Ton nach der Wanduhr.
         const ende = ev.data.frame + ev.data.channels[0].length
         const seitEnde = (ctx.currentTime * ctx.sampleRate - ende) / ctx.sampleRate
         api.player.ndiAudio({
           sampleRate: ctx.sampleRate,
           channels: ev.data.channels,
           frame: ev.data.frame,
-          gerendert: performance.timeOrigin + performance.now() - Math.max(0, seitEnde) * 1000,
-          uebergaben: uebergaben.current.splice(0)
+          gerendert: Date.now() - Math.max(0, seitEnde) * 1000
         })
       }
       for (const v of videoRefs.current) {

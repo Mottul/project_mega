@@ -124,8 +124,7 @@ src/
 │       │                     #   (shared/bildkennung)
 │       ├── ndi/              # Binding laden (ndi), NDI-Sender für Timer und Player (ndiSender), Frames (rein)
 │       ├── stream/           # Stream fürs Heimnetz: Sender, ffmpeg-Argumente, Bildtakt (Platz je Bild nach
-│       │                     #   der Kennung), Ton-Takt, Anteil des Spiegels, Verteiler (rein), Wächter fürs
-│       │                     #   Stocken des main
+│       │                     #   der Kennung), Ton-Takt, Verteiler (rein), Wächter fürs Stocken des main
 │       ├── player/           # Bibliothek, Import, Wiedergabezustand, Ausgabefenster, Fernsteuerung, NDI, Stream
 │       ├── timer/            # Stage-Timer: Zustand, Ausgabefenster, Fernsteuerung, Bühnen-Anzeige, NDI, Stream
 │       ├── jingle/ · osc/    # Jingle-Bibliothek · OSC – je mit Fernsteuerung

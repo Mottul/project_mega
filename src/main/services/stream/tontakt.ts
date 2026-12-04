@@ -12,10 +12,11 @@
 // - Die Uhr der Soundkarte läuft nie genau wie die des Rechners, und sie kann aussetzen: Steht die
 //   Zeit des Audio-Kontexts still, während die Wanduhr weiterläuft (macOS-Runner: zweimal rund
 //   20 ms in 20 s), ist jeder Block danach so viel später fertig, als seine Sample-Nummer sagt. Die
-//   Medien-Uhr steht mit, das Bild kommt um so viel später in den Strom (Kennung = Wanduhr). Liegen
-//   die Blöcke eines Fensters zu weit daneben, wird nachgeführt (Stille eingefügt bzw. verworfen) –
-//   mit Renderzeit schon ab 10 ms, so genau wie der Bildtakt das Bild legt. Mit 40 ms lag der Ton
-//   dort erst 22, dann 40 ms zu früh (Lauf 47225191053, Ton − Bild bis −57 ms, Grenze 60).
+//   Medien-Uhr steht mit, das Bild kommt um so viel später in den Strom (seine Kennung rückt mit).
+//   Liegen die Blöcke eines Fensters zu weit daneben, wird nachgeführt (Stille eingefügt bzw.
+//   verworfen) – mit Renderzeit schon ab 10 ms, so genau wie der Bildtakt das Bild legt. Mit 40 ms
+//   lag der Ton dort erst 22, dann 40 ms zu früh (Lauf 47225191053, Ton − Bild bis −57 ms, Grenze
+//   60).
 // - Mit Renderzeit aus dem Spiegel zählt dabei der Median der Blöcke, nie ein einzelner: Holt der
 //   Ton-Thread nach einem Stocken auf, steht ctx.currentTime schon weiter, und der Spiegel meldet
 //   die Blöcke des Schubs zu früh (macOS-Runner: ein Blitz −126 ms, main f810d49). Nach dem

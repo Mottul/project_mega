@@ -1,9 +1,9 @@
 // Wie oft und wie lange der main-Prozess stockt, solange ffmpeg läuft – fürs Protokoll. Stockt er,
 // kommen die paints des unsichtbaren Fensters gestaut an. Beim Video-Player trägt jedes seine
-// Kennung (wann der Spiegel es gezeichnet hat), der Bildtakt legt es trotzdem auf seinen Platz
-// (bildtakt.ts); ohne Kennung (Stage-Timer) gilt die Ankunft, und die Bilder aus dieser Zeit
-// liegen im Strom so viel zu spät. Am Gerät zeigt die Zeile, ob der main beim Nutzer so stockt
-// wie auf dem ausgelasteten macOS-Runner.
+// Kennung (wann die Medien-Uhr des Spiegels bei ihm stand), der Bildtakt legt es trotzdem auf
+// seinen Platz (bildtakt.ts); ohne Kennung (Stage-Timer) gilt die Ankunft, und die Bilder aus
+// dieser Zeit liegen im Strom so viel zu spät. Am Gerät zeigt die Zeile, ob der main beim Nutzer
+// so stockt wie auf dem ausgelasteten macOS-Runner.
 //
 // Gemessen wird an einem Takt von 20 ms: Kommt er später als geplant, war der main so lange
 // beschäftigt – gleich ob mit eigenem JavaScript, mit Arbeit von Electron oder weil das

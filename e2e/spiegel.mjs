@@ -1,8 +1,8 @@
 // Spiegel des Video-Players für NDI und Stream (ST6): Er zeichnet jedes Videobild selbst in eine
-// Leinwand und schreibt im selben Rückruf darunter, wann (Kennung, src/shared/bildkennung.ts).
-// Geprüft wird: Jede Kennung passt zu ihrem Bild, auch unter Last (die Seite gedrosselt), der
-// Stream bekommt das Bild ohne die Leiste, und der Spiegel sieht aus wie zuvor – Einpassen mit
-// Rändern, Standbild, Überblendung, Ruhebild.
+// Leinwand und schreibt im selben Rückruf darunter, wann die Medien-Uhr bei diesem Bild stand
+// (Kennung, src/shared/bildkennung.ts; ST8). Geprüft wird: Jede Kennung passt zu ihrem Bild, auch
+// unter Last (die Seite gedrosselt), der Stream bekommt das Bild ohne die Leiste, und der Spiegel
+// sieht aus wie zuvor – Einpassen mit Rändern, Standbild, Überblendung, Ruhebild.
 // Ohne gebündeltes ffmpeg übersprungen (Testmedien; der Stream öffnet den Spiegel). Alle Medien
 // sind stumm, kein Fenster wird sichtbar.
 import assert from 'node:assert/strict'
@@ -60,8 +60,9 @@ const DROSSEL = 20
 /**
  * Kennungen messen, `ms` lang. Im main je paint die Bildnummer des Clips oben links und die
  * Kennung aus der Leiste – gelesen wie in der Erfassung (je Feld die Mitte, Prüfsumme CRC-8). Im
- * Spiegel je Videobild die Wanduhr des Frames (wie der Spiegel sie rechnet) und die Medienzeit –
- * daraus die Bildnummer, die zu einer Kennung gehört.
+ * Spiegel je Rückruf des Videos die Medien-Uhr, gerechnet wie im Spiegel (kennungNachMedienUhr):
+ * wann sie beim Bild stand, das das Video gerade hat (VideoFrame, sonst das des Rückrufs) – dazu
+ * die Medienzeit des Rückrufs und der Zeitstempel des Bildes.
  */
 async function kennungenMessen(ms) {
   await app.evaluate(({ BrowserWindow }, finde) => {
@@ -121,8 +122,19 @@ async function kennungenMessen(ms) {
       for (const v of document.querySelectorAll('video')) {
         const cb = (now, meta) => {
           if (window.__bilderLauf !== lauf) return
-          if (window.__bilder.length < 5000) {
-            window.__bilder.push([Math.round(Date.now() - (performance.now() - now)), meta.mediaTime])
+          if (window.__bilder.length < 5000 && !v.paused && !v.seeking && v.playbackRate > 0) {
+            let ts = null
+            try {
+              const f = new VideoFrame(v)
+              ts = f.timestamp / 1e6
+              f.close()
+            } catch {
+              // ohne Bild: die Medienzeit des Rückrufs
+            }
+            if (ts !== null && Math.abs(ts - meta.mediaTime) > 0.25) ts = null
+            const m = ts ?? meta.mediaTime
+            const uhr = Date.now() - ((v.currentTime - m) * 1000) / v.playbackRate
+            window.__bilder.push([uhr, meta.mediaTime, ts])
           }
           v.requestVideoFrameCallback(cb)
         }
@@ -140,59 +152,67 @@ async function kennungenMessen(ms) {
   }, SPIEGEL)
 }
 
-/** Abstand der Bilder im Clip (ms) und so viele Abstände rückt der Spiegel höchstens weiter
- *  (PlaybackEngine, BILD_VERSATZ_MAX_MS = 250) */
+/** Abstand der Bilder im Clip (ms) */
 const BILD_MS = 1000 / 30
-const WEITER_MAX = 7
+/** So weit (ms) darf eine Kennung neben der Medien-Uhr ihres Bildes liegen, wie die Probe sie
+ *  misst: Spiegel und Probe lesen Wanduhr und currentTime je für sich (Date.now() hat ganze ms, die
+ *  Uhr eines Videos mit Ton geht in den Schritten der Soundkarte). Ein Bild daneben wären 33 ms. */
+const NEBEN_MAX_MS = 15
+/** Weiter (Bilder) wird von einem Rückruf der Probe nicht hochgerechnet */
+const HOCHRECHNEN_MAX = 15
 
 /**
- * Bildnummer zu jeder Kennung: Gesucht wird der Rückruf, aus dem sie stammt. Chromium wechselt das
- * Bild des Videos auf einem anderen Thread; ist es beim Zeichnen schon j Bilder weiter (unter Last
- * oft: CI-Linux 25 von 140), zeichnet der Spiegel dieses und rückt die Kennung um j Abstände weiter
- * (bildDesVideos). Dann stammt sie aus dem Rückruf j × 33,3 ms vor ihr, und im paint steht dessen
- * Bildnummer + j. Vom letzten Rückruf vor der Kennung hochrechnen ginge daneben: `now` ist die Zeit
- * des Frames im Fenster (60 Hz), nicht die des Videobildes – ein Rückruf einen halben Abstand vor
- * der Kennung rundete mal auf das eine, mal auf das andere Bild (CI-Linux: eines von 176).
+ * Kennung gegen die Medien-Uhr: Jede Kennung soll sagen, wann die Uhr des Videos bei dem Bild
+ * stand, das der paint zeigt (ST8). Die Probe misst die Uhr in jedem Rückruf; für die Bildnummer
+ * im paint gilt die Messung zu derselben Nummer, sonst zur nächsten, hochgerechnet um 33,3 ms je
+ * Bild. Chromium wechselt das Bild des Videos auf einem anderen Thread; ist es beim Zeichnen schon
+ * weiter (unter Last oft: CI-Linux 25 von 140), zeichnet der Spiegel dieses als VideoFrame, und die
+ * Kennung gilt dessen Zeitstempel (bildDesVideos). Trüge es die Medienzeit des Rückrufs, läge seine
+ * Kennung ein Bild oder mehr daneben. „Mitgerückt“ zählt die passenden Bilder, die keinen eigenen
+ * Rückruf hatten – die kann der Spiegel nur so gezeichnet haben.
  */
 function kennungenAuswerten(paints, bilder) {
-  // Bildnummern der Rückrufe nach ihrer Zeit (ms, 32 Bit wie die Leiste) – zwei Videos können im
-  // selben Frame zurückrufen
-  const nachMs = new Map()
-  for (const [ms, m] of bilder) {
-    const k = ms % 2 ** 32
-    nachMs.set(k, [...(nachMs.get(k) ?? []), Math.round(m * 30)])
+  const ZWEI32 = 2 ** 32
+  // Medien-Uhr laut Probe je Bildnummer (Median, falls mehrfach gemessen)
+  const gemessen = new Map()
+  for (const [uhr, m, ts] of bilder) {
+    const nr = Math.round((ts ?? m) * 30)
+    gemessen.set(nr, [...(gemessen.get(nr) ?? []), uhr])
   }
-  // Spiegel und Probe rechnen die Zeit des Frames je für sich über Date.now() um: ±1 ms
-  const rueckrufeBei = (t) => {
-    const nummern = []
-    for (let d = -2; d <= 2; d++) nummern.push(...(nachMs.get(Math.round(t) + d) ?? []))
-    return nummern
-  }
-  const e = { mit: 0, passt: 0, mitgerueckt: 0, unbekannt: 0, daneben: [] }
+  const uhrBei = new Map(
+    [...gemessen].map(([nr, l]) => [nr, [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)]])
+  )
+  const eigene = new Set(bilder.map(([, m]) => Math.round(m * 30)))
+  const voraus = bilder.filter(
+    ([, m, ts]) => ts !== null && Math.round(ts * 30) > Math.round(m * 30)
+  )
+  const e = { mit: 0, passt: 0, mitgerueckt: 0, unbekannt: 0, daneben: [], voraus: voraus.length }
   for (const p of paints) {
     if (p.kennung === null) continue
     e.mit++
-    // erster Rückruf auf dem Weg zurück: Auf dieses Bild zeigte die Kennung sonst
-    let erstes
-    let weiter = -1
-    for (let j = 0; j <= WEITER_MAX && weiter < 0; j++) {
-      for (const n of rueckrufeBei(p.kennung - j * BILD_MS)) {
-        erstes ??= n + j
-        if (n + j === p.nr) weiter = j
+    let soll = null
+    for (let d = 0; d <= HOCHRECHNEN_MAX && soll === null; d++) {
+      for (const nr of d ? [p.nr - d, p.nr + d] : [p.nr]) {
+        if (soll === null && uhrBei.has(nr)) soll = uhrBei.get(nr) + (p.nr - nr) * BILD_MS
       }
     }
-    if (weiter >= 0) {
+    if (soll === null) {
+      e.unbekannt++
+      continue
+    }
+    // in der Leiste stehen nur die unteren 32 Bit der Wanduhr
+    const neben = ((((p.kennung - soll) % ZWEI32) + ZWEI32 * 1.5) % ZWEI32) - ZWEI32 / 2
+    if (Math.abs(neben) <= NEBEN_MAX_MS) {
       e.passt++
-      if (weiter > 0) e.mitgerueckt++
-    } else if (erstes === undefined) e.unbekannt++
-    else e.daneben.push(p.nr - erstes)
+      if (!eigene.has(p.nr)) e.mitgerueckt++
+    } else e.daneben.push(Math.round(neben))
   }
-  const liste = e.daneben.length ? ` (${e.daneben.slice(0, 8).join(' ')})` : ''
+  const liste = e.daneben.length ? ` (ms: ${e.daneben.slice(0, 8).join(' ')})` : ''
   e.zeile =
-    `    ${paints.length} paints, ${e.mit} mit Kennung: ${e.passt} passend ` +
-    `(${e.mitgerueckt} davon schon das nächste Bild, Kennung mitgerückt), ` +
-    `${e.daneben.length} daneben${liste}, ${e.unbekannt} ohne Rückruf dazu; ` +
-    `${bilder.length} Bilder im Spiegel`
+    `    ${paints.length} paints, ${e.mit} mit Kennung: ${e.passt} passend zur Medien-Uhr ` +
+    `(${e.mitgerueckt} davon Bilder ohne eigenen Rückruf, Kennung nach ihrem Zeitstempel), ` +
+    `${e.daneben.length} daneben${liste}, ${e.unbekannt} ohne Messung dazu; ` +
+    `${bilder.length} Rückrufe im Spiegel, bei ${e.voraus} war das Video schon weiter`
   return e
 }
 
@@ -297,7 +317,7 @@ try {
       }
     ],
     [
-      'jede Kennung passt zu ihrem Bild (Bildnummer im Clip gegen die Medienzeit des Rückrufs)',
+      'jede Kennung passt zu ihrem Bild (Bildnummer im Clip gegen die Medien-Uhr)',
       async () => {
         needMedien()
         await cmd({ type: 'goto', index: 0 })
@@ -325,8 +345,8 @@ try {
         console.log(e.zeile)
         assert.ok(e.mit >= 90, `nur ${e.mit} paints mit Kennung in 6 s`)
         assert.ok(e.mit >= 0.9 * paints.length, `${paints.length - e.mit} paints ohne Kennung`)
-        assert.ok(e.unbekannt <= 0.05 * e.mit, `${e.unbekannt} Kennungen ohne Rückruf dazu`)
-        assert.equal(e.daneben.length, 0, 'Kennung zeigt auf ein anderes Bild')
+        assert.ok(e.unbekannt <= 0.05 * e.mit, `${e.unbekannt} Kennungen ohne Messung dazu`)
+        assert.equal(e.daneben.length, 0, 'Kennung liegt neben der Medien-Uhr ihres Bildes')
       }
     ],
     [
@@ -358,10 +378,10 @@ try {
         const e = kennungenAuswerten(messung.paints, messung.bilder)
         console.log(e.zeile)
         assert.ok(e.mit >= 20, `nur ${e.mit} paints mit Kennung in 10 s`)
-        assert.ok(e.unbekannt <= 0.05 * e.mit, `${e.unbekannt} Kennungen ohne Rückruf dazu`)
-        // Ohne die Korrektur trüge jedes Bild, mit dem das Video schon weiter war, die Kennung des
-        // vorigen – hier fiele es als „daneben“ auf (gegengeprüft: Korrektur abgeschaltet)
-        assert.equal(e.daneben.length, 0, 'Kennung zeigt auf ein anderes Bild')
+        assert.ok(e.unbekannt <= 0.05 * e.mit, `${e.unbekannt} Kennungen ohne Messung dazu`)
+        // Ohne den Zeitstempel des VideoFrame trüge jedes Bild, mit dem das Video schon weiter war,
+        // die Medienzeit des Rückrufs – seine Kennung läge ein Bild oder mehr daneben
+        assert.equal(e.daneben.length, 0, 'Kennung liegt neben der Medien-Uhr ihres Bildes')
         if (e.mitgerueckt === 0) {
           throw new Skip('das Video war beim Zeichnen nie schon weiter – nichts zu prüfen')
         }

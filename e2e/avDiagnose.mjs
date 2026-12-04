@@ -1,7 +1,8 @@
 // Kein Skript: Diagnose für den Ton im Player-Stream (stream.mjs). Misst jede Teilstrecke für
 // sich, damit ein Versatz Ton − Bild im Strom eine Ursache bekommt:
 // - Spiegel: wann zeichnet das Offscreen-Fenster den Blitz (requestVideoFrameCallback: der Frame,
-//   in dem er gezeichnet wird – daraus seine Kennung –, und wie spät nach der Medien-Uhr)
+//   in dem er gezeichnet wird) und wo steht dabei die Medien-Uhr – daraus seine Kennung (ST8:
+//   wann die Uhr beim Bild stand) und wie spät nach der Uhr er gezeichnet wird
 // - Bild: wann kommt dieses Bild als paint im main an, und welche Kennung trägt es (die Leiste
 //   unter dem Bild, src/shared/bildkennung.ts) – nach ihr legt der Bildtakt es in den Strom
 // - Ton: wann kommt der Block mit dem Piep im main an, und wie laufen die Sample-Nummern gegen
@@ -12,6 +13,16 @@ const SR = 48000
 /** Testclip (stream.mjs): 30 Bilder/s, ein Blitz ab Medienzeit 1, 3, 5 … s für drei Bilder */
 const BILD_MS = 1000 / 30
 const imBlitz = (m) => (m - 1) % 2 >= -0.001 && (m - 1) % 2 < 0.09
+/** So weit (ms) liegt die Kennung eines Bildes neben der Medien-Uhr, wie die Diagnose sie misst
+ *  (Spiegel und Diagnose lesen die Uhr je für sich) – ein Bild daneben wären 33 ms */
+const NEBEN_MAX_MS = 15
+
+/**
+ * Wann die Medien-Uhr bei dem Bild eines Rückrufs stand (Wanduhr in ms) – so rechnet auch der
+ * Spiegel seine Kennung (kennungNachMedienUhr): Wanduhr beim Lesen der Uhr minus so viel, wie sie
+ * schon über das Bild hinaus war.
+ */
+const medienUhr = (r) => r.frame + r.nachFrame - ((r.uhr - r.m) * 1000) / (r.rate > 0 ? r.rate : 1)
 
 /** Spiegelfenster des Players im main finden (Offscreen, Route #/player-ndi) */
 const SPIEGEL = `(BrowserWindow) =>
@@ -179,20 +190,23 @@ const median = (a) => {
 }
 
 /**
- * Auswertung: je Blitz der Frame, in dem der Spiegel ihn zeichnet (seine Kennung), als Bezug.
- * Bild = paint im main − Kennung (der Weg zum paint – der Bildtakt legt das Bild trotzdem nach der
- * Kennung); Ton = Platz des Piep-Samples, eingeordnet wie im Ton-Takt (Anker am pünktlichsten
- * Block der ersten 2 s, danach nach Sample-Nummer, dazu der Weg des Bildes laut Sender) − Kennung.
- * Passt der Ausgleich, liegt der Ton um den Versatz im Takt neben der Kennung (Protokollzeile
- * „Weg des Bildes“). Dazu die Gänge der Uhren gegen die Wanduhr in ppm.
+ * Auswertung: je Blitz die Kennung seines Bildes (wann die Medien-Uhr beim Blitz stand, ST8) als
+ * Bezug. Bild = paint im main − Kennung (der Weg zum paint – der Bildtakt legt das Bild trotzdem
+ * nach der Kennung); Ton = Platz des Piep-Samples, eingeordnet wie im Ton-Takt (Anker am
+ * pünktlichsten Block der ersten 2 s, danach nach Sample-Nummer, dazu der Weg des Bildes laut
+ * Sender) − Kennung. Passt der Ausgleich, liegt der Ton um den Versatz im Takt neben der Kennung
+ * (Protokollzeile „Weg des Bildes“). Dazu die Gänge der Uhren gegen die Wanduhr in ppm: die
+ * Medien-Uhr nach currentTime (die Zeiten der gezeigten Bilder springen, wenn der Spiegel ein Bild
+ * früher oder später zeichnet), die Ton-Uhr nach den Sample-Nummern.
  */
 export function werteDiagnoseAus(d, { bildwegMs = 0 } = {}) {
-  // Medien-Uhr des Spiegels (Sekunden Medienzeit je Sekunde Wanduhr)
+  // Medien-Uhr des Spiegels (Sekunden Medienzeit je Sekunde Wanduhr, nach currentTime)
   const rv = d.rvfc.filter((x) => Number.isFinite(x.m) && Number.isFinite(x.frame))
+  const mitUhr = rv.filter((x) => Number.isFinite(medienUhr(x)))
   const medienPpm =
     (steigung(
-      rv.map((x) => x.frame / 1000),
-      rv.map((x) => x.m)
+      mitUhr.map((x) => medienUhr(x) / 1000),
+      mitUhr.map((x) => x.m)
     ) -
       1) *
     1e6
@@ -270,13 +284,15 @@ export function werteDiagnoseAus(d, { bildwegMs = 0 } = {}) {
   }
   const paare = []
   for (const b of blitze) {
-    // der erste paint mit der Kennung dieses Blitzes (± 2 ms: Spiegel und Diagnose rechnen die
-    // Wanduhr je für sich um, Date.now() hat ganze ms)
-    const p = d.paints.find((x) => x.kennung !== null && Math.abs(x.kennung - b.frame) <= 2)
-    const s = pieps.find((x) => Math.abs(x.t - b.frame) < 500)
+    // der erste paint mit der Kennung dieses Blitzes (bis NEBEN_MAX_MS: Spiegel und Diagnose
+    // lesen die Medien-Uhr je für sich, Date.now() hat ganze ms)
+    const uhr = medienUhr(b)
+    const p = d.paints.find((x) => x.kennung !== null && Math.abs(x.kennung - uhr) <= NEBEN_MAX_MS)
+    const bezug = p ? p.kennung : uhr
+    const s = pieps.find((x) => Math.abs(x.t - bezug) < 500)
     paare.push({
-      bildMs: p ? Math.round(p.t - b.frame) : null,
-      tonMs: s ? Math.round(s.t - b.frame) : null
+      bildMs: p ? Math.round(p.t - bezug) : null,
+      tonMs: s ? Math.round(s.t - bezug) : null
     })
   }
   const r = (v) => (Number.isFinite(v) ? Math.round(v) : null)
@@ -316,7 +332,7 @@ function wanduhrAusPts(pts) {
  * liegt, und wie lange nach seiner Renderzeit der Piep. Daran steht, auf welcher Seite ein
  * Ausreißer entsteht: Bild nicht auf seinem Platz (Bildtakt, main beschäftigt) oder Ton falsch
  * eingeordnet (Ton-Takt). Ruhig erwartet: Bild um den Versatz im Takt neben der Kennung (höchstens
- * ein halbes Bild), Ton etwa um den Weg des Bildes, den der Sender ausgleicht.
+ * ein halbes Bild), Ton um den Weg des Bildes, den der Sender ausgleicht (eben diesen Versatz).
  *
  * Dazu `ausgelassen`: wie viele Bilder vom Anfang des Blitzes kein paint zeigte (0 bis 2). Schafft
  * der Spiegel keine 30 Bilder/s (Linux-Runner ohne GPU: 21 bis 24), fehlt mal das erste Bild eines
@@ -327,8 +343,9 @@ function wanduhrAusPts(pts) {
  *
  * Und `piepAnkunft`: Wanduhr, zu der der Block mit dem Piep im main ankam – mit dem Weg des Bildes,
  * der da galt, zeigt `tonMs`, wie weit der Ton-Takt neben der Renderzeit lag (stream.mjs). Dazu
- * `spaetMs`: wie spät der Spiegel genau dieses Blitzbild nach der Medien-Uhr gezeichnet hat (aus
- * dem Rückruf, der es zeichnete) – der Sender gleicht nur den Median aller Bilder aus.
+ * `nebenMs`: wie weit die Kennung des Blitzbildes neben der Medien-Uhr dieses Bildes liegt, wie
+ * die Diagnose sie im Spiegel misst – seit ST8 nur das Zittern beim Lesen der Uhr (vorher die
+ * Verspätung des Spiegels, bis ±37 ms).
  */
 export function streamZuordnung(d, paare) {
   const hell = d.paints.filter((p, i) => p.hell > 128 && (i === 0 || d.paints[i - 1].hell <= 128))
@@ -351,44 +368,40 @@ export function streamZuordnung(d, paare) {
       (a, b) => Math.abs(a.kennung - bild) - Math.abs(b.kennung - bild)
     )[0]
     const piep = pieps.find((x) => Math.abs(x.t - ton) < 300)
-    const quelle = paint ? rueckrufDesPaints(rv, paint) : null
+    const quelle = paint ? bildDesPaints(rv, paint) : null
     const m = quelle?.m ?? null
     return {
       bildMs: paint ? Math.round(bild - paint.kennung) : null,
       tonMs: piep === undefined ? null : Math.round(ton - piep.t),
       piepAnkunft: piep?.ankunft ?? null,
-      spaetMs: quelle?.spaetMs ?? null,
+      nebenMs: quelle?.nebenMs ?? null,
       ausgelassen: m !== null && imBlitz(m) ? Math.round((((m - 1) % 2) * 1000) / BILD_MS) : 0
     }
   })
 }
 
 /**
- * Medienzeit des Bildes, das ein paint zeigt, und wie spät nach der Medien-Uhr es gezeichnet
- * wurde. Seine Kennung ist die Wanduhr des Rückrufs, der es zeichnete, weitergerückt um die Bilder,
- * die das Video da schon weiter war (PlaybackEngine, `bildDesVideos`). Gesucht wird wie in
- * spiegel.mjs ein Rückruf j Bilder vor der Kennung (±2 ms), der kleinste j zuerst – aber nur
- * Rückrufe vor der Ankunft des paints: Auf einem langsamen Rechner liegt der nächste Rückruf oft
- * genau ein Bild später und meldet schon das übernächste Bild. Die Verspätung ist die dieses
- * Rückrufs (so rechnet auch der Spiegel: Kennung und Medienzeit rücken um dasselbe weiter). Ohne
- * passenden Rückruf null (dann wird nichts abgezogen).
+ * Medienzeit des Bildes, das ein paint zeigt, und wie weit seine Kennung neben der Medien-Uhr
+ * dieses Bildes liegt. Die Kennung sagt, wann die Uhr beim Bild stand (ST8) – vom Rückruf, dessen
+ * Uhr ihr am nächsten liegt, sind es j Bilder zu je 33,3 ms. Ohne Rückruf bis eine halbe Sekunde
+ * daneben null (dann wird nichts abgezogen).
  */
-function rueckrufDesPaints(rv, paint) {
+function bildDesPaints(rv, paint) {
   let beste = null
   for (const r of rv) {
-    if (r.frame > paint.t + 2) continue
-    const rate = r.rate > 0 ? r.rate : 1
-    const j = Math.round(((paint.kennung - r.frame) * rate) / BILD_MS)
-    if (j < 0 || j > 7 || Math.abs(paint.kennung - r.frame - (j * BILD_MS) / rate) > 2) continue
-    if (!beste || j < beste.j) beste = { j, r }
+    const uhr = medienUhr(r)
+    if (!Number.isFinite(uhr)) continue
+    if (!beste || Math.abs(paint.kennung - uhr) < Math.abs(paint.kennung - beste.uhr)) {
+      beste = { r, uhr }
+    }
   }
-  if (!beste) return null
-  const { j, r } = beste
+  if (!beste || Math.abs(paint.kennung - beste.uhr) > 500) return null
+  const { r, uhr } = beste
   const rate = r.rate > 0 ? r.rate : 1
-  const spaet = ((r.uhr - r.m) * 1000) / rate - r.nachFrame
+  const j = Math.round(((paint.kennung - uhr) * rate) / BILD_MS)
   return {
     m: r.m + (j * BILD_MS) / 1000,
-    spaetMs: Number.isFinite(spaet) ? Math.round(spaet) : null
+    nebenMs: Math.round(paint.kennung - uhr - (j * BILD_MS) / rate)
   }
 }
 
@@ -396,7 +409,7 @@ function rueckrufDesPaints(rv, paint) {
 export function diagnoseZeile(a) {
   const p = a.paare.map((x) => `${x.bildMs ?? '?'}/${x.tonMs ?? '?'}`).join(' ')
   return (
-    `Uhren gegen die Wanduhr: Medien ${a.medienPpm} ppm, Ton ${a.tonPpm} ppm; ` +
+    `Uhren gegen die Wanduhr: Medien-Uhr ${a.medienPpm} ppm, Ton ${a.tonPpm} ppm; ` +
     `paint ${a.paintHz} Hz (Bilder im Spiegel ${a.spiegelHz} Hz), Tonblock alle ${a.tonAbstandMs} ms ` +
     `(Ankunft ${a.ankunftNachRenderMs ?? '?'} ms nach dem Rendern; Renderzeit ` +
     `${a.renderZuFrueh} Blöcke ≥ 25 ms zu früh, bis ${a.renderZuFruehMaxMs} ms); ` +

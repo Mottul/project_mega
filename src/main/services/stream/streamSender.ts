@@ -7,17 +7,16 @@
 //   letzten. Der Server läuft, solange „Stream“ an ist.
 // - ffmpeg zählt die Bilder: Bild n liegt bei (k0 + n) / fps, ab einem Rasterpunkt seit 1970
 //   (streamArgs). Welches Bild auf welchen Platz kommt, entscheidet der Bildtakt (bildtakt.ts):
-//   beim Video-Player nach der Kennung aus dem Spiegel (wann er das Bild gezeichnet hat) – auch
-//   wenn der main stockte und die paints gestaut ankommen –, ohne Kennung (Stage-Timer) nach der
-//   Ankunft. Fehlt ein Bild (Standbild, Hänger), steht das vorige noch einmal da. Wie oft der main
-//   stockt, steht im Protokoll (stockWaechter.ts). Die Bilder gehen über einen lokalen TCP-Port,
-//   nicht über stdin (dort unter macOS nur 8 KB Puffer).
+//   beim Video-Player nach der Kennung aus dem Spiegel (wann seine Medien-Uhr bei dem Bild stand)
+//   – auch wenn der main stockte und die paints gestaut ankommen –, ohne Kennung (Stage-Timer)
+//   nach der Ankunft. Fehlt ein Bild (Standbild, Hänger), steht das vorige noch einmal da. Wie oft
+//   der main stockt, steht im Protokoll (stockWaechter.ts). Die Bilder gehen über einen lokalen
+//   TCP-Port, nicht über stdin (dort unter macOS nur 8 KB Puffer).
 // - Ton: ffmpeg verbindet sich mit einem lokalen TCP-Port und liest Stereo-Float ohne
 //   Zeitstempel; wohin jedes Sample gehört, entscheidet der Ton-Takt (tontakt.ts) nach der
-//   Sample-Nummer der Blöcke – auch wenn sie nach einem Hänger als Schub kommen. Der Ton folgt der
-//   Medien-Uhr, das Bild seiner Kennung: Um so viel, wie der Spiegel ein Bild nach der Medien-Uhr
-//   zeichnet (er meldet es je Bild) und der Bildtakt es neben seine Zeit legt, liegt der Ton
-//   später; vom Spiegel gelten nur Sprünge (spiegelAnteil.ts).
+//   Sample-Nummer der Blöcke – auch wenn sie nach einem Hänger als Schub kommen. Ton und Kennung
+//   folgen derselben Medien-Uhr (ST8); um so viel, wie der Bildtakt die Bilder neben ihre Kennung
+//   legt (ganze Plätze), liegt der Ton später.
 // - Im main-Prozess so wenig Arbeit wie möglich: Bilder nur, solange ffmpeg läuft, nie skalieren
 //   (das macht ffmpeg), nicht dauernd neu zeichnen lassen.
 // - Scheitert ein GPU-Encoder, einmal mit libx264 weiter (wie encodeWithFallback beim Konverter).
@@ -34,8 +33,7 @@ import type {
   ErfassungsBild,
   ErfassungsTon,
   ErfassungsWunsch,
-  OffscreenErfassung,
-  Uebergabe
+  OffscreenErfassung
 } from '../erfassung/offscreenErfassung'
 import { ffmpegBinPath } from '../ffmpeg/ffmpegPath'
 import { logLine } from '../log'
@@ -51,7 +49,6 @@ import {
   uhrGesprungen
 } from './bildtakt'
 import { buildStreamArgs, STREAM_TON_RATE, type StreamInput } from './streamArgs'
-import { SpiegelAnteil } from './spiegelAnteil'
 import { StockWaechter, STOCKEN_MS } from './stockWaechter'
 import { stille, verschraenkt } from './tonFormat'
 import { Tontakt, type TonPlatz } from './tontakt'
@@ -66,27 +63,18 @@ const TON_TICK_MS = 20
 const BILD_GEDULD_MS = 200
 /** Ist der Weg des Bildes so lange nach dem Start nicht gemessen, steht im Protokoll, warum */
 const BILDWEG_GEDULD_MS = 5000
-/** Verspätung des Spiegels gegen die Medien-Uhr: Median über so viele Bilder (drei Sekunden),
- *  frühestens ab so vielen (eine Sekunde Video) */
-const SPIEGEL_PROBEN_MAX = 90
-const SPIEGEL_PROBEN_MIN = 30
-/** Weiter verschiebt der Sender den Ton nie (ms) – zeigt der Spiegel früh, auch nach vorn */
+/** Weiter verschiebt der Sender den Ton nie (ms) – auch nach vorn, wenn die Bilder früh liegen */
 const BILDWEG_MIN_MS = -100
 const BILDWEG_MAX_MS = 300
 /** Erst ab so viel Änderung (ms) rückt der Sender den Ton – jedes Mal eine kurze Lücke oder ein
- *  paar ms weniger. Auf einem ruhigen Rechner wackelt die Messung um ±2–4 ms, unter Last wandert
- *  sie um ±15 ms (macOS-Runner, main f810d49: mit 5 ms 14 Wechsel in 25 s; an denselben Werten
- *  nachgerechnet mit 10 ms vier) */
+ *  paar ms weniger. Der Versatz im Takt ist ein Mittel über 60 Bilder und wackelt um wenige ms;
+ *  geht die Medien-Uhr anders als die Wanduhr, wandert er langsam (und springt die Phase des
+ *  Takts um einen Platz, binnen zwei Sekunden um ein ganzes Bild) */
 const BILDWEG_SPRUNG_MS = 10
 /** Blöcke mit zu früher Renderzeit und späte Bilder stehen höchstens so oft im Protokoll */
 const AUSREISSER_MELDEN_MS = 5000
 
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err))
-
-const median = (werte: number[]): number => {
-  const s = [...werte].sort((a, b) => a - b)
-  return s[Math.floor(s.length / 2)]
-}
 
 export interface StreamSenderOptions {
   /** Ton aus dem Spiegel mitsenden (Video-Player) */
@@ -158,12 +146,6 @@ export class StreamSender implements ErfassungsAusgang {
   private bildweg: number | null = null
   /** „nicht messbar“ steht schon im Protokoll */
   private bildwegFehlt = false
-  /** wie spät der Spiegel die letzten Bilder nach der Medien-Uhr gezeichnet hat (ms) */
-  private spaeten: number[] = []
-  /** so viele Übergaben meldete der Spiegel seit dem Start (fürs Protokoll) */
-  private uebergaben = 0
-  /** welcher Anteil des Spiegels am Weg des Bildes gilt (nur Sprünge, kein Wandern) */
-  private spiegel = new SpiegelAnteil()
   /** wie oft der main stockt, solange ffmpeg läuft – gestaute paints mit Kennung kommen trotzdem
    *  auf ihren Platz, Bilder ohne (Stage-Timer) liegen so viel zu spät */
   private readonly stock = new StockWaechter((s) =>
@@ -221,9 +203,6 @@ export class StreamSender implements ErfassungsAusgang {
     this.cpuOnly = false
     this.bildweg = null
     this.bildwegFehlt = false
-    this.spaeten = []
-    this.uebergaben = 0
-    this.spiegel = new SpiegelAnteil()
     this.falscheRateGemeldet = false
 
     const server = createServer((req, res) => {
@@ -457,7 +436,6 @@ export class StreamSender implements ErfassungsAusgang {
   }
 
   ton(t: ErfassungsTon): void {
-    if (t.uebergaben?.length) this.uebergabenMerken(t.uebergaben)
     const weg = this.tonWeg
     if (!weg?.socket) return // ffmpeg hat sich noch nicht verbunden: Der Block läge davor
     if (t.sampleRate !== STREAM_TON_RATE) {
@@ -511,76 +489,38 @@ export class StreamSender implements ErfassungsAusgang {
     }
   }
 
-  /** Wie spät der Spiegel seine Bilder nach der Medien-Uhr gezeichnet hat – die letzten drei Sekunden */
-  private uebergabenMerken(liste: readonly Uebergabe[]): void {
-    this.uebergaben += liste.length
-    for (const [, spaet] of liste) this.spaeten.push(spaet)
-    if (this.spaeten.length > SPIEGEL_PROBEN_MAX) {
-      this.spaeten.splice(0, this.spaeten.length - SPIEGEL_PROBEN_MAX)
-    }
-  }
-
   /**
-   * Der Ton folgt der Medien-Uhr, das Bild seiner Kennung: Der Spiegel zeichnet ein Bild etwas nach
-   * (oder vor) der Medien-Uhr, der Bildtakt legt es etwas neben seine Kennung (versatzMs). Um die
-   * Summe den Ton später einordnen. Gesetzt wird erst mit beiden Teilen – jeder Wechsel setzt den
-   * Ton neu an (eine kurze Lücke), und ein Teil allein bliebe danach stehen, solange der andere
-   * weniger als BILDWEG_SPRUNG_MS ausmacht. Fehlt einer nach BILDWEG_GEDULD_MS, gilt der andere
-   * allein, und im Protokoll steht, warum. Wackelt die Summe um wenige ms, bleibt der Wert.
+   * Ton und Kennung folgen derselben Medien-Uhr (ST8: der Spiegel schreibt als Kennung, wann sie
+   * bei dem Bild stand – nicht mehr, wann er es zeichnete). Neben seiner Kennung liegt ein Bild
+   * nur, weil der Bildtakt es auf einen ganzen Platz legt (versatzMs, Mittel der letzten Bilder):
+   * Um so viel liegt der Ton später. Wackelt der Wert um wenige ms, bleibt er – jeder Wechsel setzt
+   * den Ton neu an (eine kurze Lücke). Ohne Bilder mit Kennung bleibt der Ton an seiner
+   * Renderzeit; nach BILDWEG_GEDULD_MS steht im Protokoll, warum.
    */
   private bildwegFuerTon(weg: TonWeg): number {
-    const gemessen =
-      this.spaeten.length >= SPIEGEL_PROBEN_MIN ? Math.round(median(this.spaeten)) : null
-    const spiegelMs = gemessen === null ? this.spiegel.ms : this.spiegelAnteil(gemessen)
     const versatz = this.takt?.versatzMs
-    const imTakt = versatz == null ? null : Math.round(versatz)
-    const geduldig = Date.now() - weg.seit <= BILDWEG_GEDULD_MS
-    if (spiegelMs === null && !geduldig && !this.bildwegFehlt) {
-      this.bildwegFehlt = true
-      logLine(
-        this.tag,
-        'Weg des Bildes nicht messbar:',
-        `${this.uebergaben} Übergaben aus dem Spiegel (gebraucht: ${SPIEGEL_PROBEN_MIN}) – im ` +
-          'Ausgleich fehlt der Anteil des Spiegels'
-      )
-    }
-    const bereit =
-      (spiegelMs !== null || imTakt !== null) &&
-      ((spiegelMs !== null && imTakt !== null) || !geduldig)
-    if (bereit) {
-      const summe = (spiegelMs ?? 0) + (imTakt ?? 0)
-      if (this.bildweg === null || Math.abs(summe - this.bildweg) > BILDWEG_SPRUNG_MS) {
-        this.bildweg = Math.max(BILDWEG_MIN_MS, Math.min(BILDWEG_MAX_MS, summe))
-        const spiegel =
-          spiegelMs === null
-            ? 'Spiegel nicht gemessen'
-            : gemessen !== null && gemessen !== spiegelMs
-              ? `Spiegel ${spiegelMs} ms nach der Medien-Uhr (gemessen ${gemessen}, langsam gewandert)`
-              : `Spiegel ${spiegelMs} ms nach der Medien-Uhr`
-        const takt =
-          imTakt === null ? ', im Takt nicht gemessen' : `, im Takt ${imTakt} ms neben der Kennung`
+    if (versatz == null) {
+      if (!this.bildwegFehlt && Date.now() - weg.seit > BILDWEG_GEDULD_MS) {
+        this.bildwegFehlt = true
         logLine(
           this.tag,
-          'Weg des Bildes:',
-          `${summe} ms (${spiegel}${takt}) – der Ton liegt so viel später`
+          'Weg des Bildes nicht messbar:',
+          `${this.takt?.zaehler.ohneKennung ?? 0} Bilder ohne Kennung – der Ton liegt an seiner ` +
+            'Renderzeit, die Bilder nach ihrer Ankunft'
         )
       }
+      return this.bildweg ?? 0
     }
-    return this.bildweg ?? 0
-  }
-
-  /** Anteil des Spiegels (spiegelAnteil.ts); langsames Wandern steht einmal im Protokoll */
-  private spiegelAnteil(median: number): number {
-    const schritt = this.spiegel.neu(median, Date.now())
-    if (schritt.wandert) {
-      const [gilt, gemessen] = schritt.wandert
+    const ms = Math.round(versatz)
+    if (this.bildweg === null || Math.abs(ms - this.bildweg) > BILDWEG_SPRUNG_MS) {
+      this.bildweg = Math.max(BILDWEG_MIN_MS, Math.min(BILDWEG_MAX_MS, ms))
       logLine(
         this.tag,
-        'Spiegel wandert langsam:',
-        `${gilt} → ${gemessen} ms ohne Sprung – gilt als Gang der Medien-Uhr, es bleibt bei ${gilt} ms`
+        'Weg des Bildes:',
+        `${ms} ms (Bilder im Takt so weit neben ihrer Kennung) – der Ton liegt so viel später`
       )
     }
-    return schritt.ms
+    return this.bildweg
   }
 
   tonFehler(text: string): void {
