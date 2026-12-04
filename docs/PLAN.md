@@ -680,7 +680,7 @@ Sechs ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnun
 | **F2** | Show-Datei: OSC, Jingle, Timer, Packliste in der `.mottul` | M je Werkzeug | – |
 | **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | besser nach W2 |
 | **F4** | Steuer-Schnittstelle dokumentieren | S | – |
-| **F21** | Netzwerk-Scanner erkennt AV-Geräte: Bonjour mit TXT, Hersteller aus dem IEEE-Register, Mischpulte von Midas und Behringer, Typen „Mischpult“ und „Funk“ | M | Entscheidung 16 |
+| **F21** | Netzwerk-Scanner erkennt AV-Geräte: Bonjour mit TXT, Hersteller aus dem IEEE-Register, Mischpulte von Midas und Behringer, Typen „Mischpult“ und „Funk“ | M | – |
 | **F22** | Netzwerk-Scanner, Stufe 2: PJLink-Suche, Art-Net, Allen & Heath, Modell der Brompton-Prozessoren | M | F21, Mitschnitte vom Gerät |
 
 ### F1 – Sicherung und Umzug auf einen anderen Rechner
@@ -735,7 +735,7 @@ digitale Mischpulte, Funkempfänger und was in Veranstaltungsnetzen sonst häufi
 erkennen – mit Modell und Namen, wo das Gerät sie meldet. Dabei bleibt er schonend: nur lesen,
 nichts, was den Zustand eines Geräts ändert. Zwei Pakete: F21 bringt alles, was sich aus
 veröffentlichten Formaten sicher bauen lässt, F22 den Rest, sobald echte Antworten mitgeschnitten
-sind. Offene Fragen: [Entscheidung 16](#entscheidungen).
+sind. Entschieden am 4. Dezember 2026: [Entscheidung 16](#entscheidungen).
 
 **Heute** (am Code geprüft, 4. Dezember 2026):
 
@@ -778,7 +778,7 @@ lesend; „MAC“: Hersteller aus dem IEEE-Register):
 | **Projektoren** (PJLink) | wie heute TCP 4352; F22: PJLink-Suche `%2SRCH` an UDP 4352 (Broadcast), Antwort `%2ACKN=<MAC>`; die Kennung `PJLINK 0`/`PJLINK 1` lesen, die der Projektor beim Verbinden selbst schickt | F22: MAC, „PJLink mit/ohne Passwort“ | [PJLink](https://pjlink.jbmia.or.jp/english/) Class 2 (JBMIA); Suche an UDP 4352 auch in den Handbüchern von Canon, Epson, Fujifilm | F22 |
 | **Art-Net** (Knoten, Lichtpulte) | F22: ArtPoll (OpCode 0x2000, ohne Diagnose) an UDP 6454, Antwort ArtPollReply (0x2100) | Kurz- und Langname, ESTA-Hersteller | Art-Net 4 (Artistic Licence); [Wireshark: Art-Net](https://www.wireshark.org/docs/dfref/a/artnet.html) | F22 |
 
-**Festlegungen** (Vorschlag – gelten mit Entscheidung 16):
+**Festlegungen** (gelten seit Entscheidung 16, 4. Dezember 2026):
 
 1. **Nur lesen, und nur, was der Hersteller zum Finden vorsieht:** Bonjour-Anfragen, `/xinfo`,
    `WING?`; in F22 PJLink-Suche, ArtPoll ohne Diagnose-Flags, „Find“ von Allen & Heath und ein
@@ -806,13 +806,19 @@ lesend; „MAC“: Hersteller aus dem IEEE-Register):
    Ergebnis ist eingecheckt, die Namen bleiben wie im Register (die Handbuch-Suche kürzt sie).
    Die heutigen 16 Einträge bleiben.
 7. **Bonjour mit TXT, auch ohne Port 5353:** TXT auswerten; die Diensttypen, die
-   `_services._dns-sd._udp` aufzählt, je einmal nachfragen; zusätzlich von einem freien Port
-   fragen – dann antworten die Geräte direkt (RFC 6762, 6.7), auch wenn das System 5353 hält.
+   `_services._dns-sd._udp` aufzählt, je einmal nachfragen (höchstens 20); hält das System
+   Port 5353, ersatzweise von einem freien Port fragen – dann antworten die Geräte direkt
+   (RFC 6762, 6.7). Nie beides, damit jede Frage nur einmal ins Netz geht.
 8. **ATEM zuerst über Bonjour** (Entscheidung 16.2). B12 kann danach dieselbe Suche nutzen.
 9. **Getestet ohne Netz:** Unit-Tests gegen Antworten als Bytes, je mit Quelle in der Datei –
    nachgebaut nach den Quellen oben, ersetzt durch echte Mitschnitte, sobald es sie gibt. Dazu ein
    Schein-Gerät für die Unit-Tests, das auf 127.0.0.1 wie X32, X-Air, WING und ein Bonjour-Gerät
    antwortet (Muster `e2e/atemFake.mjs`). Kein Test schickt etwas ins echte Netz.
+10. **Schalter „Nur zuhören“** (Entscheidung 16.3) in der Leiste, gemerkt: kein Anklopfen an
+    Ports, kein ATEM-Handshake, kein Nachfassen einzelner Adressen – nur die Bonjour-Fragen, die
+    Rundfragen und die ARP-Tabelle des Rechners. Für Netze mit Geräten im Einsatz; findet weniger
+    (keinen Projektor, einen NovaStar ohne Bonjour nur, wenn der Rechner ihn schon angesprochen
+    hat).
 
 **Stolpersteine:**
 
@@ -837,8 +843,10 @@ lesend; „MAC“: Hersteller aus dem IEEE-Register):
   Weg gibt (Rundfrage, MAC, Port), nutzt der Katalog beide.
 - **MAC ist ein schwacher Hinweis:** nur im selben Netzsegment (hinter einem Router steht die MAC
   des Routers), und eingebaute Module bringen ihren eigenen Hersteller mit – eine Dante-Karte
-  meldet Audinate, nicht das Pult. Die MAC allein setzt den Typ nur bei Herstellern mit einer
-  einzigen Geräteart (NovaStar, Brompton, Colorlight). Heute macht die Blackmagic-MAC jedes
+  meldet Audinate, nicht das Pult. Die MAC allein setzt den Typ nur bei Herstellern, deren
+  Geräte im Netz fast immer einer Art sind: LED-Prozessor (NovaStar, Brompton, Colorlight),
+  Mischpult (Allen & Heath), Funk (Sennheiser, Shure); die Quelle „MAC“ steht dann im Titel des
+  Typ-Etiketts, der Typ lässt sich wie heute überschreiben. Heute macht die Blackmagic-MAC jedes
   Gerät zum ATEM, auch einen HyperDeck – künftig nur noch die Bonjour-Klasse oder der Handshake.
 - **Firmware-Stände:** Die WING-Suche kam laut den Hinweisen zur Firmware erst mit einem Update –
   ältere Stände antworten nicht.
@@ -867,8 +875,11 @@ src/main/services/netscan/antworten/         aufgezeichnete bzw. nachgebaute Ant
   MAC-Präfixe je Hersteller, auch ein 28-Bit-Block.
 - Schein-Gerät: Die Rundfrage findet es; eine zu kurze oder fremde Antwort wird verworfen, ein
   stummes Gerät bekommt keinen Eintrag.
-- Ein Test zählt, was der Scan sendet: je Rundfrage höchstens zwei Pakete, keine Ports außerhalb
-  der Liste, kein Handshake an eine Adresse ohne Blackmagic-MAC.
+- Ein Test hält Byte für Byte fest, was der Scan senden darf (Allowlist): `/xinfo`, `WING?`,
+  Bonjour-Fragen und den ATEM-Handshake – jedes andere Paket lässt ihn scheitern. Dazu: je
+  Rundfrage höchstens zwei Pakete, keine Ports außerhalb der Liste, kein Handshake an eine
+  Adresse ohne Blackmagic-MAC oder an einen ATEM, der sich per Bonjour gemeldet hat; mit „Nur
+  zuhören“ kein TCP und kein Handshake.
 - Der gemerkte Typ `novastar` wird `led`, `atem` wird `switcher`.
 - `e2e/layout.mjs` bleibt grün (prüft die Leiste des Scanners); kein E2E im echten Netz.
 - Am Gerät: siehe [Abnahmen am Gerät](#abnahmen-am-gerät).
@@ -1402,10 +1413,13 @@ ein- und ausschalten, während der Stream läuft – fängt sich das Bild nach d
 ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit NDI „Wand 1:1“: steht sie im Stream eingepasst
 mit schwarzem Rand?
 
-**Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): in einem Netz mit den Geräten, die
-greifbar sind, scannen – stehen Typ, Modell und Name richtig da (ATEM, NovaStar, M32/X32 oder
-X-Air, WING, Allen & Heath, Sennheiser, Shure, Dante, NDI)? Den Scan mit Wireshark mitschneiden:
-Geht an jedes Gerät nur, was F21 nennt? Für F22 je Gerät die Antwort auf PJLink-Suche, ArtPoll
+**Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
+Extreme, NovaPro UHD Jr, Midas M32, Sennheiser ew 300 G3 und „ew digital“ (Entscheidung 16) –
+Einstellungen dürfen sich dabei auf keinen Fall ändern. Erst mit „Nur zuhören“ scannen, dann
+normal. Während jedes Scans beobachten: Program und Preview am ATEM, Bild auf der LED-Wand,
+Szene und Fader am M32, Kanal und Frequenz der Sennheiser-Empfänger – nichts darf sich ändern,
+keine Verbindung (ATEM Software Control, NovaLCT, M32-Edit) darf abreißen. Stehen Typ, Modell und
+Name richtig da? Den Scan mit Wireshark mitschneiden: Geht an jedes Gerät nur, was F21 nennt? Für F22 je Gerät die Antwort auf PJLink-Suche, ArtPoll
 und „Find“ von Allen & Heath mitschneiden (Filter `udp.port == 4352 || udp.port == 6454 ||
 udp.port == 51320`), Namen und Seriennummern unkenntlich machen und die Datei weitergeben –
 daraus werden die Antworten der Tests.
@@ -1454,26 +1468,23 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
     Grundlage waren vier CI-Läufe (47270363608, 47281705487 mit Wiederholung, 47291960171): Der
     Spiegel lag in vier von zehn bis ±32 … 37 ms daneben, Ton-Takt und Rest meist um wenige ms.
     Umgesetzt mit ST8 (siehe Erledigt).
-16. **Netzwerk-Scanner erkennt AV-Geräte (F21, F22)** – vier Fragen, bevor gebaut wird. Mit einem
-    Ja gelten auch die Festlegungen unter [F21](#f21-und-f22--netzwerk-scanner-erkennt-av-geräte).
-    1. **Rundfragen:** Darf der Scan bei „Scannen“ je einmal ins gewählte Netz fragen – `/xinfo`
-       an UDP 10023 und 10024, `WING?` an UDP 2222, Bonjour nach rund 30 Diensttypen? Das
-       erreicht jedes Gerät im Netz, auch eines im Einsatz; wer die Frage nicht kennt, verwirft
-       sie. (Ja.)
-    2. **ATEM schonender finden:** zuerst über Bonjour; den Handshake an UDP 9910 nur noch an
-       Adressen mit Blackmagic-MAC, die sich nicht per Bonjour gemeldet haben – statt wie heute an
-       jede Adresse des Netzes. (Ja.)
-    3. **Netz mit Geräten im Einsatz:** ein Schalter „Nur zuhören“ in der Leiste (kein Anklopfen
-       an Ports, kein Handshake – nur Bonjour, Rundfragen und ARP), eine Sperrliste mit
-       Adressen, die der Scan nie einzeln anspricht, oder keins von beiden? Beides schützt nur
-       vor dem, was der Scan an eine einzelne Adresse schickt; Rundfragen und Bonjour gehen an
-       alle. (Schalter „Nur zuhören“, mit F21.)
-    4. **Abnahme am Gerät:** Welche Geräte sind greifbar – Qu-16, M32 oder X32, welche
-       Sennheiser-Serie, Brompton, Shure? Darf der Scanner nach dem Einsatz an ATEM Mini Extreme
-       und NovaPro UHD Jr laufen? F22 braucht je Gerät einen Mitschnitt der Antwort. (Offen.)
+16. **Netzwerk-Scanner erkennt AV-Geräte (F21, F22)** – entschieden am 4. Dezember 2026 („1, 2
+    und 3 wie vorgeschlagen“), siehe unten; es gelten die Festlegungen unter
+    [F21](#f21-und-f22--netzwerk-scanner-erkennt-av-geräte). Für F22 fehlen die Mitschnitte.
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **Netzwerk-Scanner erkennt AV-Geräte** (4. Dezember 2026, „1, 2 und 3 wie vorgeschlagen“):
+  1. Der Scan fragt bei „Scannen“ je einmal ins gewählte Netz: `/xinfo` an UDP 10023 und 10024,
+     `WING?` an UDP 2222, Bonjour nach rund 30 Diensttypen.
+  2. ATEM zuerst über Bonjour; den Handshake an UDP 9910 bekommen nur noch Adressen mit
+     Blackmagic-MAC, die sich nicht per Bonjour gemeldet haben.
+  3. Ein Schalter „Nur zuhören“ in der Leiste, keine Sperrliste.
+  4. Matthias: Ein Scan darf nichts Unvorhergesehenes auslösen – keinen Quellenwechsel am
+     Videomischer, keine geänderte Einstellung (am 5. Dezember war noch Einsatz). Nach dem Einsatz
+     greifbar für die Abnahme: ATEM Mini, ATEM Mini Extreme, NovaPro UHD Jr, Midas M32,
+     Sennheiser ew 300 G3 und „ew digital“ (EW-D hat kein Netzwerk, EW-DX schon – am Gerät
+     klären); Einstellungen dürfen sich dabei auf keinen Fall ändern.
 - **ST6: Umfang, Kennung, Bildtakt, zwei PRs** (3. Dezember 2026, „Ja, alle vier so“):
   1. Die Kennung bekommt nur der Video-Player. Der Stage-Timer bekommt nur den Bildtakt, mit der
      Ankunftszeit wie heute; Werkzeuge, die später dazukommen (Testbildgenerator, Vorschau des
