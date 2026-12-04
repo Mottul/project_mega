@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
-| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
+| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F21, F22, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E10 · U1 bis U3 · H1 bis H4 · S1, S2, S4 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
@@ -672,7 +672,7 @@ wurde („Kachel wiederhergestellt“)?
 
 ## F – Mehr Nutzen
 
-Vier ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
+Sechs ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
@@ -680,6 +680,8 @@ Vier ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung
 | **F2** | Show-Datei: OSC, Jingle, Timer, Packliste in der `.mottul` | M je Werkzeug | – |
 | **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | besser nach W2 |
 | **F4** | Steuer-Schnittstelle dokumentieren | S | – |
+| **F21** | Netzwerk-Scanner erkennt AV-Geräte: Bonjour mit TXT, Hersteller aus dem IEEE-Register, Mischpulte von Midas und Behringer, Typen „Mischpult“ und „Funk“ | M | Entscheidung 16 |
+| **F22** | Netzwerk-Scanner, Stufe 2: PJLink-Suche, Art-Net, Allen & Heath, Modell der Brompton-Prozessoren | M | F21, Mitschnitte vom Gerät |
 
 ### F1 – Sicherung und Umzug auf einen anderen Rechner
 
@@ -725,6 +727,157 @@ Werkzeug Adresse, Befehle mit Feldern und Grenzen (aus den Prüfern: `parseTimer
 OSC und Jingle), `api/state` zum Lesen, je ein Beispiel mit `curl`. Hinweis: ohne
 `Origin`-Kopfzeile schicken (Herkunftsprüfung). Ein Test hält die Liste der Befehle in der
 Doku und im Code gleich.
+
+### F21 und F22 – Netzwerk-Scanner erkennt AV-Geräte
+
+**Wozu** (Wunsch von Matthias, 4. Dezember 2026): Neben dem ATEM soll der Scanner LED-Prozessoren,
+digitale Mischpulte, Funkempfänger und was in Veranstaltungsnetzen sonst häufig hängt, als solche
+erkennen – mit Modell und Namen, wo das Gerät sie meldet. Dabei bleibt er schonend: nur lesen,
+nichts, was den Zustand eines Geräts ändert. Zwei Pakete: F21 bringt alles, was sich aus
+veröffentlichten Formaten sicher bauen lässt, F22 den Rest, sobald echte Antworten mitgeschnitten
+sind. Offene Fragen: [Entscheidung 16](#entscheidungen).
+
+**Heute** (am Code geprüft, 4. Dezember 2026):
+
+- **Anklopfen:** Jede Adresse des Netzes bekommt Verbindungsversuche an 15 TCP-Ports
+  (`PROBE_PORTS` in `netscan/ports.ts`), die sofort wieder schließen. Port 5200 offen heißt
+  „NovaStar“, 4352 „Projektor“.
+- **ATEM:** `probeAtem()` (`netscan/atem.ts`) schickt **jeder** Adresse den Verbindungs-Handshake
+  an UDP 9910; jede Antwort heißt ATEM.
+- **Bonjour** (`netscan/mdns.ts`): 14 Diensttypen, gelesen werden nur A, PTR und SRV. Die
+  TXT-Einträge, in denen Geräteklasse und Modell stehen, bleiben ungelesen; Diensttypen, die die
+  Abfrage `_services._dns-sd._udp` aufzählt, fragt er nicht nach. Er lauscht auf Port 5353 –
+  scheitert das Binden, weil das System den Port hält, gibt es still keine Treffer.
+- **Hersteller:** 16 MAC-Präfixe (`netscan/oui.ts`), davon ein AV-Hersteller (Blackmagic). Kleine
+  Blöcke des Registers (28 und 36 Bit) kennt die Suche nicht.
+- **Typen:** `novastar` und `atem` tragen den Namen eines Herstellers, für Mischpult und Funk gibt
+  es keinen. Modell, Gerätename und Firmware hat ein Gerät nicht.
+
+**Erkennung je Gerät** (Stand der Quellen 4. Dezember 2026; „Abfrage“ heißt: einmal je Scan, nur
+lesend; „MAC“: Hersteller aus dem IEEE-Register):
+
+| Gerät | Erkennung | Liefert | Quelle | Paket |
+| ----- | --------- | ------- | ------ | ----- |
+| **Blackmagic ATEM** | Bonjour `_blackmagic._tcp` mit TXT `class=AtemSwitcher`, dazu `_switcher_ctrl._udp`; Handshake an UDP 9910 nur noch als Rückfall (Entscheidung 16.2) | Name, Modell | Manifest des Companion-Moduls [bmd-atem](https://github.com/bitfocus/companion-module-bmd-atem); [Companion: Bonjour](https://github.com/bitfocus/companion-module-base/wiki/Bonjour-device-discovery) | F21 |
+| **Blackmagic HyperDeck, Videohub, SmartView, MultiView** | Bonjour `_hyperdeck_ctrl._tcp`; `_blackmagic._tcp` mit `class=Videohub`, `SmartView`, `MultiView` | Name | Manifeste der Companion-Module bmd-hyperdeck, bmd-videohub, bmd-smartview, bmd-multiview4 | F21 |
+| **NovaStar** (NovaPro UHD Jr, VX, MCTRL; COEX) | MAC NovaStar und – wie heute – TCP 5200, dazu 15200 (VX Pro) und 8001 (COEX). Kein Lesen über die Steuerverbindung (das Modell stünde in Register 0x02, siehe Stolpersteine) | Hersteller, Typ | heutiger Scanner; Companion-Module novastar-controller (5200, 15200), novastar-coex (8001) | F21 |
+| **Brompton Tessera** (SX40, S8, S4, M2) | MAC Brompton; F22: einmal `GET http://<ip>/api/…` der „IP Control API“ für Modell und Namen | Hersteller; F22 Modell, Name | Companion-Modul [brompton-tessera](https://github.com/bitfocus/companion-module-brompton-tessera) (HTTP an Port 80, Pfad `/api/`) | F21, F22 |
+| **Colorlight** | MAC Colorlight | Hersteller | Companion-Modul colorlight-processor (Steuerung TCP 9999 – nicht angesprochen) | F21 |
+| **Midas M32, Behringer X32** (alle Größen) | OSC `/xinfo` an UDP 10023, als Broadcast | IP, Name, Modell, Firmware | [Inoffizielles X32/M32-Protokoll](https://sites.google.com/site/patrickmaillot/x32) (P.-G. Maillot); Companion-Modul behringer-x32 (sucht genau so: Broadcast an 10023, `/xinfo`) | F21 |
+| **Behringer X-Air, Midas MR** (XR18, XR16, XR12, MR18) | OSC `/xinfo` an UDP 10024 | IP, Name, Modell, Firmware | [X AIR Remote Control Protocol](https://cdn.mediavalet.com/aunsw/musictribe/hmivS7F05kKSJlWDYPGLpA/agTKkSIWS0y1bJl97YZEjg/Original/X%20AIR%20Remote%20Control%20Protocol.pdf) (Music Tribe); Companion-Modul behringer-xair | F21 |
+| **Behringer WING** | `WING?` an UDP 2222, Antwort `WING,<ip>,<name>,<model>,<serial>,<firmware>` | dazu Seriennummer | [WING Remote Protocols](https://cdn.mediavalet.com/aunsw/musictribe/M7u1XZvRGkWxJAVwCKE5BA/7qQ-l43rn0SEnqyb5ZcETg/Original/WING%20Remote%20Protocols_V3.0.6-30.pdf) (Music Tribe); [wing-routing-monitor](https://github.com/RTAinJapan/wing-routing-monitor) | F21 |
+| **Allen & Heath** (Qu, SQ, CQ, dLive, Avantis) | MAC Allen & Heath; F22: `<Familie> Find` (`SQ`, `Qu-567`, `GLD`, `Bridge`, `TLD`) an UDP 51320, das Pult antwortet von Port 51320 | Hersteller; F22 Familie | [Qu MIDI Protocol V1.9](https://www.allen-heath.com/content/uploads/2023/06/Qu_MIDI_Protocol_V1.9.pdf) (nur eine TCP-Verbindung); Port 51320 laut A&H-Forum; die „Find“-Texte nur aus dem nachgebauten [OpenMix](https://github.com/OpenMix-dev/OpenMix) | F21, F22 |
+| **Yamaha** (CL, QL, TF, DM, Rivage) | Bonjour `_ypa-scp._tcp`; MAC Yamaha | Name | Companion-Modul yamaha-rcp | F21 |
+| **Dante** (Stageboxen, Pulte, Funk mit Dante) | Bonjour `_netaudio-arc._udp`, `_netaudio-cmc._udp`, `_netaudio-dbc._udp`, `_netaudio-chan._udp`; MAC Audinate | Dante-Name; Hersteller und Modell aus TXT `mf`, `model` (an der Aufzeichnung prüfen) | [network-audio-controller](https://github.com/chris-ritsen/network-audio-controller); Shure: „Dante nutzt nur Bonjour“ | F21 |
+| **Sennheiser SSCv1** (SpeechLine Digital Wireless, EW-DX vor Firmware 4.0, Digital 6000, TeamConnect Ceiling 2) | Bonjour `_ssc._udp`, TXT `Model` (z. B. `EM6000`) | Modell | Manifest des Companion-Moduls sennheiser-digital6000; [RF-Ranger](https://github.com/jdnelson19/RF-Ranger) (nach den SSC-Leitfäden); [Sennheiser SSC](https://docs.cloud.sennheiser.com/en-us/api-docs/api-docs/sound-control-protocol.html) | F21 |
+| **Sennheiser SSCv2** (EW-DX ab Firmware 4.0, Spectera, TC Bar) | Bonjour `_ssc._tcp` (an der Aufzeichnung prüfen); HTTPS mit Passwort – keine Anmeldung | Name | [pyssc](https://github.com/jj-wohlgemuth/pyssc); Sennheiser SSC | F21 |
+| **Sennheiser EW G3/G4** mit Netzwerk | nur MAC Sennheiser: Das Protokoll an UDP 53212 kennt keine Suche, und sein Abo `Push` wäre Zustand am Gerät | Hersteller | Companion-Modul sennheiser-evolutionwireless | F21 |
+| **Shure** (ULX-D, QLX-D, Axient Digital, SLX-D) | MAC Shure (`00:0E:DD`) und Bonjour `_shure._tcp`/`_shure._udp` mit TXT `model` (belegt für SCM820 und DCA901; für die Funkempfänger an der Aufzeichnung prüfen); die Befehle an TCP 2202 bleiben ungenutzt | Modell | [Shure: Netzwerk-Checkliste](https://service.shure.com/articles/en_US/Knowledge/enterprise-network-troubleshooting-checklist) (Präfix, Bonjour, eigene Suche); Companion-Module shure-scm820, shure-dca901, shure-wireless | F21 |
+| **NDI-Quellen** (PTZ-Kameras, vMix, OBS, Encoder) | Bonjour `_ndi._tcp` | Quellenname | [NDI: mDNS](https://docs.ndi.video/all/getting-started/white-paper/discovery-and-registration/mdns) | F21 |
+| **Weitere per Bonjour:** Riedel, Luminex, Ember+ (Lawo u. a.), Epiphan, OSEE | `_riedel._tcp` (TXT `DeviceType`), `_luminex._tcp`, `_ember._tcp`, `_epiphan._tcp`, `_oseectrl._tcp` | Name, Gerätetyp | Manifeste der Companion-Module | F21 |
+| **Projektoren** (PJLink) | wie heute TCP 4352; F22: PJLink-Suche `%2SRCH` an UDP 4352 (Broadcast), Antwort `%2ACKN=<MAC>`; die Kennung `PJLINK 0`/`PJLINK 1` lesen, die der Projektor beim Verbinden selbst schickt | F22: MAC, „PJLink mit/ohne Passwort“ | [PJLink](https://pjlink.jbmia.or.jp/english/) Class 2 (JBMIA); Suche an UDP 4352 auch in den Handbüchern von Canon, Epson, Fujifilm | F22 |
+| **Art-Net** (Knoten, Lichtpulte) | F22: ArtPoll (OpCode 0x2000, ohne Diagnose) an UDP 6454, Antwort ArtPollReply (0x2100) | Kurz- und Langname, ESTA-Hersteller | Art-Net 4 (Artistic Licence); [Wireshark: Art-Net](https://www.wireshark.org/docs/dfref/a/artnet.html) | F22 |
+
+**Festlegungen** (Vorschlag – gelten mit Entscheidung 16):
+
+1. **Nur lesen, und nur, was der Hersteller zum Finden vorsieht:** Bonjour-Anfragen, `/xinfo`,
+   `WING?`; in F22 PJLink-Suche, ArtPoll ohne Diagnose-Flags, „Find“ von Allen & Heath und ein
+   GET an die Brompton-API. Nie: anmelden, abonnieren (`/xremote`, SSC-Abos, `Push` der G4),
+   schreiben, Register über eine Steuerverbindung lesen, TCP an Ports, die nur eine Verbindung
+   zulassen.
+2. **Einmal je Scan, nur im gewählten Netz:** Jede Rundfrage geht an die Broadcast-Adresse des
+   gewählten Adapters, von dessen Adresse aus, höchstens zweimal (300 ms Abstand, gegen
+   verlorene UDP-Pakete) – nie im Hintergrund, nie in Schleife. Sie läuft neben dem Anklopfen und
+   verlängert den Scan nicht.
+3. **Ein Katalog statt verstreuter Regeln:** je Gerätefamilie Bonjour-Dienste mit TXT-Schlüsseln,
+   Rundfragen mit ihrem Leser, MAC-Hersteller und Ports, als reines Modul mit Tests. `classify()`
+   liest daraus. Eine neue Familie ist ein Eintrag und ein Test mit aufgezeichneter Antwort.
+4. **Was das Gerät sagt, schlägt jede Vermutung:** Antwort auf eine Abfrage vor Bonjour mit TXT,
+   vor MAC und Port, vor MAC allein, vor Port allein. Das Gerät bekommt Modell, Gerätenamen,
+   Firmware und die Quelle der Erkennung („Antwort auf /xinfo“, „Bonjour“, „MAC“, „Port 5200“).
+   Die Karte zeigt „Midas M32 · FOH · Firmware 4.06“, die Quelle steht im Titel des
+   Typ-Etiketts; die Handbuch-Suche nimmt das Modell, wenn es bekannt ist.
+5. **Typen nach Aufgabe, nicht nach Hersteller:** neu `mixer` („Mischpult“) und `wireless`
+   („Funk“); `novastar` heißt `led` („LED-Prozessor“, auch Brompton und Colorlight), `atem` heißt
+   `switcher` („Video-Mischer“). Gemerkte Typen ziehen um (Store des Scanners Version 2). Dante
+   und Intercom bleiben `audio`, Art-Net `lighting`.
+6. **Hersteller aus dem IEEE-Register:** Ein Skript filtert die öffentliche Liste (MA-L, MA-M,
+   MA-S – kleine Blöcke haben 28 oder 36 Bit) auf eine feste Liste von AV-Herstellern; das
+   Ergebnis ist eingecheckt, die Namen bleiben wie im Register (die Handbuch-Suche kürzt sie).
+   Die heutigen 16 Einträge bleiben.
+7. **Bonjour mit TXT, auch ohne Port 5353:** TXT auswerten; die Diensttypen, die
+   `_services._dns-sd._udp` aufzählt, je einmal nachfragen; zusätzlich von einem freien Port
+   fragen – dann antworten die Geräte direkt (RFC 6762, 6.7), auch wenn das System 5353 hält.
+8. **ATEM zuerst über Bonjour** (Entscheidung 16.2). B12 kann danach dieselbe Suche nutzen.
+9. **Getestet ohne Netz:** Unit-Tests gegen Antworten als Bytes, je mit Quelle in der Datei –
+   nachgebaut nach den Quellen oben, ersetzt durch echte Mitschnitte, sobald es sie gibt. Dazu ein
+   Schein-Gerät für die Unit-Tests, das auf 127.0.0.1 wie X32, X-Air, WING und ein Bonjour-Gerät
+   antwortet (Muster `e2e/atemFake.mjs`). Kein Test schickt etwas ins echte Netz.
+
+**Stolpersteine:**
+
+- **Allen & Heath:** Der Qu lässt nur **eine** TCP-MIDI-Verbindung zu (Qu MIDI Protocol V1.9),
+  SQ und CQ nutzen denselben Port 51325. Dort nie anklopfen – der heutige Sweep tut es nicht,
+  das bleibt so. Ob der alte Qu-16 auf „Find“ antwortet und auf welchen Text, ist offen
+  (OpenMix schickt `Qu-567 Find` für die neue Serie) – deshalb erst F22 mit Mitschnitt.
+- **NovaStar:** Ob der NovaPro UHD Jr auf 5200 mehrere Verbindungen gleichzeitig annimmt, ist
+  unbekannt; der heutige Sweep verbindet dort schon und schließt sofort. Das Modell steht in
+  Register 0x02 (Companion liest es nach dem Verbinden, „0475“ = NovaPro UHD), lesen würde aber
+  über die Steuerverbindung gehen – nicht in F21 und F22.
+- **ATEM:** Der Handshake eröffnet am Mischer eine Sitzung, die erst nach einer Wartezeit
+  verfällt, und ein ATEM nimmt nur eine begrenzte Zahl Verbindungen gleichzeitig an (die Zahl je
+  Modell ist nicht belegt). Wie sich ein Handshake ohne Bestätigung am Mischer auswirkt, ist
+  nicht gemessen – deshalb Bonjour zuerst.
+- **Antworten an feste Ports:** Auf die PJLink-Suche antwortet der Projektor an UDP 4352 des
+  Fragenden, Art-Net an 6454. Hält eine andere Software den Port (QLC+, grandMA onPC, Resolume),
+  bleibt die Rundfrage aus; der Scan schreibt es ins Protokoll. X32 und WING antworten an den
+  Absender-Port.
+- **Bonjour ist Anreicherung:** In Veranstaltungsnetzen filtern Switches mDNS oft (laut Shure
+  „mDNS-Snooping“ abschalten), über VLAN-Grenzen geht es nie. Wo es neben Bonjour einen zweiten
+  Weg gibt (Rundfrage, MAC, Port), nutzt der Katalog beide.
+- **MAC ist ein schwacher Hinweis:** nur im selben Netzsegment (hinter einem Router steht die MAC
+  des Routers), und eingebaute Module bringen ihren eigenen Hersteller mit – eine Dante-Karte
+  meldet Audinate, nicht das Pult. Die MAC allein setzt den Typ nur bei Herstellern mit einer
+  einzigen Geräteart (NovaStar, Brompton, Colorlight). Heute macht die Blackmagic-MAC jedes
+  Gerät zum ATEM, auch einen HyperDeck – künftig nur noch die Bonjour-Klasse oder der Handshake.
+- **Firmware-Stände:** Die WING-Suche kam laut den Hinweisen zur Firmware erst mit einem Update –
+  ältere Stände antworten nicht.
+  EW-DX wechselt mit Firmware 4.0 von SSCv1 auf SSCv2. EW-D (ohne DX) hat kein Netzwerk.
+- **Shure-eigene Suche** (Multicast 239.255.254.253, Port 8427) ist nicht veröffentlicht – nicht
+  nachbauen.
+- **Lizenzen:** OpenMix steht unter GPL-3.0 – nur die Fakten (Port, Texte) übernehmen, keinen
+  Code; ebenso bei den Companion-Modulen nur Ports, Diensttypen und Formate.
+
+**Geplante Dateien** (im Textblock, weil es sie noch nicht gibt):
+
+```text
+src/main/services/netscan/geraete.ts         Katalog je Gerätefamilie (Festlegung 3)
+src/main/services/netscan/rundfrage.ts       Rundfragen per UDP mit Lesern (/xinfo, WING?)
+src/main/services/netscan/ouiAv.ts           MAC-Präfixe aus dem IEEE-Register (erzeugt)
+scripts/oui-av.mjs                           erzeugt ouiAv.ts aus der Liste des IEEE
+src/main/services/netscan/antworten/         aufgezeichnete bzw. nachgebaute Antworten mit Quelle
+.claude/skills/netzwerk-scanner/SKILL.md     neue Gerätefamilie aufnehmen: Quelle, Regeln, Test
+```
+
+**Abnahme F21:**
+
+- Unit-Tests je Familie: Bonjour-Pakete mit TXT (ATEM `class=AtemSwitcher`, Digital 6000
+  `Model=EM6000`, Dante, NDI, Yamaha) ergeben Typ, Modell und Namen; die `/xinfo`-Antwort eines
+  X32 und eines XR18 und die Antwort eines WING ergeben „Mischpult“ mit Modell und Firmware;
+  MAC-Präfixe je Hersteller, auch ein 28-Bit-Block.
+- Schein-Gerät: Die Rundfrage findet es; eine zu kurze oder fremde Antwort wird verworfen, ein
+  stummes Gerät bekommt keinen Eintrag.
+- Ein Test zählt, was der Scan sendet: je Rundfrage höchstens zwei Pakete, keine Ports außerhalb
+  der Liste, kein Handshake an eine Adresse ohne Blackmagic-MAC.
+- Der gemerkte Typ `novastar` wird `led`, `atem` wird `switcher`.
+- `e2e/layout.mjs` bleibt grün (prüft die Leiste des Scanners); kein E2E im echten Netz.
+- Am Gerät: siehe [Abnahmen am Gerät](#abnahmen-am-gerät).
+
+**F22** baut je Abfrage erst, wenn eine echte Antwort mitgeschnitten ist (Matthias oder ein
+Kollege mit Wireshark, anonymisiert) – ohne Mitschnitt kein Leser.
+
+**Skills:** neuer Skill „netzwerk-scanner“ (mit F21; CLAUDE.md nennt ihn), dazu
+`review-checkliste`. Kein neuer IPC-Kanal: Nur `NetDevice` bekommt Felder.
 
 ### Wünsche je Werkzeug
 
@@ -1247,6 +1400,14 @@ ein- und ausschalten, während der Stream läuft – fängt sich das Bild nach d
 ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit NDI „Wand 1:1“: steht sie im Stream eingepasst
 mit schwarzem Rand?
 
+**Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): in einem Netz mit den Geräten, die
+greifbar sind, scannen – stehen Typ, Modell und Name richtig da (ATEM, NovaStar, M32/X32 oder
+X-Air, WING, Allen & Heath, Sennheiser, Shure, Dante, NDI)? Den Scan mit Wireshark mitschneiden:
+Geht an jedes Gerät nur, was F21 nennt? Für F22 je Gerät die Antwort auf PJLink-Suche, ArtPoll
+und „Find“ von Allen & Heath mitschneiden (Filter `udp.port == 4352 || udp.port == 6454 ||
+udp.port == 51320`), Namen und Seriennummern unkenntlich machen und die Datei weitergeben –
+daraus werden die Antworten der Tests.
+
 ## Entscheidungen
 
 Offen. In Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst. Entschiedene
@@ -1297,6 +1458,23 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
     und 21 ms vor der Medien-Uhr): Der Sender setzte den Weg fünfmal und lag trotzdem bei vier
     Blitzen ein Bild daneben. Der Spiegel ist damit der größte Anteil; ST8 nähme ihn weg, der Rest
     bliebe – die Bilder liegen auf ganzen Plätzen. (Vorschlag: ST8 bauen.)
+16. **Netzwerk-Scanner erkennt AV-Geräte (F21, F22)** – vier Fragen, bevor gebaut wird. Mit einem
+    Ja gelten auch die Festlegungen unter [F21](#f21-und-f22--netzwerk-scanner-erkennt-av-geräte).
+    1. **Rundfragen:** Darf der Scan bei „Scannen“ je einmal ins gewählte Netz fragen – `/xinfo`
+       an UDP 10023 und 10024, `WING?` an UDP 2222, Bonjour nach rund 30 Diensttypen? Das
+       erreicht jedes Gerät im Netz, auch eines im Einsatz; wer die Frage nicht kennt, verwirft
+       sie. (Ja.)
+    2. **ATEM schonender finden:** zuerst über Bonjour; den Handshake an UDP 9910 nur noch an
+       Adressen mit Blackmagic-MAC, die sich nicht per Bonjour gemeldet haben – statt wie heute an
+       jede Adresse des Netzes. (Ja.)
+    3. **Netz mit Geräten im Einsatz:** ein Schalter „Nur zuhören“ in der Leiste (kein Anklopfen
+       an Ports, kein Handshake – nur Bonjour, Rundfragen und ARP), eine Sperrliste mit
+       Adressen, die der Scan nie einzeln anspricht, oder keins von beiden? Beides schützt nur
+       vor dem, was der Scan an eine einzelne Adresse schickt; Rundfragen und Bonjour gehen an
+       alle. (Schalter „Nur zuhören“, mit F21.)
+    4. **Abnahme am Gerät:** Welche Geräte sind greifbar – Qu-16, M32 oder X32, welche
+       Sennheiser-Serie, Brompton, Shure? Darf der Scanner nach dem Einsatz an ATEM Mini Extreme
+       und NovaPro UHD Jr laufen? F22 braucht je Gerät einen Mitschnitt der Antwort. (Offen.)
 
 Entschieden – damit nichts neu gefragt wird:
 
