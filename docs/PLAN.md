@@ -845,12 +845,14 @@ ffmpeg“ sah das nicht). Seit ST6 (Dezember 2026, #289 und #290) liegen
 die Bilder des Players im Strom nach ihrer Kennung: Der Spiegel zeichnet Video und Kennung
 selbst, ffmpeg zählt die Bilder, und der Bildtakt legt jedes auf seinen Platz – auch wenn der
 main stockte und die paints gestaut ankommen; der Stage-Timer bekommt den Bildtakt mit der
-Ankunftszeit. Offen für die Mottulbox:
+Ankunftszeit. Seit dem 4. Dezember folgt der Ton seiner Renderzeit auf 10 ms statt 40: Setzte die
+Ton-Ausgabe kurz aus, lag er vorher bis zu 40 ms zu früh (macOS-Runner). Offen für die Mottulbox:
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **ST4** | Ankündigen per mDNS (Dienst _mottulbox._tcp, TXT: Name, Pfad /live.ts, Werkzeug), Feld „Name“ im Bereich „Stream fürs Heimnetz“; abmelden beim Stoppen und Beenden | M | Stufe 3 im Heimkino-Projekt (Empfang mit Adresse von Hand) |
 | **ST5** | Doku für Anwender (Seite oder Abschnitt zum Stream, Eintrag im README) | S | ST4 |
+| **ST8** | Vorschlag: Bild nach der Medien-Uhr legen. Der Spiegel schreibt als Kennung, wann die Medien-Uhr das gezeichnete Bild zeigte (Wanduhr − (`currentTime` − Medienzeit des Bildes)), statt wann er es zeichnete – dann liegt jedes Bild genau dort, wo sein Ton liegt. Der Anteil des Spiegels am Weg des Bildes (Median über 90 Bilder, `stream/spiegelAnteil.ts`) fällt weg und mit ihm, dass er Sprüngen erst nach 2–3 s nachzieht und einzelne Bilder ein Bild daneben liegen (CI Dezember 2026: +28, −34, +30, −34 ms). `spiegel.mjs` prüft dann gegen die Medien-Uhr | M | Entscheidung 15 |
 
 ## G – Neue Werkzeuge
 
@@ -1223,7 +1225,9 @@ des main; in der CI auf allen drei Systemen meist 0 bis −10 ms, einzelne Blitz
 nach zwei bis drei Sekunden nach; einmal schon davor, als ein Bild im Strom einen Platz später lag
 (Linux-Runner, der nur 21 Bilder/s zeichnete). Zeichnet der Spiegel den Anfang eines Blitzes gar
 nicht, beginnt der Blitz im Strom ein oder zwei Bilder später (bis −70 ms) – das E2E rechnet diese
-Bilder heraus. Auf einem macOS-Runner liefen Medien-Uhr und Ton um 3 ms je Sekunde auseinander.
+Bilder heraus. Setzte die Ton-Ausgabe des Runners aus, lag der Ton bis zum 4. Dezember 22, dann
+40 ms zu früh (−27 bis −57 ms), weil der Ton-Takt erst ab 40 ms nachführte – seither ab 10 ms.
+Auf einem macOS-Runner liefen Medien-Uhr und Ton um 3 ms je Sekunde auseinander.
 Gemessen wird nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers)? Dazu die
 Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel später; lokal unter
 Windows −32 bis 23 ms: Spiegel −21 bis 12 ms nach der Medien-Uhr, dazu −12 bis 14 ms im Takt –
@@ -1281,6 +1285,15 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
 14. **LED-Wall: Kreissegment aus Sehne bis zum Halbkreis** – entschieden am 3. Dezember 2026
     („Vorschlag angenommen“): Der Winkel wird bis 180° gesucht, darüber nur bei einer Stichhöhe
     über der halben Sehne. Umgesetzt mit F20 (siehe Erledigt).
+15. **Stream: Bild nach der Medien-Uhr legen (ST8)?** Heute liegt jedes Bild bei der Wanduhr, zu
+    der der Spiegel es zeichnete, und der Ton um den Median dieser Verspätung später – einzelne
+    Bilder lagen in der CI bis ±38 ms daneben (nach einem Hänger oder wenn der Spiegel langsam
+    wandert, bis der Median nachzieht; ein Rückruf, der spät kam). Erster Lauf mit „je Blitz
+    zerlegt“ (CI 47270363608, alle drei Systeme, gewertete Blitze): Ton-Takt −9 … +2 ms, Spiegel
+    −2 … +37 ms, Rest −12 … +1 ms und einmal −35 (macOS: Bild einen Platz später als im Mittel des
+    Takts, ungeklärt). ST8 nähme die Spalte Spiegel weg, der Rest bliebe – die Bilder liegen auf
+    ganzen Plätzen. (Vorschlag: noch zwei, drei Läufe ansehen; bleibt der Spiegel der größte
+    Anteil, ST8 bauen.)
 
 Entschieden – damit nichts neu gefragt wird:
 
@@ -1426,6 +1439,11 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Ton im Stream an seiner Renderzeit (Folge von ST6, 4. Dezember): Ein
+  macOS-Lauf war nur knapp grün (Ton − Bild bis −57 ms, Grenze 60). Nicht der Spiegel lag daneben
+  (meist ±5 ms), sondern der Ton-Takt: Die Ton-Ausgabe des Runners setzte zweimal rund 20 ms aus,
+  das Bild kam danach so viel später, der Ton nicht – er führte erst ab 40 ms nach, seither ab
+  10 ms. Das E2E zerlegt jeden Blitz in Ton-Takt, Ausgleich des Spiegels und Rest.
 - **Dezember 2026:** Kreissegment aus der Sehne (LED-Wall und Curving-Rechner) höchstens ein
   Halbkreis, darüber nur bei einer Stichhöhe über der halben Sehne (F20, 3. Dezember): Vorher
   suchte `calcArc` nur bis 10° über dem Idealkreis – im Raster Sehne 1 bis 12 m × Stichhöhe bis

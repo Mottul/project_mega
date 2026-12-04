@@ -562,7 +562,17 @@ try {
           if (/\[player-stream\] ffmpeg läuft/.test(z)) start = zeit
           const nach = start === null ? '?' : ((zeit - start) / 1000).toFixed(1)
           const w = z.match(/\[player-stream\] Weg des Bildes: (-?\d+(?:\.\d+)?) ms(.*)$/)
-          if (w) wege.push({ ms: Number(w[1]), nach, mehr: w[2].replace(/ – .*$/, '') })
+          if (w) {
+            // der Anteil des Spiegels, der damit gilt (fehlt, solange er nicht gemessen ist)
+            const spiegel = w[2].match(/Spiegel (-?\d+) ms nach der Medien-Uhr/)
+            wege.push({
+              ms: Number(w[1]),
+              spiegel: spiegel ? Number(spiegel[1]) : null,
+              zeit,
+              nach,
+              mehr: w[2].replace(/ – .*$/, '')
+            })
+          }
           const t = z.match(
             /\[player-stream\] (Ton nachgeführt: .*?|Ton neu angesetzt.*?|Renderzeit zu früh: .*?|Bild zu spät für seinen Platz: .*?|ffmpeg kommt nicht nach: .*?|Uhr gesprungen: .*?|Spiegel wandert langsam: .*?|main-Prozess stockte: .*?)( – .*)?$/
           )
@@ -613,16 +623,20 @@ try {
         // wird, was davor und danach kommt: Danach muss der Ton wieder genau passen. Ebenso
         // nicht der Blitz in der letzten halben Sekunde: silencedetect meldet am Ende der Tonspur
         // ein letztes silence_end, und ein Blitz kurz davor paarte sich damit (gesehen: −112 und
-        // −122 ms, je 30 ms vor dem Ende des Mitschnitts – kein Versatz, ein Schein-Piep).
+        // −122 ms, je 30 ms vor dem Ende des Mitschnitts – kein Versatz, ein Schein-Piep). Und
+        // nicht der Blitz im ersten Bild: Das Video beginnt erst am ersten Schlüsselbild, sein
+        // Anfang kann davor liegen, der Piep schon im Ton (macOS, CI 47270363608: −103 ms – im
+        // Mitschnitt nur noch das letzte helle Bild, gut drei Plätze nach der Kennung des ersten).
         const gewertet = r.paare.filter(
           (p) =>
             !haengerPts.some((h) => p.blitz > h - 0.3 && p.blitz < h + 1.5) &&
+            p.blitz > r.anfang &&
             p.blitz < r.ende - 0.5
         )
         console.log(
           `    ${r.blitze.length} Blitze, ${r.pieps.length} Pieps; Ton − Bild (ms): ` +
             r.paare.map((p) => `${p.versatzMs}${gewertet.includes(p) ? '' : '*'}`).join(' ') +
-            ' (* im Hänger oder am Ende, nicht gewertet)'
+            ' (* im Hänger, im ersten Bild oder am Ende, nicht gewertet)'
         )
         // Auf welcher Seite entsteht ein Ausreißer? Bild im Strom gegen seine Kennung, Piep im
         // Strom gegen seine Renderzeit (ein Ausreißer zeigt sich nur auf einer Seite)
@@ -645,6 +659,32 @@ try {
               r.paare.map(ausgelassen).join(' ') +
               '): Ton − Bild (ms) ' +
               r.paare.map((p) => `${versatz(p)}${gewertet.includes(p) ? '' : '*'}`).join(' ')
+          )
+        }
+        // Ton − Bild zerlegt, je Blitz in drei Teile (Summe = Ton − Bild ohne ausgelassene Bilder):
+        // 1. Ton-Takt: Er legt jeden Block an seine Renderzeit plus den Weg des Bildes, der gerade
+        //    gilt – „Piep nach der Renderzeit“ minus dieser Weg. Setzt der Ton im Spiegel aus,
+        //    liegt er bis zum Nachführen so viel daneben (macOS-Runner, Lauf 47225191053: −22, dann
+        //    −40 ms, solange erst ab 40 ms nachgeführt wurde).
+        // 2. Spiegel: Der Sender gleicht den Median aus, wie spät der Spiegel die Bilder nach der
+        //    Medien-Uhr zeichnet – dieses eine Bild kann früher oder später gekommen sein, und nach
+        //    einem Sprung zieht der Median erst nach 2–3 s nach.
+        // 3. Rest: was bleibt (Ton-Uhr gegen Medien-Uhr, Bild neben seinem Platz) – klein und gleich.
+        if (z) {
+          const wegBei = (wand) => wege.filter((w) => w.zeit <= wand).at(-1)
+          const zerlegt = r.paare.map((p, i) => {
+            const x = z[i]
+            if (x.tonMs === null || x.piepAnkunft === null) return '?/?/?'
+            const weg = wegBei(x.piepAnkunft)
+            const takt = x.tonMs - (weg?.ms ?? 0)
+            const spiegel =
+              weg?.spiegel == null || x.spaetMs === null ? null : weg.spiegel - x.spaetMs
+            const rest = spiegel === null ? '?' : versatz(p) - takt - spiegel
+            return `${takt}/${spiegel ?? '?'}/${rest}${gewertet.includes(p) ? '' : '*'}`
+          })
+          console.log(
+            '    je Blitz zerlegt: Ton-Takt neben der Renderzeit / Spiegel-Ausgleich gegen dieses ' +
+              `Bild / Rest (ms): ${zerlegt.join(' ')}`
           )
         }
         // Wanduhr eines Bildes im Strom: wann es beim Empfänger ankam (wenige 100 ms nach dem paint)

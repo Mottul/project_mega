@@ -324,6 +324,11 @@ function wanduhrAusPts(pts) {
  * jedes Bild an seinem Platz liegt. Gezählt an der Medienzeit des ersten hellen paints, nicht an
  * Wanduhren: Lag ein gezeichnetes Bild neben seinem Platz, zählt das nicht hierzu (`bildMs` zeigt
  * es), ebenso wenig ein Spiegel, der zu spät zeichnet.
+ *
+ * Und `piepAnkunft`: Wanduhr, zu der der Block mit dem Piep im main ankam – mit dem Weg des Bildes,
+ * der da galt, zeigt `tonMs`, wie weit der Ton-Takt neben der Renderzeit lag (stream.mjs). Dazu
+ * `spaetMs`: wie spät der Spiegel genau dieses Blitzbild nach der Medien-Uhr gezeichnet hat (aus
+ * dem Rückruf, der es zeichnete) – der Sender gleicht nur den Median aller Bilder aus.
  */
 export function streamZuordnung(d, paare) {
   const hell = d.paints.filter((p, i) => p.hell > 128 && (i === 0 || d.paints[i - 1].hell <= 128))
@@ -335,7 +340,7 @@ export function streamZuordnung(d, paare) {
     const f = b.frame + b.onset
     if (f - letzter < SR / 2) continue
     letzter = f
-    pieps.push(b.gerendert - ((b.len - b.onset) * 1000) / SR)
+    pieps.push({ t: b.gerendert - ((b.len - b.onset) * 1000) / SR, ankunft: b.t })
   }
   return paare.map((p) => {
     const bild = wanduhrAusPts(p.blitz)
@@ -345,34 +350,46 @@ export function streamZuordnung(d, paare) {
     const paint = kandidaten.sort(
       (a, b) => Math.abs(a.kennung - bild) - Math.abs(b.kennung - bild)
     )[0]
-    const piep = pieps.find((t) => Math.abs(t - ton) < 300)
-    const m = paint ? medienzeitDesPaints(rv, paint) : null
+    const piep = pieps.find((x) => Math.abs(x.t - ton) < 300)
+    const quelle = paint ? rueckrufDesPaints(rv, paint) : null
+    const m = quelle?.m ?? null
     return {
       bildMs: paint ? Math.round(bild - paint.kennung) : null,
-      tonMs: piep === undefined ? null : Math.round(ton - piep),
+      tonMs: piep === undefined ? null : Math.round(ton - piep.t),
+      piepAnkunft: piep?.ankunft ?? null,
+      spaetMs: quelle?.spaetMs ?? null,
       ausgelassen: m !== null && imBlitz(m) ? Math.round((((m - 1) % 2) * 1000) / BILD_MS) : 0
     }
   })
 }
 
 /**
- * Medienzeit des Bildes, das ein paint zeigt. Seine Kennung ist die Wanduhr des Rückrufs, der es
- * zeichnete, weitergerückt um die Bilder, die das Video da schon weiter war (PlaybackEngine,
- * `bildDesVideos`). Gesucht wird wie in spiegel.mjs ein Rückruf j Bilder vor der Kennung (±2 ms),
- * der kleinste j zuerst – aber nur Rückrufe vor der Ankunft des paints: Auf einem langsamen Rechner
- * liegt der nächste Rückruf oft genau ein Bild später und meldet schon das übernächste Bild.
- * Ohne passenden Rückruf null (dann wird nichts abgezogen).
+ * Medienzeit des Bildes, das ein paint zeigt, und wie spät nach der Medien-Uhr es gezeichnet
+ * wurde. Seine Kennung ist die Wanduhr des Rückrufs, der es zeichnete, weitergerückt um die Bilder,
+ * die das Video da schon weiter war (PlaybackEngine, `bildDesVideos`). Gesucht wird wie in
+ * spiegel.mjs ein Rückruf j Bilder vor der Kennung (±2 ms), der kleinste j zuerst – aber nur
+ * Rückrufe vor der Ankunft des paints: Auf einem langsamen Rechner liegt der nächste Rückruf oft
+ * genau ein Bild später und meldet schon das übernächste Bild. Die Verspätung ist die dieses
+ * Rückrufs (so rechnet auch der Spiegel: Kennung und Medienzeit rücken um dasselbe weiter). Ohne
+ * passenden Rückruf null (dann wird nichts abgezogen).
  */
-function medienzeitDesPaints(rv, paint) {
+function rueckrufDesPaints(rv, paint) {
   let beste = null
   for (const r of rv) {
     if (r.frame > paint.t + 2) continue
     const rate = r.rate > 0 ? r.rate : 1
     const j = Math.round(((paint.kennung - r.frame) * rate) / BILD_MS)
     if (j < 0 || j > 7 || Math.abs(paint.kennung - r.frame - (j * BILD_MS) / rate) > 2) continue
-    if (!beste || j < beste.j) beste = { j, m: r.m + (j * BILD_MS) / 1000 }
+    if (!beste || j < beste.j) beste = { j, r }
   }
-  return beste?.m ?? null
+  if (!beste) return null
+  const { j, r } = beste
+  const rate = r.rate > 0 ? r.rate : 1
+  const spaet = ((r.uhr - r.m) * 1000) / rate - r.nachFrame
+  return {
+    m: r.m + (j * BILD_MS) / 1000,
+    spaetMs: Number.isFinite(spaet) ? Math.round(spaet) : null
+  }
 }
 
 /** Eine Zeile für das Protokoll des Tests */

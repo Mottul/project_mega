@@ -154,8 +154,11 @@ export function mitschneiden(url, ms, { waehrend, datei } = {}) {
  * Bild) und Piep zur selben Zeit kommen: Blitze über die mittlere Helligkeit (signalstats),
  * Pieps über das Ende der Stille davor (silencedetect), beides in der Zeit des Stroms (PTS in s).
  * `paare`: je Blitz mit Piep in der Nähe `{ blitz, versatzMs, hell }`, Ton − Bild (positiv = Ton
- * zu spät; `hell`: mittlere Helligkeit der Bilder um den Blitz, zur Diagnose). `ende`: PTS des
- * letzten Bildes – ein Blitz kurz davor kann angeschnitten sein.
+ * zu spät; `hell`: mittlere Helligkeit der Bilder um den Blitz, zur Diagnose). `anfang` und
+ * `ende`: PTS des ersten und letzten Bildes – ein Blitz dort kann angeschnitten sein. Das Video
+ * beginnt erst am ersten Schlüsselbild nach dem Verbinden (eins je Sekunde, nie am Szenenwechsel),
+ * der Ton sofort: Liegt das Schlüsselbild mitten in einem Blitz, fehlt dessen Anfang, der Piep
+ * davor nicht.
  */
 export function blitzUndPiep(datei, ffmpeg) {
   const lauf = (args) =>
@@ -195,8 +198,9 @@ export function blitzUndPiep(datei, ffmpeg) {
       paare.push({ blitz: b, versatzMs: Math.round((p - b) * 1000), hell: verlauf.get(b) })
     }
   }
+  const anfang = bilder.length ? bilder[0][0] : 0
   const ende = bilder.length ? bilder[bilder.length - 1][0] : 0
-  return { blitze, pieps, paare, ende }
+  return { blitze, pieps, paare, anfang, ende }
 }
 
 /**
