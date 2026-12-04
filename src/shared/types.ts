@@ -1469,14 +1469,19 @@ export interface NovastarStatus {
 }
 
 /* ---------------------------- Netzwerk-Scanner --------------------------- */
-// Findet Geräte im lokalen Netz (LED-Prozessoren, Video-Mischer/ATEM, PTZ-
-// Kameras, Projektoren …). Aktiver Scan: TCP-Ports + ARP (Hersteller über MAC)
-// + Bonjour/mDNS-Namen. Alles abhängigkeitsfrei im main-Prozess.
+// Findet Geräte im lokalen Netz (LED-Prozessoren, Video-Mischer, Mischpulte, Funk, PTZ-
+// Kameras, Projektoren …). Aktiver Scan: TCP-Ports + ARP (Hersteller über MAC) + Bonjour mit TXT
+// + Rundfragen an Mischpulte; welche Familie woran erkannt wird, steht im Katalog
+// (main/services/netscan/geraete.ts). Alles abhängigkeitsfrei im main-Prozess.
 // Adapter-Namen liest netNames.ts über Systembefehle (reine Anzeige).
 
+// Typen nach Aufgabe, nicht nach Hersteller (F21): Bis Store-Version 1 hießen `led` „novastar“
+// und `switcher` „atem“ – gemerkte Typen zieht der Store des Scanners um.
 export type NetDeviceType =
-  | 'novastar' // LED-Prozessor (Port 5200)
-  | 'atem' // Blackmagic ATEM (UDP 9910)
+  | 'led' // LED-Prozessor (NovaStar, Brompton, Colorlight)
+  | 'switcher' // Video-Mischer (Blackmagic ATEM)
+  | 'mixer' // digitales Mischpult (Midas/Behringer, Allen & Heath, Yamaha)
+  | 'wireless' // Funkempfänger (Sennheiser, Shure)
   | 'camera' // PTZ-/Netzwerkkamera (RTSP/ONVIF)
   | 'video' // sonstiges Video/Streaming
   | 'projector' // Projektor (PJLink 4352)
@@ -1493,6 +1498,7 @@ export interface NetService {
   type: string // Bonjour-Diensttyp, z.B. _http._tcp
   name: string // Instanzname
   port: number
+  txt?: Record<string, string> // TXT-Einträge, Schlüssel klein (gedeckelt)
 }
 
 export interface NetDevice {
@@ -1505,6 +1511,16 @@ export interface NetDevice {
   services: NetService[] // Bonjour-Dienste
   rttMs: number | null // Antwortzeit des ersten offenen Ports
   seenAt: number
+  model: string | null // Modell, wie das Gerät es meldet (Rundfrage, Bonjour-TXT)
+  name: string | null // Gerätename, den das Gerät meldet (z. B. „FOH“)
+  firmware: string | null
+  evidence: string | null // woran der Typ erkannt wurde, z. B. „Antwort auf /xinfo“
+}
+
+/** Wie gescannt wird. `listenOnly`: kein Anklopfen an Ports, kein ATEM-Handshake – nur Bonjour,
+ *  Rundfragen und die ARP-Tabelle des Rechners (für Netze mit Geräten im Einsatz). */
+export interface NetScanOptions {
+  listenOnly?: boolean
 }
 
 export interface NetInterface {
@@ -1524,7 +1540,7 @@ export interface NetInterfaceName {
 /** Schlüssel: NetInterface.label */
 export type NetInterfaceNames = Record<string, NetInterfaceName>
 
-export type NetScanPhase = 'idle' | 'sweep' | 'resolve' | 'done'
+export type NetScanPhase = 'idle' | 'listen' | 'sweep' | 'resolve' | 'done'
 
 export interface NetScanProgress {
   running: boolean

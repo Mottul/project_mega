@@ -1,9 +1,11 @@
-// Netzwerk-Scanner: findet Geräte im lokalen Subnetz (LED-Prozessoren,
-// Video-Mischer/ATEM, PTZ-Kameras, Projektoren, Rechner …) über einen aktiven
-// TCP-Sweep + ARP (Hersteller aus der MAC) + Bonjour/mDNS-Namen. Der Scan läuft
-// im main-Prozess; hier werden Fortschritt und Geräte live gespiegelt.
-// Werkzeug-Muster: Leiste „Scan“ (Adapter, Scannen/Stopp, Fortschritt – bernstein, solange er
-// läuft), darunter die Geräteliste. Einstellungen hat der Scanner keine (keine Schublade).
+// Netzwerk-Scanner: findet Geräte im lokalen Subnetz (LED-Prozessoren, Video-Mischer, Mischpulte,
+// Funk, PTZ-Kameras, Projektoren, Rechner …) über einen aktiven TCP-Sweep, Rundfragen an
+// Mischpulte, ARP (Hersteller aus der MAC) und Bonjour mit TXT. Der Scan läuft im main-Prozess
+// (Katalog der Gerätefamilien: main/services/netscan/geraete.ts); hier werden Fortschritt und
+// Geräte live gespiegelt.
+// Werkzeug-Muster: Leiste „Scan“ (Adapter, „Nur zuhören“, Scannen/Stopp, Fortschritt – bernstein,
+// solange er läuft), darunter die Geräteliste. Einstellungen hat der Scanner keine (keine
+// Schublade); „Nur zuhören“ merkt sich der Rechner als Bedien-Kleinigkeit.
 
 import {
   useEffect,
@@ -23,6 +25,7 @@ import {
   Globe,
   HelpCircle,
   Lightbulb,
+  Mic,
   Monitor as MonitorIcon,
   MonitorCog,
   MonitorPlay,
@@ -31,6 +34,7 @@ import {
   Radio,
   Router,
   Search,
+  SlidersHorizontal,
   Smartphone,
   Video,
   Volume2,
@@ -48,7 +52,7 @@ import type {
 } from '@shared/types'
 import { Badge, type BadgeTone } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
-import { ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import { BarToggle, ToolBar, ToolShell } from '@renderer/components/ToolShell'
 import { Card } from '@renderer/components/ui/card'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { Input } from '@renderer/components/ui/input'
@@ -56,10 +60,11 @@ import { Progress } from '@renderer/components/ui/progress'
 import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/utils'
-import { herstellerSuchbegriff } from './hersteller'
+import { geraeteZeile, handbuchSuche } from './anzeige'
 import { toast } from '@renderer/lib/toast'
 import { toolPageClass } from '@renderer/lib/toolPage'
 import { useHandoff } from '@renderer/lib/handoff'
+import { flag, usePersistentState } from '@renderer/lib/usePersistentState'
 import { deviceKey, useNetLabels } from './store'
 
 // Anzeige-Namen für bekannte Ports (Spiegel der main-Seite, nur zur Darstellung).
@@ -78,13 +83,16 @@ const PORT_LABEL: Record<number, string> = {
   7000: 'AirPlay',
   8000: 'ONVIF',
   8080: 'HTTP',
-  8443: 'HTTPS'
+  8443: 'HTTPS',
+  15200: 'NovaStar'
 }
 const WEB_PORTS = [80, 443, 8080, 8443, 8000]
 
 const TYPE_META: Record<NetDeviceType, { label: string; tone: BadgeTone; icon: LucideIcon }> = {
-  novastar: { label: 'LED-Prozessor', tone: 'info', icon: MonitorCog },
-  atem: { label: 'Video-Mischer', tone: 'info', icon: Video },
+  led: { label: 'LED-Prozessor', tone: 'info', icon: MonitorCog },
+  switcher: { label: 'Video-Mischer', tone: 'info', icon: Video },
+  mixer: { label: 'Mischpult', tone: 'info', icon: SlidersHorizontal },
+  wireless: { label: 'Funk', tone: 'info', icon: Mic },
   camera: { label: 'Kamera', tone: 'info', icon: Camera },
   video: { label: 'Video/Streaming', tone: 'info', icon: MonitorPlay },
   projector: { label: 'Projektor', tone: 'info', icon: Projector },
@@ -100,8 +108,10 @@ const TYPE_META: Record<NetDeviceType, { label: string; tone: BadgeTone; icon: L
 
 // Reihenfolge der Typen im Auswahlmenü.
 const TYPE_ORDER: NetDeviceType[] = [
-  'novastar',
-  'atem',
+  'led',
+  'switcher',
+  'mixer',
+  'wireless',
   'camera',
   'video',
   'projector',
@@ -126,6 +136,7 @@ function ifaceName(i: NetInterface, name: NetInterfaceName | undefined): string 
 
 const PHASE_LABEL: Record<NetScanProgress['phase'], string> = {
   idle: 'bereit',
+  listen: 'höre zu …',
   sweep: 'suche Geräte …',
   resolve: 'ermittle Hersteller …',
   done: 'fertig'
@@ -157,6 +168,8 @@ export function NetScan(): JSX.Element {
   })
   const [devices, setDevices] = useState<NetDevice[]>([])
   const [copied, setCopied] = useState<string | null>(null)
+  // Für Netze mit Geräten im Einsatz: kein Anklopfen, kein Handshake (Entscheidung 16.3).
+  const [nurZuhoeren, setNurZuhoeren] = usePersistentState('netscan:nurZuhoeren', false, flag)
   // Geräte nach IP sammeln (Upserts vom main-Prozess), Liste daraus ableiten.
   const mapRef = useRef<Map<string, NetDevice>>(new Map())
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -188,7 +201,7 @@ export function NetScan(): JSX.Element {
     }
     mapRef.current = new Map()
     setDevices([])
-    setProgress(await api.netscan.start(iface))
+    setProgress(await api.netscan.start(iface, { listenOnly: nurZuhoeren }))
   }
 
   function copyIp(ip: string): void {
@@ -235,6 +248,8 @@ export function NetScan(): JSX.Element {
   }
 
   const pct = progress.total > 0 ? progress.scanned / progress.total : 0
+  // „Nur zuhören“ zählt keine Adressen ab: dort nur die gefundenen Geräte.
+  const gezaehlt = progress.total > 0
 
   return (
     <ToolShell
@@ -245,17 +260,21 @@ export function NetScan(): JSX.Element {
           kind="job"
           active={progress.running}
           status={
-            progress.running || progress.scanned > 0 ? (
+            progress.running || progress.phase === 'done' ? (
               <>
                 <span className="text-muted-foreground">{PHASE_LABEL[progress.phase]}</span>
                 <span className="w-24">
                   <Progress
-                    value={pct}
-                    indeterminate={progress.running && progress.phase === 'resolve'}
+                    value={gezaehlt ? pct : progress.running ? 0 : 1}
+                    indeterminate={
+                      progress.running &&
+                      (progress.phase === 'resolve' || progress.phase === 'listen')
+                    }
                   />
                 </span>
                 <span>
-                  {progress.scanned}/{progress.total} · {progress.found} gefunden
+                  {gezaehlt && `${progress.scanned}/${progress.total} · `}
+                  {progress.found} gefunden
                 </span>
               </>
             ) : selected ? (
@@ -281,6 +300,14 @@ export function NetScan(): JSX.Element {
               </option>
             ))}
           </Select>
+          <BarToggle
+            on={nurZuhoeren}
+            onClick={() => setNurZuhoeren(!nurZuhoeren)}
+            disabled={progress.running}
+            title="Für Netze mit Geräten im Einsatz: kein Anklopfen an Ports, kein ATEM-Handshake – nur Bonjour, die Rundfragen an Mischpulte und die Adresstabelle des Rechners. Findet weniger."
+          >
+            Nur zuhören
+          </BarToggle>
           <Button
             size="sm"
             onClick={() => void startOrStop()}
@@ -299,7 +326,7 @@ export function NetScan(): JSX.Element {
           </Button>
           <InfoTip
             label="Erklärung zum Scan"
-            text="Sucht Geräte im lokalen Netz per aktivem Scan (typische AV-Ports), erkennt den Hersteller über die MAC-Adresse und liest Bonjour/mDNS-Namen. Große Netze – auch 169.254.x.x ohne DHCP – tastet er nur rund um die eigene Adresse ab; Geräte außerhalb findet er über die ARP-Tabelle und Bonjour. Nur im eigenen Netzwerk verwenden."
+            text="Sucht Geräte im lokalen Netz: klopft an typischen AV-Ports an (aufbauen, sofort schließen), fragt einmal, wer ein Mischpult ist (Midas/Behringer), liest Bonjour mit Modell und Namen und erkennt den Hersteller an der MAC-Adresse. Den ATEM-Handshake bekommen nur Blackmagic-Geräte, die sich nicht per Bonjour melden. Nichts davon schaltet oder ändert etwas am Gerät. „Nur zuhören“ lässt Anklopfen und Handshake weg. Große Netze – auch 169.254.x.x ohne DHCP – tastet er nur rund um die eigene Adresse ab; Geräte außerhalb findet er über die ARP-Tabelle, Bonjour und die Rundfragen. Nur im eigenen Netzwerk verwenden."
           />
         </ToolBar>
       }
@@ -318,16 +345,20 @@ export function NetScan(): JSX.Element {
                 </h2>
                 <InfoTip
                   label="Erklärung zur Geräteliste"
-                  text="Symbol oder Typ-Etikett anklicken, um den Gerätetyp – und damit das Symbol – selbst festzulegen (bleibt gespeichert). Rechts: IP kopieren, Web-Oberfläche öffnen, IP an die NovaStar- bzw. OSC-Steuerung übergeben."
+                  text="Symbol oder Typ-Etikett anklicken, um den Gerätetyp – und damit das Symbol – selbst festzulegen (bleibt gespeichert). Woran der Typ erkannt wurde, zeigt der Hinweis am Etikett. Modell, Name und Firmware stehen da, wo das Gerät sie meldet. Rechts: IP kopieren, Web-Oberfläche öffnen, Handbuch suchen, IP an die NovaStar- bzw. OSC-Steuerung übergeben."
                 />
               </div>
               {devices.map((d) => {
                 const key = deviceKey(d.mac, d.ip)
                 const override = typeOverrides[key]
                 const effType = override ?? d.type
-                const meta = TYPE_META[effType]
+                // Ein gemerkter Typ, den diese Version nicht kennt, darf die Liste nicht sprengen.
+                const meta = TYPE_META[effType] ?? TYPE_META.unknown
                 const hasWeb = d.ports.some((p) => WEB_PORTS.includes(p))
                 const oui = d.mac ? d.mac.slice(0, 8) : null
+                const zeile = geraeteZeile(d)
+                const suche = handbuchSuche(d)
+                const erkannt = d.evidence ? ` – erkannt über: ${d.evidence}` : ''
                 // Klick öffnet das Menü – erneuter Klick auf denselben Auslöser schließt es
                 // wieder (der Außenklick-Handler ignoriert Auslöser per data-Attribut).
                 const openTypeMenu = (e: ReactMouseEvent<HTMLElement>): void => {
@@ -345,7 +376,7 @@ export function NetScan(): JSX.Element {
                       type="button"
                       data-typemenu-trigger
                       onClick={openTypeMenu}
-                      title={`Typ: ${meta.label}${override ? ' (manuell)' : ''} – ändern`}
+                      title={`Typ: ${meta.label}${override ? ' (manuell)' : erkannt} – ändern`}
                       className="relative flex size-8 shrink-0 items-center justify-center rounded-md border border-border text-primary transition-colors hover:border-primary/50 hover:bg-muted/40"
                     >
                       <meta.icon className="size-5" />
@@ -368,7 +399,9 @@ export function NetScan(): JSX.Element {
                           type="button"
                           data-typemenu-trigger
                           onClick={openTypeMenu}
-                          title="Typ ändern"
+                          title={
+                            override ? 'Typ ändern (manuell festgelegt)' : `Typ ändern${erkannt}`
+                          }
                           className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                         >
                           <Badge tone={meta.tone} className="cursor-pointer hover:opacity-80">
@@ -384,6 +417,7 @@ export function NetScan(): JSX.Element {
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                         <span className="font-mono text-foreground">{d.ip}</span>
+                        {zeile && <span className="font-medium text-foreground">{zeile}</span>}
                         {d.vendor ? (
                           <span>{d.vendor}</span>
                         ) : (
@@ -409,13 +443,9 @@ export function NetScan(): JSX.Element {
                         <ExternalLink className="size-4" />
                       </IconBtn>
                       <IconBtn
-                        title={
-                          d.vendor
-                            ? `Handbuch suchen: ${herstellerSuchbegriff(d.vendor)}`
-                            : 'Hersteller unbekannt'
-                        }
-                        onClick={() => d.vendor && openInManuals(herstellerSuchbegriff(d.vendor))}
-                        disabled={!d.vendor}
+                        title={suche ? `Handbuch suchen: ${suche}` : 'Hersteller unbekannt'}
+                        onClick={() => suche && openInManuals(suche)}
+                        disabled={!suche}
                       >
                         <BookOpen className="size-4" />
                       </IconBtn>

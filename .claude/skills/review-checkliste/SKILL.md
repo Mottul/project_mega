@@ -711,6 +711,18 @@ alten Stand 3,98 s Rückstand), dann behoben.
   Das Zeitlimit großzügig wählen, weil niemand darauf wartet: Kalt und auf einem ausgelasteten
   Rechner brauchte die Abfrage 10,3 s, mit 10 s Grenze kamen gar keine Namen (Windows-CI,
   16.11.2026; jetzt 20 s in `services/netscan/netNames.ts`).
+- **Was an Geräte im Einsatz geht, hält ein Test fest (F21, 4.12.2026).** Der Scanner läuft in
+  Netzen, in denen gerade eine Show fährt. Jedes Paket, das er sendet, steht Byte für Byte in
+  `netscan/senden.test.ts` (Ziel, Port, Anzahl, auch mit „Nur zuhören“); ein neues kommt erst nach
+  dem Eintrag im Katalog und der Prüfung „liest nur“ dazu (Skill `netzwerk-scanner`). Was einzelne
+  Adressen anspricht, gehört hinter `!listenOnly`. Antworten von Geräten sind fremde Eingaben:
+  Länge und Format prüfen, Steuerzeichen weg, kürzen. Kein Test sendet ins echte Netz – Attrappe
+  oder Schein-Gerät auf 127.0.0.1, und jede Rundfrage bekommt im Test einen eigenen Port, auch
+  die, um die es nicht geht.
+- **Die MAC allein ist kein Gerätetyp.** Früher machte die Blackmagic-MAC jedes Gerät zum ATEM,
+  auch einen HyperDeck; seit die Hersteller aus dem IEEE-Register kommen, hätte „Sony mit
+  Web-Oberfläche“ jeden Fernseher zur Kamera gemacht. Eine neue Regel aus dem Hersteller am echten
+  Register gegenprüfen: Welche Geräte dieses Herstellers hängen sonst im Netz?
 
 ## Tests
 

@@ -93,6 +93,17 @@ export function inSubnet(ip: string, address: string, netmask: string): boolean 
   return n > net && n < bcast
 }
 
+/** Broadcast-Adresse des ganzen Netzes von address/netmask (anders als hostRange ungedeckelt: Die
+ *  Rundfragen sollen jedes Gerät im Netz erreichen). /31 und /32 haben keine -> null. */
+export function broadcastAddress(address: string, netmask: string): string | null {
+  const ip = ipToInt(address)
+  const mask = ipToInt(netmask)
+  if (ip < 0 || mask < 0) return null
+  const host = ~mask >>> 0
+  if (host < 3) return null
+  return intToIp(((ip & mask) | host) >>> 0)
+}
+
 /** Alle Host-IPs eines Bereichs als Strings. */
 export function rangeIps(start: number, end: number): string[] {
   const out: string[] = []

@@ -38,8 +38,9 @@ Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Down
 - **ATEM-Steuerung** – Blackmagic-ATEM-Mischer über das Netzwerk: Programm, Vorschau, Cut, Auto, Hebel,
   Fade to Black, Keyer, Makros, Media-Player und AUX, mit Rückmeldung vom Mischer und Probebetrieb
   ohne Gerät.
-- **Netzwerk-Scanner** – Geräte im LAN finden (IP, Hersteller, Typ): ATEM, PTZ-Kameras, NovaStar
-  u. a.
+- **Netzwerk-Scanner** – Geräte im LAN finden (IP, Hersteller, Typ, Modell): ATEM, LED-Prozessoren,
+  Mischpulte von Midas und Behringer, Funk von Sennheiser und Shure, Dante, NDI, PTZ-Kameras u. a.;
+  „Nur zuhören“ für Netze mit Geräten im Einsatz.
 - **DMX-Dip-Schalter** – DMX-Startadresse ↔ Dip-Schalterbild.
 
 **📽️ Bild & Projektion**

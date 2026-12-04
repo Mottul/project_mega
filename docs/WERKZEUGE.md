@@ -503,25 +503,65 @@ Der Mischer braucht Ethernet, USB allein genügt nicht.
 
 ### Netzwerk-Scanner
 
-Findet Geräte im lokalen Netz und zeigt IP, Hersteller (aus der MAC-Adresse) und vermuteten
-Gerätetyp. Adapter, „Scannen“/„Stopp“ und der Fortschritt stehen in der Leiste „Scan“
-(bernstein, solange er läuft); Einstellungen braucht der Scanner keine.
+Findet Geräte im lokalen Netz und zeigt IP, Hersteller (aus der MAC-Adresse), Gerätetyp und –
+wo das Gerät es meldet – Modell, Namen und Firmware („Midas M32 · FOH · Firmware 4.06“). Adapter,
+„Nur zuhören“, „Scannen“/„Stopp“ und der Fortschritt stehen in der Leiste „Scan“ (bernstein,
+solange er läuft); Einstellungen braucht der Scanner keine.
 
 - **Adapter:** Die Auswahl nennt das Netz, z. B. „WLAN – FRITZ!Box 7530“, und ohne erkannten
   Netznamen das Gerät dahinter, z. B. „Ethernet 2 – Microsoft Loopbackadapter“. Die Namen kommen
   kurz nach dem Öffnen nach (Windows: Netzprofile und Adapter, macOS: Hardware-Anschlüsse, Linux:
   NetworkManager). Der ganze Scan läuft über den gewählten Adapter.
-- **Erkennung:** TCP-Sweep über typische AV-Ports (NovaStar 5200, RTSP/ONVIF, PJLink,
-  HTTP/SSH/RDP …), ATEM per UDP-Handshake, Bonjour/mDNS-Namen.
+- **Typen nach Aufgabe:** LED-Prozessor, Video-Mischer, Mischpult, Funk, Kamera, Video/Streaming,
+  Projektor, Licht, Audio, Drucker, Computer, Handy/Tablet, Router, Web-Gerät. Woran ein Gerät
+  erkannt wurde, steht im Titel des Typ-Etiketts („erkannt über: Antwort auf /xinfo“). Was das
+  Gerät selbst sagt, schlägt jede Vermutung: die Antwort auf eine Rundfrage vor dem
+  ATEM-Handshake, vor Bonjour, vor MAC und Port zusammen, vor der MAC allein, vor dem Port allein.
+  Dienste wie NDI und Dante sagen, was ein Gerät kann, nicht was es ist – sie zählen erst nach
+  allem anderen außer der Web-Oberfläche.
+- **Was der Scan sendet** – nur lesend und nur, was die Hersteller zum Finden vorsehen; einmal je
+  Klick auf „Scannen“, nie im Hintergrund:
+  - **Anklopfen** an 16 TCP-Ports je Adresse: aufbauen, sofort schließen, kein Byte Inhalt.
+    Typische AV-Ports wie NovaStar 5200 und 15200 (VX Pro), RTSP, PJLink, HTTP, SSH, RDP. Nie an
+    Ports, die nur eine Verbindung zulassen (Allen & Heath 51325); NovaStar COEX 8001 nicht, weil
+    der Port allein nichts belegt (auch Samsung-Displays nutzen ihn).
+  - **Rundfragen** an die Broadcast-Adresse des Adapters, je höchstens zweimal (300 ms Abstand):
+    `/xinfo` an UDP 10023 (Midas M32, Behringer X32) und 10024 (Behringer X-Air, Midas MR),
+    `WING?` an UDP 2222 (Behringer WING). Die Pulte melden Modell, Namen und Firmware – so suchen
+    auch ihre eigenen Apps; kein Abo, keine Anmeldung.
+  - **Bonjour** (mDNS) mit TXT-Einträgen: Fragen nach rund 30 Diensttypen – ATEM
+    (`class=AtemSwitcher`), HyperDeck, Videohub, Yamaha, Sennheiser (SSC, Modell aus TXT), Shure,
+    Riedel, Luminex, Epiphan, OSEE, Ember+, Dante, NDI und die allgemeinen (Web, Drucker, Kameras).
+    Diensttypen, die ein Gerät aufzählt, fragt er je einmal nach (höchstens 20). Hält das System
+    Port 5353, fragt er von einem freien Port – dann antworten die Geräte direkt.
+  - **ATEM-Handshake** an UDP 9910 nur noch als Rückfall: an Geräte mit Blackmagic-MAC, die sich
+    nicht per Bonjour gemeldet haben. Er wird nie bestätigt – ohne bestätigte Sitzung nimmt ein
+    ATEM keine Befehle an.
+  - Zusammen bekommt jedes Gerät höchstens 16 Verbindungsversuche (ein ATEM ohne Bonjour dazu
+    einen Handshake); ins ganze Netz gehen sechs kleine Rundfragen und gut 30 Bonjour-Fragen.
+    Nichts davon ändert eine Einstellung, schaltet eine Quelle oder bleibt verbunden. Ein Test
+    hält jedes erlaubte Paket Byte für Byte fest.
+- **Nur zuhören** (Schalter in der Leiste, gemerkt) – für Netze mit Geräten im Einsatz: kein
+  Anklopfen, kein Handshake, kein Nachfassen einzelner Adressen, nur Bonjour, die Rundfragen und
+  die ARP-Tabelle des Rechners; nach etwa 2,5 s fertig. Findet weniger: keinen Projektor, einen
+  NovaStar nur, wenn der Rechner ihn schon kennt.
+- **Hersteller** aus dem MAC-Register des IEEE, gefiltert auf AV-Hersteller, auch die kleinen
+  Blöcke mit 28 und 36 Bit (`node scripts/oui-av.mjs` erzeugt die Tabelle neu). Die MAC allein
+  setzt den Typ nur bei Herstellern, deren Geräte fast immer einer Art sind: NovaStar,
+  Colorlight, Megapixel (LED-Prozessor), Sennheiser und Shure (Funk). Eine Blackmagic-MAC heißt
+  nur „Video“, bis Bonjour oder der Handshake mehr sagt. Allen & Heath und Brompton stehen
+  (Dezember 2026) nicht unter eigenem Namen im Register – sie erkennt der Scanner noch nicht.
 - **Große Netze:** Über 1024 Adressen tastet der Sweep nur das /24 um die eigene Adresse ab. Das
   betrifft auch Geräte ohne DHCP: Sie geben sich selbst eine Adresse irgendwo in 169.254.x.x (/16).
-  Was die ARP-Tabelle des Adapters oder Bonjour im selben Netz kennt, wird trotzdem gefunden und
-  gezielt abgetastet, auch ein ATEM am direkten Kabel.
-- Gerätetyp und Symbol lassen sich überschreiben (an der MAC gemerkt), eigene Bezeichnungen
+  Was die ARP-Tabelle des Adapters, Bonjour oder eine Rundfrage im selben Netz kennt, wird
+  trotzdem gefunden und gezielt abgetastet, auch ein ATEM am direkten Kabel.
+- Gerätetyp und Symbol lassen sich überschreiben (an der MAC gemerkt; früher gemerkte Typen
+  „NovaStar“ und „ATEM“ heißen jetzt „LED-Prozessor“ und „Video-Mischer“), eigene Bezeichnungen
   vergeben.
 - Web-Oberfläche eines Geräts öffnen, seine IP an die NovaStar-Steuerung bzw. die
-  NovaStar-Kacheln der OSC-Steuerung übergeben oder **Handbücher des Herstellers** in der
-  Manuals-Bibliothek suchen (aus „Xi'an NovaStar Tech Co., Ltd.“ wird die Suche „NovaStar“).
+  NovaStar-Kacheln der OSC-Steuerung übergeben oder **Handbücher** in der Manuals-Bibliothek
+  suchen: nach dem gemeldeten Modell, sonst nach dem Hersteller (aus „Xi'an NovaStar Tech Co.,
+  Ltd.“ wird die Suche „NovaStar“).
 
 ### DMX-Dip-Schalter
 
@@ -1284,7 +1324,8 @@ Veröffentlichen: [ENTWICKLUNG.md](ENTWICKLUNG.md#rechner-pwa).
   stehen als Zeile zum Ausfüllen da.
 - **Netzwerk-Scanner → NovaStar:** IP eines Geräts in die NovaStar-Steuerung bzw. die
   NovaStar-Kacheln der OSC-Steuerung übernehmen.
-- **Netzwerk-Scanner → Manuals-Bibliothek:** den Hersteller eines Geräts als Handbuch-Suche.
+- **Netzwerk-Scanner → Manuals-Bibliothek:** das gemeldete Modell eines Geräts, sonst seinen
+  Hersteller als Handbuch-Suche.
 - **Video-Konverter / YouTube-Downloader → Video-Player:** „In Player-Bibliothek übernehmen“ an
   fertigen Konvertierungen und Video-Downloads (wie beim Video-Generator).
 - **LED-Wall-Konfigurator → Video-Player:** „Aus LED-Wall“ übernimmt die Wand-Auflösung.
