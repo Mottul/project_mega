@@ -561,20 +561,10 @@ try {
           const zeit = Date.parse(z.slice(1, z.indexOf(']')))
           if (/\[player-stream\] ffmpeg läuft/.test(z)) start = zeit
           const nach = start === null ? '?' : ((zeit - start) / 1000).toFixed(1)
-          const w = z.match(/\[player-stream\] Weg des Bildes: (-?\d+(?:\.\d+)?) ms(.*)$/)
-          if (w) {
-            // der Anteil des Spiegels, der damit gilt (fehlt, solange er nicht gemessen ist)
-            const spiegel = w[2].match(/Spiegel (-?\d+) ms nach der Medien-Uhr/)
-            wege.push({
-              ms: Number(w[1]),
-              spiegel: spiegel ? Number(spiegel[1]) : null,
-              zeit,
-              nach,
-              mehr: w[2].replace(/ – .*$/, '')
-            })
-          }
+          const w = z.match(/\[player-stream\] Weg des Bildes: (-?\d+(?:\.\d+)?) ms/)
+          if (w) wege.push({ ms: Number(w[1]), zeit, nach })
           const t = z.match(
-            /\[player-stream\] (Ton nachgeführt: .*?|Ton neu angesetzt.*?|Renderzeit zu früh: .*?|Bild zu spät für seinen Platz: .*?|ffmpeg kommt nicht nach: .*?|Uhr gesprungen: .*?|Spiegel wandert langsam: .*?|main-Prozess stockte: .*?)( – .*)?$/
+            /\[player-stream\] (Ton nachgeführt: .*?|Ton neu angesetzt.*?|Renderzeit zu früh: .*?|Bild zu spät für seinen Platz: .*?|ffmpeg kommt nicht nach: .*?|Uhr gesprungen: .*?|main-Prozess stockte: .*?)( – .*)?$/
           )
           if (t) meldungen.push(`${nach} s: ${t[1]}`)
         }
@@ -593,7 +583,7 @@ try {
                     ? `nicht messbar (${fehlt[1]})`
                     : 'nicht gemessen')
             )
-            for (const w of wege) console.log(`      ${w.ms} ms nach ${w.nach} s${w.mehr}`)
+            for (const w of wege) console.log(`      ${w.ms} ms nach ${w.nach} s`)
             console.log(
               '    Sender meldet: ' +
                 (meldungen.length
@@ -666,25 +656,26 @@ try {
         //    gilt – „Piep nach der Renderzeit“ minus dieser Weg. Setzt der Ton im Spiegel aus,
         //    liegt er bis zum Nachführen so viel daneben (macOS-Runner, Lauf 47225191053: −22, dann
         //    −40 ms, solange erst ab 40 ms nachgeführt wurde).
-        // 2. Spiegel: Der Sender gleicht den Median aus, wie spät der Spiegel die Bilder nach der
-        //    Medien-Uhr zeichnet – dieses eine Bild kann früher oder später gekommen sein, und nach
-        //    einem Sprung zieht der Median erst nach 2–3 s nach.
-        // 3. Rest: was bleibt (Ton-Uhr gegen Medien-Uhr, Bild neben seinem Platz) – klein und gleich.
+        // 2. Kennung: wie weit die Kennung des Blitzbildes vor der Medien-Uhr dieses Bildes liegt,
+        //    wie die Diagnose sie im Spiegel misst. Seit ST8 schreibt der Spiegel genau diese Uhr
+        //    als Kennung – nur das Zittern beim Lesen bleibt (vorher die Verspätung des Spiegels
+        //    gegen ihren Median, bis ±37 ms).
+        // 3. Rest: was bleibt – Renderzeit des Pieps gegen die Medien-Uhr des Blitzbildes und das
+        //    Bild neben seinem Platz im Takt (der Weg gleicht nur den Mittelwert aus) – klein und
+        //    je Lauf gleich.
         if (z) {
           const wegBei = (wand) => wege.filter((w) => w.zeit <= wand).at(-1)
           const zerlegt = r.paare.map((p, i) => {
             const x = z[i]
             if (x.tonMs === null || x.piepAnkunft === null) return '?/?/?'
-            const weg = wegBei(x.piepAnkunft)
-            const takt = x.tonMs - (weg?.ms ?? 0)
-            const spiegel =
-              weg?.spiegel == null || x.spaetMs === null ? null : weg.spiegel - x.spaetMs
-            const rest = spiegel === null ? '?' : versatz(p) - takt - spiegel
-            return `${takt}/${spiegel ?? '?'}/${rest}${gewertet.includes(p) ? '' : '*'}`
+            const takt = x.tonMs - (wegBei(x.piepAnkunft)?.ms ?? 0)
+            const kennung = x.nebenMs === null ? null : -x.nebenMs
+            const rest = kennung === null ? '?' : versatz(p) - takt - kennung
+            return `${takt}/${kennung ?? '?'}/${rest}${gewertet.includes(p) ? '' : '*'}`
           })
           console.log(
-            '    je Blitz zerlegt: Ton-Takt neben der Renderzeit / Spiegel-Ausgleich gegen dieses ' +
-              `Bild / Rest (ms): ${zerlegt.join(' ')}`
+            '    je Blitz zerlegt: Ton-Takt neben der Renderzeit / Kennung vor der Medien-Uhr / ' +
+              `Rest (ms): ${zerlegt.join(' ')}`
           )
         }
         // Wanduhr eines Bildes im Strom: wann es beim Empfänger ankam (wenige 100 ms nach dem paint)

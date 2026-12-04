@@ -90,24 +90,37 @@ der Muxer Bild und Ton gleich um 1,4 s; AAC beginnt um sein Priming früher (−
 −21,3 ms): Das erste Paket trägt die Anlaufstille des Encoders, der Ton selbst beginnt am
 Startpunkt.
 
-**Bild und Ton aus dem Spiegel des Players (Stufe 2, seit ST6):** Der Ton folgt der Medien-Uhr
-(Renderzeit im AudioWorklet), das Bild seiner Kennung – der Wanduhr, zu der der Spiegel es
-gezeichnet hat (Leiste unter dem Bild, `shared/bildkennung.ts`). Der Bildtakt legt es danach auf
-seinen Platz, wann immer der paint im main ankommt; der Weg zum paint (Windows 9 ms, Linux 4,
-macOS-Runner 19, unter Last bis über 200) zählt nicht mehr. Dazwischen liegt nur noch, wie spät
-der Spiegel ein Bild nach der Medien-Uhr zeichnet (`requestVideoFrameCallback`: `currentTime`
-gegen `mediaTime`, zurückgerechnet auf den Frame `now`; je Start −15 … +13 ms), und um wie viel
-der Bildtakt es neben seine Kennung legt (Phase des Fensterrasters, höchstens ein halbes Bild,
-`versatzMs`). Um die Summe legt der Sender den Ton später (Protokollzeile „Weg des Bildes“,
-`stream/streamSender.ts`); ohne das lag der Ton am Mac bis zu zwei Bilder zu früh. Diagnose je
-Teilstrecke im E2E: `e2e/avDiagnose.mjs`. Nach einem Hänger kann der Spiegel ein Bild später
-zeigen und nach dem nächsten wieder pünktlich (CI, Linux-Runner ohne GPU, Lauf 44970466157:
-+33 ms nach dem ersten Hänger, zurück nach dem zweiten). Der Median der letzten 90 Proben zieht
-nach 2–3 s nach, jeder Wechsel rückt den Ton (eine kurze Lücke, deshalb erst ab 10 ms Änderung,
-bis #249 5): Blitze in dieser Zeit lagen ein Bild daneben (−38, +29 ms), danach wieder bei 0.
-Erwogen und verworfen: nur aus eng liegenden Proben nachführen – das hätte genau diese Sprünge
-verzögert und auf Rechnern mit breiter Streuung den Ausgleich eingefroren. Ein Bild Genauigkeit
-ist mit 30 Bildern/s je Blitz also nicht garantiert, die Grenze im E2E ist 60 ms.
+**Bild und Ton aus dem Spiegel des Players (Stufe 2, seit ST6; Kennung seit ST8):** Der Ton folgt
+seiner Renderzeit (AudioWorklet), das Bild seiner Kennung – der Wanduhr, zu der die Medien-Uhr beim
+gezeichneten Bild stand (Leiste unter dem Bild, `shared/bildkennung.ts`; gerechnet in
+`video-player/kennungNachMedienUhr.ts`: Wanduhr beim Zeichnen minus so viel, wie `currentTime` schon
+über die Medienzeit des Bildes hinaus ist – die Medienzeit aus dem `VideoFrame`, sonst `mediaTime`
+des Rückrufs). Der Bildtakt legt es danach auf seinen Platz, wann immer der paint im main ankommt;
+der Weg zum paint (Windows 9 ms, Linux 4, macOS-Runner 19, unter Last bis über 200) zählt nicht.
+Dazwischen liegt nur, um wie viel der Bildtakt die Bilder neben ihre Kennung legt (Phase des
+Rasters, höchstens ein halbes Bild, `versatzMs`); um so viel legt der Sender den Ton später
+(Protokollzeile „Weg des Bildes“, `stream/streamSender.ts`). Diagnose je Teilstrecke im E2E:
+`e2e/avDiagnose.mjs`. Kennung und Renderzeit rechnet der Spiegel über `Date.now()` auf die Wanduhr
+um, wie der main misst (`performance.timeOrigin + performance.now()` läuft über Stunden davon weg).
+Ein Bild Genauigkeit ist mit 30 Bildern/s je Blitz nicht garantiert (Bilder liegen auf ganzen
+Plätzen), die Grenze im E2E ist 60 ms.
+Bis ST8 war die Kennung die Wanduhr des Zeichnens, und der Sender glich zusätzlich aus, wie spät
+der Spiegel nach der Medien-Uhr zeichnet (`currentTime` gegen `mediaTime`, je Start
+−15 … +13 ms; Median der letzten 90 Proben, spiegelAnteil.ts). Das traf nur den Median:
+Nach einem Hänger zeigte der Spiegel ein Bild später und nach dem nächsten wieder pünktlich (CI,
+Linux-Runner ohne GPU, Lauf 44970466157), der Median zog erst nach 2–3 s nach – Blitze in dieser
+Zeit lagen ein Bild daneben (−38, +29 ms); am Mac kippte die Verspätung auch ohne Hänger von Bild
+zu Bild zwischen 10 ms nach und 21 ms vor der Uhr (CI 47281705487, Versuch 2), einzelne Blitze
+lagen bis ±37 ms neben dem Ton. Erwogen und verworfen, bevor ST8 kam: nur aus eng liegenden
+Proben nachführen – das hätte die Sprünge verzögert und auf Rechnern mit breiter Streuung den
+Ausgleich eingefroren.
+Das Risiko von ST8: Läuft `currentTime` anders als die Renderzeit des Tons, wandert das Bild gegen
+den Ton. Zehn CI-Läufe (4. Dezember 2026) zeigten Renderzeit des Pieps gegen die Medien-Uhr des
+Blitzbildes je Lauf auf etwa 10 ms gleich, auch wo die Soundkarte 2.500 ppm falsch ging – die
+Medien-Uhr bleibt bei der Renderzeit, nicht bei der Zählung der Samples (im E2E die Spalte „Rest“
+in „je Blitz zerlegt“). Der Spiegel zeichnet ein Bild oft, bevor die Uhr es erreicht (CI bis
+44 ms) – die Kennung liegt dann nach der Ankunft des paints; der Bildtakt glaubt Kennungen bis
+100 ms nach der Ankunft (`VORAUS_MS`).
 
 **Unter Last (main f810d49, macOS-Runner: −126 ms am ersten Blitz):** Holt der Ton-Thread des
 Spiegels nach einem Stocken auf, steht `ctx.currentTime` schon weiter, und der Spiegel meldet die
@@ -120,8 +133,8 @@ statt am gerade ankommenden Block neu anzusetzen, und der Sender rückt erst ab 
 früh“, „Ton nachgeführt“; die E2E-Diagnose zählt die Blöcke mit zu früher Renderzeit.
 **Ton-Ausgabe setzt aus (macOS-Runner, Lauf 47225191053, nach ST6):** Die Zeit des Audio-Kontexts
 stand zweimal rund 20 ms still, die Wanduhr lief weiter; die Medien-Uhr stand mit, das Bild
-(Kennung = Wanduhr) kam danach um so viel später in den Strom. Der Ton-Takt zählt die Samples vom
-Anker und folgte der Renderzeit erst ab 40 ms Abweichung im Median (Toleranz aus der Zeit, als
+(seine Kennung rückte mit) kam danach um so viel später in den Strom. Der Ton-Takt zählt die Samples
+vom Anker und folgte der Renderzeit erst ab 40 ms Abweichung im Median (Toleranz aus der Zeit, als
 nur Ankunftszeiten da waren): Der Ton lag 22, nach dem zweiten Aussetzer 40 ms zu früh, Ton − Bild
 bis −57 ms – obwohl der Ausgleich des Spiegels meist auf ±5 ms stimmte. Seit dem Fix führt er mit
 Renderzeit schon ab 10 ms nach (`toleranzMs`; der Median wackelt nur um wenige ms, nur
@@ -138,17 +151,17 @@ einer Seite. Im nächsten macOS-Lauf genau so: erster Blitz −42 ms, davon das 
 paint (sonst 0), der Piep normal. Grund: stdin eines Kindprozesses ist unter macOS ein
 Unix-Socket-Paar mit 8 KB Puffer je Seite – 3,7 MB brauchen Hunderte Runden. Seit #249 gehen die
 Bilder über TCP auf 127.0.0.1 (128 KB je Seite, wächst).
-Drittens wanderte dort der Anteil des Spiegels: Er misst gegen `currentTime`, und die Medien-Uhr
-ging anders als die Ton-Uhr (−439 gegen −1542 ppm) – 27 ms in 25 s, während Ton und Bild im
-Spiegel zusammenblieben; der Sender wanderte mit und legte den Ton 14 ms zu früh. Seit #249
-gelten nach dem ersten Wert nur Sprünge (mehr als 10 ms in 3 s, `stream/spiegelAnteil.ts`) –
-echte Wechsel nach Hängern sind Sprünge, Wandern steht einmal als „Spiegel wandert langsam“ im
-Protokoll. Ein Stocken des main zählt der Sender seit #253 (jeder Takt, der mehr als 50 ms zu
-spät kommt: `stream/stockWaechter.ts`, Zeile „main-Prozess stockte“). Bis ST6 lagen die Bilder
-aus so einem Moment im Strom so viel zu spät, der Ton nicht; seither legt der Bildtakt sie nach
-ihrer Kennung auf ihre Plätze. Nur was länger als die Geduld (200 ms) ausblieb und erst nach
-seinem Platz kam, fällt weg – dort steht das vorige Bild noch einmal (Zeile „Bild zu spät für
-seinen Platz“). Ohne Kennung (Stage-Timer) gilt die Ankunft.
+Drittens wanderte dort der Anteil des Spiegels (bis ST8): Er maß gegen `currentTime`, und die Zeiten
+der gezeigten Bilder gingen anders als die Zählung der Samples (−439 gegen −1542 ppm) – 27 ms in
+25 s, während Ton und Bild im Spiegel zusammenblieben; der Sender wanderte mit und legte den Ton
+14 ms zu früh (damals folgte der Ton noch der Zählung, Renderzeit erst ab 40 ms). Von #249 bis ST8
+galten nach dem ersten Wert nur Sprünge (mehr als 10 ms in 3 s); seit ST8 gibt es den Anteil nicht
+mehr. Ein Stocken des main zählt der Sender seit #253 (jeder Takt, der mehr als 50 ms zu spät kommt:
+`stream/stockWaechter.ts`, Zeile „main-Prozess stockte“). Bis ST6 lagen die Bilder aus so einem
+Moment im Strom so viel zu spät, der Ton nicht; seither legt der Bildtakt sie nach ihrer Kennung auf
+ihre Plätze. Nur was länger als die Geduld (200 ms) ausblieb und erst nach seinem Platz kam, fällt
+weg – dort steht das vorige Bild noch einmal (Zeile „Bild zu spät für seinen Platz“). Ohne Kennung
+(Stage-Timer) gilt die Ankunft.
 
 **Audio-Testsignale (gemessen, Oktober 2026):** `aevalsrc=0.1*sin(2*PI*1000*t)` trifft den
 Pegel exakt (Spitze −20,0 dBFS; `sine` hat dagegen 1/8 Amplitude). `anoisesrc=color=pink` ist in

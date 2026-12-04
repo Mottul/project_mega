@@ -846,13 +846,14 @@ die Bilder des Players im Strom nach ihrer Kennung: Der Spiegel zeichnet Video u
 selbst, ffmpeg zählt die Bilder, und der Bildtakt legt jedes auf seinen Platz – auch wenn der
 main stockte und die paints gestaut ankommen; der Stage-Timer bekommt den Bildtakt mit der
 Ankunftszeit. Seit dem 4. Dezember folgt der Ton seiner Renderzeit auf 10 ms statt 40: Setzte die
-Ton-Ausgabe kurz aus, lag er vorher bis zu 40 ms zu früh (macOS-Runner). Offen für die Mottulbox:
+Ton-Ausgabe kurz aus, lag er vorher bis zu 40 ms zu früh (macOS-Runner). Seit ST8 trägt jedes
+Bild als Kennung, wann die Medien-Uhr bei ihm stand – nach derselben Uhr läuft der Ton, der
+Ausgleich der Verspätung des Spiegels ist weg. Offen für die Mottulbox:
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **ST4** | Ankündigen per mDNS (Dienst _mottulbox._tcp, TXT: Name, Pfad /live.ts, Werkzeug), Feld „Name“ im Bereich „Stream fürs Heimnetz“; abmelden beim Stoppen und Beenden | M | Stufe 3 im Heimkino-Projekt (Empfang mit Adresse von Hand) |
 | **ST5** | Doku für Anwender (Seite oder Abschnitt zum Stream, Eintrag im README) | S | ST4 |
-| **ST8** | Vorschlag: Bild nach der Medien-Uhr legen. Der Spiegel schreibt als Kennung, wann die Medien-Uhr das gezeichnete Bild zeigte (Wanduhr − (`currentTime` − Medienzeit des Bildes)), statt wann er es zeichnete – dann liegt jedes Bild genau dort, wo sein Ton liegt. Der Anteil des Spiegels am Weg des Bildes (Median über 90 Bilder, `stream/spiegelAnteil.ts`) fällt weg und mit ihm, dass er Sprüngen erst nach 2–3 s nachzieht und einzelne Bilder ein Bild daneben liegen (CI Dezember 2026, vier Läufe: bis ±37 ms; am Mac kippte die Anzeige auch ohne Hänger zwischen zwei Lagen ein Bild auseinander). `spiegel.mjs` prüft dann gegen die Medien-Uhr | M | Entscheidung 15 |
 
 ## G – Neue Werkzeuge
 
@@ -1222,17 +1223,18 @@ Sprache in VLC am Fernseher oder Handy – passt der Ton zu den Lippen (das E2E 
 lokal unter Windows 0 bis −10 ms, in jedem Lauf an allen Blitzen gleich, auch nach zwei Hängern
 des main; in der CI auf allen drei Systemen meist 0 bis −10 ms, einzelne Blitze zwischen −38 und
 30 ms, fast immer nach einem Hänger – der Spiegel sprang um ein Bild, und der Ausgleich zog erst
-nach zwei bis drei Sekunden nach; einmal schon davor, als ein Bild im Strom einen Platz später lag
-(Linux-Runner, der nur 21 Bilder/s zeichnete). Zeichnet der Spiegel den Anfang eines Blitzes gar
-nicht, beginnt der Blitz im Strom ein oder zwei Bilder später (bis −70 ms) – das E2E rechnet diese
-Bilder heraus. Setzte die Ton-Ausgabe des Runners aus, lag der Ton bis zum 4. Dezember 22, dann
-40 ms zu früh (−27 bis −57 ms), weil der Ton-Takt erst ab 40 ms nachführte – seither ab 10 ms.
+nach zwei bis drei Sekunden nach (bis ST8); einmal schon davor, als ein Bild im Strom einen Platz
+später lag (Linux-Runner, der nur 21 Bilder/s zeichnete). Zeichnet der Spiegel den Anfang eines
+Blitzes gar nicht, beginnt der Blitz im Strom ein oder zwei Bilder später (bis −70 ms) – das E2E
+rechnet diese Bilder heraus. Setzte die Ton-Ausgabe des Runners aus, lag der Ton bis zum 4. Dezember
+22, dann 40 ms zu früh (−27 bis −57 ms), weil der Ton-Takt erst ab 40 ms nachführte – seither ab
+10 ms.
 Auf einem macOS-Runner liefen Medien-Uhr und Ton um 3 ms je Sekunde auseinander.
 Gemessen wird nur bis ffmpeg, ohne Decoder und Lautsprecher des Empfängers)? Dazu die
-Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel später; lokal unter
-Windows −32 bis 23 ms: Spiegel −21 bis 12 ms nach der Medien-Uhr, dazu −12 bis 14 ms im Takt –
-beides je Start anders) und unter Last nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“
-im Protokoll steht.
+Protokollzeile „Weg des Bildes“ notieren (der Sender legt den Ton um so viel später; seit ST8 nur
+noch, wie weit die Bilder im Takt neben ihrer Kennung liegen – lokal unter Windows −12 bis 14 ms, je
+Start anders; bis ST8 kam der Spiegel dazu, −21 bis 12 ms nach der Medien-Uhr) und unter Last
+nachsehen, ob „Renderzeit zu früh“ oder „Ton nachgeführt“ im Protokoll steht.
 **Nach ST6 (Bildzeit aus dem Spiegel), mit echtem Empfänger – Heimkino-Box und NDI:** den Stream
 des Video-Players eine Viertelstunde auf der Heimkino-Box (oder in VLC am Fernseher) ansehen und
 dabei am Rechner normal arbeiten – ein Video konvertieren, die Playlist umsortieren, die Ausgabe
@@ -1285,18 +1287,12 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
 14. **LED-Wall: Kreissegment aus Sehne bis zum Halbkreis** – entschieden am 3. Dezember 2026
     („Vorschlag angenommen“): Der Winkel wird bis 180° gesucht, darüber nur bei einer Stichhöhe
     über der halben Sehne. Umgesetzt mit F20 (siehe Erledigt).
-15. **Stream: Bild nach der Medien-Uhr legen (ST8)?** Heute liegt jedes Bild bei der Wanduhr, zu
-    der der Spiegel es zeichnete, und der Ton um den Median dieser Verspätung später – einzelne
-    Bilder lagen in der CI bis ±37 ms daneben (nach einem Hänger oder wenn der Spiegel langsam
-    wandert, bis der Median nachzieht; ein Rückruf, der spät kam). Gemessen mit „je Blitz
-    zerlegt“ in vier CI-Läufen (4. Dezember 2026: 47270363608, 47281705487 mit Wiederholung,
-    47291960171 – zehnmal ein System, gewertete Blitze): Ton-Takt −11 … +3 ms, meist ±2; Rest
-    −12 … +1 ms und einmal −35 (macOS: Bild einen Platz später als im Mittel des Takts,
-    ungeklärt); Spiegel in sechs der zehn −3 … +11 ms, in den anderen vier bis ±32 … 37 ms. Am Mac
-    kippte die Anzeige dabei auch ohne Hänger zwischen zwei Lagen ein Bild auseinander (10 ms nach
-    und 21 ms vor der Medien-Uhr): Der Sender setzte den Weg fünfmal und lag trotzdem bei vier
-    Blitzen ein Bild daneben. Der Spiegel ist damit der größte Anteil; ST8 nähme ihn weg, der Rest
-    bliebe – die Bilder liegen auf ganzen Plätzen. (Vorschlag: ST8 bauen.)
+15. **Stream: Bild nach der Medien-Uhr legen (ST8)** – entschieden am 4. Dezember 2026 („Setze
+    Paket ST8 aus docs/PLAN.md um“, auf den Vorschlag „ST8 bauen“): Der Spiegel schreibt als
+    Kennung, wann die Medien-Uhr beim Bild stand, der Ausgleich seiner Verspätung fällt weg.
+    Grundlage waren vier CI-Läufe (47270363608, 47281705487 mit Wiederholung, 47291960171): Der
+    Spiegel lag in vier von zehn bis ±32 … 37 ms daneben, Ton-Takt und Rest meist um wenige ms.
+    Umgesetzt mit ST8 (siehe Erledigt).
 
 Entschieden – damit nichts neu gefragt wird:
 
@@ -1442,6 +1438,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Bild im Stream nach der Medien-Uhr (ST8, 4. Dezember): Der Spiegel des Players
+  schreibt als Kennung, wann die Medien-Uhr beim gezeichneten Bild stand (Wanduhr minus so viel, wie
+  `currentTime` schon über das Bild hinaus ist), statt wann er es zeichnete; nach derselben Uhr
+  läuft der Ton. Vorher lag jedes Bild um die Verspätung des Spiegels neben dem Ton, und der Sender
+  glich nur ihren Median aus (Anteil des Spiegels, entfernt): Blitze lagen bis ±37 ms daneben, am
+  Mac kippte die Anzeige auch ohne Hänger zwischen 10 ms nach und 21 ms vor der Uhr. Dass die
+  Medien-Uhr bei der Renderzeit des Tons bleibt, zeigten zehn CI-Läufe (je Lauf auf etwa 10 ms
+  gleich, auch mit einer Soundkarte 2.500 ppm daneben). Der Weg des Bildes ist nur noch der Versatz
+  im Takt; `spiegel.mjs` prüft jede Kennung gegen die Medien-Uhr ihres Bildes, `stream.mjs` zerlegt
+  jeden Blitz in Ton-Takt, Kennung gegen die Medien-Uhr und Rest. Dazu rechnet der Spiegel die
+  Renderzeit des Tons wie die Kennung über `Date.now()` (vorher `performance.timeOrigin +
+  performance.now()` – das läuft über Stunden von der Wanduhr weg, und der Ton wanderte in einer
+  langen Show gegen das Bild).
 - **Dezember 2026:** Ton im Stream an seiner Renderzeit (Folge von ST6, 4. Dezember): Ein
   macOS-Lauf war nur knapp grün (Ton − Bild bis −57 ms, Grenze 60). Nicht der Spiegel lag daneben
   (meist ±5 ms), sondern der Ton-Takt: Die Ton-Ausgabe des Runners setzte zweimal rund 20 ms aus,

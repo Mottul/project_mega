@@ -339,8 +339,8 @@ describe('Tontakt – Renderzeit auf einem ausgelasteten Rechner', () => {
 
   it('Ton des Spiegels setzt zweimal aus: binnen einer Sekunde wieder an seiner Renderzeit', () => {
     // macOS-Runner, Lauf 47225191053: Die Zeit des Audio-Kontexts stand zweimal rund 20 ms still,
-    // die Wanduhr lief weiter. Die Medien-Uhr stand mit – das Bild (Kennung = Wanduhr) kam danach
-    // so viel später in den Strom, der Ton (nach Sample-Nummer vom Anker) nicht: Mit 40 ms
+    // die Wanduhr lief weiter. Die Medien-Uhr stand mit – das Bild (seine Kennung rückt mit) kam
+    // danach so viel später in den Strom, der Ton (nach Sample-Nummer vom Anker) nicht: Mit 40 ms
     // Toleranz lag er 22, nach dem zweiten Aussetzer 40 ms zu früh, bis zum Ende des Mitschnitts.
     const t = new Tontakt(START)
     t.beginn(START + 50)

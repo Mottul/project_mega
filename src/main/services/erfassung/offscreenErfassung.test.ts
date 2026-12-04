@@ -291,15 +291,19 @@ describe('Offscreen-Erfassung – ein Fenster für NDI und Stream', () => {
     e.trenne(stream)
   })
 
-  it('Ton nur an Ausgänge, die Ton wollen – mit den Übergaben des Spiegels', () => {
+  it('Ton nur an Ausgänge, die Ton wollen – mit Sample-Nummer und Renderzeit', () => {
     const e = new OffscreenErfassung('[t]', { route })
     const mit = { ...ausgang(STREAM), ton: vi.fn(), tonFehler: vi.fn() }
     const ohne = { ...ausgang(NDI), ton: vi.fn(), tonFehler: vi.fn() }
     e.verbinde(mit)
     e.verbinde(ohne)
-    // der Stream legt den Ton um die Verspätung der Bilder später (streamSender.ts)
-    const uebergaben = [[1_796_300_295_400, 6] as const]
-    const t = { sampleRate: 48000, channels: [new Float32Array(2)], frame: 0, uebergaben }
+    // der Stream legt jeden Block nach Sample-Nummer an seine Renderzeit (stream/tontakt.ts)
+    const t = {
+      sampleRate: 48000,
+      channels: [new Float32Array(2)],
+      frame: 0,
+      gerendert: 1_796_300_295_400
+    }
     e.ton(t)
     e.tonFehler('kein Worklet')
     expect(mit.ton).toHaveBeenCalledWith(t)

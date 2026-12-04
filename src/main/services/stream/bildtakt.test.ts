@@ -307,6 +307,22 @@ describe('Bildtakt – Plätze im Strom', () => {
     expect(nummern(strom).slice(0, 10)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
 
+  it('Kennung kurz nach der Ankunft (Bild vor der Uhr gezeichnet, ST8): gilt bis 100 ms', () => {
+    // Chromium wählt ein Bild für den nächsten Frame – der Spiegel zeichnet es, bevor die
+    // Medien-Uhr es erreicht (CI: bis 44 ms), der paint kommt kaum später an
+    for (const weg of [-45, -90]) {
+      const takt = new Bildtakt<string>(START, BILDTAKT_VORGABE)
+      const n = nummern(laufen(takt, spiegel(START + 3000, { weg }), START + 3000))
+      const ab = n.indexOf(1)
+      expect(n.slice(ab)).toEqual(n.slice(ab).map((_, i) => i + 1))
+      expect(takt.zaehler.ohneKennung).toBe(0)
+      expect(takt.zaehler.verworfen).toBe(0)
+    }
+    const weit = new Bildtakt<string>(START, BILDTAKT_VORGABE)
+    laufen(weit, spiegel(START + 1000, { weg: -150 }), START + 1000)
+    expect(weit.zaehler.ohneKennung).toBeGreaterThan(20)
+  })
+
   it('unglaubwürdige Kennung (Sekunden alt oder in der Zukunft): Platz der Ankunft', () => {
     const takt = new Bildtakt<string>(START, BILDTAKT_VORGABE)
     expect(takt.bild('a', START + 500, START - 5000)).toHaveLength(16)
