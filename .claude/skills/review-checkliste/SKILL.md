@@ -583,6 +583,14 @@ alten Stand 3,98 s Rückstand), dann behoben.
   der gerade kam. Seit #249: Median, und eine bekannte Änderung verschiebt nur. Im Review bei
   jedem Minimum oder Maximum über Messwerten fragen: In welche Richtung kann sich die Messung
   irren?
+- **Eine Toleranz stammt aus der Zeit ihrer Messung – wird die genauer, die Toleranz nachziehen.**
+  Der Ton-Takt führte erst ab 40 ms nach: passend, als er nur Ankunftszeiten kannte. Mit
+  Renderzeit wackelt der Median nur um wenige ms, und seit ST6 liegt das Bild genau an seiner
+  Kennung – die 40 ms waren damit der größte Fehler im Strom: Setzte die Ton-Ausgabe des
+  macOS-Runners aus, lag der Ton 22, dann 40 ms zu früh (Ton − Bild bis −57 ms bei einer Grenze von
+  60), der Takt wusste es und tat nichts. Seither 10 ms mit Renderzeit, 40 nur noch für
+  Ankunftszeiten. Im Review bei jeder Schwelle fragen: Für welche Messung wurde sie gewählt, und
+  welchen Fehler lässt sie heute stehen?
 - **Große Daten an einen Kindprozess nicht über stdin, wenn die Zeit am Lesen hängt.** libuv gibt
   dem Kindprozess unter macOS ein Unix-Socket-Paar mit 8 KB Puffer je Seite; ein Bild des Streams
   (3,7 MB) brauchte Hunderte Runden im Event-Loop des main-Prozesses, und ffmpeg stempelt erst,

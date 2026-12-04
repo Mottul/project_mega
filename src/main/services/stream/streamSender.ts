@@ -487,8 +487,8 @@ export class StreamSender implements ErfassungsAusgang {
       logLine(
         this.tag,
         'Ton nachgeführt:',
-        `um ${Math.round(e.umMs)} ms – die Tonblöcke lagen so weit neben der Uhr ` +
-          '(Einschwingen oder Gang der Soundkarte)'
+        `um ${Math.round(e.umMs)} ms – die Tonblöcke lagen so weit neben ihrer Renderzeit ` +
+          '(Einschwingen, Gang der Soundkarte oder ein Aussetzer des Tons im Spiegel)'
       )
     } else if (e?.art === 'angesetzt' && weg.angesetzt++ > 0) {
       // das erste Ansetzen je Start von ffmpeg ist der Anfang, jedes weitere ein Neuladen

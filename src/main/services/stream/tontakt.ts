@@ -9,8 +9,13 @@
 //   Ton konnte das nicht unterscheiden (Labor: bis 44 ms Versatz nach Hängern).
 // - Fehlen Blöcke (Ton aus, Spiegel lädt neu), wird die Lücke nach einer Geduld zu Stille – ffmpeg
 //   wartet sonst auf den Ton und hält auch das Bild an.
-// - Die Uhr der Soundkarte läuft nie genau wie die des Rechners. Liegen die Blöcke eines Fensters
-//   zu weit daneben, wird nachgeführt (Stille eingefügt bzw. verworfen).
+// - Die Uhr der Soundkarte läuft nie genau wie die des Rechners, und sie kann aussetzen: Steht die
+//   Zeit des Audio-Kontexts still, während die Wanduhr weiterläuft (macOS-Runner: zweimal rund
+//   20 ms in 20 s), ist jeder Block danach so viel später fertig, als seine Sample-Nummer sagt. Die
+//   Medien-Uhr steht mit, das Bild kommt um so viel später in den Strom (Kennung = Wanduhr). Liegen
+//   die Blöcke eines Fensters zu weit daneben, wird nachgeführt (Stille eingefügt bzw. verworfen) –
+//   mit Renderzeit schon ab 10 ms, so genau wie der Bildtakt das Bild legt. Mit 40 ms lag der Ton
+//   dort erst 22, dann 40 ms zu früh (Lauf 47225191053, Ton − Bild bis −57 ms, Grenze 60).
 // - Mit Renderzeit aus dem Spiegel zählt dabei der Median der Blöcke, nie ein einzelner: Holt der
 //   Ton-Thread nach einem Stocken auf, steht ctx.currentTime schon weiter, und der Spiegel meldet
 //   die Blöcke des Schubs zu früh (macOS-Runner: ein Blitz −126 ms, main f810d49). Nach dem
@@ -23,9 +28,13 @@ export interface TontaktOptionen {
   rate: number
   /** So lange warten wir auf verspätete Blöcke, bevor die Lücke Stille wird (ms) */
   geduldMs: number
-  /** Abweichung der Blöcke von der Uhr, ab der nachgeführt wird (ms; mit Renderzeit der Median,
-   *  sonst der pünktlichste Block) */
+  /** Abweichung der Blöcke von ihrer Renderzeit, ab der nachgeführt wird (ms, Median des Fensters).
+   *  Darüber liegt nur, was wirklich daneben ist: Der Median wackelt um wenige ms, jedes
+   *  Nachführen ist eine kurze Lücke oder ein fehlendes Stück im Ton. */
   toleranzMs: number
+  /** Ohne Renderzeit (nur Ankunft): Abweichung des pünktlichsten Blocks, ab der neu angesetzt wird
+   *  (ms) – die Ankunft wackelt mit IPC und main-Prozess viel mehr */
+  toleranzAnkunftMs: number
   /** Über so viele ms wird verglichen – länger als jeder Schub */
   fensterMs: number
   /** So lange nach dem Ansetzen wird genau nachgeführt (ms): mit Renderzeit schon ab 3 ms im
@@ -38,7 +47,8 @@ export interface TontaktOptionen {
 export const TONTAKT_VORGABE: TontaktOptionen = {
   rate: 48000,
   geduldMs: 200,
-  toleranzMs: 40,
+  toleranzMs: 10,
+  toleranzAnkunftMs: 40,
   fensterMs: 1500,
   einschwingenMs: 2000,
   verzugMs: 0
@@ -182,8 +192,8 @@ export class Tontakt {
 
   /**
    * Mit Renderzeit: Liegen die Blöcke des Fensters im Median daneben – beim Einschwingen schon
-   * um wenige ms, danach über die Toleranz (Gang der Soundkarte) –, rückt der Anker um den
-   * Median. Liefert, wie weit dieser Block vor dem Median lag, wenn er ein Ausreißer ist.
+   * um wenige ms, danach über die Toleranz (Gang der Soundkarte, Aussetzer) –, rückt der Anker um
+   * den Median. Liefert, wie weit dieser Block vor dem Median lag, wenn er ein Ausreißer ist.
    */
   private nachMedian(zeit: number, v: number): number | undefined {
     const fenster = this.verspaetung
@@ -204,7 +214,7 @@ export class Tontakt {
   /**
    * Nur Ankunftszeiten: Blöcke kommen höchstens zu spät (Hänger, IPC) – der pünktlichste zählt.
    * Kam der erste verspätet, verbessert ein pünktlicherer den Anker; liegt selbst der
-   * pünktlichste des Fensters über der Toleranz daneben, wird neu angesetzt.
+   * pünktlichste des Fensters über der Toleranz für Ankunftszeiten daneben, wird neu angesetzt.
    */
   private nachPuenktlichstem(
     zeit: number,
@@ -222,7 +232,7 @@ export class Tontakt {
     const voll = zeit - this.anker!.seit >= this.o.fensterMs
     const minV = Math.min(...this.verspaetung.map((x) => x.v))
     // Ein Schub nach einem Hänger ändert das Minimum nicht.
-    if (voll && Math.abs(minV) > (this.o.toleranzMs * this.o.rate) / 1000) {
+    if (voll && Math.abs(minV) > (this.o.toleranzAnkunftMs * this.o.rate) / 1000) {
       this.ansetzen(zeit, frame, pos, verzugMs)
     }
   }

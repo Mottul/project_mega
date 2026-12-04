@@ -118,6 +118,15 @@ Median der Blöcke (`stream/tontakt.ts`), ein neuer Weg rückt den Anker um gena
 statt am gerade ankommenden Block neu anzusetzen, und der Sender rückt erst ab 10 ms Änderung
 (unter Last wanderte der Weg um ±15 ms: 14 Wechsel in 25 s). Im Protokoll: „Renderzeit zu
 früh“, „Ton nachgeführt“; die E2E-Diagnose zählt die Blöcke mit zu früher Renderzeit.
+**Ton-Ausgabe setzt aus (macOS-Runner, Lauf 47225191053, nach ST6):** Die Zeit des Audio-Kontexts
+stand zweimal rund 20 ms still, die Wanduhr lief weiter; die Medien-Uhr stand mit, das Bild
+(Kennung = Wanduhr) kam danach um so viel später in den Strom. Der Ton-Takt zählt die Samples vom
+Anker und folgte der Renderzeit erst ab 40 ms Abweichung im Median (Toleranz aus der Zeit, als
+nur Ankunftszeiten da waren): Der Ton lag 22, nach dem zweiten Aussetzer 40 ms zu früh, Ton − Bild
+bis −57 ms – obwohl der Ausgleich des Spiegels meist auf ±5 ms stimmte. Seit dem Fix führt er mit
+Renderzeit schon ab 10 ms nach (`toleranzMs`; der Median wackelt nur um wenige ms, nur
+Ankunftszeiten behalten 40). Erkennen: „Piep nach der Renderzeit“ minus den Weg des Bildes, der da
+galt – das E2E gibt es als „Ton-Takt neben der Renderzeit“ aus.
 Zweiter Weg zu so einem Ausreißer, von der Bildseite: Unter macOS und Linux geht ein Bild in
 64-KB-Stücken durch die Pipe zu ffmpeg (3,7 MB bei 720p), jedes Stück eine Runde im Event-Loop
 des main-Prozesses, und ffmpeg stempelt erst, wenn es ganz da ist. Ist der main beschäftigt,

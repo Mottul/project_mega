@@ -129,9 +129,10 @@ describe('Tontakt – Zeitachse des Tons', () => {
     t.beginn(START + 50)
     const r = laufen(t, START + 120_000, { uhr: 0.999 })
     expect(r.stille).toBeGreaterThan(0)
+    // ohne Renderzeit (nur Ankunft) gilt die weitere Toleranz
     const abweichungMs = ((t.soll(START + 120_000) - t.position) * 1000) / RATE
-    expect(abweichungMs).toBeLessThan(TONTAKT_VORGABE.toleranzMs + BLOCK_MS + 5)
-    expect(abweichungMs).toBeGreaterThan(-TONTAKT_VORGABE.toleranzMs)
+    expect(abweichungMs).toBeLessThan(TONTAKT_VORGABE.toleranzAnkunftMs + BLOCK_MS + 5)
+    expect(abweichungMs).toBeGreaterThan(-TONTAKT_VORGABE.toleranzAnkunftMs)
   })
 
   it('Soundkarte 0,1 % zu schnell: Ton bleibt in der Toleranz (Überhang verworfen)', () => {
@@ -140,8 +141,8 @@ describe('Tontakt – Zeitachse des Tons', () => {
     const r = laufen(t, START + 120_000, { uhr: 1.001 })
     expect(r.verworfen).toBeGreaterThan(BLOCK)
     const abweichungMs = ((t.soll(START + 120_000) - t.position) * 1000) / RATE
-    expect(abweichungMs).toBeLessThan(TONTAKT_VORGABE.toleranzMs + BLOCK_MS + 5)
-    expect(abweichungMs).toBeGreaterThan(-TONTAKT_VORGABE.toleranzMs - 5)
+    expect(abweichungMs).toBeLessThan(TONTAKT_VORGABE.toleranzAnkunftMs + BLOCK_MS + 5)
+    expect(abweichungMs).toBeGreaterThan(-TONTAKT_VORGABE.toleranzAnkunftMs - 5)
   })
 
   it('erster Block kam verspätet: der nächste pünktliche verbessert den Anker', () => {
@@ -233,8 +234,10 @@ describe('Tontakt – Renderzeit auf einem ausgelasteten Rechner', () => {
 
   /**
    * Block für Block wie der Spiegel: `fehler(i)` ms zu früh gemeldete Renderzeit, `verzug(i)` Weg
-   * des Bildes. Je Block: wo sein Ende im Strom liegt gegen die Uhr zu seiner echten Renderzeit
-   * (ms, negativ: Ton zu früh), dazu Ereignisse und gemeldete Ausreißer.
+   * des Bildes, `aussetzer(i)` so viele ms stand die Zeit des Audio-Kontexts bis Block i still
+   * (die Wanduhr lief weiter, jeder Block danach ist so viel später fertig). Je Block: wo sein Ende
+   * im Strom liegt gegen die Uhr zu seiner echten Renderzeit (ms, negativ: Ton zu früh), dazu
+   * Ereignisse und gemeldete Ausreißer.
    */
   function lauf(
     t: Tontakt,
@@ -242,8 +245,14 @@ describe('Tontakt – Renderzeit auf einem ausgelasteten Rechner', () => {
     {
       fehler = () => 0,
       verzug = () => 0,
+      aussetzer = () => 0,
       uhr = 1
-    }: { fehler?: (i: number) => number; verzug?: (i: number) => number; uhr?: number } = {}
+    }: {
+      fehler?: (i: number) => number
+      verzug?: (i: number) => number
+      aussetzer?: (i: number) => number
+      uhr?: number
+    } = {}
   ): {
     abw: number[]
     ereignisse: { i: number; art: string; umMs: number }[]
@@ -253,7 +262,7 @@ describe('Tontakt – Renderzeit auf einem ausgelasteten Rechner', () => {
     const ereignisse: { i: number; art: string; umMs: number }[] = []
     const ausreisser: { i: number; ms: number }[] = []
     for (let i = 0; i < n; i++) {
-      const fertig = fertigVon(i, uhr)
+      const fertig = fertigVon(i, uhr) + aussetzer(i)
       const vorher = t.position
       const p = t.block(fertig + 2, i * BLOCK, BLOCK, fertig - fehler(i), verzug(i))
       const pos = vorher + p.stille - p.von
@@ -326,5 +335,41 @@ describe('Tontakt – Renderzeit auf einem ausgelasteten Rechner', () => {
     expect(Math.min(...r.abw.slice(10))).toBeGreaterThan(-TONTAKT_VORGABE.toleranzMs - 2)
     expect(Math.max(...r.abw.slice(10))).toBeLessThan(2)
     expect(r.ereignisse.filter((e) => e.art === 'nachgefuehrt').length).toBeGreaterThan(0)
+  })
+
+  it('Ton des Spiegels setzt zweimal aus: binnen einer Sekunde wieder an seiner Renderzeit', () => {
+    // macOS-Runner, Lauf 47225191053: Die Zeit des Audio-Kontexts stand zweimal rund 20 ms still,
+    // die Wanduhr lief weiter. Die Medien-Uhr stand mit – das Bild (Kennung = Wanduhr) kam danach
+    // so viel später in den Strom, der Ton (nach Sample-Nummer vom Anker) nicht: Mit 40 ms
+    // Toleranz lag er 22, nach dem zweiten Aussetzer 40 ms zu früh, bis zum Ende des Mitschnitts.
+    const t = new Tontakt(START)
+    t.beginn(START + 50)
+    const r = lauf(t, 900, { aussetzer: (i) => (i >= 300 ? 22 : 0) + (i >= 600 ? 18 : 0) })
+    // eine Sekunde (30 Blöcke) nach jedem Aussetzer liegt der Ton wieder an seiner Renderzeit
+    expect(groesste(r.abw.slice(10, 300))).toBeLessThan(2)
+    expect(groesste(r.abw.slice(330, 600))).toBeLessThan(2)
+    expect(groesste(r.abw.slice(630))).toBeLessThan(2)
+    // dazwischen nie weiter daneben als der Aussetzer selbst
+    expect(Math.min(...r.abw)).toBeGreaterThan(-23)
+    const nach = r.ereignisse.filter((e) => e.art === 'nachgefuehrt' && e.i > 60)
+    expect(nach.map((e) => Math.round(e.umMs))).toEqual([22, 18])
+  })
+
+  it('Median der Renderzeiten wandert um ±4 ms: nach dem Einschwingen kein Nachführen', () => {
+    // So ruhig ist er auf einem ruhigen Rechner: Blöcke und Rückrufe des Audio-Kontexts sind
+    // verschieden lang, ihre Schwebung verschiebt die gemeldeten Renderzeiten langsam hin und her,
+    // dazu Zittern. Jedes Nachführen ist eine kurze Lücke oder ein fehlendes Stück im Ton – die
+    // Toleranz muss über diesem Wandern liegen (mit 3 ms wäre hier mehrmals nachgeführt worden).
+    let s = 7
+    const zittern = Array.from({ length: 1800 }, () => {
+      s = (s * 16807) % 2147483647
+      return (s / 2147483647) * 3 - 1.5
+    })
+    const wandern = (i: number): number => 4 * Math.sin((2 * Math.PI * i) / 150)
+    const t = new Tontakt(START)
+    t.beginn(START + 50)
+    const r = lauf(t, 1800, { fehler: (i) => wandern(i) + zittern[i] })
+    expect(r.ereignisse.filter((e) => e.art === 'nachgefuehrt' && e.i > 60)).toEqual([])
+    expect(groesste(r.abw.slice(60))).toBeLessThan(TONTAKT_VORGABE.toleranzMs)
   })
 })

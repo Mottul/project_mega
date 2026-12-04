@@ -273,7 +273,9 @@ Playlist-Player für LED-Wände und Beamer.
   – auch wenn es nach einem Hänger verspätet ankommt; fehlt ein Bild, steht das vorige einen
   Moment länger. Den Ton legt sie um so viel später, wie das Bild neben der Medien-Uhr liegt (je
   Rechner und Start verschieden, der Wert steht im Protokoll: „Weg des Bildes“). Verschiebt ein
-  Hänger das Bild im Spiegel, zieht der Ausgleich nach zwei bis drei Sekunden nach. Was trotzdem
+  Hänger das Bild im Spiegel, zieht der Ausgleich nach zwei bis drei Sekunden nach. Setzt der Ton
+  im Rechner kurz aus oder läuft die Soundkarte anders als die Uhr, rückt der Stream den Ton nach,
+  sobald er 10 ms neben seiner Zeit liegt – eine kurze Lücke („Ton nachgeführt“). Was trotzdem
   schiefgeht, steht im Protokoll: ein Bild, das erst nach seinem Platz ankam (der Rechner hing
   länger als 0,2 s: „Bild zu spät für seinen Platz“), ein Encoder, der nicht nachkommt („ffmpeg
   kommt nicht nach“ – gemeldet erst ab 3 s nach dem Start, so lange startet der Encoder noch; über
