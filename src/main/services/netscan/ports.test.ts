@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classify } from './ports'
+import { allgemeinerTyp, PROBE_PORTS } from './ports'
 
 const base = {
   ports: [] as number[],
@@ -7,34 +7,66 @@ const base = {
   services: [] as { type: string }[]
 }
 
-describe('ports – classify', () => {
-  it('NovaStar an Port 5200', () => {
-    expect(classify({ ...base, ports: [80, 5200] })).toBe('novastar')
+const typ = (d: Partial<typeof base>): string | null =>
+  allgemeinerTyp({ ...base, ...d })?.typ ?? null
+
+describe('ports – abgetastete Ports', () => {
+  it('NovaStar 5200 und 15200, aber nicht 8001 (allein kein Beleg)', () => {
+    expect(PROBE_PORTS).toContain(5200)
+    expect(PROBE_PORTS).toContain(15200)
+    expect(PROBE_PORTS).not.toContain(8001)
   })
-  it('ATEM per UDP-Flag oder Blackmagic-Hersteller', () => {
-    expect(classify({ ...base, atem: true })).toBe('atem')
-    expect(classify({ ...base, vendor: 'Blackmagic Design' })).toBe('atem')
+
+  it('nie ein Port, der nur eine Verbindung zulässt (Allen & Heath 51325)', () => {
+    expect(PROBE_PORTS).not.toContain(51325)
   })
-  it('Projektor an PJLink 4352', () => {
-    expect(classify({ ...base, ports: [4352, 80] })).toBe('projector')
+
+  it('jeder Port einmal', () => {
+    expect(new Set(PROBE_PORTS).size).toBe(PROBE_PORTS.length)
   })
-  it('Kamera per RTSP oder Kamera-Hersteller mit Web', () => {
-    expect(classify({ ...base, ports: [554] })).toBe('camera')
-    expect(classify({ ...base, ports: [80], vendor: 'Axis Communications' })).toBe('camera')
-    expect(classify({ ...base, services: [{ type: '_rtsp._tcp' }] })).toBe('camera')
+})
+
+describe('ports – allgemeinerTyp', () => {
+  it('Kamera per RTSP, ONVIF oder Kamera-Hersteller mit Web', () => {
+    expect(allgemeinerTyp({ ...base, ports: [554] })).toEqual({
+      typ: 'camera',
+      quelle: 'Port 554 (RTSP)'
+    })
+    expect(typ({ services: [{ type: '_rtsp._tcp' }] })).toBe('camera')
+    expect(typ({ ports: [80, 8000] })).toBe('camera')
+    expect(typ({ ports: [80], vendor: 'Axis Communications' })).toBe('camera')
   })
-  it('Computer per RDP/SMB/VNC', () => {
-    expect(classify({ ...base, ports: [3389, 445] })).toBe('computer')
-    expect(classify({ ...base, ports: [5900] })).toBe('computer')
+
+  it('Sony und Canon mit Web-Oberfläche sind keine Kameras (Fernseher, Drucker)', () => {
+    expect(typ({ ports: [80], vendor: 'Sony Corporation' })).toBe('web')
+    expect(typ({ ports: [80], vendor: 'CANON INC.' })).toBe('web')
   })
-  it('Drucker per IPP/PDL-Dienst (auch mit Web)', () => {
-    expect(classify({ ...base, ports: [80], services: [{ type: '_ipp._tcp' }] })).toBe('printer')
-    expect(classify({ ...base, services: [{ type: '_pdl-datastream._tcp' }] })).toBe('printer')
+
+  it('Drucker per IPP/PDL-Dienst – vor allen Vermutungen', () => {
+    expect(typ({ ports: [80, 8000], services: [{ type: '_ipp._tcp' }] })).toBe('printer')
+    expect(typ({ services: [{ type: '_pdl-datastream._tcp' }] })).toBe('printer')
   })
-  it('Web-Gerät als Rückfall bei HTTP', () => {
-    expect(classify({ ...base, ports: [80, 443] })).toBe('web')
+
+  it('Stream per RTMP', () => {
+    expect(typ({ ports: [1935] })).toBe('video')
   })
-  it('Unbekannt ohne Merkmale', () => {
-    expect(classify({ ...base, ports: [23] })).toBe('unknown')
+
+  it('Computer per RDP, SMB, VNC oder Bonjour', () => {
+    expect(typ({ ports: [3389, 445] })).toBe('computer')
+    expect(typ({ ports: [5900] })).toBe('computer')
+    expect(typ({ services: [{ type: '_workstation._tcp' }] })).toBe('computer')
+  })
+
+  it('Web-Oberfläche als Rückfall', () => {
+    expect(allgemeinerTyp({ ...base, ports: [80, 443] })).toEqual({
+      typ: 'web',
+      quelle: 'Web-Oberfläche'
+    })
+    expect(typ({ services: [{ type: '_http._tcp' }] })).toBe('web')
+  })
+
+  it('nichts Passendes: null', () => {
+    expect(typ({ ports: [23] })).toBeNull()
+    expect(typ({})).toBeNull()
   })
 })

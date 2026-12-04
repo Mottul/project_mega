@@ -32,7 +32,19 @@ export const netscanTool: ToolModule = {
     'led-prozessoren',
     'video-mischer',
     'ptz-kameras',
-    'projektoren'
+    'projektoren',
+    'mischpult',
+    'mischpulte',
+    'mixer',
+    'funk',
+    'wireless',
+    'm32',
+    'x32',
+    'sennheiser',
+    'shure',
+    'dante',
+    'ndi',
+    'nur zuhören'
   ],
   component: lazy(() => import('./NetScan').then((m) => ({ default: m.NetScan })))
 }

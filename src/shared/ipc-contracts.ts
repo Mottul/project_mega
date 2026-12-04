@@ -49,6 +49,7 @@ import type {
   NetDevice,
   NetInterface,
   NetInterfaceNames,
+  NetScanOptions,
   NetScanProgress,
   OscFeedback,
   OscLogEntry,
@@ -562,8 +563,11 @@ export const Channels = {
     interfaces: anfrage<() => NetInterface[]>('netscan:interfaces'),
     /** Sprechende Namen dazu; eigener Kanal, weil das Lesen unter Windows Sekunden dauert. */
     interfaceNames: anfrage<() => NetInterfaceNames>('netscan:interfaceNames'),
-    /** Scan über das Subnetz des gewählten Interfaces starten. */
-    start: anfrage<(interfaceAddress: string) => NetScanProgress>('netscan:start'),
+    /** Scan über das Subnetz des gewählten Interfaces starten („Nur zuhören“ per Option). */
+    start:
+      anfrage<(interfaceAddress: string, options?: NetScanOptions) => NetScanProgress>(
+        'netscan:start'
+      ),
     /** Laufenden Scan abbrechen. */
     stop: anfrage<() => NetScanProgress>('netscan:stop'),
     /** Fortschritt (laufend/Phase/Zähler). Liefert Cleanup. */

@@ -1,7 +1,10 @@
-// Kleine, kuratierte MAC-OUI -> Hersteller-Tabelle. BEWUSST klein gehalten und
-// nur mit gut belegten Präfixen – lieber „unbekannt" als falsch. Unbekannte
-// OUIs zeigt die Oberfläche als Rohwert (erste drei Oktette) an, damit man sie
-// selbst nachschlagen kann. Bei Bedarf einfach ergänzen.
+// MAC-Präfix -> Hersteller. Zwei Quellen: die kleine Tabelle hier (gut belegte Präfixe auch
+// außerhalb der AV-Welt, etwa Raspberry Pi) und die AV-Hersteller aus dem IEEE-Register
+// (ouiAv.ts, erzeugt von scripts/oui-av.mjs – mit den kleinen Blöcken von 28 und 36 Bit).
+// Lieber „unbekannt" als falsch: Unbekannte Präfixe zeigt die Oberfläche als Rohwert (erste drei
+// Oktette) an, damit man sie selbst nachschlagen kann.
+
+import { OUI_AV_L, OUI_AV_M, OUI_AV_S } from './ouiAv'
 
 const OUI: Record<string, string> = {
   // Blackmagic Design (ATEM, Videohub, …)
@@ -29,8 +32,16 @@ const OUI: Record<string, string> = {
   '38:10:d5': 'AVM'
 }
 
-/** Hersteller zur MAC (best effort). Unbekannt -> null. */
+/** Hersteller zur MAC (best effort, `mac` normalisiert „aa:bb:cc:dd:ee:ff“). Die eigene Tabelle
+ *  zuerst, dann der genaueste Block des Registers: 36, 28, dann 24 Bit. Unbekannt -> null. */
 export function vendorFor(mac: string | null): string | null {
   if (!mac) return null
-  return OUI[mac.slice(0, 8)] ?? null
+  const hex = mac.replace(/:/g, '')
+  return (
+    OUI[mac.slice(0, 8)] ??
+    OUI_AV_S[hex.slice(0, 9)] ??
+    OUI_AV_M[hex.slice(0, 7)] ??
+    OUI_AV_L[hex.slice(0, 6)] ??
+    null
+  )
 }

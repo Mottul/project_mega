@@ -1,4 +1,5 @@
 import { Channels } from '@shared/ipc-contracts'
+import type { NetScanOptions } from '@shared/types'
 import { broadcast } from '../services/broadcast'
 import { readInterfaceNames } from '../services/netscan/netNames'
 import { listInterfaces } from '../services/netscan/netUtil'
@@ -18,6 +19,10 @@ export function registerNetscanHandlers(): void {
 
   handle(Channels.netscan.interfaces, () => listInterfaces())
   handle(Channels.netscan.interfaceNames, () => readInterfaceNames())
-  handle(Channels.netscan.start, (_e, address: string) => startScan(address))
+  // Nur das eine Feld übernehmen. Jeder wahre Wert heißt „Nur zuhören“: Im Zweifel lieber zu wenig
+  // ins Netz senden als zu viel.
+  handle(Channels.netscan.start, (_e, address: string, options?: NetScanOptions) =>
+    startScan(address, { listenOnly: Boolean(options?.listenOnly) })
+  )
   handle(Channels.netscan.stop, () => stopScan())
 }

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { hostRange, inSubnet, intToIp, ipToInt, normalizeMac, rangeIps } from './netUtil'
+import {
+  broadcastAddress,
+  hostRange,
+  inSubnet,
+  intToIp,
+  ipToInt,
+  normalizeMac,
+  rangeIps
+} from './netUtil'
 
 describe('netUtil – IP-Arithmetik', () => {
   it('ipToInt/intToIp sind zueinander invers', () => {
@@ -77,5 +85,17 @@ describe('netUtil – rangeIps', () => {
   it('zählt inklusive beider Enden auf', () => {
     const ips = rangeIps(ipToInt('192.168.1.1'), ipToInt('192.168.1.3'))
     expect(ips).toEqual(['192.168.1.1', '192.168.1.2', '192.168.1.3'])
+  })
+})
+
+describe('netUtil – broadcastAddress', () => {
+  it('Broadcast-Adresse des ganzen Netzes, auch bei /16', () => {
+    expect(broadcastAddress('192.168.1.20', '255.255.255.0')).toBe('192.168.1.255')
+    expect(broadcastAddress('169.254.164.96', '255.255.0.0')).toBe('169.254.255.255')
+  })
+  it('keine bei /31, /32 oder Ungültigem', () => {
+    expect(broadcastAddress('10.0.0.4', '255.255.255.254')).toBeNull()
+    expect(broadcastAddress('10.0.0.4', '255.255.255.255')).toBeNull()
+    expect(broadcastAddress('kein.ip', '255.255.255.0')).toBeNull()
   })
 })

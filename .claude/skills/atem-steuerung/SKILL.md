@@ -56,7 +56,8 @@ Fenster  ◀──AtemView────   atemViewAus(roh), gedrosselt          �
   `DauerFeld` und an den Restzählern. Der Probebetrieb läuft im selben Takt.
 - **Direktes Kabel ohne DHCP:** Mischer und Rechner geben sich Link-Local-Adressen irgendwo in
   169.254.x.x/16. Der Netzwerk-Scanner findet ihn dann über ARP und mDNS (`_blackmagic._tcp`), nicht
-  über den Sweep; Beispiel und Regeln in `review-checkliste`, Abschnitt Netzwerk.
+  über den Sweep; Beispiel und Regeln in `review-checkliste`, Abschnitt Netzwerk. Den Handshake
+  bekommt ein ATEM vom Scanner nur noch ohne Bonjour (Skill `netzwerk-scanner`).
 
 ## Bausteine der Seiten
 

@@ -125,6 +125,10 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   (`services/atem/`), Fenster spiegeln nur eine verdichtete `AtemView`. Ein Knopf zeigt, was der Mischer
   meldet, nie, was gedrückt wurde; Befehle laufen durch `atemCommand` (`shared/atem.ts`). Echte
   Verbindung und Probebetrieb erfüllen dieselbe Schnittstelle (`atemVerbindung.ts`).
+- **Netzwerk-Scanner** (Skill `netzwerk-scanner`): läuft auch in Netzen mit Geräten im Einsatz –
+  nur lesend, und nur, was der Katalog `services/netscan/geraete.ts` nennt; jedes gesendete Paket
+  hält `netscan/senden.test.ts` Byte für Byte fest, „Nur zuhören“ lässt alles weg, was einzelne
+  Adressen anspricht. Kein Test sendet ins echte Netz (Attrappe oder Schein-Gerät auf 127.0.0.1).
 - **Native/optionale Module:** better-sqlite3 (ab 13 über N-API: die Binaries liegen im Paket und
   laufen unter jeder Electron- und Node-Version, kein Rebuild, KEIN node-gyp im Baum); NDI-Binding
   `grandiose` ist optional + lazy (rollup-external, siehe `docs/NDI.md`). Offscreen-Ausgaben (NDI,
@@ -172,6 +176,6 @@ lesen, offene Fragen klären, nach der Umsetzung in WERKZEUGE überführen und l
 Wiederkehrende Abläufe als Projekt-Skills in `.claude/skills/` (`ipc-kanal`, `neues-werkzeug`,
 `abschluss-check`, `electron-e2e`, `fernsteuerung-seite`, `konvertierungs-kern`, `ffmpeg-labor`,
 `review-checkliste`, `abhaengigkeiten`, `aufraeumen`, `projektdatei`, `anleitung-inhalte`,
-`kabelverlauf`, `atem-steuerung`, `rechner-pwa`, `release`).
+`kabelverlauf`, `atem-steuerung`, `rechner-pwa`, `release`, `netzwerk-scanner`).
 Neue oder geänderte Funktionen in `docs/WERKZEUGE.md` (neue Tools auch im README-Überblick)
 nachtragen, Erledigtes aus `docs/PLAN.md` streichen. Markdown ist von Prettier ausgenommen.
