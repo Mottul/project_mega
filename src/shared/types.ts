@@ -944,6 +944,9 @@ export interface StageTimerState {
   segments: TimerSegment[]
   current: number // Index in segments, -1 = keiner
   running: boolean
+  /** true nur zwischen „Pause“ und dem nächsten Start (nie beim Bereitstehen) –
+   *  die Ausgabe zeigt dann PAUSE, damit eine Pause nicht wie ein Hänger aussieht */
+  pausiert: boolean
   remainingSec: number // kann bei 'overtime' negativ werden
   endBehavior: TimerEndBehavior
   warnSec: number // ab dieser Restzeit: gelb

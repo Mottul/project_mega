@@ -86,6 +86,16 @@ describe('Timer-Fernsteuerung – Bühnen-Anzeige im Browser', () => {
     expect(r.body).not.toContain('api/command')
   })
 
+  it('enthält ein gültiges Skript und das Schild PAUSE in der Kopfzeile', () => {
+    const r = call('/anzeige')
+    // Template-Literale verschlucken Backslashes still – hier fiele ein kaputtes Skript auf
+    const skripte = [...r.body.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+    expect(skripte).toHaveLength(1)
+    expect(() => new Function(skripte[0])).not.toThrow()
+    expect(r.body).toMatch(/<div id="head">.*<span id="pause">PAUSE<\/span>.*<\/div>/)
+    expect(r.body).toContain("el('head').className=S.pausiert?'paused':''")
+  })
+
   it('mit Schrägstrich: relative Umleitung (sonst zeigten die API-Pfade ins Leere)', () => {
     const r = call('/anzeige/')
     expect(r.status).toBe(301)

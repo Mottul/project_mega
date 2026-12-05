@@ -35,6 +35,14 @@ Adressen). Die Preload-API der Fernsteuerung braucht dafür `remoteStatus`, `rem
    Zeitpunkt der letzten Nachricht, gilt nach ~3 s Stille als tot (auch bei „offenem“ Socket
    nach WLAN-Aussetzer), baut den Strom neu auf und zeigt nach 2 s einen Verbindungshinweis.
    Ein Neuaufbau kann einen zweiten Anlauf brauchen – im Test großzügig warten.
+   **Jede Steuerseite meldet einen Abriss**, nicht nur die Anzeige: ein gescheitertes erstes
+   Laden (`api/state`) und `onerror` des `EventSource` setzen „offline“, `onopen` hebt es auf. Der
+   Hinweis geht dem eigenen der Seite („Jingle-Player ist nicht geöffnet“) vor, der danach mit
+   seinem eigenen Text zurückkommt (Text beim Laden merken, nicht überschreiben). Steht
+   `readyState` nach dem Fehler auf 2 (abgewiesen, z. B. 404), verbindet `EventSource` nicht von
+   selbst neu – dann „Seite neu laden“, nicht „wird neu verbunden“. Bis zum gemeinsamen Baustein
+   in `remotePwa.ts` (Paket B16 im Gesamtplan) steht das von Hand in jeder Seite (heute Jingle
+   und OSC; Player und Timer folgen mit B16).
 5. **Uhrzeit vom Rechner:** `api/time` liefert `{ now, tz }` (Zeitzone des Rechners, Minuten
    östlich von UTC); die Seite synchronisiert den Versatz regelmäßig und formatiert mit `tz`,
    nicht mit der Zone des Geräts.

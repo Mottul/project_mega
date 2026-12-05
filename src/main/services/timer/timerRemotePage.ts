@@ -150,7 +150,7 @@ label.flash input{width:20px;height:20px}
     var s=seg(), n=state.segments.length, clock=state.displayMode==='clock';
     document.body.className=clock?'clockonly':'';
     el('warn').style.display=(!clock&&n===0)?'block':'none';
-    el('pos').textContent=clock?'Uhr':(n?(state.current+1)+'/'+n:'');
+    el('pos').textContent=clock?'Uhr':(n?((state.current+1)+'/'+n+(state.pausiert?' · PAUSE':'')):'');
     el('speaker').textContent=clock?'':(s?s.speaker:'');
     el('title').textContent=clock?'':(s?s.title:'');
     el('m-timer').className=clock?'':'on';

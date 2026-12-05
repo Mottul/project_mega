@@ -49,7 +49,7 @@ ${pwaHead('#09090b')}
   .item img { width:64px; height:36px; object-fit:cover; border-radius:6px; background:#000; flex:0 0 auto; }
   .item .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
   .item .d { font-size:12px; color:var(--sub); flex:0 0 auto; }
-  .x { background:transparent; border:none; color:var(--sub); padding:8px; min-height:0; font-size:18px; }
+  .x { background:transparent; border:none; color:var(--sub); padding:12px 12px; min-height:0; font-size:18px; }
   .grip { background:transparent; border:none; color:var(--sub); padding:8px 6px; min-height:0; font-size:20px;
     cursor:grab; touch-action:none; flex:0 0 auto; }
   .item.dragging { opacity:0.6; border-color:var(--gold); }
@@ -296,7 +296,7 @@ ${pwaHead('#09090b')}
         + (m.thumbUrl?'<img src="'+esc(m.thumbUrl)+'" />':'<img />')
         + '<div class="t">'+(i+1)+'. '+esc(m.title)+'</div>'
         + '<div class="d">'+(m.durationSec?fmt(m.durationSec):'Bild')+'</div>'
-        + '<button class="x" data-remove="'+i+'">✕</button>'
+        + '<button class="x" data-remove="'+i+'" title="Aus Playlist entfernen" aria-label="Aus Playlist entfernen">✕</button>'
         + '</div>';
     }
     box.innerHTML=h;

@@ -310,11 +310,20 @@ function buildSets(){
   });
 }
 
+// Verbindung zur Mottulbox weg (erstes Laden gescheitert oder Ereignisstrom abgerissen): geht dem
+// Hinweis „nicht geöffnet“ vor, der danach wieder seinen eigenen Text bekommt
+var offline=false, warnText=document.getElementById('warn').textContent;
+function verbindungText(){
+  // Abgewiesen (z. B. 404, Fernsteuerung aus) verbindet EventSource nicht von selbst neu
+  return (es&&es.readyState===2)?'Keine Verbindung zur Mottulbox – Seite neu laden.':'Keine Verbindung zur Mottulbox – es wird automatisch erneut verbunden …';
+}
 function apply(s){
   state=s;
   document.getElementById('setName').textContent=s.setName||'';
-  document.getElementById('dot').className=s.connected?'ok':'';
-  document.getElementById('warn').style.display=s.connected?'none':'block';
+  document.getElementById('dot').className=(s.connected&&!offline)?'ok':'';
+  var w=document.getElementById('warn');
+  w.textContent=offline?verbindungText():warnText;
+  w.style.display=(offline||!s.connected)?'block':'none';
   var ss=setsSig(s);
   if(ss!==ssig){ssig=ss;buildSets();}
   var ns=layoutSig(s);
@@ -322,8 +331,13 @@ function apply(s){
   else{s.widgets.forEach(function(w){var u=updaters[w.id];if(u)u(w);});}
 }
 
-fetch('api/state').then(function(r){return r.json();}).then(apply).catch(function(){});
-try{var es=new EventSource('api/events');es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.type==='state')apply(m.payload);}catch(_){}};}catch(_){}
+fetch('api/state').then(function(r){return r.json();}).then(apply).catch(function(){offline=true;apply(state);});
+try{
+  var es=new EventSource('api/events');
+  es.onopen=function(){offline=false;if(state)apply(state);};
+  es.onerror=function(){offline=true;apply(state);};
+  es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.type==='state')apply(m.payload);}catch(_){}};
+}catch(_){}
 </script>
 ${PWA_SCRIPT}
 </body>

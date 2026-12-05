@@ -40,10 +40,19 @@ footer{position:sticky;bottom:0;padding:12px 14px;background:var(--bg);border-to
 <script>
 var state={connected:false,bankName:'',columns:2,pads:[],playing:[]};
 function post(cmd){fetch('api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cmd)}).catch(function(){});}
+// Verbindung zur Mottulbox weg (erstes Laden gescheitert oder Ereignisstrom abgerissen): geht dem
+// Hinweis „nicht geöffnet“ vor, der danach wieder seinen eigenen Text bekommt
+var offline=false, warnText=document.getElementById('warn').textContent;
+function verbindungText(){
+  // Abgewiesen (z. B. 404, Fernsteuerung aus) verbindet EventSource nicht von selbst neu
+  return (es&&es.readyState===2)?'Keine Verbindung zur Mottulbox – Seite neu laden.':'Keine Verbindung zur Mottulbox – es wird automatisch erneut verbunden …';
+}
 function render(){
   document.getElementById('bank').textContent=state.bankName||'';
-  document.getElementById('dot').className=state.connected?'ok':'';
-  document.getElementById('warn').style.display=state.connected?'none':'block';
+  document.getElementById('dot').className=(state.connected&&!offline)?'ok':'';
+  var w=document.getElementById('warn');
+  w.textContent=offline?verbindungText():warnText;
+  w.style.display=(offline||!state.connected)?'block':'none';
   var cols=Math.max(1,Math.min(6,state.columns||2));
   var grid=document.getElementById('grid');
   grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
@@ -58,9 +67,11 @@ function render(){
 }
 document.getElementById('stop').onclick=function(){post({type:'stopAll'});};
 function applyState(s){state=s;render();}
-fetch('api/state').then(function(r){return r.json();}).then(applyState).catch(function(){});
+fetch('api/state').then(function(r){return r.json();}).then(applyState).catch(function(){offline=true;render();});
 try{
   var es=new EventSource('api/events');
+  es.onopen=function(){offline=false;render();};
+  es.onerror=function(){offline=true;render();};
   es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.type==='state')applyState(m.payload);}catch(_){}};
 }catch(_){}
 render();

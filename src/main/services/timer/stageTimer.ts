@@ -20,6 +20,7 @@ export const EMPTY_TIMER_STATE: StageTimerState = {
   segments: [],
   current: -1,
   running: false,
+  pausiert: false,
   remainingSec: 0,
   endBehavior: 'overtime',
   warnSec: 120,
@@ -136,6 +137,7 @@ export function restoreTimerSetup(raw: unknown): void {
   stopTicking()
   Object.assign(state, setup, {
     running: false,
+    pausiert: false,
     current: setup.segments.length ? 0 : -1,
     remainingSec: setup.segments[0]?.durationSec ?? 0
   })
@@ -206,6 +208,7 @@ function goTo(index: number, keepRunning: boolean): void {
   state.current = index
   state.remainingSec = state.segments[index].durationSec
   state.running = keepRunning && state.running
+  state.pausiert = false // neuer Abschnitt gewählt/überlaufen: keine Pause mehr
   if (!state.running) stopTicking()
 }
 
@@ -221,6 +224,7 @@ export function applyTimerCommand(cmd: TimerCommand): void {
         state.current = -1
         state.remainingSec = 0
         state.running = false
+        state.pausiert = false // ohne Abschnitt gibt es nichts, das pausieren könnte
         stopTicking()
         break
       }
@@ -232,6 +236,7 @@ export function applyTimerCommand(cmd: TimerCommand): void {
         state.current = Math.max(0, Math.min(state.current, state.segments.length - 1))
         state.remainingSec = state.segments[state.current].durationSec
         state.running = false
+        state.pausiert = false // frische Auswahl, keine Pause
         stopTicking()
       }
       break
@@ -240,10 +245,14 @@ export function applyTimerCommand(cmd: TimerCommand): void {
       if (state.current < 0 && state.segments.length > 0) goTo(0, false)
       if (state.current >= 0) {
         state.running = true
+        state.pausiert = false
         startTicking()
       }
       break
     case 'pause':
+      // Pause heißt: die Zeit lief und steht jetzt. Ein Abschnitt, der bereitsteht oder bei 0
+      // angehalten hat, zeigt kein Schild – „Pause“ wäre auf der Bühne dort falsch.
+      state.pausiert = state.running || state.pausiert
       state.running = false
       stopTicking()
       break
@@ -253,10 +262,13 @@ export function applyTimerCommand(cmd: TimerCommand): void {
     case 'reset': {
       const seg = currentSegment()
       if (seg) state.remainingSec = seg.durationSec
+      // Zurückgesetzt steht der Abschnitt mit voller Zeit bereit – das ist keine Pause mehr
+      state.pausiert = false
       break
     }
     case 'resetAll':
       state.running = false
+      state.pausiert = false
       stopTicking()
       if (state.segments.length > 0) {
         state.current = 0

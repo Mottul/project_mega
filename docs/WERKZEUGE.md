@@ -62,7 +62,9 @@ Jedes Werkzeug ist gleich aufgebaut:
 
 - **Suche** über Name, Beschreibung und Stichworte; mehrere Begriffe grenzen weiter ein. Die
   Stichworte enthalten auch, was in der kurzen Beschreibung keinen Platz hat (etwa „ProRes“,
-  „MadMapper“, „PTZ“).
+  „MadMapper“, „PTZ“). **Esc** im Suchfeld oder das **✕** daneben leert die Suche, dann sind alle
+  Kacheln wieder da. Kacheln und die Köpfe der Schublade zeigen beim Wandern mit Tab einen
+  Fokus-Ring.
 - **Ansicht „Alle“ oder „Favoriten“.** Der Stern an einer Kachel macht ein Werkzeug zum Favoriten.
 - **Favoriten-Kategorien:** selbst benannt, frei angeordnet und mit eigener Breite (ganze Zeile,
   ¾, ⅔, ½, ⅓, ¼) – so stehen eine bis vier Kategorien nebeneinander. Kacheln und Kategorien
@@ -307,7 +309,9 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
 - **Audio-Ausgabegerät wählbar** (Interface oder Pult statt Laptop-Lautsprecher), Solo-Modus,
   großer Stopp mit Fade für alle (Esc), mehrere Sets/Bänke.
 - Die Dateien werden in die App-Ablage kopiert; die Belegung bleibt über Neustarts erhalten.
-- **Handy-Fernsteuerung:** Pad-Raster der aktuellen Bank mit Live-Status.
+- **Handy-Fernsteuerung:** Pad-Raster der aktuellen Bank mit Live-Status. Antwortet die
+  Mottulbox nicht mehr (WLAN weg, App beendet), meldet die Seite das oben, statt still nichts zu
+  tun, und verbindet sich neu.
 
 ### Stage-Timer & Uhr
 
@@ -317,6 +321,11 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   Überziehen blinkt das Bild rot – abschaltbar (dann nur rote Ziffern), gilt für Ausgabefenster,
   NDI, Browser-Anzeige und Handy.
 - **Live:** ±1 Minute, Nachrichten an die Bühne (auf Wunsch blinkend, mit Schnellnachrichten).
+- **Pause sichtbar:** Angehalten trägt die Anzeige in der Mitte der Kopfzeile ein graues Schild
+  **PAUSE** – eine stehende Zeit sieht so auf der Bühne nicht wie ein Hänger aus. Es steht in der
+  Vorschau, im Ausgabefenster, im NDI-Bild, im Stream und in der Anzeige im Browser; die
+  Handy-Fernsteuerung zeigt „· PAUSE“ an der Zeit. Kein Schild, solange ein Abschnitt nur
+  bereitsteht: Zurücksetzen, ein anderer Abschnitt oder „Stopp“ am Ende heben die Pause auf.
 - **Vollbild-Anzeige** auf wählbarem Monitor (oder als Fenster), synchron zur Vorschau – der Timer läuft im
   Hauptprozess. Alternativ eine große Uhr mit Sekunden.
 - **Anzeige im Browser** für Geräte ohne NDI: Fernseher, Tablet oder zweiter Rechner im selben
