@@ -21,6 +21,7 @@ ist und **wann** es drankommt, steht nur hier.
   [Kleines Werkzeug](#muster-2-kleines-werkzeug)
 - [So wird ein Paket umgesetzt](#so-wird-ein-paket-umgesetzt)
 - [Übersicht und Reihenfolge](#übersicht-und-reihenfolge)
+- **Zuerst:** [R – Nachbesserung des Reviews vom 4. Dezember](#r--nachbesserung-des-reviews-vom-4-dezember)
 - **Bedienung:** [W – Arbeitsfläche für weitere Werkzeuge](#w--arbeitsfläche-für-weitere-werkzeuge),
   [K – Kleine Werkzeuge](#k--kleine-werkzeuge),
   [B – kleine Pakete](#b--bedienung-und-design-kleine-pakete), [D – Rückgängig](#d--rückgängig)
@@ -274,16 +275,132 @@ alles andere lässt sich vorziehen.
 
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
+| **1 – Zuerst** | R1 · R2 | Die Korrekturen aus dem Review vom 4. Dezember liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B16 bis B20 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt; B16 und B17 schließen die Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
-| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
-| **Nebenher** | E1 bis E10 · U1 bis U3 · H1 bis H4 · S1, S2, S4 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
+| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
+| **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S2, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
 **Laufend – Update-PRs von Dependabot:** jeden Montag durchsehen und nach grüner CI mergen (7 Tage
 Abstand, [SICHERHEIT.md](SICHERHEIT.md#updates-einspielen)). Eine neue Electron-Hauptversion vor
 dem Merge an den Breaking Changes prüfen (Skill `abhaengigkeiten`).
+
+## R – Nachbesserung des Reviews vom 4. Dezember
+
+Ein Review mit vier Prüfern (Sicherheit main, Sicherheit Renderer und PWA, Build und CI,
+Bedienung) hat am 4. Dezember 2026 einen hohen und dreizehn mittlere Funde gemeldet und die
+dringenden gleich in der Arbeitskopie von main behoben – **nicht committet**. Am 5. Dezember
+geprüft: Lint, Typen und alle 1785 Tests grün, die Korrekturen sind sinnvoll, aber noch nicht
+fertig (Liste je Paket). Was das Review darüber hinaus vorschlägt, steht als eigene Pakete in S,
+B, E und F; die Aufteilung in zwei Pull Requests ist entschieden (Entscheidung 17).
+
+Für beide gilt: **erst ab 7. Dezember committen.** Das Review hat cross-spawn 7.1.2 (vom
+29. November, Override gegen eine Lücke nur in Entwicklung und CI) und minimatch 11.0.10 (vom
+30. November, über `npm audit fix`) eingespielt – jünger als die 7 Tage aus
+[SICHERHEIT.md](SICHERHEIT.md#updates-einspielen). Ebenfalls neu: `@vitest/coverage-v8`
+4.1.12 (alt genug, misst die Abdeckung).
+
+| Paket | Inhalt | Größe | Braucht |
+| ----- | ------ | ----- | ------- |
+| **R1** | Sicherheit und Technik aus dem Review fertig machen, ein Pull Request | M | – |
+| **R2** | Bedienung aus dem Review fertig machen (Timer-Pause, Offline-Anzeige, Startbildschirm), ein Pull Request | S–M | – |
+
+### R1 – Sicherheit und Technik aus dem Review
+
+**Heute in der Arbeitskopie:** Suchtreffer der Manuals werden escapt (`manualsService.ts`, Marker
+U+0001/U+0002 statt `<mark>`, `pdfText.ts` entfernt Steuerzeichen) – vorher lief fremder
+PDF-Text als HTML im Renderer, mit Zugriff auf die ganze `api`; der Stream fürs Heimnetz läuft
+hinter `nurEigeneHerkunft`, ohne `Access-Control-Allow-Origin: *`, und weist `Sec-Fetch-Site:
+cross-site` ab (`streamSender.ts`); OSC-Feedback ist begrenzt (64 Einträge je Paket, Adresse 255,
+Text 1024 Zeichen, 200 Meldungen je Sekunde – `oscCodec.ts`, `oscService.ts`); `statSync` auf
+Nutzerdateien ist `await stat` (`serveFile.ts`, `mediaLibrary.ts`, `videoGenSources.ts`,
+`convertManager.ts`, `remoteServer.ts`); `.` und `..` gehen nicht mehr als sicherer Dateiname
+durch (`mediaLibrary.ts`, `jingleLibrary.ts`, `videoGenCache.ts`); Windows-Gerätenamen beim Upload
+(`remoteServer.ts`); `busy_timeout` für SQLite (`db.ts`); Dialogtexte und Renderer-Log begrenzt
+(`dialog.handlers.ts`, `util.handlers.ts`); CSP ohne `'unsafe-inline'` für Skripte im Build von
+App und PWA (`electron.vite.config.ts`, `src/pwa/build/plugin.ts` – Inline-Skripte gibt es keine,
+geprüft); Sourcemaps für main und preload; `download-ffmpeg.mjs` erkennt abgebrochene Downloads;
+Prüfsummen im Release (`.github/workflows/installer.yml`); ein neuer Zufallstest für
+`parseRange`, `decodeOsc` und `pruefeHerkunft` (unversioniert unter src/main/services, Name
+fuzz.test.ts).
+
+**Nachbessern:**
+
+1. **Release-Text:** In `installer.yml` steht `` `sha256sum -c SHA256SUMS.txt` `` in einem `echo`
+   mit doppelten Anführungszeichen – bash führt die Backticks als Befehl aus, im Text bleibt eine
+   leere Klammer. Einfache Anführungszeichen oder die Backticks maskieren; die Zeile lokal in bash
+   nachstellen.
+2. **Prettier:** `npm run format:check` scheitert an vier Dateien, darunter
+   `videoGen.handlers.ts` (schließende Klammer der Funktion in der letzten Code-Zeile).
+3. **Sourcemaps wirken nicht:** Node wertet sie im main nur mit
+   `process.setSourceMapsEnabled(true)` aus, und der main wird ohnehin nicht minifiziert. Entweder
+   den Aufruf ganz oben in `src/main/index.ts` ergänzen und an einem Fehler im gepackten Build im
+   Protokoll prüfen, dass Dateien unter src/ genannt werden – oder die Sourcemaps wieder
+   streichen (sie vergrößern den Installer).
+4. **CSP still ersetzt:** Beide Plugins ersetzen eine feste Zeichenkette; ändert jemand die CSP
+   in einer der beiden index.html, greift die Ersetzung nicht mehr, und niemand merkt es. Der
+   Build bricht ab, wenn die Zeichenkette fehlt; ein Schritt in `ci.yml` prüft nach dem Build, dass
+   im `script-src` der gebauten index.html (out/renderer und out-pwa) kein `'unsafe-inline'`
+   steht.
+5. **Gerätenamen beim Upload:** Windows wertet den Teil vor dem *ersten* Punkt und ignoriert
+   Leerzeichen und Punkte am Ende – `CON.x.mp4` und `con .mp4` gehen heute durch. Prüfung in eine
+   reine Funktion mit Test; Vorbild `RESERVED` in `ytRequest.ts`.
+6. **Tests ergänzen:** Suchtreffer mit `<img onerror=…>` im PDF-Text kommen escapt an, `<mark>`
+   bleibt; `..` als Dateiname wird abgewiesen; die OSC-Drossel verwirft über 200/s und schreibt
+   eine Logzeile je Welle; der Stream antwortet 403 bei fremdem `Origin` und bei `Sec-Fetch-Site:
+   cross-site`, VLC (ohne beides) bekommt den Strom.
+7. **Zufallstest einsortieren:** Lose Dateien in `src/main/services/` sind dem ganzen Programm
+   vorbehalten (CLAUDE.md). Die drei Teile in die vorhandenen Tests `range.test.ts`,
+   `oscCodec.test.ts` und `remoteHerkunft.test.ts` verschieben.
+8. **Doku nachziehen:** [SICHERHEIT.md](SICHERHEIT.md) (CSP im Build, Stream hinter dem
+   Herkunfts-Wächter, Grenzen für OSC, Prüfsummen im Release), [INSTALL.md](INSTALL.md) (wie man
+   einen Installer gegen SHA256SUMS.txt prüft), S2 aus diesem Plan streichen (erledigt), Lehren in
+   den Skill `review-checkliste` (Text aus fremden Dateien, der als HTML angezeigt wird: erst
+   escapen, dann eigene Marker ersetzen; kein `statSync` auf Nutzerdateien auch außerhalb von
+   Ordnern).
+
+**Abnahme:** Skill `abschluss-check`; `npm run build` und `npm run pwa:build`, die gebauten
+index.html ohne `'unsafe-inline'` im `script-src`; App starten, Manuals-Suche zeigt Treffer mit
+Markierung; ein Stream läuft in VLC. Der Release-Text lässt sich erst beim nächsten Release
+prüfen (Skill `release`: dort als Prüfpunkt eintragen).
+
+### R2 – Bedienung aus dem Review
+
+**Heute in der Arbeitskopie:** Der Stage-Timer kennt `pausiert` (`stageTimer.ts`, `types.ts`);
+die Ausgabe zeigt dann ein graues Schild PAUSE (`TimerDisplay.tsx`), die Handy-Steuerseite
+„· PAUSE“ an der Zeit (`timerRemotePage.ts`); die Ausgabe zeigt ohne Zustand einen Hinweis statt
+Schwarz (`TimerOutput.tsx`). Die Steuerseiten von Jingle und OSC melden einen Verbindungsverlust
+(`jingleRemotePage.ts`, `oscRemotePage.ts`). Das ✕ der Playlist am Handy hat Beschriftung und
+größere Fläche (`remotePage.ts`). Der Knopf zum Schließen der Ausgabe erwacht auch bei Touch und
+ist unsichtbar nicht per Tab erreichbar (`OutputControl.tsx`). Kacheln und Köpfe der Schublade
+haben einen Fokus-Ring (`ToolCard.tsx`, `ToolShell.tsx`); Esc und ✕ leeren die Suche am
+Startbildschirm (`Launcher.tsx`).
+
+**Nachbessern:**
+
+1. **PAUSE überall auf der Bühne** (Entscheidung 17: Bühne und Regie): auch die Bühnen-Anzeige
+   für Fernseher und Tablets (`timerDisplayPage.ts`) zeigt das Schild. NDI und Stream übernehmen
+   es von selbst (sie erfassen dieselbe Route, `timerErfassung.ts`).
+2. **Wann ist Pause?** `reset` setzt die Zeit zurück, lässt `pausiert` heute aber stehen – nach
+   dem Zurücksetzen steht der Abschnitt bereit und ist nicht pausiert; ebenso, wenn
+   `setSegments` alle Abschnitte entfernt. Tests in `stageTimer.test.ts`: `pause` setzt, `start`,
+   `toggle`, Abschnittswechsel, `reset`, `resetAll` und das Ablauf-Verhalten `stop` und `next`
+   setzen zurück.
+3. **Hinweis nur im Fenster:** Den Text „Wartet auf die Uhr …“ malt die Erfassung für NDI und
+   Stream beim Start mit. Dort bleibt es schwarz (z. B. eine Kennung in der Route der Erfassung).
+4. **E2E:** `e2e/timer.mjs` um Pause → Schild sichtbar → Start → Schild weg ergänzen; ein
+   Schritt im E2E des Startbildschirms: Suchtext, Esc, alle Kacheln wieder da.
+5. **Doku:** [WERKZEUGE.md](WERKZEUGE.md) (Timer-Pause auf der Bühne, Verbindungsanzeige der
+   Steuerseiten, Suche leeren), Skill `fernsteuerung-seite` (jede Steuerseite meldet einen Abriss
+   von `EventSource` und ein gescheitertes erstes Laden – bis B16 von Hand je Seite).
+
+Die Steuerseiten von Player und Timer bekommen ihre Verbindungsanzeige mit B16, den Schutz vor
+dem doppelten Tipp mit B17 – nicht in diesem Paket.
+
+**Abnahme:** Skill `abschluss-check` mit `npm run e2e -- timer`; am Handy: WLAN aus, die
+Jingle-Seite zeigt den Hinweis, WLAN an, er verschwindet.
 
 ## W – Arbeitsfläche für weitere Werkzeuge
 
@@ -462,6 +579,11 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
 | **B13** | Helles Design: Akzent als Schrift lesbar | S | – |
 | **B14** | Bibliothek des Players: Zustände auf Deutsch, Knöpfe per Tastatur, „Bibliothek leeren“ nennt die Playlist | S | – |
+| **B16** | Handy-Steuerseiten: Verbindungsverlust überall gleich sichtbar | M | R2 |
+| **B17** | Handy-Steuerseiten: doppelter Tipp dreht nichts um | S | – |
+| **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
+| **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
+| **B20** | Tastenkürzel-Übersicht in der App | M | besser mit B7 |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -531,7 +653,9 @@ Node, ffmpeg und yt-dlp (beides gibt es schon), Betriebssystem. Knöpfe „Proto
 (`api.getLogPath` und `api.showItemInFolder` gibt es), „Datenordner öffnen“, „Angaben
 kopieren“ (alles als Text, für eine Fehlermeldung). Neuer Kanal für die Versionsangaben nach
 Skill `ipc-kanal`. Der Abschnitt „Mottulbox“ des App-Menüs (Version, neue Version, „Was ist neu“)
-zieht mit in den Reiter.
+zieht mit in den Reiter. Erweiterung aus dem Review vom 4. Dezember: „Diagnosepaket speichern …“ –
+Protokoll, Angaben und Einstellungen ohne Pfade und Adressen als ZIP über den Speichern-Dialog
+(`fileDialogs.ts`), für Rückfragen nach einer Show.
 
 **Abnahme:** E2E: Reiter öffnen, die Version gleicht `package.json`; „Angaben kopieren“ füllt
 die Zwischenablage (über die Brücke lesen).
@@ -629,6 +753,81 @@ mitgeht und stoppt, was läuft (wie „Playlist leeren …“).
 `e2e/player-layout.mjs`: Tab bis auf den Papierkorb einer Kachel – seine Knopfleiste hat die
 Deckkraft 1; die Rückfrage von „Bibliothek leeren …“ (Stub schreibt mit) nennt die Playlist.
 
+### B16 – Handy-Steuerseiten: Verbindungsverlust überall gleich sichtbar
+
+**Heute:** Die Fernsteuer-App hat ein gelbes Banner „Keine Verbindung … wird erneut verbunden“.
+Jingle und OSC melden einen Abriss seit R2, jede auf ihre Art. Player und Timer haben einen
+Punkt für die Verbindung, aber ihr erstes `fetch('api/state')` hat kein `catch`: Ist der Rechner
+beim Laden weg, steht ein Gerüst mit toten Knöpfen da, ohne Meldung (`remotePage.ts`,
+`timerRemotePage.ts`). Der Punkt bedeutet zudem nicht überall dasselbe – bei Player und Timer die
+Verbindung zur Mottulbox, bei OSC und Jingle, ob das Werkzeug verbunden ist.
+
+**So:** Ein Baustein in `remotePwa.ts` (wie dort schon Kopf und Client-Skript): Banner,
+`onopen`/`onerror` der `EventSource`, gescheitertes erstes Laden, erneuter Abruf des Zustands
+nach der Rückkehr. Alle vier Steuerseiten und die Bühnen-Anzeige nutzen ihn, die Lösungen je
+Seite aus R2 entfallen. Der Punkt heißt überall „Verbindung zur Mottulbox“; was das Werkzeug
+meldet (OSC-Ziel, Jingle bereit), steht als Text daneben. Skill `fernsteuerung-seite` (alte
+TV-Browser: kein `fetch` ohne Rückfall, kein modernes JavaScript).
+
+**Abnahme:** E14 (Steuerseiten im E2E) prüft je Seite: Server stoppen → Banner sichtbar, Knöpfe
+gesperrt; Server starten → Banner weg, Zustand aktuell. Am Handy: WLAN aus und an.
+
+### B17 – Handy-Steuerseiten: doppelter Tipp dreht nichts um
+
+**Heute:** Play/Pause am Player und Start/Pause am Timer schicken `toggle`
+(`timerRemotePage.ts`, `remotePage.ts`). Zwei schnelle Tipps bei trägem WLAN schalten zweimal
+um – der Zustand ist wieder der alte, obwohl der Bediener das Gegenteil wollte.
+
+**So:** Die Seite schickt den Befehl, den ihr Knopf zeigt: steht „Pause“ darauf, `pause`, sonst
+`play` bzw. `start`. Beide Server kennen die Befehle schon (`remoteCommand.ts`, Timer
+`applyTimerCommand`). Ein zweiter Tipp wiederholt dann nur, was ohnehin geschieht. Das passt zur
+Regel „ein Knopf zeigt, was das Gerät meldet“ und braucht keine Entprellung und keine
+Quittung. `toggle` bleibt für Companion, Stream Deck und die Tastatur. Übrige Knöpfe der Seiten
+durchsehen: Wo noch etwas umschaltet (Loop, Zufall, Stumm), ebenso den Zielzustand schicken.
+
+**Abnahme:** Unit-Test der Befehle, die die Seite je Zustand schickt (falls herauslösbar), sonst
+E14: zweimal schnell tippen, der Player spielt.
+
+### B18 – Startbildschirm: „Zuletzt benutzt“
+
+**Heute:** `useToolActivity.ts` zeigt nur, was gerade läuft. Wer vor zehn Minuten ein Werkzeug
+offen hatte, sucht es unter 28 wieder heraus oder muss es vorher zu den Favoriten gelegt haben.
+
+**So:** Die letzten sechs geöffneten Werkzeuge (auch die kleinen im eigenen Fenster) als Reihe
+über den Kategorien, in der Ansicht „Alle“. Gespeichert neben den Favoriten in settings.json
+(`favoriteToolIds`), fortgeschrieben beim Öffnen. Offen, vor dem Bau zu klären: auch in der
+Ansicht „Favoriten“? Ausblenden, wenn die Suche Text enthält? Werkzeuge, die schon Favorit sind,
+trotzdem zeigen? (Vorschlag: nur „Alle“, bei Suche aus, Favoriten zeigen.)
+
+**Abnahme:** E2E: drei Werkzeuge öffnen, zurück zum Start – die Reihe zeigt sie in umgekehrter
+Reihenfolge; nach einem Neustart der App noch da.
+
+### B19 – Startbildschirm und App-Menü: Touch und Tastatur
+
+**Heute:** Stern und „Neues Fenster“ auf den Kacheln erscheinen erst beim Überfahren mit der
+Maus (`ToolCard.tsx`) – auf Touch-Monitoren unsichtbar und trotzdem antippbar. Der Dialog des
+App-Menüs (`AppMenu.tsx`) setzt keinen Fokus, hält den Tab nicht im Dialog und hat kein
+sichtbares ✕.
+
+**So:** Bei `pointer:coarse` (Muster in `info-tip.tsx` und `segmented.tsx`) sind die Knöpfe der
+Kacheln halb sichtbar. Der Dialog des App-Menüs fokussiert beim Öffnen sein erstes Element, Tab
+bleibt im Dialog, ein ✕ oben rechts schließt; Esc schließt wie bisher.
+
+**Abnahme:** E2E: Dialog öffnen, Fokus liegt im Dialog, zehnmal Tab verlässt ihn nicht; im
+Touch-Viewport hat der Stern einer Kachel eine Deckkraft über 0.
+
+### B20 – Tastenkürzel-Übersicht in der App
+
+**Heute:** Die Kürzel stehen je Werkzeug hinter dem ⓘ und in [WERKZEUGE.md](WERKZEUGE.md); den
+Ausgang aus der Kundenansicht (`kiosk.tsx`) kennt nur, wer den Code liest.
+
+**So:** Eine Übersicht im App-Menü bzw. im Dialog aus B7, gruppiert nach App und Werkzeug. Die
+Kürzel kommen aus einer Liste im Code, die auch die Werkzeuge für ihre ⓘ-Texte nutzen – nicht
+abgeschrieben, sonst läuft sie auseinander. Mit F23 kommt das Kürzel des Notfall-Knopfs dazu.
+
+**Abnahme:** Unit-Test: Jedes Kürzel der Liste ist eindeutig je Bereich; E2E: Übersicht öffnen,
+der Ausgang der Kundenansicht steht darin.
+
 ## D – Rückgängig
 
 **Heute:** Kein Editor der App kennt Strg+Z – weder die OSC-Fläche noch der Kabelverlauf, das
@@ -674,7 +873,7 @@ wurde („Kachel wiederhergestellt“)?
 
 ## F – Mehr Nutzen
 
-Sechs ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
+Ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
@@ -683,6 +882,9 @@ Sechs ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnun
 | **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | besser nach W2 |
 | **F4** | Steuer-Schnittstelle dokumentieren | S | – |
 | **F22** | Netzwerk-Scanner, Stufe 2: PJLink-Suche, Art-Net, Allen & Heath, Brompton-Prozessoren | M | Mitschnitte vom Gerät |
+| **F23** | Notfall-Knopf: alle Ausgaben schwarz, alles stumm | M | Fragen klären, Skizze |
+| **F24** | Wiederaufnahme nach einem Absturz | M–L | Fragen klären |
+| **F25** | Startbildschirm: Leiste „Jetzt live“ mit Stopp | M | – (gleiche Quelle wie F23) |
 
 ### F1 – Sicherung und Umzug auf einen anderen Rechner
 
@@ -778,6 +980,71 @@ sie also auch nicht an der MAC; die Regeln im Katalog greifen erst, wenn sie dor
 gegen den Mitschnitt (unter `netscan/antworten/`, mit Quelle); der Test der gesendeten Pakete
 (`netscan/senden.test.ts`) kennt die neuen Pakete, je Rundfrage höchstens zwei; mit „Nur zuhören“
 gehen nur Rundfragen, nie TCP. Am Gerät: siehe [Abnahmen am Gerät](#abnahmen-am-gerät).
+
+### F23 – Notfall-Knopf: alle Ausgaben schwarz, alles stumm
+
+**Heute:** Läuft etwas Falsches auf der Wand, muss man die richtige Ausgabe finden und schließen
+oder stoppen – je Werkzeug anders. Es gibt keinen einen Hebel.
+
+**So (Richtung):** Ein Kürzel und ein Knopf, die alles, was `laufendStand()`
+(`beenden/laufend.ts`) als Bild oder Ton meldet, auf einmal schwarz bzw. stumm schalten:
+Testbild, Player, Timer, NDI und Stream schwarz, Player, Jingle und Testton stumm. Der main wertet
+das Kürzel aus (wie Esc in den Ausgaben, `outputWindow.ts`), damit es auch in einer Ausgabe mit
+Fokus wirkt. Danach zeigt jedes Werkzeug, dass es im Notfall-Zustand ist (Rot-Regel: das ist kein
+„live“). Eintrag in der Kürzel-Übersicht (B20).
+
+**Vor dem Bau klären (dann Skizze):**
+
+- Schwarz und stumm **halten** (Ausgaben bleiben offen, ein zweiter Druck oder „Weiter“ holt den
+  Stand zurück) – oder **stoppen** (Ausgaben zu, Wiedergabe angehalten)? (Vorschlag: halten –
+  die Fenster bleiben, wo sie sind, und es geht ohne Suchen weiter.)
+- Welches Kürzel? Es muss mit einer Hand blind gehen und darf nicht versehentlich fallen
+  (Vorschlag: Strg+Leertaste oder F12; nicht Esc – das hat schon eine Bedeutung).
+- Gilt es nur bei Fokus in der Mottulbox oder systemweit (`globalShortcut` – greift auch, wenn
+  PowerPoint vorne ist, kann aber mit anderen Programmen kollidieren)?
+- Auch per Handy (Fernsteuer-App) und OSC auslösbar? (Vorschlag: ja, als eigener Befehl, nach S1.)
+- ATEM: auch Fade to Black? (Vorschlag: nein – der Mischer hat seinen eigenen Hebel.)
+
+**Abnahme:** E2E: Testbild und Timer-Ausgabe offen, Player spielt → Kürzel → alle Ausgaben
+schwarz (Pixel prüfen), Player stumm, Fenster offen; zweiter Druck → alles wie vorher.
+
+### F24 – Wiederaufnahme nach einem Absturz
+
+**Heute:** Stürzt die App ab oder geht der Rechner aus, startet sie mit dem Startbildschirm –
+Ausgaben, Wiedergabe und Timer müssen von Hand wiederhergestellt werden, während das Publikum
+eine schwarze Wand sieht. Abschnitte und Restzeit des Timers liegen schon in settings.json,
+die Playlist des Players ebenso.
+
+**So (Richtung):** Der main schreibt beim Start eine Marke „läuft“ in den Benutzerordner und
+löscht sie beim geordneten Beenden (`shutdown.ts`). Findet er sie beim nächsten Start, war es
+ein Absturz: Dann bietet der Startbildschirm an, wiederherzustellen, was laut dem zuletzt
+gespeicherten `laufendStand()` lief – Ausgaben auf demselben Monitor, Player an derselben Stelle
+der Playlist, Timer mit der Restzeit. Gespeichert wird der Stand bei jeder Änderung, gedrosselt.
+
+**Vor dem Bau klären:**
+
+- Fragen oder sofort wiederherstellen? (Vorschlag: fragen, mit „Alles wiederherstellen“ als
+  Vorgabe – nach 10 Sekunden ohne Antwort von selbst?)
+- Timer: Restzeit vom Absturz oder um die vergangene Zeit weitergezählt? (Vorschlag:
+  weitergezählt – die Uhr im Saal lief weiter.)
+- Player: an derselben Stelle im Clip oder am Anfang des Eintrags? Spielend oder pausiert?
+- Was, wenn der Monitor der Ausgabe fehlt? (Vorschlag: nicht öffnen, im Angebot sagen, warum.)
+
+**Abnahme:** E2E: Ausgaben öffnen, Prozess hart beenden, neu starten → Angebot erscheint,
+„Wiederherstellen“ öffnet dieselben Ausgaben; nach geordnetem Beenden erscheint nichts.
+
+### F25 – Startbildschirm: Leiste „Jetzt live“ mit Stopp
+
+**Heute:** Was läuft, zeigen die Kacheln einzeln (`useToolActivity.ts`, rot bei Ausgabe). Einen
+Überblick gibt es erst in der Rückfrage beim Beenden.
+
+**So:** Eine Leiste oben am Startbildschirm, nur wenn etwas läuft: je Eintrag aus
+`laufendStand()` (Ausgabe Testbild, Player, Timer, NDI, Stream, Aufträge, Fernsteuerungen mit
+Geräten) ein Feld mit Namen und Stopp-Knopf, rot nach der Rot-Regel nur für Ausgaben. Ein Klick
+auf den Namen öffnet das Werkzeug. Der Stand kommt als Ereignis vom main (heute fragt das
+Wachhalten ihn im Takt ab); dieselbe Quelle braucht F23.
+
+**Abnahme:** E2E: Testbild öffnen → Leiste zeigt es rot; Stopp → Ausgabe zu, Leiste weg.
 
 ### Wünsche je Werkzeug
 
@@ -919,7 +1186,7 @@ und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 | --- | -------- | ---- | -------- | ----- |
 | **G1** | **Betrachtungsabstand und Schriftgröße** | Ab welchem Abstand sieht man die Pixel, wie groß muss Schrift auf Wand oder Leinwand sein | Rechner-Bausteine, Daten der LED-Module; auch in der PWA | S–M |
 | **G2** | **IP- und Subnetz-Rechner** | Netz, Maske, Bereich für Dante, NDI, AV-over-IP | Rechner-Bausteine; passt zum Netzwerk-Scanner | S–M |
-| **G3** | **Show-Check für den Rechner** | Ampel vor der Show: Netzteil, Energieplan, Benachrichtigungen, Monitore und Skalierung, freier Speicher, Audiogeräte, GPU-Encoder | Ampel-Muster der Medien-Info, Encoder-Erkennung | M |
+| **G3** | **Show-Check für den Rechner** | Ampel vor der Show: Netzteil, Energieplan, Benachrichtigungen, Monitore und Skalierung, freier Speicher, Audiogeräte, GPU-Encoder. Dazu aus dem Review vom 4. Dezember: während der Show warnen, wenn der Rechner auf Akku läuft oder unter etwa 20 % fällt (Electron `powerMonitor`, Hinweis dort, wo `services/energie/` wach hält) | Ampel-Muster der Medien-Info, Encoder-Erkennung | M |
 | **G4** | **Cue-Liste** | Ein „Go“ löst nacheinander aus: Clip im Player, Jingle, OSC-Befehl, ATEM-Makro, Timer-Start – macht aus der Werkzeugkiste eine Show-Steuerung | Befehle aller Werkzeuge im main; eigener Abschnitt in der `.mottul` | L |
 | **G5** | **Teleprompter** | Lauftext auf dem Referentenmonitor | Ausgabefenster und Fernsteuerung des Stage-Timers | M |
 | **G6** | **Art-Net/sACN-Tester** | DMX übers Netz senden, Geräte finden | UDP wie OSC; DMX-Dip-Schalter | M–L |
@@ -938,9 +1205,84 @@ Was die App heute schützt, steht in [SICHERHEIT.md](SICHERHEIT.md). Offen:
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **S1** | **PIN oder Token für die Fernsteuerungen** (optional): Sie sind ohne Passwort; Befehle werden geprüft, Uploads begrenzt, Websites abgewiesen – wer im selben Netz ist, kann aber steuern. Voraussetzung für die ATEM-Steuerung vom Handy (AT8) | M | – |
-| **S2** | **CSP ohne `'unsafe-inline'`** für Skripte im Produktiv-Build; braucht eine eigene Dev-CSP, weil der Vite-Dev-Server eine Inline-Präambel lädt. (`'unsafe-eval'` ist bereits entfernt.) | M | – |
+| **S2** | **CSP ohne `'unsafe-inline'`** für Skripte im Produktiv-Build; braucht eine eigene Dev-CSP, weil der Vite-Dev-Server eine Inline-Präambel lädt. (`'unsafe-eval'` ist bereits entfernt.) **Liegt umgesetzt in der Arbeitskopie, wird mit R1 gestrichen** | M | R1 |
 | **S3** | **App-Aktualisierung** (`electron-updater` über GitHub Releases): Electron mit Chromium und alle npm-Pakete kommen heute nur mit einem neuen Installer – selbst aktuell halten sich nur ffmpeg und yt-dlp. Seit S5 (28. November 2026) meldet die App eine neue Version und führt zur Seite des Release; offen ist das direkte Aktualisieren (laden, beim Beenden installieren – nie neu starten, solange etwas läuft). Die Installer baut die CI schon und legt sie bei einem Tag `v*` als GitHub Release ab („Installer bauen“); `electron-updater` braucht dort zusätzlich die `latest*.yml` und `.blockmap`-Dateien. Windows warnt ohne Signatur beim Installieren, macOS geht nur mit einem Apple-Entwicklerzertifikat | L | – |
 | **S4** | **NDI im Installer:** Die Lizenz erlaubt die Weitergabe mit Auflagen, die die App noch nicht erfüllt – siehe [NDI.md](NDI.md) | M | S3 |
+| **S6** | **Electron-Fuses und electron-builder fest** (zusammen) | S | – |
+| **S7** | **Download-Skripte härten:** Proxy, feste ffmpeg-Quellen, NDI-Binding auf festen Commit | M | – |
+| **S8** | **main defensiv:** Absender je Kanal, Grenzen für Bytes und Empfänger, kein Befehl über die Shell | M | – |
+| **S9** | **SBOM im Release** (Liste aller Pakete mit Versionen, CycloneDX) | S | – |
+
+Alle vier stammen aus dem Review vom 4. Dezember 2026; keines schließt eine bekannte Lücke, sie
+machen künftige Fehler unschädlicher oder Releases nachprüfbar.
+
+### S6 – Electron-Fuses und electron-builder fest
+
+**Heute:** Die gepackte App lässt sich mit `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS` oder
+`--inspect` als beliebige Node-Laufzeit starten (Fuses sind nicht gesetzt,
+`electron-builder.yml`). electron-builder läuft per `npx --yes electron-builder@26` – jede neue
+26.x kommt ungeprüft in den Installer, entgegen der 7-Tage-Regel.
+
+**So:** Fuses über `electronFuses` in `electron-builder.yml`: `enableNodeOptionsEnvironmentVariable`
+und `enableNodeCliInspectArguments` aus, `onlyLoadAppFromAsar` an, `enableEmbeddedAsarIntegrityValidation`
+an, wo electron-builder es für die Plattform kann. **`runAsNode` bleibt an:** Der
+YouTube-Downloader startet die App selbst mit `ELECTRON_RUN_AS_NODE=1` als JavaScript-Laufzeit für
+yt-dlp (`ytDlp.ts`) – ohne die Fuse ginge kein Download mehr. Erst abschalten, wenn yt-dlp eine
+andere Laufzeit bekommt. electron-builder als devDependency mit fester Version (Skill
+`abhaengigkeiten`), `npx electron-builder` in `package.json` und den Workflows.
+
+**Abnahme:** CI „Installer bauen“ grün inklusive der Ausführungsprobe; im gepackten Build:
+`NODE_OPTIONS=--require=…` wirkt nicht, ein YouTube-Download (E2E `youtube.mjs` oder von Hand)
+läuft weiter, NDI lädt (optional, falls eingerichtet).
+
+### S7 – Download-Skripte härten
+
+**Heute:** `download-ffmpeg.mjs` und `fetch-electron-bin.mjs` ignorieren `HTTPS_PROXY` – hinter
+einem Firmen-Proxy scheitern `npm run dev` und das Paketieren mit einem unklaren Fehler. Der Build
+von BtbN kommt aus „latest“ (die Prüfsumme stammt aus demselben Release), der von evermeet
+(macOS) wird nur an der Größe geprüft. `setup-ndi.mjs` klont grandiose ohne festen Stand und
+kompiliert den C++-Code. In der App selbst ist das sauber (feste Releases, Sperre der Adressen,
+`ffmpegUpdatePlan.ts`).
+
+**So:** Proxy aus der Umgebung übernehmen – oder bei gesetztem `HTTPS_PROXY` klar sagen, dass er
+nicht unterstützt wird. Für ffmpeg dieselben festen Releases wie in der App (die Logik dort
+wiederverwenden statt doppelt pflegen). grandiose auf einen festen Commit klonen, die Kennung im
+Skript und in [NDI.md](NDI.md).
+
+**Abnahme:** `npm run ff:fetch` lädt dieselbe Version wie das Update in der App; mit gesetztem
+Proxy (lokaler Test-Proxy) läuft der Download oder bricht mit klarer Meldung ab.
+
+### S8 – main defensiv
+
+**Heute** – nichts davon ist ausnutzbar, jede Stelle hängt aber an einer anderen Schutzschicht:
+
+- `ipc/kanal.ts` prüft den Absender nicht; das übernehmen heute die Fenster-Wächter (nur eigene
+  Seiten werden geladen).
+- Bytes vom Renderer gehen ohne Obergrenze in Prozesse und Dateien (`pattern.handlers.ts`,
+  `novastar.handlers.ts`).
+- SSE und Stream nehmen beliebig viele Empfänger an (`remoteHttp.ts`, `streamSender.ts`); das
+  Lesen des Bodys hat kein Zeitlimit; `/api/command` antwortet `ok` auch auf einen unbekannten
+  Befehl.
+- `netscan/arp.ts` baut eine Befehlszeile für `exec`, `binaryVersion.ts` kann `shell: true` –
+  heute nur mit festen Argumenten.
+
+**So:** je Punkt eine kleine Änderung mit Test: Absender in `kanal.ts` an einer Stelle prüfen
+(nur eigene Seiten, sonst verwerfen und protokollieren); feste Grenzen je Kanal; höchstens 32
+Empfänger je Server, darüber 503; Zeitlimit beim Lesen des Bodys; 400 für unbekannte Befehle
+(die Steuerseiten melden das); `execFile` mit Argumentliste statt `exec`, `shell` nur, wo
+Windows es für `.cmd` braucht. Skill `review-checkliste` um die Regeln ergänzen.
+
+**Abnahme:** Tests je Punkt; E2E unverändert grün (die Fenster sprechen nur mit eigenen Seiten).
+
+### S9 – SBOM im Release
+
+**So:** Im Ablauf „Installer bauen“ (`installer.yml`) eine Liste aller Pakete mit Versionen
+(CycloneDX, `npm sbom --sbom-format cyclonedx`) erzeugen und neben SHA256SUMS.txt ins Release
+legen. Bei der nächsten Lücke in einem Paket zeigt sie in Sekunden, welche Version betroffen
+ist. Skill `release` nennt die Datei.
+
+**Abnahme:** nächstes Release hat die Datei; sie nennt Electron und better-sqlite3 mit den
+Versionen aus `package-lock.json`.
 
 ## E – Aufräumen und Qualität
 
@@ -956,6 +1298,11 @@ Was die App heute schützt, steht in [SICHERHEIT.md](SICHERHEIT.md). Offen:
 | **E8** | Komponententests möglich machen | M | – |
 | **E9** | Handy-Steuerseiten als echte Dateien | L | eigener Entwurf nötig |
 | **E10** | Menü-Baustein in LED-Wall-, Datei- und Handy-Menü | S | – |
+| **E11** | CI und Repo: doppelter Typecheck, `npm audit`, Pakete im Repo, Skript `package` | S–M | – |
+| **E12** | Zustand: vier kleine Wettläufe und Lücken | S je Punkt | – |
+| **E13** | Leistung am Startbildschirm, in der LED-Wall und beim Drucken | M | erst messen |
+| **E14** | Handy-Steuerseiten im E2E | M | – (vor B16 und B17 am nützlichsten) |
+| **E15** | Prüfungen ohne Code: Chaos, Monitore, Barrierefreiheit, zwei Fenster | M | – |
 
 ### E1 – Große Komponenten teilen
 
@@ -1085,6 +1432,85 @@ Baustein setzt den Fokus in die Liste, ↑/↓ wandern). Vorbild für einen Knop
 bleibt `outline`). `e2e/projektdatei.mjs`, `e2e/kabelverlauf.mjs` und `e2e/mini-manual.mjs`
 bleiben grün.
 
+### E11 – CI und Repo
+
+Aus dem Review vom 4. Dezember 2026, je für sich:
+
+- `ci.yml` prüft die Typen zweimal (`npm run typecheck` und noch einmal in `npm run build`) –
+  einmal reicht.
+- Ein Schritt `npm audit --omit=dev --audit-level=high` in der CI: meldet Lücken in dem, was in
+  den Installer kommt (die Werkzeuge der Entwicklung prüft Dependabot).
+- `isolatedModules` und `verbatimModuleSyntax` in `tsconfig.node.json` und `tsconfig.web.json`
+  (esbuild übersetzt jede Datei einzeln; die Optionen melden, was dabei schiefgehen kann). Erst
+  zählen, wie viele Importe sich ändern.
+- `assets/brand/` enthält zwei große Dateien, die nichts nutzt (745-KB-SVG, 515-KB-JPG): prüfen,
+  löschen oder begründen.
+- Das Skript `package` in `package.json` räumt Symbole mit einem Einzeiler auf und lädt ffmpeg
+  zweimal – in ein Skript unter scripts/ ziehen.
+- Wahlweise CodeQL in der CI (kostenlos für öffentliche Repos): Funde nur bei Zuwachs melden.
+  Erst ansehen, ob es neben den ESLint-Regeln etwas findet.
+
+### E12 – Zustand: vier kleine Wettläufe und Lücken
+
+Je Punkt **erst nachstellen** (Schritt 3 des Ablaufs) – nicht alle Befunde des Reviews sind
+belegt:
+
+- **Import-Aufträge im Player:** `useImportAuftraege` (`ConvertQueue.tsx`) setzt die Antwort von
+  `fetchJobs()` über die Liste – ein Ereignis, das vorher kam, wird mit einem älteren Stand
+  überschrieben. Zusammenführen statt ersetzen (das Neuere gewinnt).
+- **Testtongenerator:** Der Store hat `version: 1`, aber kein `migrate` (`tone-generator/store.ts`).
+  Heute harmlos; beim nächsten Erhöhen der Version verwirft zustand den gespeicherten Stand.
+  Ein `migrate` ergänzen und die Regel in den Skill `review-checkliste` („jeder persistierte Store
+  mit `version` hat `migrate`“), dazu ein Test, der alle persistierten Stores prüft.
+- **Einstellungen:** Das Review vermutet, dass Antworten von `updateSettings`
+  (`lib/settings.ts`) bei schnellen Änderungen vertauscht ankommen und ein älterer Stand den
+  neueren überschreibt. Prüfen, ob der main die Kanäle der Reihe nach beantwortet – dann
+  entfällt der Punkt.
+- **PWA „Was ist neu“:** Wer die Seite öffnet, setzt den Punkt „Neu“ zurück, der Punkt im selben
+  Fenster bleibt aber stehen (`WasIstNeu.tsx`, zwei `usePersistentState` mit demselben
+  Schlüssel). Am Handy nachstellen.
+
+### E13 – Leistung am Startbildschirm, in der LED-Wall und beim Drucken
+
+Vermutungen des Reviews, **erst messen** (React-Profiler, Speicher im Task-Manager): rendert der
+Startbildschirm bei jedem Fortschritt eines Auftrags alle Kacheln neu (`ToolCard` in `memo`)?
+Laden die Ausgabe-Routen im ersten Bündel mit (`App.tsx`, dann `lazy()`)? Abonnieren die oberen
+Komponenten der LED-Wall den ganzen Store (`LedWall.tsx`, dann Selektoren mit `useShallow`)? Hält
+der Druck alle Seiten als Data-URL im Speicher (`pdfDruck.ts`, spürbar ab etwa 30 Seiten)? Nur
+umsetzen, was messbar hilft; je Punkt ein Pull Request.
+
+### E14 – Handy-Steuerseiten im E2E
+
+**Heute:** Die vier Steuerseiten (Player, Jingle, OSC, Timer) und die Bühnen-Anzeige haben kein
+E2E im Handy-Format – genau dort lagen die Lücken aus R2, B16 und B17. Getestet werden nur die
+Server (`timerRemoteServer.test.ts` u. a.).
+
+**So:** Ein E2E-Skript, das die Fernsteuerungen startet und die Seiten in Playwright mit
+Touch-Viewport öffnet (Skill `electron-e2e`; ein zweiter Browser-Kontext neben der App).
+Je Seite: laden, ein Befehl wirkt in der App, Zustand der App erscheint auf der Seite; die
+Verbindung reißt ab (Server stoppen) und kommt wieder. Vorbild für alte Browser: Skill
+`fernsteuerung-seite`.
+
+**Abnahme:** `npm run e2e -- steuerseiten` grün in der CI.
+
+### E15 – Prüfungen ohne Code
+
+Einmal durchgehen und je Ergebnis einen Punkt hier eintragen oder unter
+[Abnahmen am Gerät](#abnahmen-am-gerät) festhalten – nicht selbst etwas ändern:
+
+- **Chaos:** ffmpeg mitten im Import beenden; WLAN weg während eines Uploads vom Handy; Platte
+  voll während Konvertierung und Schreiben der Datenbank; Netzlaufwerk trennen während der
+  Wiedergabe; Beamer abziehen bei Vollbild-Ausgabe; Deckel zu bei laufendem NDI. Jede Antwort
+  der App notieren.
+- **Monitore:** Beamer an und ab, 1024 × 768 am 4K-Laptop, Bildschirm schläft – was macht
+  `createOutputWindow()`? Was sich automatisieren lässt, als E2E mit `screen.getAllDisplays()`.
+- **Barrierefreiheit:** axe-core über alle Werkzeuge und die PWA (in Playwright); die
+  kritischen Abläufe (Timer aufsetzen, Jingle auslösen, Konverter starten) einmal ohne Maus,
+  einmal mit Windows-Kontrastmodus und NVDA. Fehlende Fokus-Ringe Baustein für Baustein, nicht
+  je Werkzeug.
+- **Zwei Fenster, eine Projektdatei:** LED-Wall in zwei Fenstern, beide speichern – wer
+  gewinnt, geht etwas verloren?
+
 ## U – Upgrades
 
 Große Umstiege sind eigene Vorhaben und in `.github/dependabot.yml` als Hauptversion ausgenommen
@@ -1092,7 +1518,7 @@ Große Umstiege sind eigene Vorhaben und in `.github/dependabot.yml` als Hauptve
 
 | Paket | Inhalt |
 | ----- | ------ |
-| **U1** | **React 18 → 19** – mechanisch: 160× globales `JSX.Element` → `React.JSX.Element` |
+| **U1** | **React 18 → 19** – mechanisch: 160× globales `JSX.Element` → `React.JSX.Element`. React 18 bekommt keine Korrekturen mehr (Review vom 4. Dezember 2026) – damit ist U1 das dringendste der Upgrades |
 | **U2** | **Tailwind 3 → 4** – eigene Tokens und die `light:`-Variante auf `@theme`/`@custom-variant` umstellen; postcss und autoprefixer entfallen |
 | **U3** | **lucide-react 0.577 → 1.x** – Icon-Umbenennungen prüfen |
 
@@ -1362,8 +1788,26 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
 16. **Netzwerk-Scanner erkennt AV-Geräte (F21, F22)** – entschieden am 4. Dezember 2026 („1, 2
     und 3 wie vorgeschlagen“), siehe unten. Umgesetzt mit F21 (siehe Erledigt), die Regeln stehen
     im Skill `netzwerk-scanner`; für [F22](#f22--netzwerk-scanner-stufe-2) fehlen die Mitschnitte.
+17. **Review vom 4. Dezember 2026** – entschieden am 5. Dezember 2026, siehe unten. Offen bleiben
+    die Fragen in F23 (Notfall-Knopf), F24 (Wiederaufnahme) und B18 (Zuletzt benutzt).
+18. **Zoomen auf den Handy-Steuerseiten:** Alle fünf Seiten sperren es (`user-scalable=no`); das
+    Review nennt das eine Hürde für Menschen, die schlecht sehen. (Gesperrt lassen und hier
+    begründen: Im Einsatz verhindert die Sperre, dass ein Tipp neben den Knopf die Seite
+    vergrößert und die Knöpfe verschwinden; wer schlecht sieht, stellt am Handy eine größere
+    Schrift ein.)
 
 Entschieden – damit nichts neu gefragt wird:
+
+- **Review vom 4. Dezember 2026** (5. Dezember 2026, die vier Vorschläge bestätigt):
+  1. Die Pause des Stage-Timers sieht auch die Bühne: Ausgabe, Bühnen-Anzeige, NDI, Stream und
+     Handy (R2).
+  2. Die Korrekturen in der Arbeitskopie gehen als zwei Pull Requests nach main: Sicherheit und
+     Technik (R1), Bedienung (R2).
+  3. Als Pakete aufgenommen: Notfall-Knopf (F23), Wiederaufnahme nach einem Absturz (F24),
+     Leiste „Jetzt live“ (F25), „Zuletzt benutzt“ (B18). Die übrigen Vorschläge stehen als
+     kleinere Pakete in B, E und S oder unter [Nicht tun](#nicht-tun-nicht-geplant).
+  4. Der Bericht selbst wird nicht aufbewahrt: Was offen ist, steht hier; die Prüfaufträge der
+     vier Prüfer stehen im Skill `review-checkliste`.
 
 - **Netzwerk-Scanner erkennt AV-Geräte** (4. Dezember 2026, „1, 2 und 3 wie vorgeschlagen“):
   1. Der Scan fragt bei „Scannen“ je einmal ins gewählte Netz: `/xinfo` an UDP 10023 und 10024,
@@ -1512,6 +1956,12 @@ Bewusst nicht geplant:
   (Blackman-Harris für mehr Dynamik, Flat-Top für genaue Sinuspegel) bräuchten eine eigene FFT
   statt `AnalyserNode` – viel Aufwand, in der Terzanzeige kaum zu sehen. Neu bewerten nur für
   eine Messaufgabe, die es braucht.
+- **Aus dem Review vom 4. Dezember 2026, bewusst nicht eingeplant:** Mutation-Testing
+  (StrykerJS), Property-Tests mit fast-check (der Zufallstest aus R1 deckt die Grenzen zu
+  fremden Eingaben ab) und ein Dauerlauf über eine Nacht – neu bewerten, wenn ein Fehler
+  auftaucht, den die Tests hätten finden müssen. Eine Quittungsschicht für Befehle der
+  Fernsteuerungen – B17 löst den doppelten Tipp einfacher. Eine Dichtestufe „Groß“ – neu
+  bewerten, wenn jemand sie braucht.
 
 ## Erledigt – nicht neu planen
 
