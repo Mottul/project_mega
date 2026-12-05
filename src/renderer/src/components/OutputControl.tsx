@@ -137,9 +137,9 @@ export function OutputCloseButton({ onClose }: { onClose: () => void }): JSX.Ele
       clearTimeout(t)
       t = setTimeout(() => setWach(false), RUHE_MS)
     }
-    window.addEventListener('mousemove', bewegt)
+    window.addEventListener('pointermove', bewegt)
     return () => {
-      window.removeEventListener('mousemove', bewegt)
+      window.removeEventListener('pointermove', bewegt)
       clearTimeout(t)
     }
   }, [])
@@ -155,6 +155,7 @@ export function OutputCloseButton({ onClose }: { onClose: () => void }): JSX.Ele
       onClick={onClose}
       title="Ausgabe schließen – oder zweimal Esc"
       data-testid="ausgabe-schliessen"
+      tabIndex={sichtbar ? 0 : -1}
       onMouseEnter={() => setDarueber(true)}
       onMouseLeave={() => setDarueber(false)}
       style={{

@@ -1,7 +1,7 @@
 // Bühnen-Anzeige des Stage-Timers im Browser – für Fernseher, Tablets und Rechner ohne NDI.
 // Reine Anzeige (keine Bedienung), gespeist vom selben SSE-Strom wie die Handy-Steuerung,
 // sieht aus wie das Ausgabefenster: große Ziffern in der Warnfarbe, Redner/Titel, Uhrzeit,
-// Restzeit-Balken, Nachrichten-Banner, Uhr-Modus.
+// Schild PAUSE, Restzeit-Balken, Nachrichten-Banner, Uhr-Modus.
 // Robust für ältere Smart-TV-Browser: ES5 ohne Framework, XMLHttpRequest statt fetch,
 // Rückfall auf Abfragen ohne EventSource. Die Uhrzeit kommt vom Rechner (api/time: Zeit und
 // Zeitzone), nicht von der Uhr des Anzeigegeräts. Reißt die Verbindung ab, steht das groß
@@ -34,6 +34,10 @@ body.idle{cursor:none}
 #speaker{color:#a3a3a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #title{font-weight:600;color:#e5e5e5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #hclock{color:#737373;flex-shrink:0;margin-left:2vw;font-variant-numeric:tabular-nums}
+#pause{display:none;flex-shrink:0;margin-left:2vw;padding:4px 16px;border:2px solid #525252;border-radius:6px;background:#171717;color:#d4d4d4;font-weight:700;letter-spacing:.1em;line-height:1.25}
+#head.paused #names{flex:1 1 0%}
+#head.paused #pause{display:block}
+#head.paused #hclock{flex:1 1 0%;text-align:right}
 #main{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center}
 #bar{position:absolute;left:0;right:0;bottom:0;height:3vh;min-height:10px;background:#171717}
 #fill{height:100%;width:0;transition:width .2s linear,background .2s linear}
@@ -50,7 +54,7 @@ body.idle{cursor:none}
   <div id="clock" class="mode"><div id="cbig"></div><div id="cdate"></div></div>
   <div id="timer" class="mode">
     <div id="main"><span id="digits">--:--</span></div>
-    <div id="head"><div id="names"><span id="speaker"></span><span id="title"></span></div><span id="hclock"></span></div>
+    <div id="head"><div id="names"><span id="speaker"></span><span id="title"></span></div><span id="pause">PAUSE</span><span id="hclock"></span></div>
     <div id="bar"><div id="fill"></div></div>
   </div>
   <div id="msg"><span id="msgtext"></span></div>
@@ -114,6 +118,10 @@ body.idle{cursor:none}
       el('title').style.fontSize=(small*1.3)+'px';
       el('hclock').textContent=S.showClockInTimer?fmtClock(d,true):'';
       el('hclock').style.fontSize=(small*1.25)+'px';
+      // Pause wie im Ausgabefenster: Schild in der Mitte der Kopfzeile, Namen und Uhr teilen sich
+      // den Rest (die Uhr bleibt auch leer als Gegengewicht stehen)
+      el('head').className=S.pausiert?'paused':'';
+      el('pause').style.fontSize=small+'px';
       var prog=seg&&seg.durationSec>0?Math.max(0,Math.min(1,remaining/seg.durationSec)):0;
       el('fill').style.width=(prog*100)+'%';
       el('fill').style.background=p==='ok'?'#22c55e':(p==='warn'?'#eab308':'#ef4444');

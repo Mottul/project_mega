@@ -106,9 +106,12 @@ export function TimerDisplay({ state, remainingSec }: Props): JSX.Element {
         </div>
       ) : (
         <>
-          {/* Kopfzeile: Redner (klein) + Titel (groß) links, Uhrzeit rechts */}
+          {/* Kopfzeile: Redner (klein) + Titel (groß) links, Uhrzeit rechts; pausiert dazwischen
+              das Schild PAUSE */}
           <div className="absolute left-0 right-0 top-0 flex items-start justify-between gap-4 p-[2.5%]">
-            <div className="flex min-w-0 flex-col leading-tight">
+            <div
+              className={`flex min-w-0 flex-col leading-tight ${state.pausiert ? 'flex-1 basis-0' : ''}`}
+            >
               {seg ? (
                 <>
                   {seg.speaker && (
@@ -140,13 +143,30 @@ export function TimerDisplay({ state, remainingSec }: Props): JSX.Element {
                 </span>
               )}
             </div>
-            {state.showClockInTimer && (
+            {/* Pause sichtbar machen: Ohne das Schild sieht eine angehaltene Zeit auf der Bühne
+                aus wie ein Hänger. Dezent (grau), in der Mitte der Kopfzeile: Redner und Titel
+                links und die Uhr rechts teilen sich den Rest zu gleichen Teilen – oben in der
+                Mitte über allem verdeckte es Namen und Titel ab etwa 16 Zeichen. */}
+            {state.pausiert && (
               <span
-                className="shrink-0 text-neutral-500"
-                style={{ fontSize: smallFs * 1.25, fontVariantNumeric: 'tabular-nums' }}
+                className="shrink-0 rounded-md border-2 px-4 py-1 font-bold tracking-widest text-neutral-300"
+                style={{ fontSize: smallFs, borderColor: '#525252', background: '#171717' }}
               >
-                {fmtClock(now)}
+                PAUSE
               </span>
+            )}
+            {/* pausiert auch ohne Uhr da: hält als Gegengewicht das Schild in der Mitte */}
+            {(state.pausiert || state.showClockInTimer) && (
+              <div className={`flex justify-end ${state.pausiert ? 'flex-1 basis-0' : 'shrink-0'}`}>
+                {state.showClockInTimer && (
+                  <span
+                    className="shrink-0 text-neutral-500"
+                    style={{ fontSize: smallFs * 1.25, fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {fmtClock(now)}
+                  </span>
+                )}
+              </div>
             )}
           </div>
 

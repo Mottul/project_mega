@@ -145,6 +145,115 @@ describe('stageTimer – Ablauf (Wanduhr-Tick)', () => {
   })
 })
 
+// „pausiert“ zeigt auf der Bühne das Schild PAUSE: Es darf nur stehen, solange eine Zeit, die
+// lief, angehalten ist – nie bei einem Abschnitt, der bereitsteht.
+describe('stageTimer – Pause', () => {
+  const pausiert = (): boolean => st().pausiert
+
+  it('pause setzt „pausiert“ nur, wenn die Zeit lief', () => {
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 60)] })
+    applyTimerCommand({ type: 'pause' }) // steht bereit, lief nie
+    expect(pausiert()).toBe(false)
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'pause' })
+    expect(pausiert()).toBe(true)
+    expect(st().running).toBe(false)
+    applyTimerCommand({ type: 'pause' }) // zweimal Pause bleibt Pause
+    expect(pausiert()).toBe(true)
+  })
+
+  it('start und toggle heben die Pause auf, toggle pausiert auch', () => {
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 60)] })
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'pause' })
+    applyTimerCommand({ type: 'start' })
+    expect(pausiert()).toBe(false)
+    applyTimerCommand({ type: 'toggle' }) // läuft -> Pause
+    expect(pausiert()).toBe(true)
+    applyTimerCommand({ type: 'toggle' }) // Pause -> läuft
+    expect(pausiert()).toBe(false)
+    expect(st().running).toBe(true)
+  })
+
+  it('ein Abschnittswechsel (next, prev, goto) hebt die Pause auf, der neue steht bereit', () => {
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 60), seg('b', 30), seg('c', 90)] })
+    for (const cmd of [{ type: 'next' }, { type: 'prev' }, { type: 'goto', index: 2 }] as const) {
+      applyTimerCommand({ type: 'start' })
+      applyTimerCommand({ type: 'pause' })
+      applyTimerCommand(cmd)
+      expect(pausiert(), cmd.type).toBe(false)
+      expect(st().running, cmd.type).toBe(false)
+    }
+    // über das Ende hinaus ist kein Wechsel: die Pause bleibt
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'pause' })
+    applyTimerCommand({ type: 'next' })
+    expect(st().current).toBe(2)
+    expect(pausiert()).toBe(true)
+  })
+
+  it('reset und resetAll heben die Pause auf, die Zeit steht voll bereit', () => {
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 60), seg('b', 30)] })
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'adjust', deltaSec: -10 })
+    applyTimerCommand({ type: 'pause' })
+    applyTimerCommand({ type: 'reset' })
+    expect(pausiert()).toBe(false)
+    expect(st().running).toBe(false)
+    expect(st().remainingSec).toBe(60)
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'pause' })
+    applyTimerCommand({ type: 'resetAll' })
+    expect(pausiert()).toBe(false)
+  })
+
+  it('setSegments: bleibt der Abschnitt, bleibt die Pause; ohne Abschnitte ist sie weg', () => {
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 60)] })
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'pause' })
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 60), seg('b', 30)] })
+    expect(pausiert()).toBe(true) // derselbe Abschnitt, nur ein weiterer dazu
+    applyTimerCommand({ type: 'setSegments', segments: [seg('b', 30)] })
+    expect(pausiert()).toBe(false) // laufender Abschnitt entfernt: neuer steht bereit
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'pause' })
+    applyTimerCommand({ type: 'setSegments', segments: [] })
+    expect(pausiert()).toBe(false)
+    expect(st().current).toBe(-1)
+  })
+
+  it('am Ende („stop“ und „next“) steht kein Schild, und ein Pausieren danach setzt keins', () => {
+    vi.useFakeTimers()
+    applyTimerCommand({ type: 'setEndBehavior', behavior: 'stop' })
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 1)] })
+    applyTimerCommand({ type: 'start' })
+    vi.advanceTimersByTime(1500)
+    expect(st().running).toBe(false)
+    expect(pausiert()).toBe(false)
+    applyTimerCommand({ type: 'pause' }) // bei 0 angehalten: keine Pause
+    expect(pausiert()).toBe(false)
+
+    applyTimerCommand({ type: 'setEndBehavior', behavior: 'next' })
+    applyTimerCommand({ type: 'setSegments', segments: [seg('x', 1), seg('y', 1)] })
+    applyTimerCommand({ type: 'start' })
+    vi.advanceTimersByTime(1300) // x -> y, läuft weiter
+    expect(st().current).toBe(1)
+    expect(pausiert()).toBe(false)
+    vi.advanceTimersByTime(1300) // y war der letzte: steht bei 0
+    expect(st().running).toBe(false)
+    expect(pausiert()).toBe(false)
+  })
+
+  it('ein wiederhergestellter Ablauf ist nie pausiert', () => {
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 60)] })
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'pause' })
+    restoreTimerSetup({ segments: [seg('eins', 120)] })
+    expect(pausiert()).toBe(false)
+    expect(st().running).toBe(false)
+  })
+})
+
 describe('Stage-Timer – Ablauf merken', () => {
   afterEach(() => setTimerSetupSink(() => {}))
 

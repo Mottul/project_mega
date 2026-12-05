@@ -34,6 +34,9 @@ export function TimerOutput(): JSX.Element {
   // Esc (zweimal) behandelt der main – ein zweiter Handler hier zählte jeden Druck doppelt
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100vh', background: '#000' }}>
+      {/* Ohne Zustand bleibt es schwarz: Das gilt nur bis zur ersten Antwort des main (wenige
+          Millisekunden). Ein Hinweis blitzte sonst beim Öffnen auf der Bühne auf und stünde in
+          den ersten Bildern von NDI und Stream, die dieselbe Seite erfassen. */}
       {state && <TimerDisplay state={state} remainingSec={remaining} />}
       <OutputCloseButton onClose={() => void api.timer.closeOutput()} />
     </div>

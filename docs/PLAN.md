@@ -275,7 +275,7 @@ alles andere lässt sich vorziehen.
 
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
-| **1 – Zuerst** | R1 · R2 | Die Korrekturen aus dem Review vom 4. Dezember liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main |
+| **1 – Zuerst** | R1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B16 bis B20 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt; B16 und B17 schließen die Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
@@ -294,9 +294,10 @@ Bedienung) hat am 4. Dezember 2026 einen hohen und dreizehn mittlere Funde gemel
 dringenden gleich in der Arbeitskopie von main behoben – **nicht committet**. Am 5. Dezember
 geprüft: Lint, Typen und alle 1785 Tests grün, die Korrekturen sind sinnvoll, aber noch nicht
 fertig (Liste je Paket). Was das Review darüber hinaus vorschlägt, steht als eigene Pakete in S,
-B, E und F; die Aufteilung in zwei Pull Requests ist entschieden (Entscheidung 17).
+B, E und F; die Aufteilung in zwei Pull Requests ist entschieden (Entscheidung 17). Die
+Bedienung (R2) ist erledigt, siehe [Erledigt](#erledigt--nicht-neu-planen).
 
-Für beide gilt: **erst ab 7. Dezember committen.** Das Review hat cross-spawn 7.1.2 (vom
+Für R1 gilt: **erst ab 7. Dezember committen.** Das Review hat cross-spawn 7.1.2 (vom
 29. November, Override gegen eine Lücke nur in Entwicklung und CI) und minimatch 11.0.10 (vom
 30. November, über `npm audit fix`) eingespielt – jünger als die 7 Tage aus
 [SICHERHEIT.md](SICHERHEIT.md#updates-einspielen). Ebenfalls neu: `@vitest/coverage-v8`
@@ -305,7 +306,6 @@ Für beide gilt: **erst ab 7. Dezember committen.** Das Review hat cross-spawn 7
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **R1** | Sicherheit und Technik aus dem Review fertig machen, ein Pull Request | M | – |
-| **R2** | Bedienung aus dem Review fertig machen (Timer-Pause, Offline-Anzeige, Startbildschirm), ein Pull Request | S–M | – |
 
 ### R1 – Sicherheit und Technik aus dem Review
 
@@ -365,42 +365,6 @@ fuzz.test.ts).
 index.html ohne `'unsafe-inline'` im `script-src`; App starten, Manuals-Suche zeigt Treffer mit
 Markierung; ein Stream läuft in VLC. Der Release-Text lässt sich erst beim nächsten Release
 prüfen (Skill `release`: dort als Prüfpunkt eintragen).
-
-### R2 – Bedienung aus dem Review
-
-**Heute in der Arbeitskopie:** Der Stage-Timer kennt `pausiert` (`stageTimer.ts`, `types.ts`);
-die Ausgabe zeigt dann ein graues Schild PAUSE (`TimerDisplay.tsx`), die Handy-Steuerseite
-„· PAUSE“ an der Zeit (`timerRemotePage.ts`); die Ausgabe zeigt ohne Zustand einen Hinweis statt
-Schwarz (`TimerOutput.tsx`). Die Steuerseiten von Jingle und OSC melden einen Verbindungsverlust
-(`jingleRemotePage.ts`, `oscRemotePage.ts`). Das ✕ der Playlist am Handy hat Beschriftung und
-größere Fläche (`remotePage.ts`). Der Knopf zum Schließen der Ausgabe erwacht auch bei Touch und
-ist unsichtbar nicht per Tab erreichbar (`OutputControl.tsx`). Kacheln und Köpfe der Schublade
-haben einen Fokus-Ring (`ToolCard.tsx`, `ToolShell.tsx`); Esc und ✕ leeren die Suche am
-Startbildschirm (`Launcher.tsx`).
-
-**Nachbessern:**
-
-1. **PAUSE überall auf der Bühne** (Entscheidung 17: Bühne und Regie): auch die Bühnen-Anzeige
-   für Fernseher und Tablets (`timerDisplayPage.ts`) zeigt das Schild. NDI und Stream übernehmen
-   es von selbst (sie erfassen dieselbe Route, `timerErfassung.ts`).
-2. **Wann ist Pause?** `reset` setzt die Zeit zurück, lässt `pausiert` heute aber stehen – nach
-   dem Zurücksetzen steht der Abschnitt bereit und ist nicht pausiert; ebenso, wenn
-   `setSegments` alle Abschnitte entfernt. Tests in `stageTimer.test.ts`: `pause` setzt, `start`,
-   `toggle`, Abschnittswechsel, `reset`, `resetAll` und das Ablauf-Verhalten `stop` und `next`
-   setzen zurück.
-3. **Hinweis nur im Fenster:** Den Text „Wartet auf die Uhr …“ malt die Erfassung für NDI und
-   Stream beim Start mit. Dort bleibt es schwarz (z. B. eine Kennung in der Route der Erfassung).
-4. **E2E:** `e2e/timer.mjs` um Pause → Schild sichtbar → Start → Schild weg ergänzen; ein
-   Schritt im E2E des Startbildschirms: Suchtext, Esc, alle Kacheln wieder da.
-5. **Doku:** [WERKZEUGE.md](WERKZEUGE.md) (Timer-Pause auf der Bühne, Verbindungsanzeige der
-   Steuerseiten, Suche leeren), Skill `fernsteuerung-seite` (jede Steuerseite meldet einen Abriss
-   von `EventSource` und ein gescheitertes erstes Laden – bis B16 von Hand je Seite).
-
-Die Steuerseiten von Player und Timer bekommen ihre Verbindungsanzeige mit B16, den Schutz vor
-dem doppelten Tipp mit B17 – nicht in diesem Paket.
-
-**Abnahme:** Skill `abschluss-check` mit `npm run e2e -- timer`; am Handy: WLAN aus, die
-Jingle-Seite zeigt den Hinweis, WLAN an, er verschwindet.
 
 ## W – Arbeitsfläche für weitere Werkzeuge
 
@@ -579,7 +543,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
 | **B13** | Helles Design: Akzent als Schrift lesbar | S | – |
 | **B14** | Bibliothek des Players: Zustände auf Deutsch, Knöpfe per Tastatur, „Bibliothek leeren“ nennt die Playlist | S | – |
-| **B16** | Handy-Steuerseiten: Verbindungsverlust überall gleich sichtbar | M | R2 |
+| **B16** | Handy-Steuerseiten: Verbindungsverlust überall gleich sichtbar | M | – |
 | **B17** | Handy-Steuerseiten: doppelter Tipp dreht nichts um | S | – |
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
@@ -1597,6 +1561,14 @@ auf die Bibliothek ziehen – auch auf den Kopf und die Suche –, der gestriche
 geht ohne Flackern, beim Verlassen und nach dem Loslassen ist er weg, der Import startet. Das E2E
 stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen).
 
+**Steuerseiten von Jingle und OSC und Pause des Stage-Timers** (seit R2): Die Jingle-Seite am
+Handy öffnen, WLAN aus – oben steht „Keine Verbindung zur Mottulbox …“, der Punkt im Kopf wird
+grau; WLAN an – der Hinweis verschwindet, die Pads zeigen den aktuellen Stand. Dasselbe mit der
+OSC-Seite. Ist dabei am Rechner der Jingle-Player zu, kommt danach wieder „Jingle-Player ist nicht
+geöffnet“. Auf einem Fernseher die Anzeige im Browser öffnen und den Timer pausieren: Das Schild
+PAUSE steht in der Mitte der Kopfzeile, ein langer Titel bricht davor um, statt verdeckt zu
+werden.
+
 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
 `npm run pwa:preview` im LAN (dort ohne HTTPS: kein Wachhalten, kein Offline):
 
@@ -1967,6 +1939,19 @@ Bewusst nicht geplant:
 
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
+
+- **Dezember 2026:** Bedienung aus dem Review vom 4. Dezember (R2, 5. Dezember, Entscheidung 17):
+  Der Stage-Timer kennt `pausiert` – nur zwischen „Pause“ einer laufenden Zeit und dem nächsten
+  Start; Zurücksetzen, ein anderer Abschnitt, ein Ablauf ohne Abschnitte und „Stopp“ am Ende
+  heben es auf. Die Anzeige trägt dann in der Mitte der Kopfzeile ein graues Schild PAUSE
+  (Vorschau, Ausgabefenster, NDI, Stream, Anzeige im Browser; am Handy „· PAUSE“). Das Review
+  hatte es oben in der Mitte über alles gelegt, dort verdeckte es Redner und Titel ab etwa
+  16 Zeichen. Ohne Zustand bleibt die Ausgabe schwarz – den Hinweis „Wartet auf die Uhr …“ des
+  Reviews gab es nur wenige Millisekunden lang, er blitzte beim Öffnen auf der Bühne auf. Die
+  Steuerseiten von Jingle und OSC melden einen Abriss der Verbindung (Player und Timer folgen mit
+  B16). Am Startbildschirm leeren Esc und ✕ die Suche; Kacheln und Köpfe der Schublade zeigen
+  einen Fokus-Ring; der Knopf „Ausgabe schließen“ erwacht auch bei Touch und ist unsichtbar nicht
+  per Tab erreichbar; das ✕ der Playlist am Handy ist beschriftet und größer.
 
 - **Dezember 2026:** Netzwerk-Scanner erkennt AV-Geräte (F21, 4. Dezember, Entscheidung 16): ein
   Katalog je Gerätefamilie (`netscan/geraete.ts`) mit den Rundfragen `/xinfo` (Midas M32,

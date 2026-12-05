@@ -39,6 +39,11 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   kommt vom Rechner – dort muss der Jingle-Player geöffnet sein.
 - **OSC-Steuerung:** dieselbe Oberfläche wie am Rechner, Sets umschaltbar; gesendet wird vom
   Rechner aus, wo die OSC-Steuerung geöffnet sein muss.
+- **Verbindung weg:** Die Seiten von Jingle-Player und OSC-Steuerung melden oben „Keine
+  Verbindung zur Mottulbox“, wenn das erste Laden scheitert oder der Strom der Meldungen abreißt
+  (der Punkt im Kopf wird grau), und verbinden sich von selbst neu. Weist die Mottulbox die
+  Seite ab (Fernsteuerung inzwischen aus), heißt es „Seite neu laden“. Video-Player und Timer
+  folgen (Paket B16 im [Gesamtplan](PLAN.md)).
 - **Stage-Timer:** große Restzeit in den Farben der Bühnenanzeige, Start/Pause/Stopp, Abschnitte
   vor, zurück, neu starten oder direkt anspringen, ±1 Minute, Timer/Uhr umschalten und Nachrichten
   an die Bühne (mit Schnellnachrichten). Abschnitte und Schwellen werden am Rechner bearbeitet.

@@ -125,6 +125,8 @@ export function ToolCard({
       onDrop={drop?.onDrop}
       className={cn(
         'group relative h-full cursor-pointer transition-colors hover:border-primary/50 hover:bg-muted/40',
+        // Tastatur/Switch: sichtbarer Fokus-Ring wie bei Button/Input (Fokus war hier unsichtbar)
+        'focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:outline-none',
         s.pad,
         drag?.dragging && 'opacity-40'
       )}

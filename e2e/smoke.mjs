@@ -142,6 +142,28 @@ try {
       }
     ],
     [
+      'Esc und ✕ leeren die Suche, danach sind alle Kacheln wieder da',
+      async () => {
+        const suche = page.getByPlaceholder('Werkzeug suchen…')
+        const gefiltert = (await kachelHoehen()).length // noch „timecode“ vom Schritt davor
+        await suche.press('Escape')
+        assert.ok(await waitFor(async () => (await suche.inputValue()) === '', 3_000), 'Esc')
+        assert.ok(
+          await waitFor(async () => (await kachelHoehen()).length > Math.max(10, gefiltert), 3_000),
+          `nach Esc ${(await kachelHoehen()).length} Kacheln, mit Suche ${gefiltert}`
+        )
+        const alle = (await kachelHoehen()).length
+        await suche.fill('timecode')
+        assert.ok(await waitFor(async () => (await kachelHoehen()).length < alle, 3_000))
+        await page.getByRole('button', { name: 'Suche leeren' }).click()
+        assert.equal(await suche.inputValue(), '')
+        assert.ok(
+          await waitFor(async () => (await kachelHoehen()).length === alle, 3_000),
+          'nach ✕ fehlen Kacheln'
+        )
+      }
+    ],
+    [
       'Werkzeug öffnet sich über die Route /tool/media-info',
       async () => {
         await openRoute(page, '/tool/media-info')

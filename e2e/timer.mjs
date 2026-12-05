@@ -232,6 +232,29 @@ try {
           )
         )
       }
+    ],
+    [
+      'Pause: Schild PAUSE auf der Anzeige und in der Vorschau des Werkzeugs, Start nimmt es weg',
+      async () => {
+        // Entscheidung 17: Bühne und Regie sehen die Pause. Das Ausgabefenster (dieselbe
+        // Anzeige wie die Vorschau) bleibt zu – es ginge im Vollbild auf dem ersten Bildschirm auf
+        const vorschau = w.getByText('PAUSE', { exact: true })
+        await timer({ type: 'pause' })
+        assert.ok(await waitFor(() => visible(pg, 'pause')), 'Anzeige im Browser zeigt kein PAUSE')
+        assert.ok(
+          await waitFor(async () => (await vorschau.count()) === 1),
+          'Vorschau im Werkzeug zeigt kein PAUSE'
+        )
+        await timer({ type: 'start' })
+        assert.ok(
+          await waitFor(async () => !(await visible(pg, 'pause'))),
+          'PAUSE bleibt auf der Anzeige'
+        )
+        assert.ok(
+          await waitFor(async () => (await vorschau.count()) === 0),
+          'PAUSE bleibt in der Vorschau'
+        )
+      }
     ]
   ])
 

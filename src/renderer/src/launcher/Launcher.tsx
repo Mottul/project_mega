@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Grid2x2, Grid3x3, LayoutGrid, Search, Square, Star } from 'lucide-react'
+import { Grid2x2, Grid3x3, LayoutGrid, Search, Square, Star, X } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { Input } from '@renderer/components/ui/input'
@@ -191,9 +191,25 @@ export function Launcher(): JSX.Element {
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && q !== '') {
+                  e.stopPropagation()
+                  setQ('')
+                }
+              }}
               placeholder="Werkzeug suchen…"
               className="pl-9"
             />
+            {q !== '' && (
+              <button
+                type="button"
+                aria-label="Suche leeren"
+                onClick={() => setQ('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            )}
           </div>
           {/* Ansicht: alle Werkzeuge nach Kategorie oder nur die Favoriten */}
           <Segmented
