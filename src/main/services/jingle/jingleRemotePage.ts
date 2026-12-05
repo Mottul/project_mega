@@ -1,9 +1,17 @@
 // Mobile Steuerseite des Jingle-Players (eine selbständige HTML-Seite). Zeigt die
 // Pads der aktuellen Bank als Raster; Tippen feuert den Jingle, großer Stopp-
-// Button faded alles aus. Live-Updates per SSE. Bewusst ohne Framework/Build.
+// Button faded alles aus. Live-Updates per SSE, Verbindung über den Baustein in remotePwa.ts.
+// Bewusst ohne Framework/Build.
 // API-Pfade relativ (api/…), damit die Seite auch unter der Fernsteuer-App läuft.
 
-import { FS_BUTTON, HOME_BUTTON, PWA_SCRIPT, pwaHead } from '../remote/remotePwa'
+import {
+  CONN_BANNER,
+  CONN_DOT,
+  FS_BUTTON,
+  HOME_BUTTON,
+  PWA_SCRIPT,
+  pwaHead
+} from '../remote/remotePwa'
 
 export const JINGLE_MOBILE_PAGE = `<!DOCTYPE html>
 <html lang="de">
@@ -28,31 +36,20 @@ header b{font-size:17px}
 footer{position:sticky;bottom:0;padding:12px 14px;background:var(--bg);border-top:1px solid var(--border)}
 #stop{width:100%;padding:16px;border:none;border-radius:12px;background:#ef4444;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
 #stop:active{filter:brightness(.9)}
-#dot{width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block}
-#dot.ok{background:#34d399}
 </style>
 </head>
 <body>
-<header>${HOME_BUTTON}<span id="dot"></span><b>Jingles</b><span id="bank"></span>${FS_BUTTON}</header>
-<div id="warn">Jingle-Player ist nicht geöffnet. Auf dem Rechner das Werkzeug „Jingle-Player" öffnen.</div>
+<header>${HOME_BUTTON}${CONN_DOT}<b>Jingles</b><span id="bank"></span>${FS_BUTTON}${CONN_BANNER}</header>
+<div id="warn" data-online-only>Jingle-Player ist nicht geöffnet. Auf dem Rechner das Werkzeug „Jingle-Player" öffnen.</div>
 <div id="grid"></div>
 <footer><button id="stop">■ Alles stoppen</button></footer>
 <script>
-var state={connected:false,bankName:'',columns:2,pads:[],playing:[]};
+var state={connected:false,bankName:'',columns:2,pads:[],playing:[]}, bekannt=false;
 function post(cmd){fetch('api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cmd)}).catch(function(){});}
-// Verbindung zur Mottulbox weg (erstes Laden gescheitert oder Ereignisstrom abgerissen): geht dem
-// Hinweis „nicht geöffnet“ vor, der danach wieder seinen eigenen Text bekommt
-var offline=false, warnText=document.getElementById('warn').textContent;
-function verbindungText(){
-  // Abgewiesen (z. B. 404, Fernsteuerung aus) verbindet EventSource nicht von selbst neu
-  return (es&&es.readyState===2)?'Keine Verbindung zur Mottulbox – Seite neu laden.':'Keine Verbindung zur Mottulbox – es wird automatisch erneut verbunden …';
-}
 function render(){
   document.getElementById('bank').textContent=state.bankName||'';
-  document.getElementById('dot').className=(state.connected&&!offline)?'ok':'';
-  var w=document.getElementById('warn');
-  w.textContent=offline?verbindungText():warnText;
-  w.style.display=(offline||!state.connected)?'block':'none';
+  // Erst mit dem ersten Stand: Bis dahin ist unbekannt, ob der Jingle-Player offen ist
+  document.getElementById('warn').style.display=(bekannt&&!state.connected)?'block':'none';
   var cols=Math.max(1,Math.min(6,state.columns||2));
   var grid=document.getElementById('grid');
   grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
@@ -66,14 +63,8 @@ function render(){
   });
 }
 document.getElementById('stop').onclick=function(){post({type:'stopAll'});};
-function applyState(s){state=s;render();}
-fetch('api/state').then(function(r){return r.json();}).then(applyState).catch(function(){offline=true;render();});
-try{
-  var es=new EventSource('api/events');
-  es.onopen=function(){offline=false;render();};
-  es.onerror=function(){offline=true;render();};
-  es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.type==='state')applyState(m.payload);}catch(_){}};
-}catch(_){}
+function applyState(s){state=s;bekannt=true;render();}
+mbVerbindung({events:'api/events',state:'api/state',onState:applyState});
 render();
 </script>
 ${PWA_SCRIPT}

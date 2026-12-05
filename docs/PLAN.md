@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | R1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B16 bis B20 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt; B16 und B17 schließen die Lücken der Handy-Steuerseiten im Show-Betrieb |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B21 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S2, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -543,11 +543,11 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
 | **B13** | Helles Design: Akzent als Schrift lesbar | S | – |
 | **B14** | Bibliothek des Players: Zustände auf Deutsch, Knöpfe per Tastatur, „Bibliothek leeren“ nennt die Playlist | S | – |
-| **B16** | Handy-Steuerseiten: Verbindungsverlust überall gleich sichtbar | M | – |
 | **B17** | Handy-Steuerseiten: doppelter Tipp dreht nichts um | S | – |
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | besser mit B7 |
+| **B21** | Handy-Steuerseiten: tote Verbindung auch bei Player, Jingle und OSC erkennen | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -717,25 +717,6 @@ mitgeht und stoppt, was läuft (wie „Playlist leeren …“).
 `e2e/player-layout.mjs`: Tab bis auf den Papierkorb einer Kachel – seine Knopfleiste hat die
 Deckkraft 1; die Rückfrage von „Bibliothek leeren …“ (Stub schreibt mit) nennt die Playlist.
 
-### B16 – Handy-Steuerseiten: Verbindungsverlust überall gleich sichtbar
-
-**Heute:** Die Fernsteuer-App hat ein gelbes Banner „Keine Verbindung … wird erneut verbunden“.
-Jingle und OSC melden einen Abriss seit R2, jede auf ihre Art. Player und Timer haben einen
-Punkt für die Verbindung, aber ihr erstes `fetch('api/state')` hat kein `catch`: Ist der Rechner
-beim Laden weg, steht ein Gerüst mit toten Knöpfen da, ohne Meldung (`remotePage.ts`,
-`timerRemotePage.ts`). Der Punkt bedeutet zudem nicht überall dasselbe – bei Player und Timer die
-Verbindung zur Mottulbox, bei OSC und Jingle, ob das Werkzeug verbunden ist.
-
-**So:** Ein Baustein in `remotePwa.ts` (wie dort schon Kopf und Client-Skript): Banner,
-`onopen`/`onerror` der `EventSource`, gescheitertes erstes Laden, erneuter Abruf des Zustands
-nach der Rückkehr. Alle vier Steuerseiten und die Bühnen-Anzeige nutzen ihn, die Lösungen je
-Seite aus R2 entfallen. Der Punkt heißt überall „Verbindung zur Mottulbox“; was das Werkzeug
-meldet (OSC-Ziel, Jingle bereit), steht als Text daneben. Skill `fernsteuerung-seite` (alte
-TV-Browser: kein `fetch` ohne Rückfall, kein modernes JavaScript).
-
-**Abnahme:** E14 (Steuerseiten im E2E) prüft je Seite: Server stoppen → Banner sichtbar, Knöpfe
-gesperrt; Server starten → Banner weg, Zustand aktuell. Am Handy: WLAN aus und an.
-
 ### B17 – Handy-Steuerseiten: doppelter Tipp dreht nichts um
 
 **Heute:** Play/Pause am Player und Start/Pause am Timer schicken `toggle`
@@ -791,6 +772,27 @@ abgeschrieben, sonst läuft sie auseinander. Mit F23 kommt das Kürzel des Notfa
 
 **Abnahme:** Unit-Test: Jedes Kürzel der Liste ist eindeutig je Bereich; E2E: Übersicht öffnen,
 der Ausgang der Kundenansicht steht darin.
+
+### B21 – Handy-Steuerseiten: tote Verbindung auch bei Player, Jingle und OSC erkennen
+
+**Heute:** Seit B16 zeigen alle Steuerseiten einen Abriss gleich – aber nur, wenn der Browser ihn
+merkt: Der Strom endet, der Server ist weg, eine Anfrage scheitert. Bleibt die Verbindung nach
+einem WLAN-Aussetzer nur scheinbar offen, merkt das allein der Timer. Sein Server schickt
+mindestens jede Sekunde etwas (`startHeartbeat()` in `timerRemoteServer.ts`), die Seite baut nach
+3 s Stille neu auf (`staleMs` in `mbVerbindung`, `remote/remotePwa.ts`). Player (außer beim
+Abspielen), Jingle und OSC senden nur bei Änderungen. Ihre Seite zeigt dann weiter „verbunden“
+und einen alten Stand, und Tipps gehen ins Leere. Aufgefallen bei B16.
+
+**So:** `createRemoteHost` (`remote/remoteHttp.ts`) schickt jedem Strom, der eine Sekunde lang
+nichts bekommen hat, ein Lebenszeichen. Es muss eine echte Meldung sein (`data:`, etwa
+`{"type":"ping"}`) – Kommentarzeilen sieht `onmessage` nicht. Player, Jingle und OSC geben dann
+`staleMs: 3000` mit wie Timer und Anzeige; prüfen, ob `startHeartbeat()` des Timers danach
+entfallen kann. Skill `fernsteuerung-seite`.
+
+**Abnahme:** Unit-Test in `remoteHttp.test.ts`: Ein ruhiger Strom bekommt jede Sekunde ein
+Lebenszeichen, ein belebter keins zusätzlich. `e2e/steuerseiten.mjs` friert den Strom über eine
+TCP-Weiterleitung ein wie `timer.mjs` und erwartet Banner und Rückkehr. Am Handy: Flugmodus zehn
+Sekunden an und wieder aus, ohne die Seite neu zu laden.
 
 ## D – Rückgängig
 
@@ -1265,7 +1267,7 @@ Versionen aus `package-lock.json`.
 | **E11** | CI und Repo: doppelter Typecheck, `npm audit`, Pakete im Repo, Skript `package` | S–M | – |
 | **E12** | Zustand: vier kleine Wettläufe und Lücken | S je Punkt | – |
 | **E13** | Leistung am Startbildschirm, in der LED-Wall und beim Drucken | M | erst messen |
-| **E14** | Handy-Steuerseiten im E2E | M | – (vor B16 und B17 am nützlichsten) |
+| **E14** | Handy-Steuerseiten im E2E: Befehle und Handy-Format | M | – (vor B17 am nützlichsten) |
 | **E15** | Prüfungen ohne Code: Chaos, Monitore, Barrierefreiheit, zwei Fenster | M | – |
 
 ### E1 – Große Komponenten teilen
@@ -1443,17 +1445,16 @@ Komponenten der LED-Wall den ganzen Store (`LedWall.tsx`, dann Selektoren mit `u
 der Druck alle Seiten als Data-URL im Speicher (`pdfDruck.ts`, spürbar ab etwa 30 Seiten)? Nur
 umsetzen, was messbar hilft; je Punkt ein Pull Request.
 
-### E14 – Handy-Steuerseiten im E2E
+### E14 – Handy-Steuerseiten im E2E: Befehle und Handy-Format
 
-**Heute:** Die vier Steuerseiten (Player, Jingle, OSC, Timer) und die Bühnen-Anzeige haben kein
-E2E im Handy-Format – genau dort lagen die Lücken aus R2, B16 und B17. Getestet werden nur die
-Server (`timerRemoteServer.test.ts` u. a.).
+**Heute:** Seit B16 prüft `e2e/steuerseiten.mjs` je Steuerseite (Player, Jingle, OSC, Timer), wie
+die Verbindung abreißt und zurückkommt; die Bühnen-Anzeige prüft `timer.mjs`. Ob ein Tipp auf der
+Seite in der App wirkt, prüft kein E2E, und die Seiten laufen dort im Fenster 1280 × 720 statt im
+Handy-Format – genau dort lagen die Lücken aus R2 und B17.
 
-**So:** Ein E2E-Skript, das die Fernsteuerungen startet und die Seiten in Playwright mit
-Touch-Viewport öffnet (Skill `electron-e2e`; ein zweiter Browser-Kontext neben der App).
-Je Seite: laden, ein Befehl wirkt in der App, Zustand der App erscheint auf der Seite; die
-Verbindung reißt ab (Server stoppen) und kommt wieder. Vorbild für alte Browser: Skill
-`fernsteuerung-seite`.
+**So:** `e2e/steuerseiten.mjs` erweitern: die Seiten mit Touch-Viewport öffnen (Skill
+`electron-e2e`), je Seite wirkt ein Befehl in der App, und der Zustand der App erscheint auf der
+Seite. Vorbild für alte Browser: Skill `fernsteuerung-seite`.
 
 **Abnahme:** `npm run e2e -- steuerseiten` grün in der CI.
 
@@ -1561,13 +1562,17 @@ auf die Bibliothek ziehen – auch auf den Kopf und die Suche –, der gestriche
 geht ohne Flackern, beim Verlassen und nach dem Loslassen ist er weg, der Import startet. Das E2E
 stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen).
 
-**Steuerseiten von Jingle und OSC und Pause des Stage-Timers** (seit R2): Die Jingle-Seite am
-Handy öffnen, WLAN aus – oben steht „Keine Verbindung zur Mottulbox …“, der Punkt im Kopf wird
-grau; WLAN an – der Hinweis verschwindet, die Pads zeigen den aktuellen Stand. Dasselbe mit der
-OSC-Seite. Ist dabei am Rechner der Jingle-Player zu, kommt danach wieder „Jingle-Player ist nicht
-geöffnet“. Auf einem Fernseher die Anzeige im Browser öffnen und den Timer pausieren: Das Schild
-PAUSE steht in der Mitte der Kopfzeile, ein langer Titel bricht davor um, statt verdeckt zu
-werden.
+**Handy-Steuerseiten und Pause des Stage-Timers** (seit R2 und B16): Jede der vier Steuerseiten
+(Player, Jingle, OSC, Timer) am Handy öffnen, am besten als Web-App vom Home-Bildschirm, dann WLAN
+aus: Der Punkt im Kopf wird rot, nach zwei Sekunden steht oben „Keine Verbindung zur Mottulbox …“,
+die Knöpfe sind abgeblendet und reagieren nicht – „Alle Fernsteuerungen“ und Vollbild schon. WLAN
+an: Das Banner verschwindet, die Seite zeigt den aktuellen Stand, ohne neu zu laden. Dasselbe,
+wenn am Rechner die Fernsteuerung des Werkzeugs kurz aus- und wieder eingeschaltet wird. Ist
+dabei der Jingle-Player am Rechner zu, kommt danach wieder „Jingle-Player ist nicht geöffnet“.
+Auf einem Fernseher die Anzeige im Browser öffnen und die Verbindung des Rechners kurz trennen:
+oben ein roter Streifen „Keine Verbindung …“, danach läuft die Zeit weiter. Dann den Timer
+pausieren: Das Schild PAUSE steht in der Mitte der Kopfzeile, ein langer Titel bricht davor um,
+statt verdeckt zu werden.
 
 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
 `npm run pwa:preview` im LAN (dort ohne HTTPS: kein Wachhalten, kein Offline):
@@ -1940,6 +1945,20 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Handy-Steuerseiten melden einen Verbindungsverlust überall gleich (B16,
+  5. Dezember): ein Baustein `mbVerbindung` in `remote/remotePwa.ts`, der mit dem PWA-Kopf
+  kommt, für Player, Jingle, OSC, Timer und die Bühnen-Anzeige. Der Punkt im Kopf heißt überall
+  „Verbindung zur Mottulbox“ (grün, rot). Nach 2 s ohne Verbindung erscheint das Banner „Keine
+  Verbindung zur Mottulbox …“, die Bedienung ist gesperrt – nur „Alle Fernsteuerungen“ und
+  Vollbild bleiben frei –, und Hinweise des Werkzeugs („nicht geöffnet“) verschwinden, solange der
+  Stand unbekannt ist. Die Seite verbindet sich selbst neu, nach einer Abweisung alle 3 s statt
+  „Seite neu laden“, und zeigt den Stand, den der Server bei jeder Verbindung mitschickt; der
+  Player lädt dazu seine Bibliothek neu. Wo der Server jede Sekunde sendet (Timer, Anzeige),
+  erkennt sie auch einen toten Strom nach 3 s Stille; ohne Server-Sent Events fragt sie jede
+  Sekunde nach. Die Lösungen je Seite aus R2 und die eigene Verbindung der Anzeige sind entfallen.
+  `e2e/steuerseiten.mjs` prüft Abriss und Rückkehr je Seite, auch unter der Fernsteuer-App. Tote
+  Ströme bei Player, Jingle und OSC: B21.
+
 - **Dezember 2026:** Bedienung aus dem Review vom 4. Dezember (R2, 5. Dezember, Entscheidung 17):
   Der Stage-Timer kennt `pausiert` – nur zwischen „Pause“ einer laufenden Zeit und dem nächsten
   Start; Zurücksetzen, ein anderer Abschnitt, ein Ablauf ohne Abschnitte und „Stopp“ am Ende
@@ -1948,8 +1967,8 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   hatte es oben in der Mitte über alles gelegt, dort verdeckte es Redner und Titel ab etwa
   16 Zeichen. Ohne Zustand bleibt die Ausgabe schwarz – den Hinweis „Wartet auf die Uhr …“ des
   Reviews gab es nur wenige Millisekunden lang, er blitzte beim Öffnen auf der Bühne auf. Die
-  Steuerseiten von Jingle und OSC melden einen Abriss der Verbindung (Player und Timer folgen mit
-  B16). Am Startbildschirm leeren Esc und ✕ die Suche; Kacheln und Köpfe der Schublade zeigen
+  Steuerseiten von Jingle und OSC melden einen Abriss der Verbindung (seit B16 alle Seiten gleich).
+  Am Startbildschirm leeren Esc und ✕ die Suche; Kacheln und Köpfe der Schublade zeigen
   einen Fokus-Ring; der Knopf „Ausgabe schließen“ erwacht auch bei Touch und ist unsichtbar nicht
   per Tab erreichbar; das ✕ der Playlist am Handy ist beschriftet und größer.
 

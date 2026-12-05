@@ -3,9 +3,17 @@
 // api/command (POST), api/upload und api/events (SSE für Live-Updates) – RELATIV,
 // damit die Seite auch unter der Fernsteuer-App (/player/) läuft. Kein
 // Template-Literal und kein ${} im Client-JS, da diese Datei selbst ein Template-
-// Literal ist (Icons daher als zusammengesetzte SVG-Strings).
+// Literal ist (Icons daher als zusammengesetzte SVG-Strings). Verbindung über den Baustein in
+// remotePwa.ts.
 
-import { FS_BUTTON, HOME_BUTTON, PWA_SCRIPT, pwaHead } from '../remote/remotePwa'
+import {
+  CONN_BANNER,
+  CONN_DOT,
+  FS_BUTTON,
+  HOME_BUTTON,
+  PWA_SCRIPT,
+  pwaHead
+} from '../remote/remotePwa'
 
 export const MOBILE_PAGE = `<!doctype html>
 <html lang="de">
@@ -25,8 +33,6 @@ ${pwaHead('#09090b')}
   .head { justify-content:space-between; }
   #title { font-size:18px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #meta { font-size:12px; color:var(--sub); margin-top:2px; }
-  #dot { width:10px; height:10px; border-radius:50%; background:#71717a; flex:0 0 auto; }
-  #dot.on { background:#22c55e; }
   .times { display:flex; justify-content:space-between; font-size:12px; color:var(--sub); margin-top:4px; }
   input[type=range]{ width:100%; accent-color:var(--gold); height:28px; }
   .volrow { display:flex; align-items:center; gap:10px; margin-top:10px; }
@@ -103,7 +109,7 @@ ${pwaHead('#09090b')}
 </style>
 </head>
 <body>
-  <header class="phead">${HOME_BUTTON}<b>Video-Player</b>${FS_BUTTON}</header>
+  <header class="phead">${HOME_BUTTON}${CONN_DOT}<b>Video-Player</b>${FS_BUTTON}${CONN_BANNER}</header>
   <details class="setpanel">
     <summary><span class="caret"></span>Einstellungen</summary>
     <div class="card setcard">
@@ -152,7 +158,6 @@ ${pwaHead('#09090b')}
         <div id="title">—</div>
         <div id="meta"></div>
       </div>
-      <div id="dot" title="Verbindung"></div>
     </div>
     <input id="seek" type="range" min="0" max="100" value="0" />
     <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
@@ -444,20 +449,20 @@ ${pwaHead('#09090b')}
     next();
   }
 
-  function loadState(){ fetch('api/state').then(function(r){return r.json();}).then(function(s){ state=s; render(); }); }
-  function loadLib(){ fetch('api/library').then(function(r){return r.json();}).then(function(l){ lib=l; renderLib(); }); }
+  function loadLib(){ fetch('api/library').then(function(r){return r.json();}).then(function(l){ lib=l; renderLib(); }).catch(function(){}); }
 
+  // Zustand und Ticks über den Verbindungs-Baustein. Die Bibliothek schickt der Server beim
+  // Verbinden nicht mit -> bei jedem (Wieder-)Verbinden neu holen, unterwegs Verpasstes inklusive
   function connect(){
-    var es=new EventSource('api/events');
-    es.onopen=function(){ el('dot').className='on'; };
-    es.onerror=function(){ el('dot').className=''; };
-    es.onmessage=function(e){
-      var msg; try{ msg=JSON.parse(e.data); }catch(_){ return; }
-      if(msg.type==='state'){ state=msg.payload; render(); }
-      else if(msg.type==='tick'){ if(state){ state.positionSec=msg.payload.positionSec; state.durationSec=msg.payload.durationSec; }
-        if(!seeking){ var d=msg.payload.durationSec||0; el('seek').max=Math.max(1,d); el('seek').value=Math.min(msg.payload.positionSec,d||1); el('pos').textContent=fmt(msg.payload.positionSec); el('dur').textContent=fmt(d); } }
-      else if(msg.type==='library'){ loadLib(); }
-    };
+    mbVerbindung({ events:'api/events', state:'api/state',
+      onState:function(s){ state=s; render(); },
+      onMessage:function(msg){
+        if(msg.type==='tick'){ if(state){ state.positionSec=msg.payload.positionSec; state.durationSec=msg.payload.durationSec; }
+          if(!seeking){ var d=msg.payload.durationSec||0; el('seek').max=Math.max(1,d); el('seek').value=Math.min(msg.payload.positionSec,d||1); el('pos').textContent=fmt(msg.payload.positionSec); el('dur').textContent=fmt(d); } }
+        else if(msg.type==='library'){ loadLib(); }
+      },
+      onOpen:function(){ loadLib(); }
+    });
   }
 
   // statische Icons setzen
@@ -467,7 +472,7 @@ ${pwaHead('#09090b')}
   el('vid-ic').innerHTML = svg(IC.video,20);
   updateViewToggle();
 
-  loadState(); loadLib(); connect();
+  connect();
 })();
 </script>
 ${PWA_SCRIPT}

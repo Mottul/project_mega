@@ -205,13 +205,13 @@ try {
       }
     ],
     [
-      'Fernsteuerung aus: „Verbindung getrennt“, wieder an: verbindet sich selbst',
+      'Fernsteuerung aus: „Keine Verbindung zur Mottulbox“, wieder an: verbindet sich selbst',
       async () => {
         await w.evaluate(() => window.api.timer.remoteStop())
-        assert.ok(await waitFor(() => visible(pg, 'conn'), 15_000), 'Hinweis erscheint nicht')
+        assert.ok(await waitFor(() => visible(pg, 'mb-conn'), 15_000), 'Hinweis erscheint nicht')
         await w.evaluate((p) => window.api.timer.remoteStart(p), TIMER_PORT)
         assert.ok(
-          await waitFor(async () => !(await visible(pg, 'conn')), 15_000),
+          await waitFor(async () => !(await visible(pg, 'mb-conn')), 15_000),
           'verbindet nicht neu'
         )
       }
@@ -320,18 +320,18 @@ try {
           await waitFor(async () => (await show(pg, 'digits')) !== a, 12_000),
           'Anzeige steht'
         )
-        assert.equal(await visible(pg, 'conn'), false, 'Dauer-Hinweis trotz Neuaufbau')
+        assert.equal(await visible(pg, 'mb-conn'), false, 'Dauer-Hinweis trotz Neuaufbau')
       }
     ],
     [
-      'Netz ganz weg: „Verbindung getrennt“; Netz zurück: verbindet sich selbst und zählt wieder',
+      'Netz ganz weg: „Keine Verbindung“; Netz zurück: verbindet sich selbst und zählt wieder',
       async () => {
         freezeNew = true
         freezeAll()
-        assert.ok(await waitFor(() => visible(pg, 'conn'), 10_000), 'Hinweis erscheint nicht')
+        assert.ok(await waitFor(() => visible(pg, 'mb-conn'), 10_000), 'Hinweis erscheint nicht')
         freezeNew = false
         assert.ok(
-          await waitFor(async () => !(await visible(pg, 'conn')), 15_000),
+          await waitFor(async () => !(await visible(pg, 'mb-conn')), 15_000),
           'verbindet nicht neu'
         )
         const c = await show(pg, 'digits')

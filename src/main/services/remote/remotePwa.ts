@@ -1,7 +1,8 @@
 // Gemeinsame Web-App-Bausteine (PWA) der mobilen Steuerseiten und der Startseite
 // der Fernsteuer-App: Kopf-Tags (Manifest, Home-Bildschirm-Icon, Start ohne
 // Browserleiste), ein kleines Client-Skript (Vollbild-Knopf, Display wach halten,
-// Knopf zurück zur Startseite) und die Server-Routen für Manifest und Icons.
+// Knopf zurück zur Startseite), die Verbindung zur Mottulbox (Punkt, Banner, Sperre,
+// Neuaufbau – auch für die Bühnen-Anzeige) und die Server-Routen für Manifest und Icons.
 //
 // Warum so: Das iPhone kennt für Webseiten KEINE Vollbild-API – ohne Browserleiste
 // läuft eine Seite dort nur als vom Home-Bildschirm gestartete Web-App. Android
@@ -54,7 +55,9 @@ export function pwaHead(themeColor: string = PWA_BACKGROUND): string {
     '<link rel="apple-touch-icon" href="/icon-180.png">',
     '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">',
     NAV_STYLE,
-    EVENTSOURCE_GUARD
+    EVENTSOURCE_GUARD,
+    CONN_STYLE,
+    CONN_SCRIPT
   ].join('\n')
 }
 
@@ -85,12 +88,141 @@ export const FS_BUTTON =
 // neue Seiten auf eine freie Verbindung -> zähes Laden. Kommt eine Seite aus dem
 // Zurück-Cache wieder, wird sie neu geladen (frischer Stand + neue Verbindung).
 // Muss im <head> laufen, damit es die Seiten-Skripte schon nutzen.
+// Geschlossene fallen beim nächsten Öffnen aus der Liste: Der Verbindungs-Baustein baut einen
+// abgewiesenen Strom alle 3 s neu auf, die Liste wüchse sonst die ganze Show über.
 const EVENTSOURCE_GUARD =
   '<script>(function(){var E=window.EventSource;if(!E)return;var open=[];' +
-  'function G(u,o){var es=new E(u,o);open.push(es);return es;}' +
+  'function G(u,o){for(var i=open.length-1;i>=0;i--)if(open[i].readyState===2)open.splice(i,1);' +
+  'var es=new E(u,o);open.push(es);return es;}' +
   'G.prototype=E.prototype;G.CONNECTING=0;G.OPEN=1;G.CLOSED=2;window.EventSource=G;' +
   "addEventListener('pagehide',function(){for(var i=0;i<open.length;i++)open[i].close();open=[];});" +
   "addEventListener('pageshow',function(e){if(e.persisted)location.reload();});})();</script>"
+
+/* ------------------------ Verbindung zur Mottulbox ------------------------ */
+// EIN Baustein für alle Steuerseiten und die Bühnen-Anzeige: Vorher meldete jede Seite einen
+// Abriss auf ihre Art oder gar nicht (Player und Timer zeigten nach einem gescheiterten ersten
+// Laden ein Gerüst mit toten Knöpfen), und der Punkt hieß je Seite etwas anderes. Jetzt:
+// - Der Punkt (CONN_DOT) zeigt nur die Verbindung zur Mottulbox. Was das Werkzeug meldet
+//   („nicht geöffnet“, „noch keine Abschnitte“), sagt die Seite als Text, mit
+//   data-online-only – ohne Verbindung ist das unbekannt und verschwindet.
+// - Ist die Verbindung 2 s weg, stehen am <html> die Klasse mb-offline und oben das Banner
+//   (CONN_BANNER); die Bedienung ist gesperrt und abgeblendet – ein eingefrorener Stand darf
+//   nie wie der echte aussehen, ein Tipp ins Leere nie wie ein ausgeführter Befehl. Die
+//   2 s schlucken kurze Aussetzer beim Neuaufbau, sonst flackerte das Banner.
+// - Den Zustand bringt der Server bei JEDEM Verbindungsaufbau als erste Nachricht mit
+//   (openSse in remoteHttp.ts): Nach der Rückkehr ist die Seite so von selbst aktuell. Was er
+//   nicht mitschickt (Player: Bibliothek), holt die Seite in onOpen nach.
+// - EventSource verbindet nach einem Netzfehler selbst neu (Server weg; die Fernsteuer-App kappt
+//   dafür die Verbindung, solange die Fernsteuerung aus ist), nach einer Abweisung nicht mehr:
+//   HTTP-Fehler oder eine fremde Antwort, etwa die Anmeldeseite eines Hotel-WLANs (readyState 2).
+//   Dann baut der Baustein alle 3 s neu auf. Mit staleMs gilt ein Strom auch als tot, der so
+//   lange schweigt (halboffene Verbindung nach einem WLAN-Aussetzer); das setzt Lebenszeichen des
+//   Servers voraus, heute nur beim Timer (startHeartbeat).
+// - Ohne EventSource (alte Fernseher): api/state jede Sekunde per XMLHttpRequest.
+// Aufruf in der Seite: mbVerbindung({ events: 'api/events', state: 'api/state', staleMs?,
+// onState(zustand), onMessage(nachricht)?, onOpen(wieder)? }). ES5 für alte TV-Browser.
+
+/** Punkt in der Kopfzeile: grün, solange die Verbindung zur Mottulbox steht. */
+export const CONN_DOT =
+  '<span class="mb-dot" role="img" aria-label="Verbindung zur Mottulbox" title="Verbindung zur Mottulbox"></span>'
+
+/** Banner ohne Verbindung – als letztes Kind in den <header> (bricht dort in eine eigene Zeile
+ *  um und bleibt beim Scrollen oben). */
+export const CONN_BANNER =
+  '<div id="mb-conn" role="alert">Keine Verbindung zur Mottulbox – es wird automatisch erneut verbunden …</div>'
+
+// Sperre: alles außer der Kopfzeile, dort alles außer den Navigationsknöpfen (zurück zur
+// Startseite und Vollbild bleiben benutzbar – die Startseite kann ja erreichbar sein).
+const CONN_STYLE =
+  '<style>' +
+  '.mb-dot{display:inline-block;flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#ef4444}' +
+  'html.mb-online .mb-dot{background:#34d399}' +
+  '#mb-conn{display:none;flex:1 0 100%;order:99;padding:10px 12px;border-radius:10px;' +
+  'background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.35);color:#eab308;font-size:13px;line-height:1.4}' +
+  'html.mb-offline #mb-conn{display:block}' +
+  'html.mb-offline header{flex-wrap:wrap}' +
+  'html.mb-offline body>:not(header),html.mb-offline header button:not(.navbtn){pointer-events:none;opacity:.4}' +
+  'html.mb-offline [data-online-only]{display:none!important}' +
+  '</style>'
+
+/** Skript des Bausteins (im <head>, steckt in pwaHead; die Bühnen-Anzeige bindet es selbst
+ *  ein). Definiert window.mbVerbindung. Template-Literal: keine Backslashes, Backticks, ${…}. */
+export const CONN_SCRIPT = `<script>
+window.mbVerbindung=function(o){
+  var de=document.documentElement, es=null, online=false, warOnline=false, gemalt='',
+    offSeit=Date.now(), letzte=Date.now(), letzterAufbau=0, STALE=o.staleMs||0;
+  function klasse(n,an){
+    var a=de.className?de.className.split(' '):[], r=[], i;
+    for(i=0;i<a.length;i++)if(a[i]&&a[i]!==n)r.push(a[i]);
+    if(an)r.push(n);
+    var neu=r.join(' ');
+    if(neu!==de.className)de.className=neu;
+  }
+  function zeigen(){
+    var off=!online&&Date.now()-offSeit>=2000, k=(online?'1':'0')+(off?'1':'0');
+    if(k===gemalt)return;
+    gemalt=k;
+    klasse('mb-online',online);
+    klasse('mb-offline',off);
+    var p=document.querySelectorAll('.mb-dot'), t='Verbindung zur Mottulbox: '+(online?'besteht':'getrennt');
+    for(var i=0;i<p.length;i++){p[i].title=t;p[i].setAttribute('aria-label',t);}
+  }
+  function setze(an){
+    if(an===online)return;
+    online=an;
+    if(!an)offSeit=Date.now();
+    zeigen();
+    if(an){var wieder=warOnline;warOnline=true;if(o.onOpen)o.onOpen(wieder);}
+  }
+  function nachricht(text){
+    var m;
+    try{m=JSON.parse(text);}catch(e){return;}
+    letzte=Date.now();
+    setze(true);
+    if(!m)return;
+    if(m.type==='state'){if(o.onState)o.onState(m.payload);}
+    else if(o.onMessage)o.onMessage(m);
+  }
+  function aufbauen(){
+    letzterAufbau=Date.now();
+    letzte=Date.now();
+    es=new EventSource(o.events);
+    es.onopen=function(){letzte=Date.now();setze(true);};
+    es.onerror=function(){setze(false);};
+    es.onmessage=function(e){nachricht(e.data);};
+  }
+  function pruefen(){
+    if(es&&(es.readyState===2||(STALE&&Date.now()-letzte>STALE))){
+      setze(false);
+      if(Date.now()-letzterAufbau>3000){try{es.close();}catch(e){}aufbauen();}
+    }
+    zeigen();
+  }
+  function abfragen(){
+    var x=new XMLHttpRequest(), fertig=false;
+    function fehler(){if(fertig)return;fertig=true;setze(false);setTimeout(abfragen,2000);}
+    x.open('GET',o.state,true);
+    x.timeout=5000;
+    x.onload=function(){
+      if(fertig)return;
+      if(x.status!==200){fehler();return;}
+      var s;
+      try{s=JSON.parse(x.responseText);}catch(e){fehler();return;}
+      fertig=true;
+      setTimeout(abfragen,1000);
+      letzte=Date.now();
+      setze(true);
+      if(o.onState)o.onState(s);
+    };
+    x.onerror=fehler;
+    x.ontimeout=fehler;
+    x.send();
+  }
+  if(window.EventSource)aufbauen();else abfragen();
+  setInterval(pruefen,500);
+  zeigen();
+};
+</script>`
 
 /** Web-App-Manifest. display 'fullscreen' fällt auf iOS auf 'standalone' zurück
  *  (Statusleiste bleibt, Browserleiste weg). */

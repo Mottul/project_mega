@@ -39,11 +39,17 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   kommt vom Rechner – dort muss der Jingle-Player geöffnet sein.
 - **OSC-Steuerung:** dieselbe Oberfläche wie am Rechner, Sets umschaltbar; gesendet wird vom
   Rechner aus, wo die OSC-Steuerung geöffnet sein muss.
-- **Verbindung weg:** Die Seiten von Jingle-Player und OSC-Steuerung melden oben „Keine
-  Verbindung zur Mottulbox“, wenn das erste Laden scheitert oder der Strom der Meldungen abreißt
-  (der Punkt im Kopf wird grau), und verbinden sich von selbst neu. Weist die Mottulbox die
-  Seite ab (Fernsteuerung inzwischen aus), heißt es „Seite neu laden“. Video-Player und Timer
-  folgen (Paket B16 im [Gesamtplan](PLAN.md)).
+- **Verbindung weg:** Alle Steuerseiten zeigen das gleich. Der Punkt im Kopf steht für die
+  Verbindung zur Mottulbox – grün verbunden, rot getrennt. Nach zwei Sekunden ohne Verbindung
+  erscheint oben „Keine Verbindung zur Mottulbox – es wird automatisch erneut verbunden …“, und
+  die Bedienung ist abgeblendet und gesperrt, damit kein Tipp ins Leere geht; „Alle
+  Fernsteuerungen“ und Vollbild bleiben bedienbar. Kurze Aussetzer bleiben still. Hinweise wie
+  „Jingle-Player ist nicht geöffnet“ verschwinden so lange – der Stand ist dann unbekannt. Die
+  Seite verbindet sich von selbst neu, auch wenn die Fernsteuerung am Rechner zwischendurch aus
+  war, und zeigt dann den aktuellen Stand; neu laden ist nie nötig. Eine Verbindung, die nach
+  einem WLAN-Aussetzer nur noch scheinbar offen ist, erkennt bisher nur der Timer (sein Rechner
+  meldet sich jede Sekunde); Video-Player, Jingle und OSC folgen (Paket B21 im
+  [Gesamtplan](PLAN.md)).
 - **Stage-Timer:** große Restzeit in den Farben der Bühnenanzeige, Start/Pause/Stopp, Abschnitte
   vor, zurück, neu starten oder direkt anspringen, ±1 Minute, Timer/Uhr umschalten und Nachrichten
   an die Bühne (mit Schnellnachrichten). Abschnitte und Schwellen werden am Rechner bearbeitet.
@@ -60,8 +66,9 @@ läuft, solange die Fernsteuerung des Stage-Timers eingeschaltet ist.
   Redner/Titel, Uhrzeit, Restzeit-Balken, Nachrichten an die Bühne, Uhr-Modus.
 - Uhrzeit und Zeitzone kommen vom Rechner, nicht vom Anzeigegerät. Der Rechner meldet sich
   mindestens jede Sekunde; bleibt das aus (auch bei einer scheinbar noch offenen Verbindung nach
-  einem WLAN-Aussetzer), baut die Seite neu auf und zeigt nach zwei Sekunden „Verbindung zum
-  Timer getrennt“ – ein stehengebliebenes Bild sieht nie wie die echte Restzeit aus.
+  einem WLAN-Aussetzer), baut die Seite neu auf und zeigt nach zwei Sekunden oben einen roten
+  Streifen „Keine Verbindung zur Mottulbox …“ – ein stehengebliebenes Bild sieht nie wie die
+  echte Restzeit aus.
 - Antippen bzw. Klicken schaltet auf Vollbild, der Mauszeiger verschwindet nach drei Sekunden.
 - Bewusst schlicht gebaut, damit sie auch in älteren Smart-TV-Browsern läuft (ohne
   Server-Sent Events fragt sie jede Sekunde nach).
