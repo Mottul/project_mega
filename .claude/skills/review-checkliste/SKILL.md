@@ -777,3 +777,6 @@ ihn behebt, und danach als Regressionstest behalten. Behebungen einzeln bestäti
 Befunde war real, aber geringfügig (Durchsatz statt Datenverlust), ein Teil nicht haltbar
 (Preset-Migration, fehlender EventSource-Schutz auf einer reinen Anzeigeseite) – das Gewicht
 benennen, nicht alles gleich schwer nehmen.
+
+Für ein großes Review mit mehreren Prüfern (Sicherheit, Build, Bedienung): die Aufträge und die
+Negativliste in `pruefauftraege.md` in diesem Ordner.
