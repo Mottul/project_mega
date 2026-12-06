@@ -882,7 +882,11 @@ hinter dem Namen das Zeichen „eigenes kleines Fenster“.
 zentriert darunter („gefällt mir sogar besser als das momentan verwendete“). Die kleinen Zeichen
 rücken neben das Symbol: links, was läuft (Punkt grün, rot nur bei einer Ausgabe – Rot-Regel;
 Funk-Zeichen für die Fernsteuerung), rechts der Stern und das Zeichen „eigenes kleines Fenster“.
-Der Text des Schilds steht kurz unter dem Namen, die Beschreibung (mittel, groß) darunter.
+Das Symbol bekommt einen Rahmen in der Akzentfarbe statt der getönten Fläche von heute
+(`bg-primary/15`) – entschieden am 6. Dezember 2026 an vier Skizzen (Fläche, Rahmen, beides,
+getönte Kopfzone) und zwei Mischungen: „Ich nehme doch nur B“, also nur der Rahmen, keine Fläche,
+keine Kopfzone. Der Text des Schilds steht kurz unter dem Namen, die Beschreibung (mittel, groß)
+darunter.
 „In neuem Fenster öffnen“ bleibt oben rechts beim Darüberfahren, die Pfeile zum Sortieren unten.
 Dieselbe Kachel in „Zuletzt benutzt“ (B18), in den Favoriten und in den Kategorien.
 
