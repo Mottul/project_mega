@@ -33,6 +33,8 @@ starten.
    (`tools/registry.test.ts` prüft es). Alles Weitere – Formate, Gerätenamen, Funktionen – in die
    `keywords`, die Suche liest beides. Ein Wort im `name` mit 12 und mehr Buchstaben braucht
    seinen Wortteil in `TAILS` (`launcher/text.ts`), sonst trennt die Kachel es nicht sauber.
+   Eine Zeile des Namens hat in der mittleren Kachel bei einem kleinen Werkzeug 119 px (Segoe UI
+   14 px: „abstand & Schrift“ 110 px – knapp; unter Linux passt es nicht mehr).
 3. **Eintragen** in `src/renderer/src/tools/registry.ts` (Import + Array `tools`) – die einzige
    Stelle, kein weiterer Menüpunkt nötig.
 4. **Oberfläche nach dem Werkzeug-Muster** (`components/ToolShell.tsx`, Vorbild `tools/stage-timer/`).
