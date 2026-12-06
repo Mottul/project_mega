@@ -163,6 +163,15 @@ ihre Plätze. Nur was länger als die Geduld (200 ms) ausblieb und erst nach sei
 weg – dort steht das vorige Bild noch einmal (Zeile „Bild zu spät für seinen Platz“). Ohne Kennung
 (Stage-Timer) gilt die Ankunft.
 
+**Am Gerät (6. Dezember 2026, Windows-Laptop, Empfänger Android):** Der Stream des Players kommt
+lippensynchron mit etwa 3 s Verspätung an (Puffer von Muxer und Empfänger). Ein Import ließ ihn
+stocken: Laut Protokoll kam der Encoder des Streams nicht nach (über 3 s Rückstand, Neustart) –
+Stream und Import rechneten beide mit Quick Sync auf derselben Intel-Grafik. Danach lag er 9 s
+zurück, bis der Empfänger neu lud; ein Empfänger holt Verspätung nicht von selbst auf. Wer am
+Bild- oder Tontakt arbeitet, misst einen Import während des Mitschnitts mit (Paket ST9 im
+Gesamtplan). Das Protokoll des Nutzers (`avtoolbox-debug.log` im Benutzerordner) ist die erste
+Quelle für solche Befunde – der Stream schreibt Hänger, Rückstand und Nachführen mit Uhrzeit.
+
 **Audio-Testsignale (gemessen, Oktober 2026):** `aevalsrc=0.1*sin(2*PI*1000*t)` trifft den
 Pegel exakt (Spitze −20,0 dBFS; `sine` hat dagegen 1/8 Amplitude). `anoisesrc=color=pink` ist in
 Terzen von 63 Hz bis 4 kHz flach (±0,3 dB), darüber fällt es (−1 dB bei 8 kHz, −2,3 dB bei

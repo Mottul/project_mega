@@ -292,6 +292,13 @@ Playlist-Player für LED-Wände und Beamer.
   [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 - **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder der
   Stream läuft.
+- **Am Gerät geprüft** (Windows-Laptop, Dezember 2026): Umsortieren mit Maus und Tastatur, alle
+  Tastenkürzel, Wechsel der Playlists, Dateien auf Bibliothek, Kopf und Suche. NDI lief zusammen
+  mit allen Ausgaben des Stage-Timers und allen Fernsteuerungen gut 10 Stunden stabil, mit sehr
+  kurzer Verzögerung. Der Stream rechnet nur, solange ein Empfänger zusieht; am Handy (Android)
+  kam er lippensynchron mit etwa 3 s Verspätung an. Noch nicht: Während eines Imports stockt der Stream, die Verspätung am
+  Empfänger wächst (dort auf 9 s) und bleibt bis zum Neuladen. Die Vollbild-Ausgabe über HDMI ist
+  am Gerät noch nicht geprüft.
 
 Hervorgegangen aus dem „LED Wall Player V4“ (Python/mpv).
 
@@ -758,7 +765,10 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
   passende Hardware übernimmt die CPU (libx264/libx265). „Für Player-Boxen und TVs“ läuft nur über
   GPU-Encoder, die Level und Bitraten-Deckel im Probelauf eingehalten haben (VideoToolbox nicht →
   CPU). Scheitert die GPU mitten im Auftrag, wird er einmal auf der CPU wiederholt; die
-  Auftragszeile zeigt den genutzten Encoder.
+  Auftragszeile zeigt den genutzten Encoder. Am Gerät geprüft ist Quick Sync (Windows-Laptop,
+  Dezember 2026: jede Konvertierung lief). NVENC braucht mit dem mitgelieferten ffmpeg einen
+  NVIDIA-Treiber ab Version 610; mit älteren Treibern meldet der Probelauf „nicht nutzbar“, und
+  die App nimmt Quick Sync oder die CPU. AMF und VideoToolbox sind am Gerät noch nicht geprüft.
 - **ProRes schnell oder normgerecht:** „Schnell“ nutzt auf dem Mac Apple VideoToolbox (Clips mit
   Transparenz über die CPU), sonst prores_aw – rund 3× so schnell wie prores_ks und meist sogar
   genauer, körniges Material liegt aber deutlich über der ProRes-Datenrate (gemessen bis 3×
@@ -1279,8 +1289,10 @@ Testsignale fürs Einmessen, Kanäle prüfen und Proben – im eigenen kleinen F
 - **Am Handy:** Der Ton kommt aus dem, was das Handy gerade nutzt (Lautsprecher, Kopfhörer,
   USB-Adapter ins Pult, Bluetooth); ein Ausgabegerät lässt sich dort nicht wählen. Das iPhone
   spielt auch im Stumm-Modus (ab iOS 17). Solange der Ton läuft, bleibt der Bildschirm an.
-  Wechselt man die App, sperrt den Bildschirm oder kommt ein Anruf, hält das Handy den Ton an –
-  der Knopf springt dann auf „Ton starten“ zurück, und ein Hinweis sagt es.
+  Unter Android (Chrome) spielt der Ton weiter, wenn man die App wechselt oder den Bildschirm
+  sperrt – das Metronom bleibt dabei im Takt. Hält das Handy den Ton an (am iPhone beim
+  App-Wechsel, beim Sperren oder bei einem Anruf), springt der Knopf auf „Ton starten“ zurück,
+  und ein Hinweis sagt es.
 
 ### Rechner fürs Handy (PWA)
 
@@ -1314,6 +1326,14 @@ installierten App legt das Handy beim Installieren fest: Android erneuert sie na
 Umständen mit Rückfrage); iOS nie – dort die App vom Home-Bildschirm entfernen und neu hinzufügen.
 Wer nicht warten will: auch unter Android entfernen und neu installieren. Bauen und
 Veröffentlichen: [ENTWICKLUNG.md](ENTWICKLUNG.md#rechner-pwa).
+
+**Am Gerät geprüft** unter Android (Chrome, Dezember 2026): Die Rechner und der Testtongenerator
+passen hochkant ohne Scrollen, der RTA quer; Eingaben und aufgeklappte Karten stehen nach dem
+Schließen der Web-App noch da; Knopfgruppen passen ohne Querscrollen; die Timecode-Felder öffnen
+die Zifferntastatur, die Temperatur nimmt ein Minus; Testton und Metronom laufen bei gesperrtem
+Bildschirm weiter, solange sie laufen, bleibt der Bildschirm an, und nach einem App-Wechsel misst
+der RTA wieder. Noch nicht: Die Blase eines ⓘ läuft am Handy beim Wischen nicht mit. Am iPhone
+ist bisher nur die Kopfzeile unter der Statusleiste geprüft.
 
 ## Übergaben zwischen Werkzeugen
 

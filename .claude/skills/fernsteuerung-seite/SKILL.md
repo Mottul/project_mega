@@ -91,3 +91,8 @@ Fernsteuer-App), `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter S
 (Regeln), `remoteHttp.test.ts` (Wächter über echtes HTTP) und `e2e/haertung.mjs` (fremder
 `Origin` und fremder `Host` gegen die laufende App – mit `http.request`: Nodes `fetch` übergeht
 eine gesetzte `Host`-Kopfzeile, gemessen). Doku: `docs/FERNSTEUERUNG.md`, `docs/SICHERHEIT.md`.
+
+Am Gerät abgenommen (Android, 6. Dezember 2026): Abriss und Rückkehr auf allen vier
+Steuerseiten – WLAN aus und an, Fernsteuerung am Rechner aus und an –, die Anzeige im Browser
+mit rotem Streifen und das Schild PAUSE. Was das E2E nicht kann (echtes WLAN, Handy-Browser),
+hat damit gehalten; nach einem Umbau des Bausteins wieder am Handy prüfen.
