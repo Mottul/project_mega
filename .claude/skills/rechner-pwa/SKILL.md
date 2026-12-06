@@ -179,17 +179,21 @@ Leitbild und Teil K.
   mit negativen Werten bekommen `signed` (`NumField` öffnet dann die volle Tastatur,
   `inputMode="text"`; Audio-Delay: Temperatur). Eingaben nur aus Ziffern bekommen `digits`
   (`inputMode="numeric"`, ohne Komma und Doppelpunkt) – die Timecode-Felder, `parseTc` liest
-  reine Ziffern paarweise von rechts („1020312“ = 01:02:03:12). Ob beide Tastaturen am iPhone und
-  unter Android taugen, ist eine offene Abnahme am Gerät im Gesamtplan (Ausweg für das Minus
-  wäre ein Knopf „±“). Felder sind auf Touch-Geräten 16 px groß (`pwa.css`), sonst zoomt iOS
-  hinein.
+  reine Ziffern paarweise von rechts („1020312“ = 01:02:03:12). Unter Android zeigt `digits` die
+  Zifferntastatur, und Timecodes ohne Doppelpunkt tippen sich flüssig (Abnahme am 6. Dezember
+  2026). Offen im Gesamtplan: beide Tastaturen am iPhone und das Minus unter Android (Ausweg für
+  das Minus wäre ein Knopf „±“). Felder sind auf Touch-Geräten 16 px groß (`pwa.css`), sonst
+  zoomt iOS hinein.
 - **Rot muss beim Tippen sichtbar sein:** Wer tippt, hat das Feld im Fokus, und der Fokusring in
   der Akzentfarbe verdeckte einen roten Rahmen – `NumField` färbt bei einer Fehleingabe auch den
   Ring rot.
 - **ⓘ:** schließt beim Tippen daneben (auf dem Handy kommt dabei oft kein `blur`), hat eine
-  unsichtbar größere Tippfläche; Darüberfahren zählt nur mit der Maus. Ändert eine Wahl, was ein
-  Ergebnis bedeutet, sagt es das ⓘ der Karte nur bei dieser Wahl (Stromlast dreiphasig) – keine
-  Zeile mehr in der Karte. Die Blase klappt nicht nach oben: Einen langen Text am Handy prüfen.
+  unsichtbar größere Tippfläche; Darüberfahren zählt nur mit der Maus. Am Rechner rückt die Blase
+  beim Scrollen nach, am Handy nicht (Android, 6. Dezember 2026: „Blase scrollt nicht mit“) –
+  vermutlich, weil jedes Wischen mit `pointerdown` beginnt und sie das als Tipp daneben nimmt
+  (Paket B22). Ändert eine Wahl, was ein Ergebnis bedeutet, sagt es das ⓘ der Karte nur bei
+  dieser Wahl (Stromlast dreiphasig) – keine Zeile mehr in der Karte. Die Blase klappt nicht nach
+  oben: Einen langen Text am Handy prüfen.
 - Was sich beim Umschalten ändert, nach unten: Was man im Betrieb greift, steht oben immer an
   derselben Stelle (Testtongenerator: Start, Pegel, Kanäle oben, die Felder des Signals unten).
 
@@ -301,7 +305,9 @@ Leitbild und Teil K.
   (`navigator.audioSession.type = 'playback'`, ab iOS 17, nur Safari). Danach zurück auf
   `'auto'`, sonst bekommt der RTA kein Mikrofon. Erledigt der Kern.
 - **App gewechselt, gesperrt, Anruf:** iOS hält den Kontext an. Nie still „läuft“ zeigen – der
-  Kern meldet `onEnded`, das Werkzeug zeigt einen Hinweis und den Startknopf.
+  Kern meldet `onEnded`, das Werkzeug zeigt einen Hinweis und den Startknopf. Android (Chrome)
+  spielt weiter, nach einem App-Wechsel wie bei gesperrtem Bildschirm, und das Metronom bleibt im
+  Takt (Abnahme am 6. Dezember 2026).
 - **`error` am Kontext:** Gleich nach dem Start heißt er „kein Ausgabegerät“ (Chromium rechnet
   dann auf einem Ersatzgerät; der Kern wirft ihn wieder an und meldet `onWarning`), im Betrieb
   „Gerät weg“ (`onEnded`, Ton aus). Erledigt der Kern (`deviceError`).
@@ -382,6 +388,6 @@ Leitbild und Teil K.
      rot gewesen (Abhilfe `parse`).
 4. **Am Gerät** (kann kein Test): iPhone als installierte App (Stummschalter, App wechseln und
    zurück, Bildschirm bleibt an, danach misst der RTA noch; Kopfzeile ganz unter der
-   Statusleiste, „Neu laden“ antippbar), Android (Chrome), Tastaturen der Felder, ⓘ antippen und
-   daneben tippen; quer: keine Kopfzeile, „←“ neben der Notch, unter Android Vollbild an und
-   aus. Ergebnis in die Doku, nicht nur „sollte gehen“.
+   Statusleiste, „Neu laden“ antippbar), Android (Chrome), Tastaturen der Felder, ⓘ antippen,
+   daneben tippen und wischen (läuft die Blase mit?); quer: keine Kopfzeile, „←“ neben der Notch,
+   unter Android Vollbild an und aus. Ergebnis in die Doku, nicht nur „sollte gehen“.

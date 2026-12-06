@@ -1279,8 +1279,10 @@ Testsignale fürs Einmessen, Kanäle prüfen und Proben – im eigenen kleinen F
 - **Am Handy:** Der Ton kommt aus dem, was das Handy gerade nutzt (Lautsprecher, Kopfhörer,
   USB-Adapter ins Pult, Bluetooth); ein Ausgabegerät lässt sich dort nicht wählen. Das iPhone
   spielt auch im Stumm-Modus (ab iOS 17). Solange der Ton läuft, bleibt der Bildschirm an.
-  Wechselt man die App, sperrt den Bildschirm oder kommt ein Anruf, hält das Handy den Ton an –
-  der Knopf springt dann auf „Ton starten“ zurück, und ein Hinweis sagt es.
+  Unter Android (Chrome) spielt der Ton weiter, wenn man die App wechselt oder den Bildschirm
+  sperrt – das Metronom bleibt dabei im Takt. Hält das Handy den Ton an (am iPhone beim
+  App-Wechsel, beim Sperren oder bei einem Anruf), springt der Knopf auf „Ton starten“ zurück,
+  und ein Hinweis sagt es.
 
 ### Rechner fürs Handy (PWA)
 
@@ -1314,6 +1316,12 @@ installierten App legt das Handy beim Installieren fest: Android erneuert sie na
 Umständen mit Rückfrage); iOS nie – dort die App vom Home-Bildschirm entfernen und neu hinzufügen.
 Wer nicht warten will: auch unter Android entfernen und neu installieren. Bauen und
 Veröffentlichen: [ENTWICKLUNG.md](ENTWICKLUNG.md#rechner-pwa).
+
+**Am Gerät geprüft** unter Android (Chrome, Dezember 2026): Die Rechner und der Testtongenerator
+passen hochkant ohne Scrollen, der RTA quer; Eingaben und aufgeklappte Karten stehen nach dem
+Schließen der Web-App noch da; die Timecode-Felder öffnen die Zifferntastatur; Testton und
+Metronom laufen bei gesperrtem Bildschirm weiter. Noch nicht: Die Blase eines ⓘ läuft am Handy
+beim Wischen nicht mit. Am iPhone ist bisher nur die Kopfzeile unter der Statusleiste geprüft.
 
 ## Übergaben zwischen Werkzeugen
 

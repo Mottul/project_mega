@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | R1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B21 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B22 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S2, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -548,6 +548,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | besser mit B7 |
 | **B21** | Handy-Steuerseiten: tote Verbindung auch bei Player, Jingle und OSC erkennen | S | – |
+| **B22** | ⓘ am Handy: Blase läuft beim Wischen mit | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -793,6 +794,26 @@ entfallen kann. Skill `fernsteuerung-seite`.
 Lebenszeichen, ein belebter keins zusätzlich. `e2e/steuerseiten.mjs` friert den Strom über eine
 TCP-Weiterleitung ein wie `timer.mjs` und erwartet Banner und Rückkehr. Am Handy: Flugmodus zehn
 Sekunden an und wieder aus, ohne die Seite neu zu laden.
+
+### B22 – ⓘ am Handy: Blase läuft beim Wischen mit
+
+**Heute:** Am Rechner rückt die Blase eines ⓘ beim Scrollen nach – `info-tip.tsx` hört auf
+`scroll` mit capture, also auch in Bereichen, die in sich scrollen. Am Handy nicht: Bei der
+Abnahme unter Android (6. Dezember 2026) gingen Antippen und der Tipp daneben, aber „Blase scrollt
+nicht mit“. Ursache nach dem Code, noch nicht nachgestellt: Jedes Wischen beginnt mit einem
+`pointerdown`, und das nimmt die Blase als Tipp daneben (`outside` in `info-tip.tsx`) – sie geht
+zu, bevor gescrollt wird.
+
+**So:** Mit Finger und Stift schließt nur ein Tipp daneben, kein Wischen: ein `pointerup` nahe an
+seinem `pointerdown` (unter etwa 10 px). Übernimmt der Browser den Finger zum Scrollen, kommt
+`pointercancel` – die Blase bleibt offen und rückt mit. Mit der Maus bleibt es beim
+`pointerdown`. Warum die Blase nicht auf `blur` wartet (Kommentar in `info-tip.tsx`), gilt
+weiter. Skill `rechner-pwa`.
+
+**Abnahme:** E2E mit Touch-Eingabe (Chrome DevTools Protocol, `Input.synthesizeScrollGesture`
+mit `gestureSourceType: 'touch'`): ⓘ antippen, wischen – die Blase ist noch da und steht unter
+ihrem ⓘ; ein Tipp daneben schließt sie, ein Mausklick daneben auch. Am Handy (iPhone und
+Android): ⓘ antippen, scrollen – sie läuft mit; daneben tippen – weg.
 
 ## D – Rückgängig
 
@@ -1562,18 +1583,6 @@ auf die Bibliothek ziehen – auch auf den Kopf und die Suche –, der gestriche
 geht ohne Flackern, beim Verlassen und nach dem Loslassen ist er weg, der Import startet. Das E2E
 stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen).
 
-**Handy-Steuerseiten und Pause des Stage-Timers** (seit R2 und B16): Jede der vier Steuerseiten
-(Player, Jingle, OSC, Timer) am Handy öffnen, am besten als Web-App vom Home-Bildschirm, dann WLAN
-aus: Der Punkt im Kopf wird rot, nach zwei Sekunden steht oben „Keine Verbindung zur Mottulbox …“,
-die Knöpfe sind abgeblendet und reagieren nicht – „Alle Fernsteuerungen“ und Vollbild schon. WLAN
-an: Das Banner verschwindet, die Seite zeigt den aktuellen Stand, ohne neu zu laden. Dasselbe,
-wenn am Rechner die Fernsteuerung des Werkzeugs kurz aus- und wieder eingeschaltet wird. Ist
-dabei der Jingle-Player am Rechner zu, kommt danach wieder „Jingle-Player ist nicht geöffnet“.
-Auf einem Fernseher die Anzeige im Browser öffnen und die Verbindung des Rechners kurz trennen:
-oben ein roter Streifen „Keine Verbindung …“, danach läuft die Zeit weiter. Dann den Timer
-pausieren: Das Schild PAUSE steht in der Mitte der Kopfzeile, ein langer Titel bricht davor um,
-statt verdeckt zu werden.
-
 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
 `npm run pwa:preview` im LAN (dort ohne HTTPS: kein Wachhalten, kein Offline):
 
@@ -1581,24 +1590,32 @@ statt verdeckt zu werden.
   umgelegtem Stummschalter (ab iOS 17); der Bildschirm bleibt an (in der installierten App ab iOS
   18.4); App wechseln und zurück – der Knopf zeigt „Ton starten“, ein Hinweis sagt warum; danach
   misst der RTA wieder (das Mikrofon geht).
-- **Android (Chrome):** dasselbe; dazu, ob das Metronom bei gesperrtem Bildschirm sauber läuft
-  oder anhält – beides ist in Ordnung, solange die Anzeige stimmt.
+- **Android (Chrome):** Das Metronom läuft beim Sperren und Entsperren sauber weiter, der Ton
+  auch nach einem App-Wechsel (Matthias, 6. Dezember 2026). Offen: Bleibt der Bildschirm an,
+  solange der Ton läuft? Misst der RTA nach einem App-Wechsel wieder?
 - **Beide:** Metronom mit „Tippen“; Knopfgruppen ohne Querscrollen; der Testtongenerator passt
   ohne Scrollen; im RTA Karten auf- und zuklappen – der Zustand bleibt gemerkt. ⓘ antippen –
-  Blase da; daneben tippen – weg; scrollen – sie läuft mit.
+  Blase da; daneben tippen – weg; scrollen – sie läuft mit. Unter Android (6. Dezember 2026)
+  passt das bis auf zwei Punkte: Die Knopfgruppen sind noch nicht geprüft, und die Blase
+  scrollt nicht mit – Paket B22. Der Testtongenerator passt dort hochkant ohne Scrollen, der RTA
+  auch quer.
 - **Seit K3:** Timecode nur mit Ziffern eintippen – die drei Timecode-Felder öffnen die
   Zifferntastatur (`digits`, `inputMode="numeric"`), „1020312“ ergibt 01:02:03:12. Zeigt sie am
   iPhone und unter Android wirklich nur Ziffern, und geht das Tippen ohne Doppelpunkt flüssig?
   −5 °C im Audio-Delay: „Temperatur“ hat `signed` (die volle Tastatur, `inputMode="text"` statt
   `decimal`, weil die Dezimaltastatur des iPhones kein Minus hat). Ist das Minus am iPhone ohne
   Suchen zu erreichen, und taugt die Tastatur auch unter Android? Wenn nicht, bekommt `NumField`
-  statt der vollen Tastatur einen Knopf „±“ am Feld (neues Paket).
+  statt der vollen Tastatur einen Knopf „±“ am Feld (neues Paket). Unter Android öffnen die
+  Timecode-Felder die Zifferntastatur, und das Tippen ohne Doppelpunkt geht (6. Dezember 2026);
+  offen sind das iPhone und das Minus.
+- **K4, K5 und K6 unter Android:** passt (Matthias, 6. Dezember 2026 – auch die zehn Framerates,
+  und Werte wie aufgeklappte Karten stehen nach dem Schließen der Web-App noch da). Offen ist das
+  iPhone in den drei Punkten darunter.
 - **Seit K5, Stromlast (Pilot, Vorbild für K6):** Am Handy ist ab Werk nur „Last“ offen,
   „Geräte pro Stromkreis“ zeigt zugeklappt „7 Geräte je Kreis“ – passt die Seite ohne Scrollen?
   Aufklappen und in „Leistung je Gerät“ tippen: Bleibt die Antwort „Max. Geräte“ über der
   Tastatur sichtbar? Anschluss, Absicherung und Auslastung per Knopf, App schließen und wieder
-  öffnen – die aufgeklappte Karte ist noch offen. Am Rechner im breiten Fenster: beide Karten
-  offen nebeneinander.
+  öffnen – die aufgeklappte Karte ist noch offen.
 - **Seit K6, Rigging, Kameraobjektiv, Timecode, Beamer-Lumen, Audio-Delay und
   Projektionsverhältnis:** wie die Stromlast – am Handy ist ab Werk nur die Frage offen (beim
   Kameraobjektiv „Motiv & Bildausschnitt“; „Kamera & Objektiv“ ist zu und zeigt „Vollformat ·
@@ -1957,7 +1974,8 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   erkennt sie auch einen toten Strom nach 3 s Stille; ohne Server-Sent Events fragt sie jede
   Sekunde nach. Die Lösungen je Seite aus R2 und die eigene Verbindung der Anzeige sind entfallen.
   `e2e/steuerseiten.mjs` prüft Abriss und Rückkehr je Seite, auch unter der Fernsteuer-App. Tote
-  Ströme bei Player, Jingle und OSC: B21.
+  Ströme bei Player, Jingle und OSC: B21. Am Gerät abgenommen am 6. Dezember 2026 (Android),
+  zusammen mit dem Schild PAUSE aus R2.
 
 - **Dezember 2026:** Bedienung aus dem Review vom 4. Dezember (R2, 5. Dezember, Entscheidung 17):
   Der Stage-Timer kennt `pausiert` – nur zwischen „Pause“ einer laufenden Zeit und dem nächsten

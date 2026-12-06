@@ -46,10 +46,10 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   Fernsteuerungen“ und Vollbild bleiben bedienbar. Kurze Aussetzer bleiben still. Hinweise wie
   „Jingle-Player ist nicht geöffnet“ verschwinden so lange – der Stand ist dann unbekannt. Die
   Seite verbindet sich von selbst neu, auch wenn die Fernsteuerung am Rechner zwischendurch aus
-  war, und zeigt dann den aktuellen Stand; neu laden ist nie nötig. Eine Verbindung, die nach
-  einem WLAN-Aussetzer nur noch scheinbar offen ist, erkennt bisher nur der Timer (sein Rechner
-  meldet sich jede Sekunde); Video-Player, Jingle und OSC folgen (Paket B21 im
-  [Gesamtplan](PLAN.md)).
+  war, und zeigt dann den aktuellen Stand; neu laden ist nie nötig (am Handy unter Android
+  geprüft, Dezember 2026). Eine Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar
+  offen ist, erkennt bisher nur der Timer (sein Rechner meldet sich jede Sekunde); Video-Player,
+  Jingle und OSC folgen (Paket B21 im [Gesamtplan](PLAN.md)).
 - **Stage-Timer:** große Restzeit in den Farben der Bühnenanzeige, Start/Pause/Stopp, Abschnitte
   vor, zurück, neu starten oder direkt anspringen, ±1 Minute, Timer/Uhr umschalten und Nachrichten
   an die Bühne (mit Schnellnachrichten). Abschnitte und Schwellen werden am Rechner bearbeitet.
