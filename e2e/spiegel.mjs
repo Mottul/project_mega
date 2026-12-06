@@ -158,6 +158,17 @@ const BILD_MS = 1000 / 30
  *  misst: Spiegel und Probe lesen Wanduhr und currentTime je für sich (Date.now() hat ganze ms, die
  *  Uhr eines Videos mit Ton geht in den Schritten der Soundkarte). Ein Bild daneben wären 33 ms. */
 const NEBEN_MAX_MS = 15
+/**
+ * Unter Last (Seite gedrosselt) gilt eine Kennung erst über so viel (ms) als daneben: so weit legt
+ * der Strom ein Bild noch auf den Platz im Takt des vorigen (TOLERANZ 0,75 Plätze in
+ * main/services/stream/bildtakt.ts) – eine Kennung bis dahin ändert im Stream nichts. Die Drosselung
+ * hält den Thread des Spiegels an beliebigen Stellen an; fällt das zwischen das Lesen der Wanduhr
+ * und der Medien-Uhr, liegt eine Kennung um die Pause daneben (macOS-Runner: 1 bis 2 von etwa 270
+ * paints, −18 bis −21 ms; CI 47639172534, 47644519174, 47645235761). Der Fehler, den der Test unter
+ * Last sucht, ist ein ganzes Bild (33 ms); die Genauigkeit prüft der Test ohne Drosselung mit
+ * NEBEN_MAX_MS.
+ */
+const NEBEN_LAST_MAX_MS = 25
 /** Weiter (Bilder) wird von einem Rückruf der Probe nicht hochgerechnet */
 const HOCHRECHNEN_MAX = 15
 
@@ -171,7 +182,7 @@ const HOCHRECHNEN_MAX = 15
  * Kennung ein Bild oder mehr daneben. „Mitgerückt“ zählt die passenden Bilder, die keinen eigenen
  * Rückruf hatten – die kann der Spiegel nur so gezeichnet haben.
  */
-function kennungenAuswerten(paints, bilder) {
+function kennungenAuswerten(paints, bilder, nebenMax = NEBEN_MAX_MS) {
   const ZWEI32 = 2 ** 32
   // Medien-Uhr laut Probe je Bildnummer (Median, falls mehrfach gemessen)
   const gemessen = new Map()
@@ -186,7 +197,15 @@ function kennungenAuswerten(paints, bilder) {
   const voraus = bilder.filter(
     ([, m, ts]) => ts !== null && Math.round(ts * 30) > Math.round(m * 30)
   )
-  const e = { mit: 0, passt: 0, mitgerueckt: 0, unbekannt: 0, daneben: [], voraus: voraus.length }
+  const e = {
+    mit: 0,
+    passt: 0,
+    mitgerueckt: 0,
+    unbekannt: 0,
+    knapp: [],
+    daneben: [],
+    voraus: voraus.length
+  }
   for (const p of paints) {
     if (p.kennung === null) continue
     e.mit++
@@ -202,15 +221,19 @@ function kennungenAuswerten(paints, bilder) {
     }
     // in der Leiste stehen nur die unteren 32 Bit der Wanduhr
     const neben = ((((p.kennung - soll) % ZWEI32) + ZWEI32 * 1.5) % ZWEI32) - ZWEI32 / 2
-    if (Math.abs(neben) <= NEBEN_MAX_MS) {
+    if (Math.abs(neben) <= nebenMax) {
       e.passt++
       if (!eigene.has(p.nr)) e.mitgerueckt++
+      if (Math.abs(neben) > NEBEN_MAX_MS) e.knapp.push(Math.round(neben))
     } else e.daneben.push(Math.round(neben))
   }
   const liste = e.daneben.length ? ` (ms: ${e.daneben.slice(0, 8).join(' ')})` : ''
+  const knapp = e.knapp.length
+    ? `, ${e.knapp.length} knapp über ${NEBEN_MAX_MS} ms (${e.knapp.slice(0, 8).join(' ')})`
+    : ''
   e.zeile =
     `    ${paints.length} paints, ${e.mit} mit Kennung: ${e.passt} passend zur Medien-Uhr ` +
-    `(${e.mitgerueckt} davon Bilder ohne eigenen Rückruf, Kennung nach ihrem Zeitstempel), ` +
+    `(${e.mitgerueckt} davon Bilder ohne eigenen Rückruf, Kennung nach ihrem Zeitstempel${knapp}), ` +
     `${e.daneben.length} daneben${liste}, ${e.unbekannt} ohne Messung dazu; ` +
     `${bilder.length} Rückrufe im Spiegel, bei ${e.voraus} war das Video schon weiter`
   return e
@@ -375,12 +398,13 @@ try {
             wc.debugger.detach()
           }, SPIEGEL)
         }
-        const e = kennungenAuswerten(messung.paints, messung.bilder)
+        const e = kennungenAuswerten(messung.paints, messung.bilder, NEBEN_LAST_MAX_MS)
         console.log(e.zeile)
         assert.ok(e.mit >= 20, `nur ${e.mit} paints mit Kennung in 10 s`)
         assert.ok(e.unbekannt <= 0.05 * e.mit, `${e.unbekannt} Kennungen ohne Messung dazu`)
         // Ohne den Zeitstempel des VideoFrame trüge jedes Bild, mit dem das Video schon weiter war,
-        // die Medienzeit des Rückrufs – seine Kennung läge ein Bild oder mehr daneben
+        // die Medienzeit des Rückrufs – seine Kennung läge ein Bild oder mehr daneben (über
+        // NEBEN_LAST_MAX_MS; bis dahin legt der Strom das Bild ohnehin auf seinen Platz)
         assert.equal(e.daneben.length, 0, 'Kennung liegt neben der Medien-Uhr ihres Bildes')
         if (e.mitgerueckt === 0) {
           throw new Skip('das Video war beim Zeichnen nie schon weiter – nichts zu prüfen')
