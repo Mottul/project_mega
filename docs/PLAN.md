@@ -275,12 +275,12 @@ alles andere lässt sich vorziehen.
 
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
-| **1 – Zuerst** | R1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main |
-| **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B22 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
-| **4 – Sicherheitsnetz** | S3 · D · F1 · E4 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht |
+| **1 – Zuerst** | R1 → G1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main; danach der Rechner Betrachtungsabstand (G1, vorgezogen – Entscheidung 13) |
+| **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
-| **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S2, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
+| **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S2, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
 **Laufend – Update-PRs von Dependabot:** jeden Montag durchsehen und nach grüner CI mergen (7 Tage
@@ -549,6 +549,9 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B20** | Tastenkürzel-Übersicht in der App | M | besser mit B7 |
 | **B21** | Handy-Steuerseiten: tote Verbindung auch bei Player, Jingle und OSC erkennen | S | – |
 | **B22** | ⓘ am Handy: Blase läuft beim Wischen mit | S | – |
+| **B23** | Arbeitsfläche: kein Zwischenschritt „untereinander“ beim Schmalerziehen | S | – |
+| **B24** | Video-Player: Bühne fest 450 px breit | S | – |
+| **B25** | Video-Player: Vorschau ausblendbar | M | B24, Skizze |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -741,9 +744,9 @@ offen hatte, sucht es unter 28 wieder heraus oder muss es vorher zu den Favorite
 
 **So:** Die letzten sechs geöffneten Werkzeuge (auch die kleinen im eigenen Fenster) als Reihe
 über den Kategorien, in der Ansicht „Alle“. Gespeichert neben den Favoriten in settings.json
-(`favoriteToolIds`), fortgeschrieben beim Öffnen. Offen, vor dem Bau zu klären: auch in der
-Ansicht „Favoriten“? Ausblenden, wenn die Suche Text enthält? Werkzeuge, die schon Favorit sind,
-trotzdem zeigen? (Vorschlag: nur „Alle“, bei Suche aus, Favoriten zeigen.)
+(`favoriteToolIds`), fortgeschrieben beim Öffnen. Entschieden am 6. Dezember 2026 (Vorschlag
+angenommen, Skizze im Chat): nur in der Ansicht „Alle“, ausgeblendet, sobald die Suche Text
+enthält; Werkzeuge, die schon Favorit sind, stehen trotzdem in der Reihe.
 
 **Abnahme:** E2E: drei Werkzeuge öffnen, zurück zum Start – die Reihe zeigt sie in umgekehrter
 Reihenfolge; nach einem Neustart der App noch da.
@@ -814,6 +817,56 @@ weiter. Skill `rechner-pwa`.
 mit `gestureSourceType: 'touch'`): ⓘ antippen, wischen – die Blase ist noch da und steht unter
 ihrem ⓘ; ein Tipp daneben schließt sie, ein Mausklick daneben auch. Am Handy (iPhone und
 Android): ⓘ antippen, scrollen – sie läuft mit; daneben tippen – weg.
+
+### B23 – Arbeitsfläche: kein Zwischenschritt „untereinander“ beim Schmalerziehen
+
+**Heute:** Die angeheftete Schublade schwebt erst unter 1100 px Fensterbreite (`SCHWEBT_UNTER`
+in `components/ToolShell.tsx`), die Arbeitsfläche wechselt aber schon unter 760 px auf „schmal“
+(`GRENZEN` in `components/workAreaRaster.ts`). Neben einer Schublade von 360 px bleiben zwischen
+etwa 1100 und 1130 px Fensterbreite weniger als 760 px: Im Video-Player rutschen Playlist und
+Bibliothek kurz unter Vorschau und Steuerung, bevor die Schublade schwebt (Abnahme am
+6. Dezember 2026). Betrifft jedes Werkzeug mit `WorkArea` und angehefteter Schublade; bei
+breiteren Schubladen (Jingle 400 px) ist der Bereich größer.
+
+**So:** Die Schublade schwebt, sobald die Arbeitsfläche neben ihr unter die Grenze „mittel“
+fiele – die Grenze hängt an der Breite der Schublade, nicht an einer festen Fensterbreite
+(Breite der Schublade + `GRENZEN.mittel` + Ränder, rein und getestet). Werkzeuge ohne
+`WorkArea` behalten 1100 px.
+
+**Abnahme:** Unit-Test der Grenze je Schubladenbreite; E2E: Player mit angehefteter Schublade
+in 10-px-Schritten von 1200 auf 1000 px schmaler – nie die Stufe „schmal“, solange die Schublade
+angeheftet steht.
+
+### B24 – Video-Player: Bühne fest 450 px breit
+
+**Heute:** Die Bühne wächst mit dem Fenster – in zwei Spalten ab 380 px (1,2 Teile), in drei
+Spalten 40 % der Breite, 420 bis 960 px (`PLAYER_RASTER` in `video-player/layout.ts`). Auf großen
+Bildschirmen nimmt die Vorschau Playlist und Bibliothek den Platz.
+
+**So:** In „breit“ und „mittel“ ist die Bühne fest 450 px breit (entschieden am 6. Dezember 2026);
+Playlist und Bibliothek teilen sich den Rest („mittel“ geht ab 760 px weiter auf: 450 + 310). In
+„schmal“ bleibt sie so breit wie die Spalte. Vorher am Fenster nachmessen, ob Ton, Transport und
+Modi in 450 px sauber stehen (heute zwei Zeilen in einer schmalen Bühne).
+
+**Abnahme:** `layout.test.ts`; E2E misst die Bühne bei 1280 und 1920 px Fensterbreite (450 px)
+und dass die Vorschau dabei nicht neu lädt. Am Gerät: passt die Steuerung?
+
+### B25 – Video-Player: Vorschau ausblendbar
+
+**Heute:** Die Vorschau steht immer über der Steuerung (Wunsch aus der Abnahme am 6. Dezember
+2026).
+
+**So (Richtung, vor dem Bau eine Skizze):** Ein Knopf blendet die Vorschau aus; Titel,
+Restzeit, Transport und „Danach“ bleiben. Unter der Steuerung ist dann viel Platz – Playlist und
+Bibliothek ordnen sich neu. Gemerkt per `usePersistentState`. Die Vorschau darf beim Aus- und
+Einblenden nicht neu laden (DOM-Reihenfolge bleibt, siehe `layout.ts`).
+
+**An der Skizze klären:** Wo stehen Playlist und Bibliothek ohne Vorschau – in „breit“, „mittel“
+und „schmal“? Spielt die In-App-Wiedergabe ohne offene Ausgabe ausgeblendet weiter (mit Ton),
+oder geht der Knopf nur, solange eine Ausgabe offen ist?
+
+**Abnahme:** E2E: Vorschau aus – nicht im Bild, die Ausgabe spielt ohne Neustart weiter; nach
+einem Neustart der App bleibt sie aus.
 
 ## D – Rückgängig
 
@@ -980,17 +1033,15 @@ das Kürzel aus (wie Esc in den Ausgaben, `outputWindow.ts`), damit es auch in e
 Fokus wirkt. Danach zeigt jedes Werkzeug, dass es im Notfall-Zustand ist (Rot-Regel: das ist kein
 „live“). Eintrag in der Kürzel-Übersicht (B20).
 
-**Vor dem Bau klären (dann Skizze):**
+**Entschieden am 6. Dezember 2026** (alle Vorschläge angenommen; vor dem Bau eine Skizze):
 
-- Schwarz und stumm **halten** (Ausgaben bleiben offen, ein zweiter Druck oder „Weiter“ holt den
-  Stand zurück) – oder **stoppen** (Ausgaben zu, Wiedergabe angehalten)? (Vorschlag: halten –
-  die Fenster bleiben, wo sie sind, und es geht ohne Suchen weiter.)
-- Welches Kürzel? Es muss mit einer Hand blind gehen und darf nicht versehentlich fallen
-  (Vorschlag: Strg+Leertaste oder F12; nicht Esc – das hat schon eine Bedeutung).
-- Gilt es nur bei Fokus in der Mottulbox oder systemweit (`globalShortcut` – greift auch, wenn
-  PowerPoint vorne ist, kann aber mit anderen Programmen kollidieren)?
-- Auch per Handy (Fernsteuer-App) und OSC auslösbar? (Vorschlag: ja, als eigener Befehl, nach S1.)
-- ATEM: auch Fade to Black? (Vorschlag: nein – der Mischer hat seinen eigenen Hebel.)
+- Schwarz und stumm **halten**: Die Ausgaben bleiben offen, ein zweiter Druck oder „Weiter“ holt
+  den Stand zurück – die Fenster bleiben, wo sie sind, und es geht ohne Suchen weiter.
+- Kürzel **Strg+Leertaste** (blind mit einer Hand, fällt nicht aus Versehen; Esc bleibt, was es
+  ist).
+- Nur, wenn ein Fenster der Mottulbox den Fokus hat (auch eine Ausgabe), nicht systemweit.
+- Auch per Handy (Fernsteuer-App) und OSC, als eigener Befehl – erst nach S1 (PIN).
+- Kein Fade to Black am ATEM: Der Mischer hat seinen eigenen Hebel.
 
 **Abnahme:** E2E: Testbild und Timer-Ausgabe offen, Player spielt → Kürzel → alle Ausgaben
 schwarz (Pixel prüfen), Player stumm, Fenster offen; zweiter Druck → alles wie vorher.
@@ -1008,14 +1059,12 @@ ein Absturz: Dann bietet der Startbildschirm an, wiederherzustellen, was laut de
 gespeicherten `laufendStand()` lief – Ausgaben auf demselben Monitor, Player an derselben Stelle
 der Playlist, Timer mit der Restzeit. Gespeichert wird der Stand bei jeder Änderung, gedrosselt.
 
-**Vor dem Bau klären:**
+**Entschieden am 6. Dezember 2026** (alle Vorschläge angenommen):
 
-- Fragen oder sofort wiederherstellen? (Vorschlag: fragen, mit „Alles wiederherstellen“ als
-  Vorgabe – nach 10 Sekunden ohne Antwort von selbst?)
-- Timer: Restzeit vom Absturz oder um die vergangene Zeit weitergezählt? (Vorschlag:
-  weitergezählt – die Uhr im Saal lief weiter.)
-- Player: an derselben Stelle im Clip oder am Anfang des Eintrags? Spielend oder pausiert?
-- Was, wenn der Monitor der Ausgabe fehlt? (Vorschlag: nicht öffnen, im Angebot sagen, warum.)
+- Fragen, mit „Alles wiederherstellen“ als Vorgabe – nach 10 Sekunden ohne Antwort von selbst.
+- Timer: um die vergangene Zeit weitergezählt – die Uhr im Saal lief weiter.
+- Player: derselbe Eintrag an derselben Stelle im Clip, pausiert – nichts läuft ungewollt los.
+- Fehlt der Monitor einer Ausgabe, öffnet sie nicht; das Angebot sagt, warum.
 
 **Abnahme:** E2E: Ausgaben öffnen, Prozess hart beenden, neu starten → Angebot erscheint,
 „Wiederherstellen“ öffnet dieselben Ausgaben; nach geordnetem Beenden erscheint nichts.
@@ -1032,6 +1081,18 @@ auf den Namen öffnet das Werkzeug. Der Stand kommt als Ereignis vom main (heute
 Wachhalten ihn im Takt ab); dieselbe Quelle braucht F23.
 
 **Abnahme:** E2E: Testbild öffnen → Leiste zeigt es rot; Stopp → Ausgabe zu, Leiste weg.
+
+### F26 – Verbindungen zu ATEM, NovaStar und OSC halten wach
+
+**Heute:** Eine offene Verbindung zu ATEM, NovaStar oder OSC hält den Rechner nicht wach und
+steht nicht in „Wirklich beenden?“ – schläft der Laptop neben dem Mischer ein, reißt sie ab.
+
+**So:** Entschieden am 6. Dezember 2026 (Entscheidung 6): ein Feld mehr in `LaufendStand`
+(`services/beenden/`) für offene Verbindungen. Daraus fragt das Beenden danach, und
+`services/energie/` hält den Rechner wach – den Bildschirm nicht, das bleibt bei den Ausgaben.
+
+**Abnahme:** Test für `laufendStand` mit einer Verbindung im Probebetrieb des ATEM – Eintrag da,
+Wachhalten an; E2E: ATEM im Probebetrieb verbinden, App beenden – die Rückfrage nennt ihn.
 
 ### Wünsche je Werkzeug
 
@@ -1161,6 +1222,25 @@ Ausgleich der Verspätung des Spiegels ist weg. Offen für die Mottulbox:
 | ----- | ------ | ----- | ------- |
 | **ST4** | Ankündigen per mDNS (Dienst _mottulbox._tcp, TXT: Name, Pfad /live.ts, Werkzeug), Feld „Name“ im Bereich „Stream fürs Heimnetz“; abmelden beim Stoppen und Beenden | M | Stufe 3 im Heimkino-Projekt (Empfang mit Adresse von Hand) |
 | **ST5** | Doku für Anwender (Seite oder Abschnitt zum Stream, Eintrag im README) | S | ST4 |
+| **ST9** | Import lässt den Stream stocken – die Verspätung am Empfänger wächst und bleibt | M | – |
+
+**ST9 – Import lässt den Stream stocken.** *Heute:* Bei der Abnahme am 6. Dezember 2026
+(Windows-Laptop mit Quadro P1000, Empfänger Android) lief der Stream des Players mit etwa 3 s
+Verspätung. Während ein Video importiert wurde, stockte er; danach waren es 9 s, bis zum Neuladen
+am Empfänger. NDI lief dabei ruhig. Ein Empfänger holt Verspätung nicht von selbst auf, jede
+Stockung bleibt also stehen. Das Protokoll des Abends nennt die Ursache: Der Encoder des
+Streams kam nicht nach („ffmpeg kommt nicht nach: über 3 s Rückstand – ffmpeg startet neu“), der
+main stockte nur 53 ms. Stream und Import rechneten beide mit Quick Sync auf derselben
+Intel-Grafik (NVENC ging nicht, S10); der Neustart von ffmpeg nach 3 s Rückstand ließ die
+Verspätung am Empfänger stehen. *So:* nachstellen und messen (Skill `ffmpeg-labor`, E2E
+`stream.mjs` mit einem Import während des Mitschnitts), auch mit zwei Streams und zwei
+Empfängern gleichzeitig (dabei stockte der main bis 337 ms). Danach der passende Weg: ffmpeg des Imports mit niedriger Priorität,
+solange Stream oder NDI läuft ([E5](#e5--ffmpeg-mit-niedriger-priorität-solange-eine-ausgabe-läuft)
+wird Teil davon), der Import auf einem anderen Encoder als der Stream, oder nach einem Stau den
+Rückstand verwerfen statt nachliefern. *Abnahme:* Im E2E darf die Zeit im Strom während des
+Imports höchstens 0,3 s hinter der Uhr liegen (wie bei den Hängern); am Gerät bleibt es beim
+Import bei etwa 3 s. Hilft bis dahin: nach einem Import im Protokoll nach den drei Zeilen oben
+suchen.
 
 ## G – Neue Werkzeuge
 
@@ -1199,9 +1279,11 @@ Was die App heute schützt, steht in [SICHERHEIT.md](SICHERHEIT.md). Offen:
 | **S7** | **Download-Skripte härten:** Proxy, feste ffmpeg-Quellen, NDI-Binding auf festen Commit | M | – |
 | **S8** | **main defensiv:** Absender je Kanal, Grenzen für Bytes und Empfänger, kein Befehl über die Shell | M | – |
 | **S9** | **SBOM im Release** (Liste aller Pakete mit Versionen, CycloneDX) | S | – |
+| **S10** | **ffmpeg-Build, dessen NVENC auch mit älteren NVIDIA-Treibern läuft** | S–M | R1 |
 
-Alle vier stammen aus dem Review vom 4. Dezember 2026; keines schließt eine bekannte Lücke, sie
-machen künftige Fehler unschädlicher oder Releases nachprüfbar.
+S6 bis S9 stammen aus dem Review vom 4. Dezember 2026; keines schließt eine bekannte Lücke, sie
+machen künftige Fehler unschädlicher oder Releases nachprüfbar. S10 kommt aus der Abnahme am
+6. Dezember 2026.
 
 ### S6 – Electron-Fuses und electron-builder fest
 
@@ -1238,6 +1320,27 @@ Skript und in [NDI.md](NDI.md).
 
 **Abnahme:** `npm run ff:fetch` lädt dieselbe Version wie das Update in der App; mit gesetztem
 Proxy (lokaler Test-Proxy) läuft der Download oder bricht mit klarer Meldung ab.
+
+### S10 – ffmpeg-Build, dessen NVENC auch mit älteren NVIDIA-Treibern läuft
+
+**Heute:** Skript und Update in der App holen den master-Build von BtbN („N-…“). Dessen NVENC
+verlangt die Schnittstelle 13.1 und damit einen NVIDIA-Treiber ab 610. Auf dem Laptop der
+Abnahme (Quadro P1000, Treiber 582.78) scheitert jeder Probelauf: „Driver does not support the
+required nvenc API version. Required: 13.1 Found: 13.0“ (nachgestellt am 6. Dezember 2026 mit
+dem gebündelten Build vom 3. Dezember). Seit dem 8. Oktober 2026 steht im Protokoll nur „nicht
+nutzbar“, die App weicht still auf Quick Sync oder die CPU aus. Karten der Pascal-Reihe (wie die
+P1000) bekommen nach NVIDIAs Ankündigung keine Treiber nach der Reihe 580 mehr, also nie 610 –
+mit dem master-Build ist NVENC dort für immer weg.
+
+**So:** Vor dem Bau prüfen, ob die Release-Builds von BtbN (Zweig `n8.x`) eine ältere
+NVENC-Schnittstelle verlangen (vermutlich 13.0, Treiber ab 570), dann sie statt master nehmen –
+im Skript und im Update der App (`ffmpegUpdatePlan.ts`) gleich (passt zu S7). Dazu schreibt der
+Probelauf den Grund ins Protokoll („Treiber zu alt: braucht 610, da ist 582“), und die
+Encoder-Wahl in der App sagt es auch. `scripts/download-ffmpeg.mjs` ist in R1 geändert – erst
+nach R1.
+
+**Abnahme:** Unit-Test für den Namen des Release-Builds; am Laptop mit der P1000: Probelauf
+`h264_nvenc` OK, eine Konvertierung zeigt NVENC in der Auftragszeile.
 
 ### S8 – main defensiv
 
@@ -1348,13 +1451,11 @@ aktiv ist (`os.setPriority` auf den Prozess in `runFfmpeg.ts`).
 **Erst messen** (Skill `ffmpeg-labor`): Ruckelt die Wiedergabe heute überhaupt, wenn nebenher
 vier Importe laufen – und wird es mit niedriger Priorität besser? Ohne messbaren Gewinn
 entfällt das Paket. Mit Gewinn: der Schalter „Ausgabe läuft“ kommt als Rückruf in den Läufer,
-nicht per Import aus `beenden/laufend.ts` (Kreis in den Importen).
+nicht per Import aus `beenden/laufend.ts` (Kreis in den Importen). Anlass seit dem 6. Dezember
+2026: Ein Import ließ den Stream stocken (ST9) – dort wird zuerst gemessen.
 
 ### E6 – Kleinkram
 
-- **Ordner `Beispiele/`** (liegt unversioniert im Projekt, `npm run format:check` scheitert
-  lokal daran): in `.gitignore` und `.prettierignore` eintragen – oder einchecken und
-  formatieren (Entscheidung 7).
 - **Zahl der Werkzeuge:** Seit dem Testtongenerator (13. November 2026) nennen `README.md` und
   `docs/WERKZEUGE.md` die richtige Zahl (27). Offen: `scripts/check-doc-refs.mjs` um eine
   Prüfung ergänzen – die Zahl vor „Werkzeuge“ in beiden Dateien gleicht der Zahl der Einträge
@@ -1571,7 +1672,24 @@ Einmal-Freigaben aufräumen.
 
 Was kein Test kann und nur Matthias mit dem Gerät prüfen kann. Ergebnisse gehören in
 `docs/WERKZEUGE.md` und in den genannten Skill – auch, was nicht geht. Fehler daraus werden ein
-neues Paket in diesem Plan.
+neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen · 🟡 teilweise ·
+⏳ offen · ❌ Mangel (als Paket eingetragen).
+
+**Stand auf einen Blick:**
+
+| Bereich | Stand | Offen |
+| ------- | ----- | ----- |
+| Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
+| Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; Mängel B23 bis B25 |
+| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android nur B22 (Blase); iPhone alles bis auf die Kopfzeile |
+| Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
+| ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
+| Mini-Manual und LED-Wall | ⏳ | alles |
+| Video-Konverter | 🟡 Quick Sync, 6.12. | Mangel S10 (NVENC startet nicht); AMF, VideoToolbox, ProRes 4444 am Mac |
+| Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Mangel ST9 (Import); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
+| Netzwerk-Scanner | ⏳ | alles |
+
+🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
@@ -1583,23 +1701,31 @@ auf die Bibliothek ziehen – auch auf den Kopf und die Suche –, der gestriche
 geht ohne Flackern, beim Verlassen und nach dem Loslassen ist er weg, der Import startet. Das E2E
 stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen).
 
-**Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
+- ✅ **Windows-Laptop, 6. Dezember 2026:** Umsortieren (Griff und Pfeil-Knöpfe), die
+  Tastatursteuerung komplett, Playlists wechseln, Dateien auf die Bibliothek, auch auf Kopf und
+  Suche – alles wie erwartet.
+- ⏳ Die Ausgabe im Vollbild über HDMI auf einem zweiten Monitor (ohne Ruckeln und ohne Idle-Bild
+  beim Umsortieren und beim Wechsel der Playlist).
+- ❌ Beim Schmalerziehen kurz alles untereinander – B23. Wünsche daraus: Bühne fest 450 px (B24),
+  Vorschau ausblendbar (B25).
+
+🟡 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
 `npm run pwa:preview` im LAN (dort ohne HTTPS: kein Wachhalten, kein Offline):
 
-- **iPhone, als App installiert:** Der Testton startet nach einem Tipp; hörbar auch bei
+- ⏳ **iPhone, als App installiert:** Der Testton startet nach einem Tipp; hörbar auch bei
   umgelegtem Stummschalter (ab iOS 17); der Bildschirm bleibt an (in der installierten App ab iOS
   18.4); App wechseln und zurück – der Knopf zeigt „Ton starten“, ein Hinweis sagt warum; danach
   misst der RTA wieder (das Mikrofon geht).
-- **Android (Chrome):** Das Metronom läuft beim Sperren und Entsperren sauber weiter, der Ton
+- ✅ **Android (Chrome):** Das Metronom läuft beim Sperren und Entsperren sauber weiter, der Ton
   auch nach einem App-Wechsel; solange das Metronom läuft, bleibt der Bildschirm an, und nach
   einem App-Wechsel misst der RTA wieder (Matthias, 6. Dezember 2026). Unter Android ist damit
   nichts mehr offen.
-- **Beide:** Metronom mit „Tippen“; Knopfgruppen ohne Querscrollen; der Testtongenerator passt
+- 🟡 **Beide** (offen: iPhone)**:** Metronom mit „Tippen“; Knopfgruppen ohne Querscrollen; der Testtongenerator passt
   ohne Scrollen; im RTA Karten auf- und zuklappen – der Zustand bleibt gemerkt. ⓘ antippen –
   Blase da; daneben tippen – weg; scrollen – sie läuft mit. Unter Android (6. Dezember 2026)
   passt alles bis auf das Letzte: Die Blase scrollt nicht mit – Paket B22. Der Testtongenerator
   passt dort hochkant ohne Scrollen, der RTA auch quer.
-- **Seit K3:** Timecode nur mit Ziffern eintippen – die drei Timecode-Felder öffnen die
+- 🟡 **Seit K3** (offen: iPhone)**:** Timecode nur mit Ziffern eintippen – die drei Timecode-Felder öffnen die
   Zifferntastatur (`digits`, `inputMode="numeric"`), „1020312“ ergibt 01:02:03:12. Zeigt sie am
   iPhone und unter Android wirklich nur Ziffern, und geht das Tippen ohne Doppelpunkt flüssig?
   −5 °C im Audio-Delay: „Temperatur“ hat `signed` (die volle Tastatur, `inputMode="text"` statt
@@ -1608,33 +1734,33 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   statt der vollen Tastatur einen Knopf „±“ am Feld (neues Paket). Unter Android öffnen die
   Timecode-Felder die Zifferntastatur, das Tippen ohne Doppelpunkt geht, und −5 °C lassen sich
   eingeben (6. Dezember 2026); offen ist das iPhone.
-- **K4, K5 und K6 unter Android:** passt (Matthias, 6. Dezember 2026 – auch die zehn Framerates,
+- ✅ **K4, K5 und K6 unter Android:** passt (Matthias, 6. Dezember 2026 – auch die zehn Framerates,
   und Werte wie aufgeklappte Karten stehen nach dem Schließen der Web-App noch da). Offen ist das
   iPhone in den drei Punkten darunter.
-- **Seit K5, Stromlast (Pilot, Vorbild für K6):** Am Handy ist ab Werk nur „Last“ offen,
+- ⏳ **Seit K5, Stromlast (Pilot, Vorbild für K6), iPhone:** Am Handy ist ab Werk nur „Last“ offen,
   „Geräte pro Stromkreis“ zeigt zugeklappt „7 Geräte je Kreis“ – passt die Seite ohne Scrollen?
   Aufklappen und in „Leistung je Gerät“ tippen: Bleibt die Antwort „Max. Geräte“ über der
   Tastatur sichtbar? Anschluss, Absicherung und Auslastung per Knopf, App schließen und wieder
   öffnen – die aufgeklappte Karte ist noch offen.
-- **Seit K6, Rigging, Kameraobjektiv, Timecode, Beamer-Lumen, Audio-Delay und
-  Projektionsverhältnis:** wie die Stromlast – am Handy ist ab Werk nur die Frage offen (beim
+- ⏳ **Seit K6, Rigging, Kameraobjektiv, Timecode, Beamer-Lumen, Audio-Delay und
+  Projektionsverhältnis, iPhone:** wie die Stromlast – am Handy ist ab Werk nur die Frage offen (beim
   Kameraobjektiv „Motiv & Bildausschnitt“; „Kamera & Objektiv“ ist zu und zeigt „Vollformat ·
   200 mm“), die zweite Karte zeigt zugeklappt ihre Antwort („TR 1,6 · 8 m“). Passt jede Seite ohne Scrollen? Aufklappen und tippen: Bleibt
   die Antwort über der Tastatur sichtbar? Telekonverter, Framerate, Umgebungslicht,
   Seitenverhältnis (Projektionsverhältnis) und die Einstellungen in den Karten des RTA per Knopf –
   sind die zehn Framerates auf dem Handy lesbar und gut zu treffen?
-- **Seit K4, alle Rechner:** Werte eintippen, die Web-App ganz schließen (aus der Übersicht der
+- ⏳ **Seit K4, alle Rechner, iPhone:** Werte eintippen, die Web-App ganz schließen (aus der Übersicht der
   offenen Apps wischen) und wieder öffnen – stehen die Werte noch da? „Zurücksetzen“ unter den
   Karten holt die Beispielwerte und verschwindet.
-- **Seit K8 und K11, iPhone als App installiert (iOS 26):** Die Kopfzeile steht ganz unter dem
+- 🟡 **Seit K8 und K11, iPhone als App installiert (iOS 26):** Die Kopfzeile steht ganz unter dem
   Verlauf der Statusleiste – das passt (Bildschirmfoto vom iPhone eines Kollegen, 27. November
   2026, iOS-Version unbekannt; der Zuschlag von 1rem in `src/pwa/pwa.css` bleibt). Offen: Meldet
   sich „Neue Version bereit“, lässt sich „Neu laden“ antippen, und danach steht unten auf der
   Startseite eine neue Version? „Was ist neu“ zeigt die Einträge; der Punkt an „Was ist neu?“
   kommt mit einem neueren Eintrag und verschwindet nach dem Öffnen.
-- **K9, K10 und G14 unter Android:** passt (Matthias, 3. Dezember 2026: „am Handy passt alles
+- ✅ **K9, K10 und G14 unter Android:** passt (Matthias, 3. Dezember 2026: „am Handy passt alles
   (zumindest Android)“). Offen ist das iPhone in den drei Punkten darunter.
-- **Seit K9, iPhone und Android quer:** Auf einer Rechner-Seite fehlt die Kopfzeile, der runde
+- ⏳ **Seit K9, iPhone quer** (Android abgenommen)**:** Auf einer Rechner-Seite fehlt die Kopfzeile, der runde
   Knopf „←“ steht oben links neben der Notch und führt zur Übersicht; nichts liegt unter Notch
   oder Home-Balken, auch nicht am rechten Rand. Startseite und „Was ist neu“ behalten ihre
   Kopfzeile. Testton starten, drehen – er spielt weiter. Unter Android im Menü „Darstellung“
@@ -1642,19 +1768,19 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   zeigt das Menü „Aus“, und die Ränder stimmen. Am iPhone fehlt der Eintrag „Vollbild“. Offen
   dazu: Steht installiert am iPhone quer über dem Inhalt ein leerer Streifen? Dann ist es der
   Zuschlag von 1rem aus K8, der quer ohne Statusleiste vielleicht entfallen kann (neues Paket).
-- **Seit K10, RTA quer am iPhone und unter Android:** messen, einfrieren und wieder weiter, das
+- ⏳ **Seit K10, RTA quer am iPhone** (Android abgenommen)**:** messen, einfrieren und wieder weiter, das
   Fadenkreuz mit dem Finger durchs Spektrum und den Wasserfall ziehen (Ablesung wie hochkant);
   während der Messung drehen – sie zeichnet weiter. Passt die Spalte rechts samt „Einstellungen“
   auch mit dem Home-Balken des iPhones, ohne dass sie scrollt? „Einstellungen“ öffnen, in der
   Schublade scrollen und eine Karte bedienen, daneben tippen – sie geht zu.
-- **Seit G14, Curving-Rechner am iPhone und unter Android:** Passt die Seite ab Werk ohne
+- ⏳ **Seit G14, Curving-Rechner am iPhone** (Android abgenommen)**:** Passt die Seite ab Werk ohne
   Scrollen? Die Liste der baubaren Stichhöhen mit dem Finger scrollen und eine Zeile antippen –
   trifft der Finger die Zeile (28 px), und steht ihre Stichhöhe danach im Feld? In „Stichhöhe“
   tippen: Bleibt „→ 0,509 m“ über der Tastatur sichtbar? Draufsicht und Winkel je Modul lesbar
   (auch hell, auch draußen)?
-- **Am Rechner:** das Ausgabegerät des Testtons im Betrieb wechseln.
+- ⏳ **Am Rechner:** das Ausgabegerät des Testtons im Betrieb wechseln.
 
-**ATEM-Steuerung am Mischer** (Skill `atem-steuerung`, Messwerte im Entwurf):
+⏳ **ATEM-Steuerung am Mischer** (Skill `atem-steuerung`, Messwerte im Entwurf):
 
 1. **Am ATEM Mini Extreme mit Quellen und Monitor:** Übergänge, Hebel und Fade to Black im Bild.
    Der Hebel lief mit dem Stand nach dem 1. November 2026 nur am Schein-Mischer und im
@@ -1675,16 +1801,41 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
 6. **Das Pult** (seit 2. November 2026): Keyer-Streifen mit „Auf Sendung“, „Mit Übergang“ und
    DSK-„Auto“, die Reihenfolge der kleinen Quellen, die Spalte „Übergang“ auf jeder Seite.
 
-**Mini-Manual und LED-Wall:** die Handy-Fassung (HTML-Datei) auf iPhone und Android öffnen, auch
+⏳ **Mini-Manual und LED-Wall:** die Handy-Fassung (HTML-Datei) auf iPhone und Android öffnen, auch
 als Anhang in WhatsApp; die Kabelpläne ausdrucken – ist die gelbe Kette lesbar? Im Betrieb
 nachsehen: Gehen am Tessera S8 auch die Redundanz-Paare 5 → 6 und 7 → 8 (das Handbuch nennt nur
 1 → 2 und 3 → 4)? Welche Empfangskarte und welcher Prozessor gehören zum rX3ioBF (die Tabelle
 rechnet bis dahin mit der Grenze des UHD Jr)? Zeigt die Anzeige am 496-2,0 wirklich blau für die
 Main- und leicht violett für die Backup-Leitung?
 
-**Video-Konverter:** GPU-Encoder auf echter Hardware gegenprüfen (NVENC, Quick Sync, AMF,
+🟡 **Video-Konverter:** GPU-Encoder auf echter Hardware gegenprüfen (NVENC, Quick Sync, AMF,
 VideoToolbox samt ProRes) – ohne GPU im Testrechner sind nur Erkennung, Argumente und der
 Rückfall auf die CPU geprüft. ProRes 4444 mit Alpha über VideoToolbox auf einem Mac (F13).
+
+- ✅ **Quick Sync** (Windows-Laptop mit Intel-Grafik und NVIDIA Quadro P1000, 6. Dezember 2026):
+  Jede Konvertierung lief – laut Protokoll über Quick Sync, nicht über die NVIDIA-Karte.
+- ❌ **NVENC** startet auf diesem Laptop seit dem 8. Oktober 2026 nicht mehr (Probelauf „nicht
+  nutzbar“, die App weicht still auf Quick Sync aus) – S10.
+- ⏳ AMF, VideoToolbox samt ProRes 4444 mit Alpha am Mac.
+
+🟡 **Stream fürs Heimnetz und NDI** – Stand 6. Dezember 2026 (Windows-Laptop, Empfänger
+Android):
+
+- ✅ Stream des Video-Players lippensynchron, etwa 3 s Verspätung am Empfänger.
+- ✅ NDI ruhig und mit sehr kurzer Verzögerung.
+- ✅ Dauerlauf über gut 10 Stunden (laut Protokoll 6. Dezember 2026, 1:05 bis 11:29 Uhr): NDI
+  von Player und Stage-Timer, beide Streams bereit, alle Fernsteuerungen – stabil, kein Fehler.
+  Gerechnet hat der Stream aber nur, solange ein Empfänger zusah (ffmpeg startet erst dann):
+  1:09 bis 1:12 und 9:57 bis 10:22 Uhr. Ob NDI über Nacht hakte, sagt das Protokoll nicht.
+- ❌ Während eines Imports stockt der Stream; die Verspätung wuchs auf 9 s und blieb bis zum
+  Neuladen – ST9. Das Protokoll zeigt um 10:07 Uhr „ffmpeg kommt nicht nach: über 3 s
+  Rückstand – ffmpeg startet neu“; der main stockte dabei nur einmal kurz (53 ms).
+- Aufgefallen im Protokoll: Als um 1:10 Uhr beide Streams zugleich Empfänger bekamen, stockte der
+  main anderthalb Minuten lang 20- bis 36-mal je 5 s (längstens 337 ms), und der Ton wurde oft
+  nachgeführt – danach ruhig. Gehört in die Messung von ST9.
+- ⏳ Alles darunter, was nicht abgehakt ist: Stage-Timer am Rechner mit Skalierung, TV-Box über
+  WLAN, NVENC und AMF im Stream, macOS, die Protokollzeilen, NDI-Leiste, NDI aus und an, breite
+  Wand.
 
 **Stream fürs Heimnetz** (Stage-Timer, seit dem 21. November 2026 ohne die gemeldeten Hänger):
 am Rechner, an dem die Hänger auftraten (mit Bildschirm-Skalierung), den Stream eine
@@ -1722,7 +1873,7 @@ ein- und ausschalten, während der Stream läuft – fängt sich das Bild nach d
 ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit NDI „Wand 1:1“: steht sie im Stream eingepasst
 mit schwarzem Rand?
 
-**Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
+⏳ **Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
 Extreme, NovaPro UHD Jr, Midas M32, Sennheiser ew 300 G3 und „ew digital“ (Entscheidung 16) –
 Einstellungen dürfen sich dabei auf keinen Fall ändern. Erst mit „Nur zuhören“ scannen, dann
 normal. Während jedes Scans beobachten: Program und Preview am ATEM, Bild auf der LED-Wand,
@@ -1737,39 +1888,38 @@ weitergeben – daraus werden die Antworten der Tests.
 
 ## Entscheidungen
 
-Offen. In Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst. Entschiedene
-behalten ihre Nummer, damit Verweise darauf stimmen:
+Offen ist seit dem 6. Dezember 2026 nur noch Nr. 12. In Klammern steht jeweils der Vorschlag; er
+gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
+stimmen:
 
-1. **Reihenfolge:** die Etappen wie in der [Übersicht](#übersicht-und-reihenfolge) – erst die
-   Vorbilder fertig, dann die Muster übertragen? (Ja.)
+1. **Reihenfolge** – entschieden am 6. Dezember 2026 („Ja, wie im Plan“): die Etappen wie in der
+   [Übersicht](#übersicht-und-reihenfolge), dazu G1 und G3 aus Nr. 13.
 2. **Neuer Aufbau der Rechner** (K6) – entschieden am 24. November 2026, siehe unten.
 3. **Rechner merken sich die Eingaben** (K4) – entschieden am 24. November 2026, siehe unten.
-4. **Heißt die Kategorie weiter „Rechner“?** (Ja.) Mit RTA und Testtongenerator wäre „Rechner &
-   Messen“ treffender – das ändert eine Beschriftung in `tools/types.ts` und die Überschriften in
-   Doku und README.
+4. **Kategorie „Rechner“** – entschieden am 6. Dezember 2026: Sie heißt weiter „Rechner“, nicht
+   „Rechner & Messen“.
 5. **Arbeitsfläche für weitere Werkzeuge** – entschieden am 24. November 2026: W1
    (Video-Generator) zuerst, siehe unten. Für W2 bis W5 gilt die Reihenfolge der Tabelle unter
    [W](#w--arbeitsfläche-für-weitere-werkzeuge) als Vorschlag.
-6. **Verbundene Geräte wach halten?** Eine offene Verbindung zu ATEM, NovaStar oder OSC hält den
-   Rechner heute nicht wach und steht auch nicht in „Wirklich beenden?“. Wenn ja: ein Feld mehr
-   in `LaufendStand` (`services/beenden/`), dann fragt das Beenden danach und der Rechner bleibt
-   wach. (Offen.)
-7. **Ordner `Beispiele/`:** ignorieren oder einchecken (E6)? (Ignorieren; die OBS-Datei darin
-   kommt anonymisiert als Test-Fixture ins Repo, sobald MM3 den OBS-Import baut.)
+6. **Verbundene Geräte wach halten** – entschieden am 6. Dezember 2026 („Ja, wach halten und
+   nachfragen“): Paket [F26](#f26--verbindungen-zu-atem-novastar-und-osc-halten-wach).
+7. **Ordner `Beispiele/`** – entschieden am 6. Dezember 2026: ignoriert (`.gitignore`); die
+   OBS-Datei darin kommt anonymisiert als Test-Fixture ins Repo, sobald MM3 den OBS-Import baut.
 8. **Worktree `wonderful-taussig-0eac94`** – entschieden am 27. November 2026 („Ja,
    archivieren“): mit seiner Sitzung archiviert, Worktree (1,8 GB) und Branch
    `electron-45-pruefung` gelöscht; der Stand war ganz in main.
-9. **ATEM: Darf die Animation einen Makro-Platz belegen?** (Ja, ein freier von hinten.)
-10. **ATEM: wofür zuerst** – für den Laptop neben dem Mischer oder als Bedienung vom Tablet? Beim
-    Tablet rücken S1 (PIN) und AT8 nach vorn. (Laptop.)
-11. **ATEM: Sperre** – genügt ein Schalter, oder soll Entsperren eine eigene Bestätigung
-    verlangen? (Ein Schalter.)
+9. **ATEM: Makro-Platz für die SuperSource-Animation** – entschieden am 6. Dezember 2026: Ja, ein
+   freier von hinten (nie ein fremder, siehe [Entwurf](PLAN-ATEM.md)).
+10. **ATEM: wofür zuerst** – entschieden am 6. Dezember 2026: für den Laptop neben dem Mischer;
+    S1 (PIN) und AT8 bleiben, wo sie sind.
+11. **ATEM: Sperre** – entschieden am 6. Dezember 2026: ein Schalter, Entsperren ohne Rückfrage.
 12. **Mini-Manual: Beispieldateien** für die Importe – exportiertes Stream-Deck-Profil (am besten
     je Gerät), Companion-Export, ein MadMapper-6-Projekt und ein Abzug seines OSCQuery-Baums,
     NovaLCT-Dateien. Eine OBS-Szenensammlung liegt vor. (Matthias sammelt; ohne Datei kein
     Import.)
-13. **Welche neuen Werkzeuge** aus Teil G überhaupt – und welches zuerst? (Offen. Der gewünschte
-    Curving-Rechner ist seit dem 28. November 2026 gebaut – siehe unten.)
+13. **Neue Werkzeuge** – entschieden am 6. Dezember 2026: G1 (Betrachtungsabstand) vorgezogen in
+    Etappe 1 nach R1, G3 (Show-Check) als Erstes in Etappe 2. Die übrigen aus Teil G bleiben
+    Steckbriefe. Der gewünschte Curving-Rechner ist seit dem 28. November 2026 gebaut.
 14. **LED-Wall: Kreissegment aus Sehne bis zum Halbkreis** – entschieden am 3. Dezember 2026
     („Vorschlag angenommen“): Der Winkel wird bis 180° gesucht, darüber nur bei einer Stichhöhe
     über der halben Sehne. Umgesetzt mit F20 (siehe Erledigt).
@@ -1782,13 +1932,13 @@ behalten ihre Nummer, damit Verweise darauf stimmen:
 16. **Netzwerk-Scanner erkennt AV-Geräte (F21, F22)** – entschieden am 4. Dezember 2026 („1, 2
     und 3 wie vorgeschlagen“), siehe unten. Umgesetzt mit F21 (siehe Erledigt), die Regeln stehen
     im Skill `netzwerk-scanner`; für [F22](#f22--netzwerk-scanner-stufe-2) fehlen die Mitschnitte.
-17. **Review vom 4. Dezember 2026** – entschieden am 5. Dezember 2026, siehe unten. Offen bleiben
-    die Fragen in F23 (Notfall-Knopf), F24 (Wiederaufnahme) und B18 (Zuletzt benutzt).
-18. **Zoomen auf den Handy-Steuerseiten:** Alle fünf Seiten sperren es (`user-scalable=no`); das
-    Review nennt das eine Hürde für Menschen, die schlecht sehen. (Gesperrt lassen und hier
-    begründen: Im Einsatz verhindert die Sperre, dass ein Tipp neben den Knopf die Seite
-    vergrößert und die Knöpfe verschwinden; wer schlecht sieht, stellt am Handy eine größere
-    Schrift ein.)
+17. **Review vom 4. Dezember 2026** – entschieden am 5. Dezember 2026, siehe unten; die Fragen in
+    F23 (Notfall-Knopf), F24 (Wiederaufnahme) und B18 (Zuletzt benutzt) am 6. Dezember 2026, siehe
+    dort (alle Vorschläge angenommen).
+18. **Zoomen auf den Handy-Steuerseiten** – entschieden am 6. Dezember 2026: bleibt gesperrt
+    (`user-scalable=no`). Im Einsatz verhindert die Sperre, dass ein Tipp neben den Knopf die
+    Seite vergrößert und die Knöpfe verschwinden; wer schlecht sieht, stellt am Handy eine größere
+    Schrift ein.
 
 Entschieden – damit nichts neu gefragt wird:
 

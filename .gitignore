@@ -14,3 +14,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 vendor/grandiose/
+
+# Beispieldateien von Matthias (OBS u. a.), nicht im Repo (Entscheidung 7 in docs/PLAN.md)
+Beispiele/

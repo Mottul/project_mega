@@ -427,10 +427,10 @@ Media-Pool, Seiten und Makro-Namen im Mini-Manual, ein Kachel-Ziel „ATEM“ in
 
 ## Offene Fragen
 
-Die offenen Fragen stehen im Gesamtplan unter [Entscheidungen](PLAN.md#entscheidungen): Darf die
-Animation einen Makro-Platz belegen (Nr. 9), wofür zuerst – Laptop oder Tablet (Nr. 10), genügt für die
-Sperre ein Schalter (Nr. 11). Entschieden ist seit dem 2. November 2026: Fade to Black behält den
-zweiten Klick.
+Keine mehr. Entschieden am 6. Dezember 2026 (Gesamtplan, [Entscheidungen](PLAN.md#entscheidungen)
+Nr. 9 bis 11): Die Animation belegt einen freien Makro-Platz von hinten, zuerst wird für den Laptop
+neben dem Mischer gebaut, die Sperre ist ein Schalter. Seit dem 2. November 2026: Fade to Black
+behält den zweiten Klick.
 
 ## Quellen
 

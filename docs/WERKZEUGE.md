@@ -292,6 +292,13 @@ Playlist-Player für LED-Wände und Beamer.
   [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 - **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder der
   Stream läuft.
+- **Am Gerät geprüft** (Windows-Laptop, Dezember 2026): Umsortieren mit Maus und Tastatur, alle
+  Tastenkürzel, Wechsel der Playlists, Dateien auf Bibliothek, Kopf und Suche. NDI lief zusammen
+  mit allen Ausgaben des Stage-Timers und allen Fernsteuerungen gut 10 Stunden stabil, mit sehr
+  kurzer Verzögerung. Der Stream rechnet nur, solange ein Empfänger zusieht; am Handy (Android)
+  kam er lippensynchron mit etwa 3 s Verspätung an. Noch nicht: Während eines Imports stockt der Stream, die Verspätung am
+  Empfänger wächst (dort auf 9 s) und bleibt bis zum Neuladen. Die Vollbild-Ausgabe über HDMI ist
+  am Gerät noch nicht geprüft.
 
 Hervorgegangen aus dem „LED Wall Player V4“ (Python/mpv).
 
@@ -758,7 +765,10 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
   passende Hardware übernimmt die CPU (libx264/libx265). „Für Player-Boxen und TVs“ läuft nur über
   GPU-Encoder, die Level und Bitraten-Deckel im Probelauf eingehalten haben (VideoToolbox nicht →
   CPU). Scheitert die GPU mitten im Auftrag, wird er einmal auf der CPU wiederholt; die
-  Auftragszeile zeigt den genutzten Encoder.
+  Auftragszeile zeigt den genutzten Encoder. Am Gerät geprüft ist Quick Sync (Windows-Laptop,
+  Dezember 2026: jede Konvertierung lief). NVENC braucht mit dem mitgelieferten ffmpeg einen
+  NVIDIA-Treiber ab Version 610; mit älteren Treibern meldet der Probelauf „nicht nutzbar“, und
+  die App nimmt Quick Sync oder die CPU. AMF und VideoToolbox sind am Gerät noch nicht geprüft.
 - **ProRes schnell oder normgerecht:** „Schnell“ nutzt auf dem Mac Apple VideoToolbox (Clips mit
   Transparenz über die CPU), sonst prores_aw – rund 3× so schnell wie prores_ks und meist sogar
   genauer, körniges Material liegt aber deutlich über der ProRes-Datenrate (gemessen bis 3×

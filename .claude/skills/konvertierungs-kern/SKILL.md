@@ -41,6 +41,11 @@ rein in `mediaInfoParse.ts`), **alle Entscheidungen in `src/shared/convertPlan.t
    `-bufsize:v`, `-g:v`): Ohne gelten sie auch für den Ton – `global_quality` schaltete den
    AAC-Encoder auf Qualitätsstufen, mit Quick Sync kamen 37–79 statt 192 kbit/s heraus. Der
    Unit-Test in `encoders.test.ts` verbietet sie ohne `:v`, der Labortest misst die Ton-Bitrate.
+   Auf echter Hardware abgenommen ist bisher nur Quick Sync (Windows-Laptop, 6. Dezember 2026).
+   NVENC des master-Builds verlangt einen Treiber ab 610 – auf demselben Laptop (Quadro P1000,
+   Treiber 582) scheitert der Probelauf still (Paket S10 im Gesamtplan). Den Grund zeigt
+   `ffmpeg -v error -f lavfi -i testsrc2 -t 1 -c:v h264_nvenc -f null -`. AMF und VideoToolbox
+   kennt nur die CI.
 5. **Ändert sich das Ergebnis für schon importierte Medien?** Dann die Variante im
    Bibliotheks-Schlüssel erhöhen (`convVariant` in `player/convertManager.ts`), sonst halten
    Import und „Neu einbacken“ das alte Medium für aktuell.
