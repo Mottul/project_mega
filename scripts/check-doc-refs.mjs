@@ -50,7 +50,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       maxBuffer: 64 << 20
     }
   )
-  const files = out.split('\0').filter(Boolean)
+  // nur, was es auf der Platte gibt: Ein gelöschter Entwurf, dessen Löschung noch nicht
+  // vorgemerkt ist, steht weiter in `--cached` – Lesen scheiterte, Verweise darauf galten als gültig
+  const files = out.split('\0').filter((f) => f && existsSync(f))
   const docs = files.filter(
     (f) =>
       f === 'CLAUDE.md' ||

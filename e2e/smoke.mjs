@@ -29,17 +29,25 @@ async function kachelgroesse(name) {
   assert.ok(gilt, `${name} nicht gewählt`)
 }
 
-/** Kacheln, deren Name abgeschnitten ist: breiter als sein Feld oder mehr als zwei Zeilen */
+/**
+ * Kacheln, deren Name abgeschnitten ist: breiter als sein Feld oder mehr als zwei Zeilen.
+ * Die Zeilen zählen nur unter Windows und macOS (wie die Höhengrenzen der Rechner in
+ * `layout.mjs`): DejaVu Sans auf dem Linux-Runner ist breiter als jede Schrift, mit der die App
+ * sonst läuft – „abstand & Schrift“ (Betrachtungsabstand & Schrift, G1) braucht dort gut 122 px
+ * von 119, in Segoe UI 110, in Tahoma (≈ SF) 107. Unter Linux bleibt nur die Breite.
+ */
 const abgeschnitteneNamen = () =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('[aria-describedby^="tool-desc-"]')].flatMap((kachel) => {
-      const h3 = kachel.querySelector('h3')
-      const zeilen = Math.round(h3.scrollHeight / parseFloat(getComputedStyle(h3).lineHeight))
-      const zuBreit = h3.scrollWidth > h3.clientWidth + 1
-      const zuHoch = h3.scrollHeight > h3.clientHeight + 1 || zeilen > 2
-      if (!zuBreit && !zuHoch) return []
-      return [`${kachel.getAttribute('aria-label')} (${h3.scrollWidth} px, ${zeilen} Zeilen)`]
-    })
+  page.evaluate(
+    (zeilenZaehlen) =>
+      [...document.querySelectorAll('[aria-describedby^="tool-desc-"]')].flatMap((kachel) => {
+        const h3 = kachel.querySelector('h3')
+        const zeilen = Math.round(h3.scrollHeight / parseFloat(getComputedStyle(h3).lineHeight))
+        const zuBreit = h3.scrollWidth > h3.clientWidth + 1
+        const zuHoch = zeilenZaehlen && (h3.scrollHeight > h3.clientHeight + 1 || zeilen > 2)
+        if (!zuBreit && !zuHoch) return []
+        return [`${kachel.getAttribute('aria-label')} (${h3.scrollWidth} px, ${zeilen} Zeilen)`]
+      }),
+    process.platform !== 'linux'
   )
 
 /** Kacheln mit abgeschnittener Beschreibung; `sortierbar`: nur die mit Pfeilen (Favoriten) */

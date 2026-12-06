@@ -139,7 +139,7 @@ ist.
 
 ### Muster 2: Kleines Werkzeug
 
-**Vorbild:** Testtongenerator und RTA (November 2026). **Für:** die zwölf kleinen Werkzeuge im
+**Vorbild:** Testtongenerator und RTA (November 2026). **Für:** die dreizehn kleinen Werkzeuge im
 eigenen Fenster und in der Handy-PWA – und jedes neue. Vor dem Umbau zeigte der RTA am Handy beim
 ersten Öffnen über 1.800 px; im Testtongenerator blieben neben der Beschriftung kaum 150 px für
 die Bedienelemente.
@@ -186,6 +186,7 @@ ohne Tastatur):
 | DMX-Dip-Schalter | passt | eine (287; vor K3 mit der Zeile „Adresse“ 389) | – | nichts |
 | Kreisrechner | passt | eine (267) | – | nichts |
 | Curving-Rechner | passt genau: 657 px (28. November 2026) | eine (625) | – (die Liste der baubaren Stichhöhen scrollt in sich, knapp vier Zeilen) | neu mit G14 (29. November 2026) |
+| Betrachtungsabstand & Schrift | passt: 636 px (6. Dezember 2026; beide Karten offen 954) | Abstand 538 offen, Schrift 50 zugeklappt (offen 368) | – | neu mit G1 (6. Dezember 2026) |
 
 **Wo die Antwort steht:** In jeder Karte mit eigener Antwort steht das hervorgehobene Ergebnis
 über den Feldern – in der Stromlast seit K5 (vorher endete „Max. Geräte“ bei 757 px von 710), in
@@ -275,7 +276,7 @@ alles andere lässt sich vorziehen.
 
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
-| **1 – Zuerst** | R1 → G1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main; danach der Rechner Betrachtungsabstand (G1, vorgezogen – Entscheidung 13; Entwurf [PLAN-BETRACHTUNGSABSTAND.md](PLAN-BETRACHTUNGSABSTAND.md)) |
+| **1 – Zuerst** | R1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main (der vorgezogene Rechner Betrachtungsabstand, G1, ist seit dem 6. Dezember 2026 gebaut) |
 | **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B33 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B33 aus der Design-Runde vom 6. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
@@ -1550,7 +1551,6 @@ und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 
 | Nr. | Werkzeug | Wozu | Baut auf | Größe |
 | --- | -------- | ---- | -------- | ----- |
-| **G1** | **Betrachtungsabstand und Schriftgröße** | Ab welchem Abstand sieht man die Pixel, wie groß muss Schrift auf Wand oder Leinwand sein. Entwurf mit Rechnung, Skizze und offenen Fragen: [PLAN-BETRACHTUNGSABSTAND.md](PLAN-BETRACHTUNGSABSTAND.md) (6. Dezember 2026) | Rechner-Bausteine, Daten der LED-Module; auch in der PWA | S–M |
 | **G2** | **IP- und Subnetz-Rechner** | Netz, Maske, Bereich für Dante, NDI, AV-over-IP | Rechner-Bausteine; passt zum Netzwerk-Scanner | S–M |
 | **G3** | **Show-Check für den Rechner** | Ampel vor der Show: Netzteil, Energieplan, Benachrichtigungen, Monitore und Skalierung, freier Speicher, Audiogeräte, GPU-Encoder. Dazu aus dem Review vom 4. Dezember: während der Show warnen, wenn der Rechner auf Akku läuft oder unter etwa 20 % fällt (Electron `powerMonitor`, Hinweis dort, wo `services/energie/` wach hält) | Ampel-Muster der Medien-Info, Encoder-Erkennung | M |
 | **G4** | **Cue-Liste** | Ein „Go“ löst nacheinander aus: Clip im Player, Jingle, OSC-Befehl, ATEM-Makro, Timer-Start – macht aus der Werkzeugkiste eine Show-Steuerung | Befehle aller Werkzeuge im main; eigener Abschnitt in der `.mottul` | L |
@@ -1756,7 +1756,7 @@ nicht per Import aus `beenden/laufend.ts` (Kreis in den Importen). Anlass seit d
 ### E6 – Kleinkram
 
 - **Zahl der Werkzeuge:** Seit dem Testtongenerator (13. November 2026) nennen `README.md` und
-  `docs/WERKZEUGE.md` die richtige Zahl (27). Offen: `scripts/check-doc-refs.mjs` um eine
+  `docs/WERKZEUGE.md` die richtige Zahl (28, seit G1). Offen: `scripts/check-doc-refs.mjs` um eine
   Prüfung ergänzen – die Zahl vor „Werkzeuge“ in beiden Dateien gleicht der Zahl der Einträge
   in `tools/registry.ts`, sonst läuft sie beim nächsten Werkzeug wieder auseinander.
 - **Liegengebliebener Worktree:** Seit #243 liegt der Worktree von Stufe 1 des Streams unter
@@ -1980,7 +1980,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
 | Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; Mängel B23 bis B25 |
-| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android nur B22 (Blase); iPhone alles bis auf die Kopfzeile |
+| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase) und der neue Betrachtungsabstand (G1); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
 | Mini-Manual und LED-Wall | ⏳ | alles |
@@ -2077,6 +2077,11 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   trifft der Finger die Zeile (28 px), und steht ihre Stichhöhe danach im Feld? In „Stichhöhe“
   tippen: Bleibt „→ 0,509 m“ über der Tastatur sichtbar? Draufsicht und Winkel je Modul lesbar
   (auch hell, auch draußen)?
+- ⏳ **Seit G1, Betrachtungsabstand & Schrift** (iPhone und Android)**:** Passt die Seite ab Werk
+  ohne Scrollen? In „Hinterster Platz“ tippen: Bleibt „Großbuchstaben mindestens …“ über der
+  Tastatur sichtbar? An einer echten Wand: Stimmt „Bild wirkt geschlossen ab“ mit dem Eindruck
+  überein – und welche Faustregel (1, 1,5 oder 2 m je mm) passt? Ist Text in der empfohlenen Größe
+  aus der letzten Reihe lesbar?
 - ⏳ **Am Rechner:** das Ausgabegerät des Testtons im Betrieb wechseln.
 
 ⏳ **ATEM-Steuerung am Mischer** (Skill `atem-steuerung`, Messwerte im Entwurf):
@@ -2218,7 +2223,8 @@ stimmen:
     Import.)
 13. **Neue Werkzeuge** – entschieden am 6. Dezember 2026: G1 (Betrachtungsabstand) vorgezogen in
     Etappe 1 nach R1, G3 (Show-Check) als Erstes in Etappe 2. Die übrigen aus Teil G bleiben
-    Steckbriefe. Der gewünschte Curving-Rechner ist seit dem 28. November 2026 gebaut.
+    Steckbriefe. Der gewünschte Curving-Rechner ist seit dem 28. November 2026 gebaut,
+    G1 seit dem 6. Dezember 2026.
 14. **LED-Wall: Kreissegment aus Sehne bis zum Halbkreis** – entschieden am 3. Dezember 2026
     („Vorschlag angenommen“): Der Winkel wird bis 180° gesucht, darüber nur bei einer Stichhöhe
     über der halben Sehne. Umgesetzt mit F20 (siehe Erledigt).
@@ -2424,6 +2430,17 @@ Bewusst nicht geplant:
 
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
+
+- **Dezember 2026:** Rechner „Betrachtungsabstand & Schrift“ (G1, 6. Dezember, vorgezogen –
+  Entscheidung 13): kleines Werkzeug `viewing-distance` nach Muster 2, in App und PWA. Karte
+  „Abstand“ (Bild wirkt geschlossen ab = Pixelabstand × 1, 1,5 oder 2 m je mm; keine Pixel ab =
+  Pixelabstand ÷ tan(1′); LED-Wand mit den Modulen des Konfigurators oder Leinwand aus Breite
+  und Auflösung), Karte „Schrift“ (Versalhöhe aus dem Winkel 10′ · 20′ · 30′, Pixel der Wand,
+  Schriftgröße ÷ 0,7, PowerPoint-Punkte bei Folie auf der ganzen Wand). Die Winkel vor dem Bau
+  gegen Extron geprüft (20′ ≈ 1 Zoll je 15 Fuß). Am Handy ab Werk 636 px. Rechenkern
+  `viewing-distance/math.ts` mit den Beispielwerten des Entwurfs als Tests, Schritt in
+  `e2e/layout.mjs`; der Entwurf ist in [WERKZEUGE.md](WERKZEUGE.md) aufgegangen. Abnahme am
+  Gerät offen.
 
 - **Dezember 2026:** Handy-Steuerseiten melden einen Verbindungsverlust überall gleich (B16,
   5. Dezember): ein Baustein `mbVerbindung` in `remote/remotePwa.ts`, der mit dem PWA-Kopf
