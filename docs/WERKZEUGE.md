@@ -1,6 +1,6 @@
 # Werkzeuge
 
-Alle 27 Werkzeuge im Detail, gegliedert wie auf dem Startbildschirm. Die Handy-Fernsteuerung hat
+Alle 28 Werkzeuge im Detail, gegliedert wie auf dem Startbildschirm. Die Handy-Fernsteuerung hat
 eine eigene Seite: [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 
 - [Startbildschirm & Bedienung](#startbildschirm--bedienung)
@@ -8,8 +8,8 @@ eine eigene Seite: [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
   Testbildgenerator
 - [Steuerung](#steuerung) – OSC-Steuerung, NovaStar-Steuerung, ATEM-Steuerung,
   Netzwerk-Scanner, DMX-Dip-Schalter
-- [Bild & Projektion](#bild--projektion) – LED-Wall-Konfigurator, Projektionsverhältnis,
-  Kameraobjektiv, Beamer-Lumen
+- [Bild & Projektion](#bild--projektion) – LED-Wall-Konfigurator, Curving-Rechner,
+  Betrachtungsabstand & Schrift, Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen
 - [Medien & Bibliothek](#medien--bibliothek) – Video-Konverter, Video-Generator, Medien-Info,
   Manuals-Bibliothek, YouTube-Downloader
 - [Strom, Rigging & Aufbau](#strom-rigging--aufbau) – Packliste, Mini-Manual, Stromlast &
@@ -723,6 +723,45 @@ Konfigurator noch nicht.
   510 px hoch); schmaler als 768 px eine Spalte wie am Handy. Gemerkt werden Form, Vorgabe,
   Breite, Stichhöhe und der Vollkreis.
 
+### Betrachtungsabstand & Schrift
+
+Zwei Fragen vor jeder Show mit LED-Wand oder Beamer: Ab welchem Abstand wirkt das Bild
+geschlossen – und wie groß muss Schrift sein, damit man sie in der letzten Reihe liest? Kleines
+Werkzeug im eigenen Fenster und am Handy (PWA). Pixelabstand und Modulmaße kommen aus den Daten
+des LED-Wall-Konfigurators (496-2,0, uS2+, rX3ioBF); eine Übergabe aus dem Konfigurator gibt es
+noch nicht.
+
+- **Karte „Abstand“:** oben die Antwort **„Bild wirkt geschlossen ab“** – Pixelabstand ×
+  Faustregel (1, 1,5 oder 2 m je Millimeter; ab Werk 1 m, die Faustregel der LED-Branche) –,
+  darunter klein **„keine Pixel mehr zu sehen ab“**: Pixelabstand ÷ tan(1′), etwa × 3,44 – ab dort
+  trennt auch ein scharfes Auge (Sehschärfe 1,0) zwei Pixel nicht mehr. Fläche LED-Wand |
+  Leinwand: bei der LED-Wand das Modul als Knopfgruppe, sein Pixelabstand rechts daneben, oder
+  „eigenes“ mit eigenem Pixelabstand (vorbelegt mit dem des zuvor gewählten Moduls); bei der
+  Leinwand die Auflösung (1280 · 1920 · 3840 · eigene), der Pixelabstand ist dann Bildbreite ÷
+  Auflösung (4 m bei 1920 px: 2,08 mm). Dazu die Breite der Wand bzw. des Bildes. Darunter
+  **Pixel in der Breite** und bei einem bekannten Modul die **Module** – ganze Module × Pixel je
+  Modul (6 m uS2+: 12 × 192 = 2.304 px, nicht 6 m ÷ 2,6 mm).
+- **Karte „Schrift“:** oben **„Großbuchstaben mindestens … mm“** für den hintersten Platz,
+  darunter klein die Pixel der Wand und die Punkte in PowerPoint, wenn die Folie (16:9, 960 pt
+  breit) die ganze Breite der Wand füllt. Felder: „Hinterster Platz“ (m) und „Lesbar“ knapp | gut |
+  entspannt – der Winkel, unter dem ein Großbuchstabe erscheint: 10′, 20′ (ab Werk), 30′.
+  Versalhöhe = 2 · Abstand · tan(Winkel ÷ 2), je Meter Abstand 2,9 · 5,8 · 8,7 mm; „gut“ entspricht
+  der Faustregel von Extron (1 Zoll je 15 Fuß), „knapp“ ihrer Untergrenze für Videowände. Darunter
+  **Schriftgröße auf der Wand** in px: Versalhöhe ÷ 0,7 (Arial, Helvetica – schmale Schriften
+  brauchen mehr); Punkte = px × 960 ÷ Pixel in der Breite, ohne Breite keine Punkte. Hat ein
+  Großbuchstabe weniger als 10 Pixel der Wand, sagt es der Hinweis „Zu wenige Pixel“.
+- Ab Werk uS2+, Wand 6 m, hinterster Platz 20 m, „gut“: geschlossen ab 2,6 m, keine Pixel ab
+  8,9 m; Großbuchstaben 116 mm = 45 Pixel der Wand, Schrift 64 px, in PowerPoint 27 pt.
+- Grenzen (außerhalb rot, kein Ergebnis): Pixelabstand 0,5 bis 40 mm, Breite 0,1 bis 100 m,
+  Auflösung 320 bis 16 384 px (ganze Zahl), Abstand 0,5 bis 300 m. Faustregeln und Winkel sind
+  übliche Werte, keine Norm – das ⓘ sagt, worauf jede Zahl beruht; bei der Leinwand ist „keine
+  Pixel mehr“ eher zu streng (ein Beamer zeigt weichere Kanten). Kontrast und Helligkeit der Wand
+  rechnet er nicht.
+- Am Handy (393 × 710) ab Werk 636 px hoch, ohne Scrollen: „Abstand“ offen, „Schrift“ zugeklappt
+  mit „116 mm · 27 pt“ im Kopf (beide offen 954 px). Im Fenster der App 880 px breit stehen beide
+  Karten offen nebeneinander. Gemerkt werden alle Eingaben, „Zurücksetzen“ stellt die
+  Beispielwerte her.
+
 ### Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen
 
 - **Projektionsverhältnis:** Throw Ratio, Bildmaße und Projektionsabstand – das passende
@@ -1296,9 +1335,9 @@ Testsignale fürs Einmessen, Kanäle prüfen und Proben – im eigenen kleinen F
 
 ### Rechner fürs Handy (PWA)
 
-Alle zwölf kleinen Werkzeuge – Kreis, Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen,
-DMX-Dip-Schalter, Stromlast, Audio-Delay, RTA, Testtongenerator, Rigging-Last, Timecode und
-Curving-Rechner – gibt es zusätzlich als
+Alle dreizehn kleinen Werkzeuge – Kreis, Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen,
+DMX-Dip-Schalter, Stromlast, Audio-Delay, RTA, Testtongenerator, Rigging-Last, Timecode,
+Curving-Rechner und Betrachtungsabstand – gibt es zusätzlich als
 eigenständige Web-App „MottulBox“ ohne die übrige Mottulbox: https://mottul.github.io/project_mega/ im
 Browser öffnen, über „Installieren“ bzw.
 „Zum Home-Bildschirm“ als App ablegen, danach läuft sie **offline**. Dieselben Rechner wie am

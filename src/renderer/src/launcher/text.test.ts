@@ -6,6 +6,7 @@ describe('weiche Trennstellen', () => {
     expect(softHyphenate('Testbildgenerator')).toBe('Testbild­generator')
     expect(softHyphenate('Projektionsverhältnis')).toBe('Projektions­verhältnis')
     expect(softHyphenate('Kameraobjektiv')).toBe('Kamera­objektiv')
+    expect(softHyphenate('Betrachtungsabstand & Schrift')).toBe('Betrachtungs­abstand & Schrift')
     expect(softHyphenate('Video-Player')).toBe('Video-Player')
     expect(softHyphenate('Stage-Timer & Uhr')).toBe('Stage-Timer & Uhr')
   })

@@ -1,6 +1,6 @@
 # Mottulbox
 
-Desktop-App für Veranstaltungstechnik (Windows, macOS, Linux): 27 AV-Werkzeuge unter einem Dach –
+Desktop-App für Veranstaltungstechnik (Windows, macOS, Linux): 28 AV-Werkzeuge unter einem Dach –
 vom Video-Player für LED-Wände über Jingles, Stage-Timer und OSC-Pult bis zu Rechnern für Strom,
 Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Downloader.
 
@@ -49,6 +49,8 @@ Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Down
   Curving-Planung, PDF-Doku; Planungen als Projektdatei (`.mottul`) speichern und öffnen.
 - **Curving-Rechner** – Kreissegment und Vollkreis fürs uS2+ mit Draufsicht und Winkeln je
   Modul, auch am Handy.
+- **Betrachtungsabstand & Schrift** – ab wann eine LED-Wand oder Leinwand geschlossen wirkt und
+  wie groß Schrift für die letzte Reihe sein muss (mm, Pixel, PowerPoint-Punkte), auch am Handy.
 - **Projektionsverhältnis**, **Kameraobjektiv**, **Beamer-Lumen** – Objektiv-, Bildausschnitt-
   und Lumen-Rechner.
 
@@ -80,7 +82,8 @@ Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Down
   Feedback-Finder.
 - **Testtongenerator** – Sinus, Sweep, rosa und weißes Rauschen, Metronom (mit „Tippen“),
   Kanal-Kennung, Polaritätspuls und Gegenphase; Pegel gedeckelt, am Handy auch im Stumm-Modus.
-- **Fürs Handy:** Alle zwölf kleinen Werkzeuge (auch RTA, Testtongenerator und Curving-Rechner) gibt es zusätzlich
+- **Fürs Handy:** Alle dreizehn kleinen Werkzeuge (auch RTA, Testtongenerator, Curving-Rechner und
+  Betrachtungsabstand) gibt es zusätzlich
   als eigenständige, offline-fähige Web-App (PWA) – ohne den Rest der Mottulbox:
   https://mottul.github.io/project_mega/
 

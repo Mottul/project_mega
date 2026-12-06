@@ -15,6 +15,14 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
+    datum: '2026-12-06',
+    punkte: [
+      'Neu: Betrachtungsabstand & Schrift – ab wann eine LED-Wand geschlossen wirkt und wie groß Schrift für die letzte Reihe sein muss.',
+      'Die Schriftgröße steht in Millimetern, in Pixeln der Wand und in PowerPoint-Punkten, wenn die Folie die ganze Wand füllt.',
+      'Auch für die Leinwand: Aus Breite und Auflösung folgt der Pixelabstand.'
+    ]
+  },
+  {
     datum: '2026-12-03',
     punkte: [
       'Curving-Rechner mit Vorgabe Sehne: Der Bogen wird höchstens ein Halbkreis, die Enden biegen nicht mehr nach innen.'

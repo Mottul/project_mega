@@ -25,6 +25,7 @@ import { toneGeneratorTool } from './tone-generator'
 import { timecodeTool } from './timecode'
 import { videoGeneratorTool } from './video-generator'
 import { videoPlayerTool } from './video-player'
+import { viewingDistanceTool } from './viewing-distance'
 import { youtubeDlTool } from './youtube-dl'
 import type { ToolModule } from './types'
 
@@ -45,6 +46,7 @@ export const tools: ToolModule[] = [
   stageTimerTool,
   ledWallTool,
   curvingCalcTool,
+  viewingDistanceTool,
   packingListTool,
   miniManualTool,
   circleCalcTool,

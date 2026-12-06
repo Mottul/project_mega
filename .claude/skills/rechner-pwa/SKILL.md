@@ -39,7 +39,9 @@ Leitbild und Teil K.
   entscheidet (Antwort je Form, Gruppen der Winkel, `invalid`), steht in seinem eigenen `math.ts`.
   Eine Änderung am gemeinsamen Kern wirkt in Konfigurator und Rechner zugleich (F20: `calcArc`
   höchstens bis zum Halbkreis) – Test im Kern (`led-wall/math.test.ts`), Eintrag in „Was ist neu“
-  der PWA, beide Abschnitte in `docs/WERKZEUGE.md`.
+  der PWA, beide Abschnitte in `docs/WERKZEUGE.md`. Der Betrachtungsabstand (G1) nimmt nur
+  `data.ts` (Pixelabstand, Modulbreite, Pixel je Modul) und holt ein Modul nur über `modulZu()`
+  mit `hasOwnProperty` – ein gemerkter Name wie „toString“ träfe sonst den Prototyp.
 
 ## Rechnen
 
@@ -124,7 +126,17 @@ Leitbild und Teil K.
   zuklappbar“ – zuerst hatte es nur die Knopfgruppe und blieb offen): 522 statt 556 (offen 654);
   die Knopfgruppe fürs Seitenverhältnis (sechs Werte, `wrap={4}`) steht bei 393 und 320 px in
   zwei Reihen zu je drei. Beide Karten bestehen aus verknüpften Feldern, die Kurzfassung nennt
-  ihre Werte („TR 1,6 · 8 m“).
+  ihre Werte („TR 1,6 · 8 m“). Neu gebaut der Betrachtungsabstand (G1, 6. Dezember 2026): 636
+  (Abstand 538 offen, Schrift 50 zugeklappt; beide offen 954).
+  - **Eine Antwort mit zweitem Maß** (Betrachtungsabstand: „Bild wirkt geschlossen ab 2,6 m“,
+    darunter klein „keine Pixel mehr zu sehen ab 8,9 m“): `Readout` hat nur eine Zeile, der
+    Rechner baut die Box mit denselben Klassen selbst (`Antwort` in
+    `viewing-distance/ViewingDistance.tsx`, mit `data-testid` fürs E2E). Ein ⓘ am Ende der
+    kleinen Zeile steht mit dem letzten Wort in einem `whitespace-nowrap`-Rahmen („27 pt ⓘ“) –
+    sonst brach es bei 320 px allein in die nächste Zeile.
+  - **Drei Knöpfe mit Einheit** („1 m · 1,5 m · 2 m“) brachen als `ChoiceField` am Handy um
+    („1,5 m“ zweizeilig): als `FieldBlock` mit `Segmented` in ganzer Breite, die Einheit („je mm
+    Pixelabstand“) als Wert rechts neben der Beschriftung.
   - **Stufen mit Erklärung** (Umgebungslicht im Beamer-Lumen): kurze Namen auf den Knöpfen
     („Gedimmt“), die Erklärung der gewählten Stufe als Zeile darunter („Vortragssaal · Ziel
     400 lx“) – wie die Signale ohne eigene Felder im Testtongenerator. Name und Erklärung stehen

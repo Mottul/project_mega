@@ -93,9 +93,10 @@ const SMALL = [
   'rigging',
   'rta',
   'tone-generator',
-  'curving-calc'
+  'curving-calc',
+  'viewing-distance'
 ]
-const TWO_COLUMNS = ['power-load', 'camera-lens', 'rigging', 'rta']
+const TWO_COLUMNS = ['power-load', 'camera-lens', 'rigging', 'rta', 'viewing-distance']
 /** Die Rechner, die sich ihre Eingaben merken (K4) – alle kleinen Werkzeuge außer RTA und
  *  Testtongenerator, die ihren eigenen Store haben */
 const MERKEN = SMALL.filter((id) => id !== 'rta' && id !== 'tone-generator')
@@ -1581,6 +1582,66 @@ try {
         await zuruecksetzen(w)
         assert.equal(await knopf(w, 'Anschluss', '1∼ 230 V').getAttribute('aria-pressed'), 'true')
         assert.equal(await feld('Spannung U').inputValue(), '230')
+        await closeToolWindow(id)
+      }
+    ],
+    [
+      'Betrachtungsabstand & Schrift (G1): breit beide Karten offen, schmal „Schrift“ zu mit mm und pt, Leinwand',
+      async () => {
+        const id = 'viewing-distance'
+        let w = await openSmall(id)
+        assert.equal((await winInfo(id)).content[0], 880)
+        await expectCount(kartenKoepfe(w), 2, `${id}: zuklappbare Karten`)
+        const abstand = () => kartenKopf(w, 'Abstand')
+        const schrift = () => kartenKopf(w, 'Schrift')
+        const antwort = (testId) => w.getByTestId(testId).textContent()
+        await expectAttr(abstand(), 'aria-expanded', 'true', 'Abstand, breit')
+        await expectAttr(schrift(), 'aria-expanded', 'true', 'Schrift, breit')
+        await keineKurzeListe(w, id)
+        // Beispielwerte: uS2+, Wand 6 m (12 Module × 192 px), hinterster Platz 20 m, „gut“
+        assert.match(await antwort('vd-abstand'), /2,6\s*m\s*keine Pixel mehr zu sehen ab 8,9 m$/)
+        assert.match(
+          await antwort('vd-schrift'),
+          /116\s*mm\s*45 Pixel der Wand · Folie auf der ganzen Wand: 27 pt/
+        )
+        assert.match(await readout(w, 'Pixel in der Breite').textContent(), /^2\.304/)
+        assert.equal(await readout(w, 'Module').textContent(), '12')
+        assert.match(await readout(w, 'Schriftgröße auf der Wand').textContent(), /^64/)
+        await antwortZuerst(w, 'Bild wirkt geschlossen ab', 'Breite der Wand', { mitInfo: true })
+        await antwortZuerst(w, 'Großbuchstaben mindestens', 'Hinterster Platz')
+
+        // eine Spalte wie am Handy: nur „Abstand“ offen, „Schrift“ sagt Millimeter und Punkte
+        w = await mitBreite(id, 393)
+        await expectAttr(schrift(), 'aria-expanded', 'false', 'Schrift, schmal')
+        assert.match(await schrift().textContent(), /116 mm · 27 pt$/)
+        await expectAttr(abstand(), 'aria-expanded', 'true', 'Abstand, schmal')
+        assert.match(await abstand().textContent(), /ab 2,6 m$/)
+        await assertFits(w, id)
+        // aufklappen: Antwort zuerst; nah und knapp hat ein Buchstabe zu wenige Pixel
+        await schrift().click()
+        await expectAttr(schrift(), 'aria-expanded', 'true', 'Schrift, aufgeklappt')
+        await antwortZuerst(w, 'Großbuchstaben mindestens', 'Hinterster Platz')
+        await w.getByLabel('Hinterster Platz', { exact: true }).fill('5')
+        await knopf(w, 'Lesbar', 'knapp').click()
+        await w.getByText('Zu wenige Pixel', { exact: true }).waitFor({ timeout: 5_000 })
+        assert.match(await schrift().textContent(), /15 mm · 3 pt$/)
+
+        // Leinwand: aus Breite und Auflösung der Pixelabstand (6 m bei 1920 px: 3,125 mm)
+        await knopf(w, 'Fläche', 'Leinwand').click()
+        await w.getByLabel('Breite des Bildes', { exact: true }).waitFor({ timeout: 5_000 })
+        assert.match(await antwort('vd-abstand'), /3,1\s*m\s*keine Pixel mehr zu sehen ab 10,7 m$/)
+        await knopf(w, 'Auflösung', 'eigene').click()
+        const eigene = w.getByLabel('Eigene Auflösung', { exact: true })
+        await eigene.fill('100')
+        await expectAttr(eigene, 'aria-invalid', 'true', 'Auflösung unter 320 px')
+        assert.match(await abstand().textContent(), /–$/)
+        // Fenster zu und wieder auf: die aufgeklappte Karte ist noch offen
+        await closeToolWindow(id)
+        w = await openSmall(id)
+        await expectAttr(schrift(), 'aria-expanded', 'true', 'Schrift, wieder geöffnet')
+        // Beispielwerte und Breite wie ab Werk für „alle kleinen Werkzeuge“
+        await zuruecksetzen(w)
+        await toolWin(id, 'setContentSize', 880, (await winInfo(id)).content[1])
         await closeToolWindow(id)
       }
     ],

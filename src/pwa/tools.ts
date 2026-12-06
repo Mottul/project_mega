@@ -15,6 +15,7 @@ import { rtaTool } from '@renderer/tools/rta'
 import { throwRatioTool } from '@renderer/tools/throw-ratio'
 import { timecodeTool } from '@renderer/tools/timecode'
 import { toneGeneratorTool } from '@renderer/tools/tone-generator'
+import { viewingDistanceTool } from '@renderer/tools/viewing-distance'
 import type { ToolModule } from '@renderer/tools/types'
 
 /** Reihenfolge = Startseite der PWA (wie in der Desktop-Registry) */
@@ -30,7 +31,8 @@ export const PWA_TOOLS: ToolModule[] = [
   toneGeneratorTool,
   riggingTool,
   timecodeTool,
-  curvingCalcTool
+  curvingCalcTool,
+  viewingDistanceTool
 ]
 
 export function findPwaTool(id: string | undefined): ToolModule | undefined {

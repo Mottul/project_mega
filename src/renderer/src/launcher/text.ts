@@ -16,7 +16,8 @@ const TAILS = [
   'absicherung',
   'schalter',
   'scanner',
-  'rechner'
+  'rechner',
+  'abstand'
 ]
 
 export function softHyphenate(name: string): string {
