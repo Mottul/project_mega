@@ -6,8 +6,9 @@ Beispielwerten, Bedienung, offene Fragen. **Wann er drankommt, steht im
 6. Dezember 2026, Entscheidung 13). Nach der Umsetzung geht der Inhalt nach
 [WERKZEUGE.md](WERKZEUGE.md) über, dieser Entwurf wird gelöscht.
 
-**Status:** Entwurf vom 6. Dezember 2026, Skizze im Chat gezeigt. Vier der fünf
-[offenen Fragen](#offene-fragen) sind am selben Tag entschieden, offen ist nur der Name.
+**Status:** Entwurf vom 6. Dezember 2026, Skizze im Chat gezeigt. Alle
+[offenen Fragen](#offene-fragen) sind am selben Tag entschieden – der Entwurf ist bereit für den
+Bau nach R1.
 
 - [Wozu](#wozu)
 - [Festlegungen](#festlegungen)
@@ -33,7 +34,7 @@ der Folien. Daher ein kleines Werkzeug nach Muster 2, in App und PWA.
 
 ## Festlegungen
 
-Vorschläge, gültig nach Bestätigung (siehe [Offene Fragen](#offene-fragen)):
+Bestätigt am 6. Dezember 2026 (siehe [Offene Fragen](#offene-fragen)):
 
 - **Name** „Betrachtungsabstand & Schrift“, Tool-id `viewing-distance`, Kategorie „Bild &
   Projektion“ (wie Projektionsverhältnis und Curving-Rechner). Beschreibung (höchstens 50
@@ -184,10 +185,7 @@ Entschieden am 6. Dezember 2026:
    Faktorwahl (1,5 und 2)“).
 3. **Leinwand** – ja, mit Knopfgruppe LED-Wand | Leinwand.
 4. **Punkte** – nur PowerPoint 16:9; dazu die Schriftgröße in Pixeln der Wand.
-
-Offen:
-
-5. **Name:** „Betrachtungsabstand & Schrift“? (Vorschlag: ja.)
+5. **Name** – „Betrachtungsabstand & Schrift“ („Ja, so heißen“).
 
 ## Später möglich
 
