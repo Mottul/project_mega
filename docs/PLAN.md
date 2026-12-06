@@ -277,9 +277,9 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | R1 → G1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main; danach der Rechner Betrachtungsabstand (G1, vorgezogen – Entscheidung 13) |
 | **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B26 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
-| **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach |
-| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B33 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B33 aus der Design-Runde vom 6. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
+| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S2, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
@@ -375,7 +375,7 @@ Reihenfolge des Gewinns. Je Werkzeug ein Pull Request.
 | ----- | -------- | --------------------------------------------------- | ----- | ------- |
 | **W2** | Stage-Timer | 114 px · passt · passt (8 Abschnitte) | M | Skizze |
 | **W3** | Testbildgenerator | 124 · 57 px · passt | S–M | – |
-| **W4** | NovaStar-Steuerung | 96 px · passt · passt | S | – |
+| **W4** | NovaStar-Steuerung – wird ein kleines Werkzeug (nur App) statt einer Arbeitsfläche | 96 px · passt · passt | S–M | – |
 | **W5** | Mini-Manual | 404 · 196 px · passt (leer) | M | erst ansehen, Skizze |
 | **W6** | LED-Wall-Konfigurator auf `Pane` | 46 px · passt · passt | M | nur wenn sich der Baustein bewährt |
 
@@ -434,19 +434,30 @@ rechts daneben (`breit`, `mittel`) bzw. darunter (`schmal`).
 **Abnahme:** `e2e/testpattern.mjs`: kein Scrollen bei den drei Größen; Breite durch Höhe der
 Vorschau entspricht der eingestellten Ausgabe (16 : 9 und 32 : 9 prüfen).
 
-### W4 – NovaStar-Steuerung
+### W4 – NovaStar-Steuerung als kleines Werkzeug
 
 **Heute:** `Novastar.tsx` stapelt drei Karten: „Helligkeit“, „Presets / Szenen“ und „Roh-Befehl
-(erweitert)“. Bei 1024 × 600 ist die Seite um 96 px zu hoch.
+(erweitert)“. Bei 1024 × 600 ist die Seite um 96 px zu hoch. Die Leiste „Prozessor“ trägt
+Verbinden, Blackout, Einfrieren und Fade to Black; IP, Port und das Ausblenden stehen in der
+Schublade.
 
-**So:** „Helligkeit“ und „Presets / Szenen“ stehen nebeneinander, sobald der Platz reicht; der
-„Roh-Befehl“ ist zugeklappt (selten gebraucht, Regel 2 des Leitbilds) und zeigt aufgeklappt Feld,
-Prüfsumme und „Senden“ wie heute. Er bleibt in der Arbeitsfläche – „Senden“ ist eine Aktion und
-gehört nicht in die Schublade.
+**So (entschieden am 6. Dezember 2026, statt der Arbeitsfläche):** ein kleines Werkzeug im eigenen
+Fenster nach [Muster 2](#muster-2-kleines-werkzeug) – es steht neben der Show wie ein
+Bedienfeld. Oben, was man im Betrieb greift: Verbinden mit IP (zugeklappt, sobald verbunden),
+Helligkeit als großer Schieber mit Wert, Blackout, Einfrieren und Fade to Black als Knöpfe (rot
+nur, solange sie wirken). Darunter die Presets als Knopfgruppe. Zugeklappt: Ausblenden (Dauer,
+Ziel-Helligkeit) und der Roh-Befehl (Feld, Prüfsumme, „Senden“). Die Verbindung lebt wie heute im
+main, das Fenster läuft verdeckt weiter (`background: true`).
 
-**Abnahme:** `e2e/layout.mjs` (prüft die Leiste der NovaStar-Steuerung): bei 1024 × 600 scrollt
-`tool-main` nicht, Helligkeit und Presets liegen im Fenster; der Roh-Befehl lässt sich aufklappen
-und senden wie bisher.
+**Nicht in der Handy-PWA:** Die Steuerung braucht den main-Prozess (TCP 5200) und damit `api`.
+`SMALL_TOOLS` (`shared/toolWindows.ts`) bekommt dafür eine Kennung „nur App“; die Liste der PWA
+(`src/pwa/tools.ts`) und ihr Test nehmen nur die übrigen. Die Regel „kleine Werkzeuge ohne `api`“
+(Skill `rechner-pwa`, CLAUDE.md) gilt dann für alle außer denen mit „nur App“ – beide nachziehen.
+
+**Abnahme:** `e2e/layout.mjs`: Das Fenster öffnet klein, die Höhe folgt dem Inhalt, Verbinden
+(Schein-Prozessor auf 127.0.0.1), Helligkeit, Blackout und ein Preset ohne Scrollen; der
+Roh-Befehl lässt sich aufklappen und senden wie bisher. `src/pwa/tools.test.ts`: NovaStar fehlt in
+der PWA.
 
 ### W5 – Mini-Manual
 
@@ -553,6 +564,13 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B24** | Video-Player: Bühne fest 450 px breit | S | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | B24, Skizze |
 | **B26** | Startbildschirm: Kachel mit Symbol in der Mitte, Name darunter | M | zusammen mit B18 |
+| **B27** | Schublade: Kategorie-Leiste und ziehbare Breite – Pilot an der LED-Wall | M–L | erst messen |
+| **B28** | LED-Wall: Modul als drei Knöpfe oben in der Arbeitsfläche | S | – |
+| **B29** | Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie | S–M | – |
+| **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
+| **B31** | Startbildschirm: Kategorie-Titel größer, mit Symbol und Farbe | S | zusammen mit B26 |
+| **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
+| **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -564,7 +582,8 @@ Reihenfolge der Anzeige dort (erst Favoriten-Kategorien, dann die Kategorien von
 Kachel (kleine Werkzeuge im eigenen Fenster). Das Suchfeld des Startbildschirms bleibt, wie es
 ist (B1 ist gestrichen). Nicht in der Kundenansicht, nicht in Ausgabefenstern, nicht in den
 Fenstern der kleinen Werkzeuge. Ausgewertet im Renderer (`keydown`), nicht im main – die App hat
-kein Programm-Menü.
+kein Programm-Menü. Die Treffer als Liste von Einträgen bauen, nicht nur von Werkzeugen: B33
+bringt Befehle in dieselbe Suche.
 
 **Vorher prüfen:** Belegt ein Werkzeug Strg+K schon? (`grep -rn "'k'" src/renderer`: die
 Kundenansicht nutzt Strg+**Shift**+K.)
@@ -899,6 +918,162 @@ für „groß“?
 rechts; Stern anklicken wechselt den Favoriten, ohne das Werkzeug zu öffnen; alle Kacheln einer
 Zeile gleich hoch (heute `gridAutoRows: '1fr'`). Am Gerät: Touch (B19) und helles Design.
 
+### B27 – Schublade: Kategorie-Leiste und ziehbare Breite – Pilot an der LED-Wall
+
+**Heute:** Die Schublade (`ToolShell`, 360 px, Jingle 400, OSC 380) stapelt ihre Bereiche
+(`PanelSection`) in einer Spalte. Bei vielen Bereichen wird es schnell unübersichtlich: LED-Wall
+7, Video-Player 6, Video-Generator 5 – im Curving der LED-Wall öffnet eine Wahl weitere Felder,
+die wieder weitere öffnen. Es gibt auch Werkzeuge mit wenigen Bereichen und viel Inhalt darin.
+
+**So (Design-Runde vom 6. Dezember 2026, Skizze „Heute / A / B“; gewählt „A + ziehbare Breite“,
+erst an einem Werkzeug ausprobieren):**
+
+1. **Erst messen:** je Werkzeug die Höhe des Inhalts der Schublade mit allen Bereichen offen
+   (bei 1280 × 800) und die Zahl der Felder je Bereich – die Regel richtet sich nach dem Inhalt,
+   nicht nur nach der Zahl der Bereiche (Wunsch von Matthias). Ergebnis als Tabelle hier.
+2. **Pilot LED-Wall:**
+   - Kategorie-Leiste links in der Schublade: ein Symbol je Bereich (Name im Tooltip und
+     darunter klein), ein Bereich zur Zeit. Über dem Bereich seine Zusammenfassung wie heute.
+     Gemerkt, welcher Bereich offen ist.
+   - Breite per Rand ziehbar (360 bis 640 px, gemerkt je Werkzeug, Doppelklick = Vorgabe); ab
+     etwa 560 px stehen die Felder eines Bereichs in zwei Spalten.
+   - Abhängige Optionen eingerückt mit einer Linie links, statt irgendwo darunter aufzutauchen.
+   - Ein Punkt an Leiste und Bereich, wenn ein Wert von der Vorgabe abweicht; „Auf Vorgabe
+     zurück“ je Bereich.
+   - Selten Gebrauchtes je Bereich unter „Erweitert“ (zugeklappt, gemerkt).
+3. **Danach entscheiden** (am Pilot): welche Werkzeuge die Leiste bekommen (nach der Messung),
+   ob die zwei Spalten bleiben, ob es Teil von Muster 1 im Leitbild wird.
+
+Bausteine in `components/ToolShell.tsx` (Leiste, Griff) und `PanelSection` (Punkt, „Erweitert“),
+damit jedes Werkzeug sie ohne eigenen Code bekommt. Zusammen mit B23 ansehen: Die Grenze, ab der
+die Schublade schwebt, hängt dann an ihrer gezogenen Breite.
+
+**Abnahme:** E2E an der LED-Wall: Leiste zeigt die Bereiche, ein Klick wechselt, gemerkt nach
+Neustart; Rand auf 600 px ziehen – zwei Spalten, die Arbeitsfläche bleibt in ihrer Stufe (B23);
+ein geänderter Wert zeigt den Punkt, „Auf Vorgabe zurück“ nimmt ihn weg. Am Gerät: Ist es
+übersichtlicher? Skizze vor dem Bau.
+
+### B28 – LED-Wall: Modul als drei Knöpfe oben in der Arbeitsfläche
+
+**Heute:** Das Modul steht im Bereich „Modul“ der Schublade als Liste mit drei großen Zeilen
+(`ModulePanel` in `led-wall/Settings.tsx`); bei geschlossener Schublade sieht man nicht, welches
+gewählt ist.
+
+**So (entschieden am 6. Dezember 2026):** eine Knopfgruppe 496-2,0 · uS2+ · rX3ioBF oben in der
+Arbeitsfläche, über der Ansicht – immer sichtbar, auch bei geschlossener Schublade. Pixelabstand,
+Auflösung und „Curving“ stehen im Tooltip bzw. klein darunter. Der Bereich „Modul“ in der
+Schublade entfällt.
+
+**Abnahme:** E2E: Schublade zu, Modul wechseln – Ansicht und Zusammenfassung „Wand“ folgen; das
+Kreissegment verschwindet bei einem Modul ohne Curving wie heute.
+
+### B29 – Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie
+
+**Heute:** `led-wall/topdown.ts` schreibt den Winkel mitten auf jedes Modul, die Stichhöhe neben
+ihre Maßlinie im Bogen. Bei kleiner Stichhöhe überlappt „h: … m“ die Wand und ist kaum lesbar
+(Abnahme am 6. Dezember 2026). Dieselbe Zeichnung steht in der App, im PDF und im
+Curving-Rechner (PWA).
+
+**So (Skizze vom 6. Dezember 2026, „So wie im Vorschlag“):**
+
+- Der Winkel steht mittig am Modul außerhalb der Kurve (hinter der Wand), um einen festen
+  Abstand in Bildschirm-Pixeln entlang der Normalen der Vorderkante versetzt; waagrecht lesbar.
+- Die Stichhöhe wird eine seitliche Maßlinie wie in einer technischen Zeichnung: Hilfslinien vom
+  Scheitel und von der Sehne nach außen über das Ende der Wand hinaus, dazwischen die Maßlinie
+  mit Pfeilen, daneben „h“ und der Wert. Überlappt bei keiner Stichhöhe die Wand.
+- Die Ränder der Zeichnung (`pad`) wachsen um den Platz für Winkel und Maßlinie; „Sehne“ und
+  „↓ Publikum“ bleiben, wo sie sind. `angleLabelsIfRoom` (Curving-Rechner) prüft weiter, ob die
+  Winkel nebeneinander passen.
+
+**Abnahme:** Tests in `led-wall/` für die Lage der Beschriftungen (Winkel außerhalb der
+Modulpolygone, Maßlinie neben der Wand) bei kleiner und großer Stichhöhe und beim Vollkreis;
+Bild im PDF; im Curving-Rechner bei 393 px passt die Seite weiter genau.
+
+### B30 – Stream fürs Heimnetz: QR-Code der Adresse
+
+**Heute:** Der Bereich „Stream fürs Heimnetz“ in Video-Player und Stage-Timer zeigt die Adressen
+als Text; am Handy tippt man `http://<Rechner>:8094/live.ts` ab.
+
+**So (Wunsch vom 6. Dezember 2026):** ein QR-Code je Adresse mit dem vorhandenen Baustein
+`components/QrCode.tsx` (wie bei den Fernsteuerungen), groß zum Anklicken. Vorher am Handy
+prüfen, was der Code öffnen soll: die nackte Adresse (der Browser lädt die Datei herunter, statt
+zu spielen) oder ein Link, den VLC annimmt (Android: `intent:`-Adresse auf VLC, iPhone:
+`vlc-x-callback`) – Vorschlag: die Adresse, darunter der Hinweis „in VLC: Netzwerk-Stream
+öffnen“, und den VLC-Link nur, wenn er am Gerät geht.
+
+**Abnahme:** E2E: Stream an – QR-Code zeigt die Adresse (Inhalt des Bildes gegen die Adresse);
+am Gerät: Code scannen, Stream läuft in VLC.
+
+### B31 – Startbildschirm: Kategorie-Titel größer, mit Symbol und Farbe
+
+**Heute:** Die Titel der Kategorien sind klein, in Versalien und grau (`text-xs uppercase
+text-muted-foreground` in `launcher/Launcher.tsx`) – zwischen den Kacheln gehen sie unter.
+
+**So (entschieden am 6. Dezember 2026):** größerer Titel in normaler Schreibung, mit einem
+Symbol und einem Farbstrich je Kategorie, dazu die Zahl der Werkzeuge. Die Farben aus einer
+eigenen Reihe von Kategoriefarben (nicht Rot, Grün oder Bernstein – die tragen Status; hell und
+dunkel lesbar). Die Kacheln bleiben in der Akzentfarbe (B26). Zusammen mit B26 bauen.
+
+**Abnahme:** E2E: sechs Titel mit Symbol; Farben in Hell und Dunkel mit genug Kontrast
+(Prüfung im Test wie bei der Akzentfarbe, B13).
+
+### B32 – Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld
+
+**Heute:** Es gibt fünf Arten von Zahlenfeldern: `NumberField` und `DecimalField`
+(Ordner `components/ui`), `NumField`/`NumInput` der Rechner (`tools/_calc/ui.tsx`), `NumCommit`
+der LED-Wall (`tools/led-wall/ui.tsx`) und sechs rohe `type="number"` (NovaStar, NovaStar-Teil der
+OSC-Steuerung, Packliste). In den ersten vier tun die Pfeiltasten nichts, in den rohen zählen sie
+ohne Komma und ohne die Grenzen der App. Rechnen geht nirgends – wer eine halbe Modulbreite oder
+ein Drittel von 1920 braucht, rechnet im Kopf.
+
+**So (Design-Runde vom 6. Dezember 2026):** Ein gemeinsames Verhalten für alle Zahlenfelder (ein
+Hook, den alle vier Arten nutzen; die rohen Felder ziehen auf `NumberField` bzw. `DecimalField`
+um):
+
+- **↑/↓** ändern um den Schritt des Feldes, mit Umschalt um das Zehnfache, mit Alt um ein Zehntel
+  (nur Dezimalfelder). Der Wert gilt sofort wie nach Enter, begrenzt auf `min`/`max`.
+- **Mausrad** ändert nur, wenn das Feld den Fokus hat und der Zeiger darüber steht. Sonst scrollt
+  die Seite wie heute – im Vorbeiscrollen ändert sich nichts.
+- **Rechnen im Feld:** „6*0,5“, „1920/3“, „2+0,25“ – ausgerechnet beim Verlassen oder Enter.
+  Ein eigener kleiner Leser (+ − * / und Klammern, Komma und Punkt), kein `eval`; rein, mit
+  Unit-Test, ohne `api` (die Rechner laufen auch in der PWA).
+- **Am Label ziehen** (zweiter Schritt, nur App und Maus): waagerecht ziehen ändert den Wert, mit
+  Umschalt schneller. Am Handy bleibt das Label ein Label – dort scrollt der Finger.
+
+**Stolpersteine:** Felder mit `zeigtMeldung` (ATEM) senden jeden Schritt an den Mischer – dort erst
+nach dem Loslassen der Taste senden; im Probebetrieb prüfen. `NumberField` lässt heute nur
+Ziffern durch (`replace(/[^\d]/g, '')`): für Rechenzeichen lockern, das Ergebnis bleibt
+ganzzahlig. Am Handy hat die Zifferntastatur keine Rechenzeichen; die Tastatur je Feld bleibt, wie
+sie ist (`inputMode`, Skill `rechner-pwa`). Verknüpfte Felder (`useLinkedFields`) rechnen nach
+jedem Schritt nach.
+
+**Abnahme:** Unit-Test des Lesers (Komma, Punkt, Klammern, Division durch null und Text →
+ungültig, das Feld springt zurück); Test der Pfeiltasten mit Schritt, Umschalt und Grenzen; E2E:
+in der LED-Wall „6*0,5“ und Enter in ein Maßfeld – es steht 3 darin.
+
+### B33 – Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden
+
+**Heute (nach B2):** Strg+K wechselt nur das Werkzeug. Wer eine Ausgabe öffnen oder den Stream
+starten will, muss erst ins Werkzeug und dort den Knopf suchen.
+
+**So (Design-Runde vom 6. Dezember 2026):** Dieselbe Suche findet auch Befehle. Jedes Werkzeug
+nennt seine in seinem `ToolModule` (im `index.ts` des Werkzeugs, nicht in der lazy geladenen
+Seite – die Suche darf kein Werkzeug laden). Die ersten Befehle (Vorschlag, vor dem Bau
+festlegen): Ausgabe von Testbild, Player und Timer öffnen bzw. schließen, Stream und NDI starten
+bzw. stoppen, „Playlist laden: <Name>“ (die Namen kommen vom main), Timer starten bzw. pausieren,
+Show-Modus an/aus (F28), Notfall (F23). Ausgeführt über `api` auf demselben Weg wie die Knöpfe im
+Werkzeug – keine zweite Logik. In der Liste stehen Werkzeuge oben, Befehle darunter; ein Befehl,
+der etwas live schaltet, zeigt den Monitor und den roten Punkt (Rot-Regel). Wie B2 nicht in der
+Kundenansicht, in Ausgaben und in den Fenstern der kleinen Werkzeuge.
+
+**Stolpersteine:** Nur Befehle für das, was der main ohne offenes Werkzeug kann (Player, Timer,
+Stream, Ausgaben). Was nur im Fenster läuft (Testton, `useAktivMelden`), öffnet das Werkzeug statt
+eines Befehls. Neue Befehle kommen in die Kürzel-Übersicht (B20), wenn sie ein Kürzel haben.
+
+**Abnahme:** Unit-Test der Suche über Werkzeuge und Befehle (Reihenfolge, Treffer); E2E:
+Strg+K, „testbild ausgabe“, Enter – das Ausgabefenster ist offen; noch einmal Strg+K – oben
+steht „Testbild-Ausgabe schließen“.
+
 ## D – Rückgängig
 
 **Heute:** Kein Editor der App kennt Strg+Z – weder die OSC-Fläche noch der Kabelverlauf, das
@@ -953,9 +1128,13 @@ Ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 | **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | besser nach W2 |
 | **F4** | Steuer-Schnittstelle dokumentieren | S | – |
 | **F22** | Netzwerk-Scanner, Stufe 2: PJLink-Suche, Art-Net, Allen & Heath, Brompton-Prozessoren | M | Mitschnitte vom Gerät |
-| **F23** | Notfall-Knopf: alle Ausgaben schwarz, alles stumm | M | Fragen klären, Skizze |
-| **F24** | Wiederaufnahme nach einem Absturz | M–L | Fragen klären |
+| **F23** | Notfall-Knopf: alle Ausgaben schwarz, alles stumm | M | Skizze (Fragen entschieden) |
+| **F24** | Wiederaufnahme nach einem Absturz | M–L | – (Fragen entschieden) |
 | **F25** | Startbildschirm: Leiste „Jetzt live“ mit Stopp | M | – (gleiche Quelle wie F23) |
+| **F26** | Verbindungen zu ATEM, NovaStar und OSC halten wach | S | – |
+| **F27** | Projektkopf: ein Name und ein Kunde je Projektdatei | M | – |
+| **F28** | Show-Modus: was zerstört, ist gesperrt; Live-Knöpfe groß | M | – |
+| **F29** | Arbeitsplätze: Werkzeuge, Ausgaben und Monitore als Einrichtung speichern | M–L | besser nach F24 |
 
 ### F1 – Sicherung und Umzug auf einen anderen Rechner
 
@@ -1089,6 +1268,8 @@ löscht sie beim geordneten Beenden (`shutdown.ts`). Findet er sie beim nächste
 ein Absturz: Dann bietet der Startbildschirm an, wiederherzustellen, was laut dem zuletzt
 gespeicherten `laufendStand()` lief – Ausgaben auf demselben Monitor, Player an derselben Stelle
 der Playlist, Timer mit der Restzeit. Gespeichert wird der Stand bei jeder Änderung, gedrosselt.
+Denselben Weg „Einrichtung wiederherstellen“ nutzt F29 (Arbeitsplätze) – als eine Funktion im
+main bauen, nicht zweimal.
 
 **Entschieden am 6. Dezember 2026** (alle Vorschläge angenommen):
 
@@ -1124,6 +1305,93 @@ steht nicht in „Wirklich beenden?“ – schläft der Laptop neben dem Mischer
 
 **Abnahme:** Test für `laufendStand` mit einer Verbindung im Probebetrieb des ATEM – Eintrag da,
 Wachhalten an; E2E: ATEM im Probebetrieb verbinden, App beenden – die Rückfrage nennt ihn.
+
+### F27 – Projektkopf: ein Name und ein Kunde je Projektdatei
+
+**Heute:** Die LED-Wall hat eigene Felder „Projektname“ und „Kunde“ (Bereich „Projekt“, im
+Abschnitt `ledWall`); die Projektdatei (`.mottul`) hat nur ihren Dateinamen. Beide können
+verschieden heißen – das verwirrt (Design-Runde vom 6. Dezember 2026). Die Anleitung kennt keinen
+Kunden.
+
+**So (entschieden am 6. Dezember 2026, „Kopf in der Projektdatei“):** Name und Kunde stehen
+einmal im Kopf der `.mottul` (neben `abschnitte`, `shared/projectFile.ts`). Jedes Werkzeug, das
+an die Datei gebunden ist, zeigt und ändert dieselben; der Dateiname wird beim ersten Speichern
+aus dem Namen vorgeschlagen. Ohne Datei arbeitet jedes Werkzeug wie heute für sich – es bleibt
+bei Festlegung 6 des [Mini-Manual-Entwurfs](PLAN-MINI-MANUAL.md#grundsatz): kein app-weites
+„aktives Projekt“. Die LED-Wall liest den Kopf statt ihrer Felder; PDF und Vorlagen bekommen den
+Namen daher (Vorlagen brauchen dann einen eigenen Namen, heute heißen sie nach dem Projektnamen).
+
+**Stolpersteine:** Eine ältere Mottulbox kennt den Kopf nicht und würde ihn beim Speichern
+verlieren – darum schreibt die LED-Wall Name und Kunde für eine Übergangszeit zusätzlich in ihren
+Abschnitt (Schema-Version hoch), und beim Öffnen gewinnt der Kopf. Zwei Werkzeuge an derselben
+Datei ändern den Kopf: dieselbe Konfliktprüfung wie für Abschnitte (`projectFileCore.ts`). Skill
+`projektdatei` nachziehen.
+
+**Abnahme:** Tests in `projectFileCore` (Kopf lesen, schreiben, Konflikt, alte Datei ohne Kopf
+übernimmt Name und Kunde aus `ledWall`); E2E: LED-Wall-Datei speichern, in der Anleitung
+öffnen – derselbe Name; Name ändern – die LED-Wall zeigt ihn nach dem Neuladen.
+
+### F28 – Show-Modus: was zerstört, ist gesperrt; Live-Knöpfe groß
+
+**Heute:** Nur die ATEM-Steuerung hat eine Sperre (`atem:sperre` in `AtemControl.tsx`): Maus und
+Tastatur schalten dort nichts. In allen anderen Werkzeugen steht mitten in der Show alles offen:
+„Bibliothek leeren …“ und „Playlist leeren …“ sind zwei Klicks entfernt, „Vorlage laden“ ersetzt
+die Wand, „Neu“ im Datei-Menü leert das Werkzeug, eine aufgezogene Schublade verdeckt die Vorschau.
+
+**So (Richtung, Design-Runde vom 6. Dezember 2026):** Ein Schalter „Show-Modus“ im App-Menü
+(`components/app/AppMenu.tsx`) und als Kürzel (Eintrag in B20). Der Zustand steht in
+settings.json, damit alle Fenster und der main ihn kennen und er einen Neustart übersteht (F24).
+Im Show-Modus:
+
+- Rückfragen mit `danger` öffnen nicht, sondern melden „Im Show-Modus gesperrt“ – zentral im
+  Handler von `dialog:confirm` (`api.confirm`), damit kein Werkzeug es vergisst. Die Werkzeuge
+  grauen dieselben Einträge aus (ein gemeinsamer Hook), damit niemand erst klickt.
+- Im Datei-Menü (`ProjectFileMenu`) sind „Neu“, „Öffnen …“ und „Vorlage laden“ gesperrt;
+  Speichern geht.
+- Die Schubladen schließen beim Einschalten.
+- Der Ausgabe-Knopf der Leiste (`ToolBar`) und Start/Stopp werden größer – ein Ziel, das man im
+  Halbdunkel trifft.
+- Jedes Fenster zeigt den Modus in der Kopfleiste, als Hinweis, nicht rot (Rot-Regel).
+
+Bedienen bleibt: Abspielen, Ausgaben, Lautstärke, Timer. Die ATEM-Sperre bleibt eigenständig (sie
+sperrt auch das Schalten); Notfall-Knopf (F23) und „Jetzt live“ (F25) wirken weiter.
+
+**Vor dem Bau klären (mit Vorschlag):** Schubladen nur zu oder ganz gesperrt? (Vorschlag: zu,
+Aufziehen geht – Lautstärke und Pegel braucht man auch in der Show.) Welches Kürzel? (Nicht
+Strg+Leertaste – das ist F23 –, nicht Strg+Umschalt+K – das ist die Kundenansicht.) Gilt er auch
+auf den Handy-Steuerseiten? (Vorschlag: Sie haben heute nichts Zerstörendes – prüfen, dann bleibt
+es so.)
+
+**Vorher prüfen:** alle `danger: true` und alle Löschen- und Leeren-Knöpfe auflisten, auch die ohne
+Rückfrage (`grep -rnE "danger: true|leeren|Trash2" src/renderer`), etwa „Liste leeren“ in
+Medien-Info und RTA.
+
+**Abnahme:** Test des Handlers: Im Show-Modus gibt `dialog:confirm` mit `danger` ohne Dialog
+„nein“ zurück, ohne `danger` fragt er wie heute; E2E: Show-Modus an – im Player ist „Bibliothek
+leeren …“ ausgegraut, im Datei-Menü der LED-Wall „Neu“, die Schublade ist zu; aus – alles wie
+vorher.
+
+### F29 – Arbeitsplätze: Werkzeuge, Ausgaben und Monitore als Einrichtung speichern
+
+**Heute:** Kleine Werkzeuge merken Lage und Breite (`toolWindowBounds` in settings.json), jede
+Ausgabe ihren Monitor. Welche Werkzeuge und Ausgaben zusammen offen sind, merkt sich nichts: Wer
+jede Woche dieselbe Show fährt, öffnet jedes Mal dieselben Fenster von Hand und zieht sie auf
+dieselben Monitore.
+
+**So (Richtung, Design-Runde vom 6. Dezember 2026):** Im App-Menü „Arbeitsplätze“: „Jetzigen
+Stand speichern als …“ mit Namen, darunter die Liste zum Öffnen, Umbenennen und Löschen.
+Gespeichert wird, was offen ist: das Werkzeug im Hauptfenster, die kleinen Werkzeuge mit Lage,
+die Ausgaben mit Monitor bzw. `'fenster'`. Nicht gespeichert werden Inhalte (Playlist,
+Timer-Abschnitte, Wand) – die gehören in die Projektdatei (F2). Vor dem Öffnen eine Liste wie bei
+F24: was aufgeht und auf welchem Monitor; fehlt ein Monitor, bleibt die Ausgabe zu, und die Liste
+sagt, warum. Hergestellt wird über dieselbe Funktion wie bei F24 – darum besser danach.
+
+**Vor dem Bau klären (mit Vorschlag):** Gehört ein Arbeitsplatz auch in die Projektdatei? (Vorschlag:
+nein – er hängt am Rechner und seinen Monitoren, die Projektdatei soll auf jedem Rechner gehen.)
+
+**Abnahme:** Unit-Test: Speichern, Lesen, fehlender Monitor; E2E: zwei Werkzeuge und die
+Testbild-Ausgabe im Fenster öffnen, als Arbeitsplatz speichern, alles schließen, Arbeitsplatz
+öffnen – dieselben Fenster und dieselbe Ausgabe sind da.
 
 ### Wünsche je Werkzeug
 
@@ -1972,6 +2240,20 @@ stimmen:
     Schrift ein.
 
 Entschieden – damit nichts neu gefragt wird:
+
+- **Design-Runde vom 6. Dezember 2026** (an Skizzen im Chat):
+  1. Schublade: „A + ziehbare Breite mal repräsentativ probieren an einem Tool“ – Pilot an der
+     LED-Wall, vorher messen, welche Werkzeuge viel Inhalt in der Schublade haben, auch mit
+     wenigen Bereichen (B27).
+  2. Modul der LED-Wall als drei Knöpfe oben in der Arbeitsfläche (B28).
+  3. Startbildschirm: Kategorie-Titel größer, mit Farbe am Titel; die Kacheln bleiben in der
+     Akzentfarbe (B31).
+  4. NovaStar wird ein kleines Werkzeug im eigenen Fenster, nur in der App (W4).
+  5. Name und Kunde im Kopf der Projektdatei, kein app-weites Projekt (F27).
+  6. Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie (B29).
+  7. QR-Code für den Stream (B30).
+  8. Die vier weiteren Vorschläge („Alle vier“) als Pakete: Show-Modus (F28), Zahlenfelder wie in
+     Profi-Software (B32), Strg+K auch für Befehle (B33), Arbeitsplätze (F29).
 
 - **Review vom 4. Dezember 2026** (5. Dezember 2026, die vier Vorschläge bestätigt):
   1. Die Pause des Stage-Timers sieht auch die Bühne: Ausgabe, Bühnen-Anzeige, NDI, Stream und
