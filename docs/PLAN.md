@@ -1591,14 +1591,14 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   18.4); App wechseln und zurück – der Knopf zeigt „Ton starten“, ein Hinweis sagt warum; danach
   misst der RTA wieder (das Mikrofon geht).
 - **Android (Chrome):** Das Metronom läuft beim Sperren und Entsperren sauber weiter, der Ton
-  auch nach einem App-Wechsel (Matthias, 6. Dezember 2026). Offen: Bleibt der Bildschirm an,
-  solange der Ton läuft? Misst der RTA nach einem App-Wechsel wieder?
+  auch nach einem App-Wechsel; solange das Metronom läuft, bleibt der Bildschirm an, und nach
+  einem App-Wechsel misst der RTA wieder (Matthias, 6. Dezember 2026). Unter Android ist damit
+  nichts mehr offen.
 - **Beide:** Metronom mit „Tippen“; Knopfgruppen ohne Querscrollen; der Testtongenerator passt
   ohne Scrollen; im RTA Karten auf- und zuklappen – der Zustand bleibt gemerkt. ⓘ antippen –
   Blase da; daneben tippen – weg; scrollen – sie läuft mit. Unter Android (6. Dezember 2026)
-  passt das bis auf zwei Punkte: Die Knopfgruppen sind noch nicht geprüft, und die Blase
-  scrollt nicht mit – Paket B22. Der Testtongenerator passt dort hochkant ohne Scrollen, der RTA
-  auch quer.
+  passt alles bis auf das Letzte: Die Blase scrollt nicht mit – Paket B22. Der Testtongenerator
+  passt dort hochkant ohne Scrollen, der RTA auch quer.
 - **Seit K3:** Timecode nur mit Ziffern eintippen – die drei Timecode-Felder öffnen die
   Zifferntastatur (`digits`, `inputMode="numeric"`), „1020312“ ergibt 01:02:03:12. Zeigt sie am
   iPhone und unter Android wirklich nur Ziffern, und geht das Tippen ohne Doppelpunkt flüssig?
@@ -1606,8 +1606,8 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   `decimal`, weil die Dezimaltastatur des iPhones kein Minus hat). Ist das Minus am iPhone ohne
   Suchen zu erreichen, und taugt die Tastatur auch unter Android? Wenn nicht, bekommt `NumField`
   statt der vollen Tastatur einen Knopf „±“ am Feld (neues Paket). Unter Android öffnen die
-  Timecode-Felder die Zifferntastatur, und das Tippen ohne Doppelpunkt geht (6. Dezember 2026);
-  offen sind das iPhone und das Minus.
+  Timecode-Felder die Zifferntastatur, das Tippen ohne Doppelpunkt geht, und −5 °C lassen sich
+  eingeben (6. Dezember 2026); offen ist das iPhone.
 - **K4, K5 und K6 unter Android:** passt (Matthias, 6. Dezember 2026 – auch die zehn Framerates,
   und Werte wie aufgeklappte Karten stehen nach dem Schließen der Web-App noch da). Offen ist das
   iPhone in den drei Punkten darunter.

@@ -181,9 +181,9 @@ Leitbild und Teil K.
   (`inputMode="numeric"`, ohne Komma und Doppelpunkt) – die Timecode-Felder, `parseTc` liest
   reine Ziffern paarweise von rechts („1020312“ = 01:02:03:12). Unter Android zeigt `digits` die
   Zifferntastatur, und Timecodes ohne Doppelpunkt tippen sich flüssig (Abnahme am 6. Dezember
-  2026). Offen im Gesamtplan: beide Tastaturen am iPhone und das Minus unter Android (Ausweg für
-  das Minus wäre ein Knopf „±“). Felder sind auf Touch-Geräten 16 px groß (`pwa.css`), sonst
-  zoomt iOS hinein.
+  2026). Das Minus (`signed`) geht dort auch. Offen im Gesamtplan:
+  beide Tastaturen am iPhone (Ausweg für das Minus wäre ein Knopf „±“). Felder sind auf
+  Touch-Geräten 16 px groß (`pwa.css`), sonst zoomt iOS hinein.
 - **Rot muss beim Tippen sichtbar sein:** Wer tippt, hat das Feld im Fokus, und der Fokusring in
   der Akzentfarbe verdeckte einen roten Rahmen – `NumField` färbt bei einer Fehleingabe auch den
   Ring rot.
@@ -307,7 +307,8 @@ Leitbild und Teil K.
 - **App gewechselt, gesperrt, Anruf:** iOS hält den Kontext an. Nie still „läuft“ zeigen – der
   Kern meldet `onEnded`, das Werkzeug zeigt einen Hinweis und den Startknopf. Android (Chrome)
   spielt weiter, nach einem App-Wechsel wie bei gesperrtem Bildschirm, und das Metronom bleibt im
-  Takt (Abnahme am 6. Dezember 2026).
+  Takt; der Bildschirm bleibt dabei an, und der RTA misst nach dem Wechsel wieder (Abnahme am
+  6. Dezember 2026).
 - **`error` am Kontext:** Gleich nach dem Start heißt er „kein Ausgabegerät“ (Chromium rechnet
   dann auf einem Ersatzgerät; der Kern wirft ihn wieder an und meldet `onWarning`), im Betrieb
   „Gerät weg“ (`onEnded`, Ton aus). Erledigt der Kern (`deviceError`).
