@@ -5,12 +5,15 @@
 // Robust für ältere Smart-TV-Browser: ES5 ohne Framework, XMLHttpRequest statt fetch,
 // Rückfall auf Abfragen ohne EventSource. Die Uhrzeit kommt vom Rechner (api/time: Zeit und
 // Zeitzone), nicht von der Uhr des Anzeigegeräts. Reißt die Verbindung ab, steht das groß
-// da – ein eingefrorenes Bild darf nie wie die echte Restzeit aussehen. Deshalb zählt nicht
-// nur der Zustand der Verbindung: Der Server meldet sich mindestens jede Sekunde (Ticks bzw.
-// Lebenszeichen); bleibt das 3 s aus, gilt sie als tot und wird neu aufgebaut (halboffene
-// Sockets nach WLAN-Aussetzern).
+// da – ein eingefrorenes Bild darf nie wie die echte Restzeit aussehen. Die Verbindung führt
+// derselbe Baustein wie bei den Steuerseiten (remotePwa.ts), hier mit staleMs: Der Server
+// meldet sich mindestens jede Sekunde (Ticks bzw. Lebenszeichen); bleibt das 3 s aus, gilt
+// sie als tot und wird neu aufgebaut (halboffene Sockets nach WLAN-Aussetzern). Das Banner
+// ist hier groß und rot – es muss über die Bühne hinweg auffallen.
 // API-Pfade relativ (api/…), damit die Seite auch unter der Fernsteuer-App (/timer/) läuft.
 // Achtung Template-Literal: im Client-JS keine Backslashes, Backticks oder ${…}.
+
+import { CONN_BANNER, CONN_SCRIPT } from '../remote/remotePwa'
 
 export const TIMER_DISPLAY_PAGE = `<!DOCTYPE html>
 <html lang="de">
@@ -45,9 +48,11 @@ body.idle{cursor:none}
 #msg.flash{animation:msgflash .8s steps(1) infinite}
 @keyframes msgflash{50%{opacity:.25}}
 #msgtext{color:#000;font-weight:700;overflow-wrap:anywhere}
-#conn{display:none;position:absolute;left:0;right:0;top:0;padding:1.6vh 2vw;background:#7f1d1d;color:#fff;font-weight:700;text-align:center;font-size:max(16px,2.4vh)}
+#mb-conn{display:none;position:absolute;left:0;right:0;top:0;padding:1.6vh 2vw;background:#7f1d1d;color:#fff;font-weight:700;text-align:center;font-size:max(16px,2.4vh)}
+html.mb-offline #mb-conn{display:block}
 #tap{position:absolute;left:50%;bottom:8vh;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.12);color:#d4d4d4;font-size:max(14px,1.8vh);transition:opacity .6s}
 </style>
+${CONN_SCRIPT}
 </head>
 <body>
 <div id="root">
@@ -58,14 +63,13 @@ body.idle{cursor:none}
     <div id="bar"><div id="fill"></div></div>
   </div>
   <div id="msg"><span id="msgtext"></span></div>
-  <div id="conn">Verbindung zum Timer getrennt – wird neu verbunden …</div>
+  ${CONN_BANNER}
   <div id="tap">Antippen für Vollbild</div>
 </div>
 <script>
 (function(){
   // tz: Minuten östlich von UTC (zuerst die des Geräts, ab der ersten Abfrage die des Rechners)
-  var S=null, remaining=0, offset=0, tz=-new Date().getTimezoneOffset(), online=false,
-    offSince=Date.now(), es=null, polling=false, lastMsg=0, lastConnect=0;
+  var S=null, remaining=0, offset=0, tz=-new Date().getTimezoneOffset();
   function el(id){return document.getElementById(id);}
   function pad(n){return (n<10?'0':'')+n;}
   // Wanduhr des Rechners als UTC-Felder: getUTC* liefert dessen Ortszeit, egal welche Zone
@@ -140,27 +144,6 @@ body.idle{cursor:none}
   // Uhrzeit im Sekundentakt nachführen (auch ohne Ticks, z. B. pausiert oder Uhr-Modus)
   function clockLoop(){render();setTimeout(clockLoop,1000-(now().getTime()%1000)+5);}
 
-  function setOnline(on){
-    if(on===online)return;
-    online=on;
-    if(!on)offSince=Date.now();
-    showConn();
-  }
-  // Erst nach 2 s melden: kurze Aussetzer (Neuverbindung) sollen nicht flackern
-  function showConn(){show('conn',!online&&Date.now()-offSince>2000);}
-  // Lebt der Strom? Bleibt 3 s lang alles aus, ist er tot, auch wenn der Browser die
-  // Verbindung noch für offen hält. Ein vom Server abgewiesener Strom (z. B. 404, solange die
-  // Fernsteuerung aus ist) versucht es nicht selbst erneut.
-  function stale(){return Date.now()-lastMsg>3000;}
-  function watch(){
-    if(es&&(es.readyState===2||stale())){
-      setOnline(false);
-      if(Date.now()-lastConnect>3000)reconnect();
-    }
-    showConn();
-  }
-  setInterval(watch,500);
-
   function get(path,ok,fail){
     var x=new XMLHttpRequest();
     x.open('GET',path,true);
@@ -169,38 +152,14 @@ body.idle{cursor:none}
     x.onerror=fail;x.ontimeout=fail;
     x.send();
   }
-  function apply(m){
-    lastMsg=Date.now();
-    if(m.type==='state'){S=m.payload;remaining=S.remainingSec;}
-    else if(m.type==='tick'&&S){remaining=m.payload.remainingSec;S.running=m.payload.running;S.current=m.payload.current;}
-    render();
-  }
-  // Uhr und Zeitzone des Rechners übernehmen (Laufzeit halbiert)
+  // Uhr und Zeitzone des Rechners übernehmen (Laufzeit halbiert); ob die Verbindung steht,
+  // entscheidet der Baustein
   function sync(){
     var t0=Date.now();
     get('api/time',function(r){
       var t1=Date.now();offset=r.now+(t1-t0)/2-t1;
       if(typeof r.tz==='number')tz=r.tz;
-      if(polling)setOnline(true);
-    },function(){setOnline(false);});
-  }
-  function poll(){
-    get('api/state',function(s){apply({type:'state',payload:s});setOnline(true);setTimeout(poll,1000);},
-      function(){setOnline(false);setTimeout(poll,2000);});
-  }
-  function connect(){
-    if(!window.EventSource){polling=true;poll();return;}
-    lastConnect=Date.now();
-    lastMsg=Date.now();
-    es=new EventSource('api/events');
-    es.onopen=function(){setOnline(true);};
-    es.onmessage=function(e){try{apply(JSON.parse(e.data));setOnline(true);}catch(err){}};
-    es.onerror=function(){setOnline(false);};
-  }
-  function reconnect(){
-    try{es.close();}catch(e){}
-    es=null;
-    connect();
+    },function(){});
   }
 
   // Antippen: Vollbild + Bildschirm wach halten (Wake Lock nur, wo der Browser es erlaubt –
@@ -222,7 +181,15 @@ body.idle{cursor:none}
   setTimeout(function(){el('tap').style.opacity='0';},5000);
   window.addEventListener('resize',render);
 
-  connect();sync();setInterval(sync,10000);clockLoop();
+  // Zustand, Ticks und Lebenszeichen (mindestens jede Sekunde) über den Verbindungs-Baustein;
+  // ohne EventSource fragt er api/state jede Sekunde ab
+  mbVerbindung({events:'api/events',state:'api/state',staleMs:3000,
+    onState:function(s){S=s;remaining=S.remainingSec;render();},
+    onMessage:function(m){
+      if(m.type==='tick'&&S){remaining=m.payload.remainingSec;S.running=m.payload.running;S.current=m.payload.current;render();}
+    }
+  });
+  sync();setInterval(sync,10000);clockLoop();
 })();
 </script>
 </body>

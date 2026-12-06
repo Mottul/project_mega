@@ -1,11 +1,19 @@
 // Mobile Steuerseite des Stage-Timers (eine selbständige HTML-Seite, ohne
 // Framework/Build): große Restzeit in der Farbe der Bühnenanzeige, Start/Pause,
 // Abschnitt vor/zurück, ±1 Minute, Nachrichten an die Bühne und Sprung zu einem
-// Abschnitt. Zustand + Ticks per SSE (der Timer tickt im main-Prozess).
+// Abschnitt. Zustand + Ticks per SSE (der Timer tickt im main-Prozess), Verbindung über den
+// Baustein in remotePwa.ts.
 // API-Pfade relativ (api/…), damit die Seite auch unter der Fernsteuer-App läuft.
 // Achtung Template-Literal: im Client-JS keine Backslashes, Backticks oder ${…}.
 
-import { FS_BUTTON, HOME_BUTTON, PWA_SCRIPT, pwaHead } from '../remote/remotePwa'
+import {
+  CONN_BANNER,
+  CONN_DOT,
+  FS_BUTTON,
+  HOME_BUTTON,
+  PWA_SCRIPT,
+  pwaHead
+} from '../remote/remotePwa'
 
 export const TIMER_MOBILE_PAGE = `<!DOCTYPE html>
 <html lang="de">
@@ -21,8 +29,6 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:10px 14px}
 header b{font-size:17px}
 #pos{color:var(--dim);font-size:13px}
-#dot{width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block}
-#dot.ok{background:#34d399}
 main{padding:14px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
 #warn{display:none;padding:10px 12px;border-radius:10px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.35);color:var(--warn);font-size:13px}
@@ -71,9 +77,9 @@ label.flash input{width:20px;height:20px}
 </style>
 </head>
 <body>
-<header>${HOME_BUTTON}<span id="dot"></span><b>Timer</b><span id="pos"></span>${FS_BUTTON}</header>
+<header>${HOME_BUTTON}${CONN_DOT}<b>Timer</b><span id="pos"></span>${FS_BUTTON}${CONN_BANNER}</header>
 <main>
-<div id="warn">Noch keine Abschnitte – am Rechner im Werkzeug „Stage-Timer &amp; Uhr“ anlegen.</div>
+<div id="warn" data-online-only>Noch keine Abschnitte – am Rechner im Werkzeug „Stage-Timer &amp; Uhr“ anlegen.</div>
 <div class="card disp">
   <div id="speaker"></div>
   <div id="title"></div>
@@ -190,17 +196,11 @@ label.flash input{width:20px;height:20px}
   el('clear').onclick=function(){post({type:'clearMessage'});};
 
   function apply(s){state=s;remaining=s.remainingSec;render();}
-  fetch('api/state').then(function(r){return r.json();}).then(apply).catch(function(){});
-  try{
-    var es=new EventSource('api/events');
-    es.onopen=function(){el('dot').className='ok';};
-    es.onerror=function(){el('dot').className='';};
-    es.onmessage=function(e){
-      var m;try{m=JSON.parse(e.data);}catch(_){return;}
-      if(m.type==='state')apply(m.payload);
-      else if(m.type==='tick'&&state){remaining=m.payload.remainingSec;state.running=m.payload.running;paintTime();}
-    };
-  }catch(_){}
+  // Der Server schickt mindestens jede Sekunde etwas (Ticks, bei stehendem Timer Lebenszeichen):
+  // Bleibt das 3 s aus, ist der Strom tot, auch wenn der Browser ihn für offen hält
+  mbVerbindung({events:'api/events',state:'api/state',staleMs:3000,onState:apply,onMessage:function(m){
+    if(m.type==='tick'&&state){remaining=m.payload.remainingSec;state.running=m.payload.running;paintTime();}
+  }});
   // Uhr-Modus: die Uhrzeit läuft lokal weiter (Ticks gibt es nur im Timer).
   setInterval(function(){if(state&&state.displayMode==='clock')paintTime();},500);
 })();

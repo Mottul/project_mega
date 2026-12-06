@@ -98,8 +98,9 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
 - **Handy-Fernsteuerungen** (Player/Jingle/OSC/Timer): dependency-freie HTTP-Server je Tool
   (`services/remote/remoteHttp.ts`), Steuerseiten als HTML-Strings. Die Fernsteuer-App
   (`remoteApp*.ts`, fester Port 8090) bindet laufende Fernsteuerungen unter `/<id>/` ein ->
-  Steuerseiten sprechen ihre API IMMER relativ an (`api/…`, nie `/api/…`); PWA-Kopf und
-  Client-Skript kommen aus `remotePwa.ts`. Start/Stopp/Merken/Autostart je Fernsteuerung
+  Steuerseiten sprechen ihre API IMMER relativ an (`api/…`, nie `/api/…`); PWA-Kopf,
+  Client-Skript und die Verbindung (`mbVerbindung`: Punkt, Banner, Neuverbindung – nie ein
+  eigenes `EventSource`) kommen aus `remotePwa.ts`. Start/Stopp/Merken/Autostart je Fernsteuerung
   über `registerRemoteControl()` (`ipc/remoteControls.ts`); im Werkzeug `useRemoteControl`,
   `RemoteToggle` und `RemoteSection` aus `components/RemoteControl.tsx`. Befehle vom Handy sind fremde
   Eingaben: feldweise prüfen (Allowlist, Werte begrenzen – Muster `player/remoteCommand.ts`).

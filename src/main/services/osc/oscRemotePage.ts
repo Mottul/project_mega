@@ -3,10 +3,18 @@
 // Raster wie der Desktop (gx/gy/cw/ch). Bedienelemente (Fader/Taster/Schalter/
 // XY/Farbe) reagieren auf Touch und schicken Steuerbefehle per POST; der Rechner
 // sendet daraufhin das OSC. Live-Updates per SSE. Fader/XY ziehen RELATIV
-// (kein Sprung auf den Berührungspunkt), wie auf dem Desktop.
+// (kein Sprung auf den Berührungspunkt), wie auf dem Desktop. Verbindung über den Baustein
+// in remotePwa.ts.
 // API-Pfade relativ (api/…), damit die Seite auch unter der Fernsteuer-App läuft.
 
-import { FS_BUTTON, HOME_BUTTON, PWA_SCRIPT, pwaHead } from '../remote/remotePwa'
+import {
+  CONN_BANNER,
+  CONN_DOT,
+  FS_BUTTON,
+  HOME_BUTTON,
+  PWA_SCRIPT,
+  pwaHead
+} from '../remote/remotePwa'
 
 export const OSC_MOBILE_PAGE = `<!DOCTYPE html>
 <html lang="de">
@@ -27,8 +35,7 @@ header b{font-size:16px}
 #sets:empty{display:none}
 .settab{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--dim);padding:6px 13px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;touch-action:manipulation}
 .settab.on{border-color:var(--accent);background:rgba(59,130,246,.15);color:var(--text)}
-#dot{width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block}
-#dot.ok{background:#34d399}
+header>#mb-conn{margin:0 14px 10px}
 #warn{display:none;margin:10px 14px;padding:10px 12px;border-radius:8px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.35);color:#eab308;font-size:13px}
 #grid{display:grid;padding:12px}
 .tile{display:flex;flex-direction:column;min-height:0;border:1px solid var(--border);border-radius:9px;background:var(--card);padding:6px;overflow:hidden}
@@ -65,8 +72,8 @@ header b{font-size:16px}
 </style>
 </head>
 <body>
-<header><div class="hrow">${HOME_BUTTON}<span id="dot"></span><b>OSC</b><span id="setName"></span>${FS_BUTTON}</div><div id="sets"></div></header>
-<div id="warn">OSC-Steuerung ist nicht geöffnet. Auf dem Rechner das Werkzeug „OSC-Steuerung" öffnen und die Fernsteuerung aktiv lassen.</div>
+<header><div class="hrow">${HOME_BUTTON}${CONN_DOT}<b>OSC</b><span id="setName"></span>${FS_BUTTON}</div><div id="sets"></div>${CONN_BANNER}</header>
+<div id="warn" data-online-only>OSC-Steuerung ist nicht geöffnet. Auf dem Rechner das Werkzeug „OSC-Steuerung" öffnen und die Fernsteuerung aktiv lassen.</div>
 <div id="grid"></div>
 <script>
 var ROWH=38,GAP=8;
@@ -310,20 +317,11 @@ function buildSets(){
   });
 }
 
-// Verbindung zur Mottulbox weg (erstes Laden gescheitert oder Ereignisstrom abgerissen): geht dem
-// Hinweis „nicht geöffnet“ vor, der danach wieder seinen eigenen Text bekommt
-var offline=false, warnText=document.getElementById('warn').textContent;
-function verbindungText(){
-  // Abgewiesen (z. B. 404, Fernsteuerung aus) verbindet EventSource nicht von selbst neu
-  return (es&&es.readyState===2)?'Keine Verbindung zur Mottulbox – Seite neu laden.':'Keine Verbindung zur Mottulbox – es wird automatisch erneut verbunden …';
-}
 function apply(s){
   state=s;
   document.getElementById('setName').textContent=s.setName||'';
-  document.getElementById('dot').className=(s.connected&&!offline)?'ok':'';
-  var w=document.getElementById('warn');
-  w.textContent=offline?verbindungText():warnText;
-  w.style.display=(offline||!s.connected)?'block':'none';
+  // Ob die OSC-Steuerung offen ist, sagt der Text, nicht der Punkt (der zeigt die Verbindung)
+  document.getElementById('warn').style.display=s.connected?'none':'block';
   var ss=setsSig(s);
   if(ss!==ssig){ssig=ss;buildSets();}
   var ns=layoutSig(s);
@@ -331,13 +329,7 @@ function apply(s){
   else{s.widgets.forEach(function(w){var u=updaters[w.id];if(u)u(w);});}
 }
 
-fetch('api/state').then(function(r){return r.json();}).then(apply).catch(function(){offline=true;apply(state);});
-try{
-  var es=new EventSource('api/events');
-  es.onopen=function(){offline=false;if(state)apply(state);};
-  es.onerror=function(){offline=true;apply(state);};
-  es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.type==='state')apply(m.payload);}catch(_){}};
-}catch(_){}
+mbVerbindung({events:'api/events',state:'api/state',onState:apply});
 </script>
 ${PWA_SCRIPT}
 </body>

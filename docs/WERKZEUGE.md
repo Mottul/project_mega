@@ -332,8 +332,9 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   Netz öffnen `http://<Rechner>:8092/anzeige` (QR-Code im Werkzeug, Link in der Fernsteuer-App).
   Reine Anzeige wie das Ausgabefenster – Restzeit in Warnfarbe, Redner/Titel, Balken,
   Nachrichten, Uhr-Modus. Antippen schaltet auf Vollbild; die Uhrzeit kommt vom Rechner,
-  reißt die Verbindung ab, steht das groß da (verbindet sich von selbst neu). Läuft auch in
-  älteren Smart-TV-Browsern. Details: [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
+  reißt die Verbindung ab, sagt das ein roter Streifen oben (sie verbindet sich von selbst neu,
+  wie die Steuerseiten am Handy). Läuft auch in älteren Smart-TV-Browsern. Details:
+  [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 - **Stream fürs Heimnetz** („Stream“ in der Ausgabe-Leiste): die Timer-Anzeige als H.264-Video
   unter `http://<Rechner>:8093/live.ts` – für Geräte ohne NDI und ohne Browser (TV-Box mit VLC,
   VLC am Rechner: „Netzwerkstream öffnen“). 2–8 Mbit/s statt 100+ wie bei NDI, läuft also auch

@@ -15,6 +15,7 @@ const all = [
   'player',
   'player-layout',
   'osc',
+  'steuerseiten',
   'atem',
   'rta',
   'video-generator',

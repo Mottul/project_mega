@@ -79,19 +79,21 @@ describe('Timer-Fernsteuerung – Bühnen-Anzeige im Browser', () => {
     const r = call('/anzeige')
     expect(r.status).toBe(200)
     expect(r.type).toContain('text/html')
-    expect(r.body).toContain("EventSource('api/events')")
+    expect(r.body).toContain("events:'api/events'")
+    expect(r.body).toContain("state:'api/state'")
     expect(r.body).toContain("'api/time'")
     expect(r.body).not.toMatch(/['"]\/api\//) // nie absolut
     // reine Anzeige: schickt keine Befehle
     expect(r.body).not.toContain('api/command')
   })
 
-  it('enthält ein gültiges Skript und das Schild PAUSE in der Kopfzeile', () => {
+  it('enthält gültige Skripte und das Schild PAUSE in der Kopfzeile', () => {
     const r = call('/anzeige')
-    // Template-Literale verschlucken Backslashes still – hier fiele ein kaputtes Skript auf
+    // Template-Literale verschlucken Backslashes still – hier fiele ein kaputtes Skript auf.
+    // Zwei Skripte: der Verbindungs-Baustein (remotePwa.ts) und die Anzeige selbst
     const skripte = [...r.body.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
-    expect(skripte).toHaveLength(1)
-    expect(() => new Function(skripte[0])).not.toThrow()
+    expect(skripte).toHaveLength(2)
+    for (const js of skripte) expect(() => new Function(js)).not.toThrow()
     expect(r.body).toMatch(/<div id="head">.*<span id="pause">PAUSE<\/span>.*<\/div>/)
     expect(r.body).toContain("el('head').className=S.pausiert?'paused':''")
   })

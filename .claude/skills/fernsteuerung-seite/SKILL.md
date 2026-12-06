@@ -25,24 +25,38 @@ Adressen). Die Preload-API der Fernsteuerung braucht dafür `remoteStatus`, `rem
    löst ihre Pfade falsch auf und bleibt schwarz → mit relativem `Location` umleiten
    (`../anzeige`, 301), nicht ausliefern.
 2. **Steuerseiten:** `pwaHead()` aus `remotePwa.ts` in den Kopf (Manifest und Icons sind absolut
-   und gehören der App-Wurzel; enthält den EventSource-Schutz) und `PWA_SCRIPT`. Reine
-   Anzeigeseiten ohne Bedienung dürfen darauf verzichten (so `timerDisplayPage.ts`).
+   und gehören der App-Wurzel; enthält den EventSource-Schutz und den Verbindungs-Baustein aus
+   Regel 4) und `PWA_SCRIPT`. Reine Anzeigeseiten ohne Bedienung dürfen auf beides verzichten
+   (so `timerDisplayPage.ts`), binden dann aber `CONN_SCRIPT` und `CONN_BANNER` selbst ein.
 3. **Alte TV-Browser:** ES5 (kein `let`/Pfeilfunktionen/`fetch`), `XMLHttpRequest` mit Timeout,
-   `EventSource` mit Polling-Fallback (`api/state` jede Sekunde), keine Annahmen über Zeitzone,
-   Sprache oder Wake Lock (über http nicht verfügbar).
-4. **Eingefrorene Anzeige darf nie wie echte Daten aussehen.** Der Server sendet mindestens
-   jede Sekunde ein Lebenszeichen (`startHeartbeat()` im Timer-Server); die Seite merkt sich den
-   Zeitpunkt der letzten Nachricht, gilt nach ~3 s Stille als tot (auch bei „offenem“ Socket
-   nach WLAN-Aussetzer), baut den Strom neu auf und zeigt nach 2 s einen Verbindungshinweis.
-   Ein Neuaufbau kann einen zweiten Anlauf brauchen – im Test großzügig warten.
-   **Jede Steuerseite meldet einen Abriss**, nicht nur die Anzeige: ein gescheitertes erstes
-   Laden (`api/state`) und `onerror` des `EventSource` setzen „offline“, `onopen` hebt es auf. Der
-   Hinweis geht dem eigenen der Seite („Jingle-Player ist nicht geöffnet“) vor, der danach mit
-   seinem eigenen Text zurückkommt (Text beim Laden merken, nicht überschreiben). Steht
-   `readyState` nach dem Fehler auf 2 (abgewiesen, z. B. 404), verbindet `EventSource` nicht von
-   selbst neu – dann „Seite neu laden“, nicht „wird neu verbunden“. Bis zum gemeinsamen Baustein
-   in `remotePwa.ts` (Paket B16 im Gesamtplan) steht das von Hand in jeder Seite (heute Jingle
-   und OSC; Player und Timer folgen mit B16).
+   `EventSource` mit Polling-Fallback (übernimmt der Baustein aus Regel 4), keine Annahmen über
+   Zeitzone, Sprache oder Wake Lock (über http nicht verfügbar).
+4. **Verbindung nur über den Baustein `mbVerbindung`** (`remotePwa.ts`), nie ein eigenes
+   `EventSource` oder ein eigener Abruf von `api/state` – `remotePwa.test.ts` sucht danach, sein
+   Verhalten prüft `verbindung.test.ts`. In den Kopf gehören `CONN_DOT` (Punkt „Verbindung zur
+   Mottulbox“, grün/rot, auf jeder Seite dieselbe Bedeutung – was das Werkzeug meldet, steht als
+   Text daneben) und `CONN_BANNER` (gelb; die Anzeige gibt ihm eigene Farben). Aufruf:
+   `mbVerbindung({events:'api/events', state:'api/state', onState, onMessage, onOpen, staleMs})`,
+   nur die ersten drei sind Pflicht.
+   - `onState` bekommt jeden Stand. Der Server schickt ihn bei JEDER Verbindung mit (`openSse`),
+     nach einer Rückkehr ist die Seite also ohne eigenen Abruf aktuell. Was nicht im Stand steckt
+     (Bibliothek des Players), lädt `onOpen(wieder)` nach; andere Meldungen gehen an `onMessage`.
+   - Ohne Verbindung setzt der Baustein nach 2 s `mb-offline` am `<html>` (kurze Aussetzer bleiben
+     still): Banner sichtbar, alles außer dem Kopf und die Knöpfe im Kopf außer `.navbtn`
+     abgeblendet und gesperrt, Elemente mit `data-online-only` ausgeblendet. Dorthin gehören die
+     Hinweise des Werkzeugs („Jingle-Player ist nicht geöffnet“) – ohne Verbindung ist der Stand
+     unbekannt. Ein solcher Hinweis erscheint erst mit dem ersten Stand, nie schon beim Laden.
+   - Neu verbinden: `EventSource` tut es nach Netzwerkfehlern selbst, nach einer Abweisung
+     (HTTP-Fehler, `readyState` 2) nicht – dann baut der Baustein den Strom alle 3 s neu auf, nie
+     „Seite neu laden“. Ohne `EventSource` fragt er `api/state` jede Sekunde ab (XHR mit Timeout).
+   - **Eingefrorene Anzeige darf nie wie echte Daten aussehen:** `staleMs: 3000` nur, wo der
+     Server mindestens jede Sekunde etwas sendet (`startHeartbeat()` im Timer-Server: Timer-Seite
+     und Anzeige). Dann gilt der Strom nach 3 s Stille als tot (auch bei „offenem“ Socket nach
+     WLAN-Aussetzer) und wird neu aufgebaut. Ohne Lebenszeichen des Servers zeigte `staleMs` eine
+     ruhige Seite fälschlich als getrennt – Player, Jingle und OSC haben noch keins (Paket B21 im
+     Gesamtplan). Ein Lebenszeichen muss eine echte Meldung sein (`data:`): Kommentarzeilen
+     (`: ping`) sieht `onmessage` nicht. Ein Neuaufbau kann einen zweiten Anlauf brauchen – im
+     Test großzügig warten.
 5. **Uhrzeit vom Rechner:** `api/time` liefert `{ now, tz }` (Zeitzone des Rechners, Minuten
    östlich von UTC); die Seite synchronisiert den Versatz regelmäßig und formatiert mit `tz`,
    nicht mit der Zone des Geräts.
@@ -69,8 +83,11 @@ Adressen). Die Preload-API der Fernsteuerung braucht dafür `remoteStatus`, `rem
 ## Prüfen
 
 Unit-Tests wie `timerRemoteServer.test.ts` (Routen, Redirect, `api/time`, keine absoluten
-`/api/`-Pfade). Die Seite selbst mit `/electron-e2e` im „fremden Browser“ prüfen
-(`e2e/timer.mjs`: Verbindungsabbruch, Zeitzone, toter Strom). Herkunft: `remoteHerkunft.test.ts`
+`/api/`-Pfade), der Verbindungs-Baustein in `verbindung.test.ts` (mit nachgestelltem
+`EventSource`, `XMLHttpRequest` und falscher Zeit). Die Seite selbst mit `/electron-e2e` im
+„fremden Browser“ prüfen: `e2e/steuerseiten.mjs` (je Steuerseite Fernsteuerung aus → Banner,
+Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
+Fernsteuer-App), `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Herkunft: `remoteHerkunft.test.ts`
 (Regeln), `remoteHttp.test.ts` (Wächter über echtes HTTP) und `e2e/haertung.mjs` (fremder
 `Origin` und fremder `Host` gegen die laufende App – mit `http.request`: Nodes `fetch` übergeht
 eine gesetzte `Host`-Kopfzeile, gemessen). Doku: `docs/FERNSTEUERUNG.md`, `docs/SICHERHEIT.md`.
