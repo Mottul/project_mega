@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | R1 → G1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main; danach der Rechner Betrachtungsabstand (G1, vorgezogen – Entscheidung 13) |
 | **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B26 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S2, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -552,6 +552,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B23** | Arbeitsfläche: kein Zwischenschritt „untereinander“ beim Schmalerziehen | S | – |
 | **B24** | Video-Player: Bühne fest 450 px breit | S | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | B24, Skizze |
+| **B26** | Startbildschirm: Kachel mit Symbol in der Mitte, Name darunter | M | zusammen mit B18 |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -746,7 +747,8 @@ offen hatte, sucht es unter 28 wieder heraus oder muss es vorher zu den Favorite
 über den Kategorien, in der Ansicht „Alle“. Gespeichert neben den Favoriten in settings.json
 (`favoriteToolIds`), fortgeschrieben beim Öffnen. Entschieden am 6. Dezember 2026 (Vorschlag
 angenommen, Skizze im Chat): nur in der Ansicht „Alle“, ausgeblendet, sobald die Suche Text
-enthält; Werkzeuge, die schon Favorit sind, stehen trotzdem in der Reihe.
+enthält; Werkzeuge, die schon Favorit sind, stehen trotzdem in der Reihe. Die Skizze gefiel
+(„Zuletzt benutzt gefällt mir“); ihre Kacheln sind die neue Form aus B26.
 
 **Abnahme:** E2E: drei Werkzeuge öffnen, zurück zum Start – die Reihe zeigt sie in umgekehrter
 Reihenfolge; nach einem Neustart der App noch da.
@@ -867,6 +869,31 @@ oder geht der Knopf nur, solange eine Ausgabe offen ist?
 
 **Abnahme:** E2E: Vorschau aus – nicht im Bild, die Ausgabe spielt ohne Neustart weiter; nach
 einem Neustart der App bleibt sie aus.
+
+### B26 – Startbildschirm: Kachel mit Symbol in der Mitte, Name darunter
+
+**Heute:** `launcher/ToolCard.tsx` stellt das Symbol links und den Namen linksbündig daneben
+(drei Größen klein, mittel, groß; mittel und groß mit Beschreibung). Der Stern steht oben rechts,
+„In neuem Fenster öffnen“ schwebt beim Darüberfahren daneben; was läuft, steht als grünes Schild
+hinter dem Namen („spielt · Ausgabe“, „konvertiert · 2“), dazu das Schild „Fernsteuerung“ und
+hinter dem Namen das Zeichen „eigenes kleines Fenster“.
+
+**So (Wunsch vom 6. Dezember 2026, an der Skizze zu B18):** Das Symbol steht mittig, der Name
+zentriert darunter („gefällt mir sogar besser als das momentan verwendete“). Die kleinen Zeichen
+rücken neben das Symbol: links, was läuft (Punkt grün, rot nur bei einer Ausgabe – Rot-Regel;
+Funk-Zeichen für die Fernsteuerung), rechts der Stern und das Zeichen „eigenes kleines Fenster“.
+Der Text des Schilds steht kurz unter dem Namen, die Beschreibung (mittel, groß) darunter.
+„In neuem Fenster öffnen“ bleibt oben rechts beim Darüberfahren, die Pfeile zum Sortieren unten.
+Dieselbe Kachel in „Zuletzt benutzt“ (B18), in den Favoriten und in den Kategorien.
+
+**An der Skizze klären:** Bleibt der Kurztext unter dem Namen, oder reicht der Punkt (Text im
+Tooltip)? Wie hoch wird die Kachel – passen in der kleinen Größe weiter so viele in eine Zeile
+(Mindestbreite heute 160 px, mit dem Namen unter dem Symbol eher schmaler)? Gilt die Form auch
+für „groß“?
+
+**Abnahme:** E2E: Kachel des Players mit offener Ausgabe – roter Punkt links vom Symbol, Stern
+rechts; Stern anklicken wechselt den Favoriten, ohne das Werkzeug zu öffnen; alle Kacheln einer
+Zeile gleich hoch (heute `gridAutoRows: '1fr'`). Am Gerät: Touch (B19) und helles Design.
 
 ## D – Rückgängig
 
