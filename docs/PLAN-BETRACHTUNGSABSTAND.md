@@ -6,8 +6,8 @@ Beispielwerten, Bedienung, offene Fragen. **Wann er drankommt, steht im
 6. Dezember 2026, Entscheidung 13). Nach der Umsetzung geht der Inhalt nach
 [WERKZEUGE.md](WERKZEUGE.md) über, dieser Entwurf wird gelöscht.
 
-**Status:** Entwurf vom 6. Dezember 2026, Skizze im Chat gezeigt. Die
-[offenen Fragen](#offene-fragen) sind vor dem Bau zu klären.
+**Status:** Entwurf vom 6. Dezember 2026, Skizze im Chat gezeigt. Vier der fünf
+[offenen Fragen](#offene-fragen) sind am selben Tag entschieden, offen ist nur der Name.
 
 - [Wozu](#wozu)
 - [Festlegungen](#festlegungen)
@@ -57,9 +57,10 @@ Bildbreite B und Auflösung N: p = B ÷ N (4 m bei 1920 px: 2,08 mm).
 
 **Abstand** – zwei Antworten, weil es zwei übliche Maße gibt:
 
-- **Bild wirkt geschlossen ab** d₁ = p × 1 m/mm. Die Faustregel der LED-Branche („1 m je
-  Millimeter Pixelabstand“); ab hier sieht man ein Bild, nicht mehr das Raster. Das entspricht
-  einem Pixel unter etwa 3,4 Bogenminuten.
+- **Bild wirkt geschlossen ab** d₁ = p × k, mit k = 1, 1,5 oder 2 m/mm (Knopfgruppe, Vorgabe
+  1). Die Faustregel der LED-Branche ist „1 m je Millimeter Pixelabstand“; Matthias empfindet
+  das als zu knapp (6. Dezember 2026), daher die Wahl. Bei k = 1 erscheint ein Pixel unter etwa
+  3,4 Bogenminuten, bei 1,5 unter 2,3′, bei 2 unter 1,7′.
 - **Keine Pixel mehr zu sehen ab** d₂ = p ÷ tan(1′) ≈ p × 3,44 m/mm. Ab hier trennt auch ein
   scharfes Auge (Sehschärfe 1,0: eine Bogenminute) zwei Pixel nicht mehr.
 
@@ -87,12 +88,12 @@ Daraus:
 
 Werden die Tests des Rechenkerns:
 
-| Fall | p | Bild geschlossen ab | Keine Pixel ab |
-| ---- | - | ------------------- | -------------- |
-| 496-2,0 | 2,06 mm | 2,1 m | 7,1 m |
-| uS2+ | 2,6 mm | 2,6 m | 8,9 m |
-| rX3ioBF | 3,906 mm | 3,9 m | 13,4 m |
-| Leinwand 4 m, 1920 px | 2,08 mm | 2,1 m | 7,2 m |
+| Fall | p | Bild geschlossen ab (k = 1 · 1,5 · 2) | Keine Pixel ab |
+| ---- | - | ------------------------------------- | -------------- |
+| 496-2,0 | 2,06 mm | 2,1 · 3,1 · 4,1 m | 7,1 m |
+| uS2+ | 2,6 mm | 2,6 · 3,9 · 5,2 m | 8,9 m |
+| rX3ioBF | 3,906 mm | 3,9 · 5,9 · 7,8 m | 13,4 m |
+| Leinwand 4 m, 1920 px | 2,08 mm | 2,1 · 3,1 · 4,2 m | 7,2 m |
 
 Schrift, hinterster Platz 20 m, uS2+, Wand 6 m breit (2308 px, 12 Module):
 
@@ -115,7 +116,8 @@ etwa 7 Pixel, damit er sich überhaupt formt; mit Kantenglättung eher 10).
 Nach Muster 2, Vorbild `tools/power-load/PowerLoad.tsx` (Bausteine aus `tools/_calc/ui.tsx`).
 
 - **Karte „Abstand“** (oben, ab Werk offen): Antwort „Bild wirkt geschlossen ab 2,6 m“, darunter
-  klein „keine Pixel mehr zu sehen ab 8,9 m“. Felder: Knopfgruppe LED-Wand | Leinwand; bei
+  klein „keine Pixel mehr zu sehen ab 8,9 m“. Felder: Knopfgruppe LED-Wand | Leinwand,
+  Knopfgruppe „Faustregel“ 1 · 1,5 · 2 m je mm; bei
   LED-Wand Knopfgruppe der Module (496-2,0 · uS2+ · rX3ioBF · eigenes) und „Pixelabstand“ (nur bei
   „eigenes“ frei, sonst aus dem Modul); bei Leinwand Knopfgruppe der Auflösung (1280 · 1920 ·
   3840 · eigene) statt des Moduls. Dazu „Breite der Wand“ bzw. „Breite des Bildes“. Ablesung:
@@ -125,7 +127,7 @@ Nach Muster 2, Vorbild `tools/power-load/PowerLoad.tsx` (Bausteine aus `tools/_c
   Wand · Folie auf der ganzen Wand: 27 pt“. Zugeklappt: „116 mm · 27 pt“. Felder: „Hinterster
   Platz“ (m), Knopfgruppe „Lesbar“ knapp | gut | entspannt. Ablesung: Schriftgröße auf der Wand
   (px).
-- **ⓘ:** bei der Antwort „Abstand“ die beiden Maße (1 m je mm; eine Bogenminute), bei „Lesbar“
+- **ⓘ:** bei der Antwort „Abstand“ die beiden Maße (Faustregel; eine Bogenminute), bei „Lesbar“
   die drei Winkel und wofür, bei „PowerPoint“ die Annahme (16:9, Folie füllt die Breite).
 - **Gemerkt** per `useCalcFields`, mit „Zurücksetzen“ (K4).
 
@@ -137,7 +139,7 @@ braucht die Höhe der Wand, die der Rechner nicht kennt, und fällt weg.
 Skill `neues-werkzeug` (Ordner, `ToolModule`, Registrierung) und Skill `rechner-pwa` (kein
 `api`, keine Einstellungen, kein Toast; Tailwind-Klassen nur aus `src/pwa/build/sources.ts`).
 
-- `math.ts` mit `pixelabstand`, `abstand` (d₁, d₂), `schrift` (h, px, Schriftgröße, pt) und den
+- `math.ts` mit `pixelabstand`, `abstand` (d₁ je Faktor, d₂), `schrift` (h, px, Schriftgröße, pt) und den
   Grenzen; `math.test.ts` mit den [Beispielwerten](#beispielwerte) und den Grenzen.
 - Komponente mit `CalcPage`, `FoldCard`, `ChoiceField`, `NumField`, `Readout`; Zahlen mit Komma.
 - Eintrag in `SMALL_TOOLS` (`shared/toolWindows.ts`), `src/pwa/tools.ts`, `tools/registry.ts`,
@@ -173,14 +175,18 @@ Skill `neues-werkzeug` (Ordner, `ToolModule`, Registrierung) und Skill `rechner-
 
 ## Offene Fragen
 
-1. **Winkel der Lesbarkeit:** knapp 10′, gut 20′ (Vorgabe), entspannt 30′ – passt das zu deiner
-   Erfahrung? (Vorschlag: so; vor dem Bau gegen eine Quelle aus der Beschilderung prüfen.)
-2. **„Bild wirkt geschlossen ab“:** fest 1 m je mm, oder ein Feld für den eigenen Faktor (manche
-   rechnen mit 2 bis 3 m je mm)? (Vorschlag: fest; der zweite Wert „keine Pixel mehr“ deckt das
-   strenge Ende ab.)
-3. **Leinwand dabei?** (Vorschlag: ja – die Frage nach der Schrift ist auf der Leinwand dieselbe.)
-4. **Punkte nur für PowerPoint 16:9,** oder auch Keynote oder Folien in 4:3? (Vorschlag: nur
-   PowerPoint 16:9; die px auf der Wand gelten für jedes Programm.)
+Entschieden am 6. Dezember 2026:
+
+1. **Winkel der Lesbarkeit** – so lassen: knapp 10′, gut 20′ (Vorgabe), entspannt 30′; vor dem
+   Bau gegen eine Quelle aus der Beschilderung prüfen.
+2. **„Bild wirkt geschlossen ab“** – nicht fest: Knopfgruppe 1 · 1,5 · 2 m je mm, Vorgabe 1
+   („ich empfinde, dass die 1 m je 1 mm nicht ganz stimmen. Vielleicht fix die 1 m mit
+   Faktorwahl (1,5 und 2)“).
+3. **Leinwand** – ja, mit Knopfgruppe LED-Wand | Leinwand.
+4. **Punkte** – nur PowerPoint 16:9; dazu die Schriftgröße in Pixeln der Wand.
+
+Offen:
+
 5. **Name:** „Betrachtungsabstand & Schrift“? (Vorschlag: ja.)
 
 ## Später möglich
