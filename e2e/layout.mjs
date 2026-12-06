@@ -31,9 +31,13 @@ async function expectAttr(locator, name, value, what) {
   )
 }
 /** Wert einer Ergebniszeile (`Readout`) eines Rechners: die Zeile neben ihrer Beschriftung,
- *  „–“ ohne Ergebnis, sonst Zahl und Einheit („3.600lm“) */
+ *  „–“ ohne Ergebnis, sonst Zahl und Einheit („3.600lm“). Mit ⓘ (`hint`) steht der Knopf mit in
+ *  der Beschriftung – ihr Text ist dann nicht mehr genau `label`, gefunden wird sie über ihn */
 const readout = (w, label) =>
-  w.getByText(label, { exact: true }).locator('xpath=following-sibling::span[1]')
+  w
+    .getByText(label, { exact: true })
+    .or(w.getByRole('button', { name: `Erklärung zu „${label}“`, exact: true }).locator('xpath=..'))
+    .locator('xpath=following-sibling::span[1]')
 /** Text wörtlich in einem regulären Ausdruck („Bridle (2 Stränge)“) */
 const woertlich = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** Kopf einer zuklappbaren Karte (`FoldCard`) eines Rechners: der Knopf, der mit ihrem Titel
