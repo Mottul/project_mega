@@ -275,7 +275,7 @@ alles andere lässt sich vorziehen.
 
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
-| **1 – Zuerst** | R1 → G1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main; danach der Rechner Betrachtungsabstand (G1, vorgezogen – Entscheidung 13) |
+| **1 – Zuerst** | R1 → G1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main; danach der Rechner Betrachtungsabstand (G1, vorgezogen – Entscheidung 13; Entwurf [PLAN-BETRACHTUNGSABSTAND.md](PLAN-BETRACHTUNGSABSTAND.md)) |
 | **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B26 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt; B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach |
@@ -1282,7 +1282,7 @@ und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 
 | Nr. | Werkzeug | Wozu | Baut auf | Größe |
 | --- | -------- | ---- | -------- | ----- |
-| **G1** | **Betrachtungsabstand und Schriftgröße** | Ab welchem Abstand sieht man die Pixel, wie groß muss Schrift auf Wand oder Leinwand sein | Rechner-Bausteine, Daten der LED-Module; auch in der PWA | S–M |
+| **G1** | **Betrachtungsabstand und Schriftgröße** | Ab welchem Abstand sieht man die Pixel, wie groß muss Schrift auf Wand oder Leinwand sein. Entwurf mit Rechnung, Skizze und offenen Fragen: [PLAN-BETRACHTUNGSABSTAND.md](PLAN-BETRACHTUNGSABSTAND.md) (6. Dezember 2026) | Rechner-Bausteine, Daten der LED-Module; auch in der PWA | S–M |
 | **G2** | **IP- und Subnetz-Rechner** | Netz, Maske, Bereich für Dante, NDI, AV-over-IP | Rechner-Bausteine; passt zum Netzwerk-Scanner | S–M |
 | **G3** | **Show-Check für den Rechner** | Ampel vor der Show: Netzteil, Energieplan, Benachrichtigungen, Monitore und Skalierung, freier Speicher, Audiogeräte, GPU-Encoder. Dazu aus dem Review vom 4. Dezember: während der Show warnen, wenn der Rechner auf Akku läuft oder unter etwa 20 % fällt (Electron `powerMonitor`, Hinweis dort, wo `services/energie/` wach hält) | Ampel-Muster der Medien-Info, Encoder-Erkennung | M |
 | **G4** | **Cue-Liste** | Ein „Go“ löst nacheinander aus: Clip im Player, Jingle, OSC-Befehl, ATEM-Makro, Timer-Start – macht aus der Werkzeugkiste eine Show-Steuerung | Befehle aller Werkzeuge im main; eigener Abschnitt in der `.mottul` | L |
