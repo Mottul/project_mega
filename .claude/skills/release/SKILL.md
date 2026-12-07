@@ -25,7 +25,9 @@ hat, erfährt es nur so. Das erste Release war `v0.1.0` am 24.11.2026, `v0.2.0` 
   `{ version, datum, punkte }` – Datum = geplanter Tag des Release, aus den Pull Requests seit
   dem letzten Tag (`gh pr list --state merged --search "merged:>…"`) die sichtbaren Änderungen in
   kurzen Sätzen mit „du“, ohne Paket-Kennungen und Dateinamen, das Wichtigste zuerst, höchstens
-  zwölf Punkte. Der Test in `shared/appUpdate.test.ts` verlangt, dass der neueste Eintrag die
+  zwölf Punkte, jeder höchstens 160 Zeichen und mit Satzzeichen am Ende (bei 0.2.4 waren zwei
+  Punkte zu lang; `npx vitest run src/shared/appUpdate.test.ts` sagt es sofort). Der Test in
+  `shared/appUpdate.test.ts` verlangt außerdem, dass der neueste Eintrag die
   Version aus `package.json` ist; fehlt er, bricht „Installer bauen“ vor dem Bauen ab. Die Punkte
   stehen in „Was ist neu“, oben im Text des Release – und ältere Versionen lesen sie am neuen
   Tag vorab (deshalb den Pfad der Datei nie ändern). Mit Version und Punkten fragen, dann warten.
