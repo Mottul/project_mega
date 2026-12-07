@@ -26,6 +26,14 @@ Treffer ansehen, bevor er geht.
 - **„nur in der eigenen Datei“** (über 200, meist Typen und für Tests exportierte Helfer) → lassen;
   das `export` zu entfernen ist viel Änderung ohne Nutzen.
 - Pakete: `postcss` taucht nur als Plugin-Träger auf (Tailwind/Autoprefixer) – bleibt.
+- **Alte Worktrees** (`git worktree list`, auch unter `.claude/worktrees/`): erst prüfen, dass
+  ihr Stand in main ist (`git merge-base --is-ancestor <branch> origin/main`, uncommittete
+  Dateien einzeln gegen `origin/main` vergleichen). Ist ihr `node_modules` eine Verknüpfung
+  (Junction, `cmd /c dir` zeigt `<JUNCTION>`) auf das des Projektordners, sie zuerst mit
+  `cmd /c rmdir node_modules` lösen – sonst kann das Löschen den gemeinsamen Ordner treffen.
+  Dann `git worktree remove`, Branch mit `git branch -d` (nur gemergt). Danach prüfen, dass
+  `node_modules` im Projektordner noch vollständig ist (so im Dezember 2026 fünf
+  Worktrees entfernt, Paket E6).
 - Offene Punkte stehen im Gesamtplan `docs/PLAN.md`, Teil E: große Komponenten teilen (E1),
   `shared/types.ts` nach Bereichen (E2), Handy-Seiten als echte Dateien (E9).
 

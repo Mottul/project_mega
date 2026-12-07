@@ -404,3 +404,7 @@ Leitbild und Teil K.
    Statusleiste, „Neu laden“ antippbar), Android (Chrome), Tastaturen der Felder, ⓘ antippen,
    daneben tippen und wischen (läuft die Blase mit?); quer: keine Kopfzeile, „←“ neben der Notch,
    unter Android Vollbild an und aus. Ergebnis in die Doku, nicht nur „sollte gehen“.
+5. **Nach dem Merge:** Der Ablauf „Rechner-PWA“ (`pwa-pages.yml`) muss grün sein. Scheitert nur
+   „deploy“ mit „No artifacts named github-pages“, fand GitHub das hochgeladene Paket noch nicht
+   (6. Dezember 2026, nach G1) – `gh run rerun <id> --failed`, kein Eingriff im Code. Danach
+   prüfen, dass die Seite die neue Kennung zeigt (siehe „Version und ‚Was ist neu‘“).
