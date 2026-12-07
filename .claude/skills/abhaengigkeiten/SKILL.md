@@ -37,6 +37,12 @@ npm audit --omit=dev                  # Laufzeit: muss ohne Befund bleiben
   Binary der Zielplattform mitnehmen (`${platform}-${arch}`), in `asarUnpack` eintragen, danach
   `e2e/paket.mjs` mit einer Gegenprobe (Ordner in `app.asar.unpacked` weg, Lauf wird rot). Es zählt
   der Weg der App, nicht das Laden im Test: Die App lädt `atem-connection` per `import()`.
+- **Override statt Warten** (`overrides` in `package.json`): cross-spawn 7.1.2 seit R1
+  (7. Dezember 2026) – drei kritische Lücken unter Windows, gezogen nur von eslint (Entwicklung
+  und CI). Ein Override gilt für den ganzen Baum und bleibt, bis man ihn streicht: bei jedem
+  Update-PR mit `npm ls cross-spawn` prüfen, ob die Abhängigen selbst eine korrigierte Version
+  ziehen – dann den Override entfernen. Eine einzelne veraltete Unterabhängigkeit (minimatch
+  11.0.10) lieber gezielt mit `npm update <paket>` heben: Die Sperrdatei ändert dann nur sie.
 - **`npm install` nennt die Lücken des ganzen Baums.** Erst `npm audit --omit=dev` ansehen, bevor man
   sie dem neuen Paket zuschreibt.
 - **Neues Paket mit Install-Skript?** Prüfen, ob es ohne läuft (`npm ci` hat es nie ausgeführt).

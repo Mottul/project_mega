@@ -22,9 +22,28 @@ function pageOptions(raw: unknown): PdfPageOptions {
 }
 
 export function registerUtilHandlers(): void {
-  // Renderer-seitige Fehler ins gemeinsame Debug-Log spiegeln (Einweg).
+  // Renderer-seitige Fehler ins gemeinsame Debug-Log spiegeln (Einweg). Gekappt
+  // und gedrosselt: Eine Render-Schleife, die pro Frame loggt, darf die
+  // Logdatei nicht ohne Deckel füllen (60 Meldungen/s reichen für Diagnose).
+  let logTokens = 60
+  let logFenster = 0
+  let logVerworfen = 0
   on(Channels.util.log, (_e, message: unknown) => {
-    logLine(typeof message === 'string' ? message : String(message))
+    const text = (typeof message === 'string' ? message : String(message)).slice(0, 2000)
+    const jetzt = Date.now()
+    if (jetzt - logFenster >= 1000) {
+      logFenster = jetzt
+      logTokens = 60
+    }
+    if (logTokens <= 0) {
+      logVerworfen++
+      if (logVerworfen === 1 || logVerworfen % 100 === 0) {
+        logLine('[log] Renderer-Log gedrosselt –', logVerworfen, 'Meldungen verworfen')
+      }
+      return
+    }
+    logTokens--
+    logLine(text)
   })
 
   // Beliebigen Text (z.B. JSON, CSV) über einen Speichern-Dialog schreiben.

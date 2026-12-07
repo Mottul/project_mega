@@ -4,7 +4,7 @@
 // Endungen, nur absolute Pfade ohne Protokolle (SICHERHEIT.md).
 
 import { randomBytes } from 'node:crypto'
-import { statSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { MEDIA_PROTOCOL } from '@shared/ipc-contracts'
 import { AUDIO_EXTENSIONS, VIDEO_EXTENSIONS } from '@shared/mediaExtensions'
@@ -18,12 +18,14 @@ const byToken = new Map<string, string>()
 const byPath = new Map<string, string>()
 
 /** Adresse für eine Quelldatei; null = keine erlaubte, vorhandene Mediendatei. */
-export function videoGenSourceUrl(path: unknown): string | null {
+export async function videoGenSourceUrl(path: unknown): Promise<string | null> {
   if (!isSafeAbsolutePath(path)) return null
   const ext = extname(path).slice(1).toLowerCase()
   if (!ALLOWED.has(ext)) return null
   try {
-    if (!statSync(path).isFile()) return null
+    // await statt statSync: Der Pfad darf auf einem Netzlaufwerk liegen – ein
+    // hängender statSync blockierte den Main-Loop (IPC-Aufruf je Quellwahl).
+    if (!(await stat(path)).isFile()) return null
   } catch {
     return null
   }

@@ -3,11 +3,13 @@
 // die Dateien ausschließlich über das media://-Protocol (kein file://-Zugriff).
 
 import { app } from 'electron'
-import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { MEDIA_PROTOCOL } from '@shared/ipc-contracts'
 import type { FitMode, MediaItem, MediaKind } from '@shared/types'
 import { getDb } from '../db'
+import { istGespeicherterName } from '@shared/dateiname'
 
 interface MediaRow {
   id: string
@@ -27,9 +29,6 @@ interface MediaRow {
   added_at: number
 }
 
-// Nur die von uns vergebenen, sicheren Dateinamen zulassen (<uuid>.<ext>).
-const SAFE_NAME_RE = /^[a-zA-Z0-9._-]+$/
-
 export function mediaDir(): string {
   const dir = join(app.getPath('userData'), 'player-media')
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true })
@@ -43,7 +42,7 @@ export function mediaFilePath(storedName: string): string {
 /** Löst einen relativen media://-Pfad sicher in einen absoluten Dateipfad auf. */
 export function resolveMediaFile(relative: string): string | null {
   const name = basename(decodeURIComponent(relative))
-  if (!SAFE_NAME_RE.test(name)) return null
+  if (!istGespeicherterName(name)) return null
   const abs = join(mediaDir(), name)
   return existsSync(abs) ? abs : null
 }
@@ -74,17 +73,19 @@ function rowToItem(r: MediaRow): MediaItem {
  * Größe + mtime + Name. Zusammen mit Fit-Modus und Zielauflösung ergibt das den
  * Dedup-Schlüssel -- dieselbe Quelle gleich konvertiert wird nicht doppelt abgelegt.
  */
-export function convKeyFor(
+export async function convKeyFor(
   sourcePath: string,
   fit: FitMode,
   width: number,
   height: number,
   /** zusätzliche Variante (z.B. Blur-Stärke/Abdunkelung) -> getrennte Datei pro Look. */
   variant?: string
-): string {
+): Promise<string> {
   let sig = basename(sourcePath)
   try {
-    const st = statSync(sourcePath)
+    // await statt statSync: Die Quelle darf auf einem (toten) Netzlaufwerk liegen –
+    // ein hängender statSync blockierte hier den Main-Loop der ganzen App.
+    const st = await stat(sourcePath)
     sig = `${st.size}-${Math.round(st.mtimeMs)}-${basename(sourcePath)}`
   } catch {
     // Quelle nicht lesbar -> nur der Name, Konvertierung schlägt ohnehin sauber fehl

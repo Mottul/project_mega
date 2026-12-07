@@ -100,6 +100,27 @@ einen Test **mit** und **ohne** Schrägstrich.
   `createServer`, kein `Access-Control-Allow-Origin`. Anfragen ohne `Origin` (Companion, curl)
   bleiben erlaubt – das ist Absicht, kein Loch.
 
+Aus dem Review vom Dezember 2026 (R1 und R2, unter „Erledigt“ im Gesamtplan):
+
+- **Text aus fremden Dateien, der als HTML erscheint: erst escapen, dann eigene Marker ersetzen.**
+  Die Suchtreffer der Handbücher ließen SQLite `<mark>` in den PDF-Text setzen und gaben das
+  Ganze als HTML aus – ein `<img onerror>` im PDF lief im Renderer mit der ganzen `api`. Heute
+  markiert die Suche mit Steuerzeichen, die der PDF-Text nie enthält, und `snippetAlsHtml`
+  (`manuals/snippet.ts`) escapt, bevor daraus `<mark>` wird. Test immer mit `<img onerror>`.
+- **Kein `statSync` auf Nutzerdateien, auch nicht auf einzelne Dateien.** Die Regel in CLAUDE.md
+  nennt Ordner; eine Quelle auf einem toten Netzlaufwerk hängt `statSync` genauso (Schlüssel der
+  Konvertierung, Ausliefern an das Handy). `await stat` und den Fehler abfangen.
+- **Jeder Server im Netz läuft durch den Herkunfts-Wächter, auch der für Video.** Der Stream fürs
+  Heimnetz hatte einen eigenen `createServer` mit `Access-Control-Allow-Origin: *`; eine fremde
+  Seite hätte ihn einbetten können. Heute `streamHandler` (`stream/streamHttp.ts`).
+- **Eine Ersetzung im Build, die still nicht mehr greifen kann, braucht einen Abbruch.** Die CSP
+  der gebauten index.html entstand per `replace` einer festen Zeichenkette – nach einer
+  Änderung der CSP wäre sie wirkungslos geblieben. `ohneInlineSkripte` (`src/shared/csp.ts`)
+  wirft, und `npm run check:csp` prüft das Ergebnis.
+- **Eine Prüfung an drei Stellen kopiert, ist an einer falsch.** Die Regel für sichere Dateinamen
+  stand dreimal da und ließ überall `..` durch; heute `istGespeicherterName`
+  (`shared/dateiname.ts`).
+
 Drei Fehler aus der Durchsicht vom November 2026 (Pakete A1–A3, je am alten Stand im Test
 nachgestellt, bevor etwas geändert wurde):
 

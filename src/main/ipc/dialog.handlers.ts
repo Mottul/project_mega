@@ -45,8 +45,9 @@ export function registerDialogHandlers(): void {
       defaultId: 0,
       cancelId: 1,
       noLink: true,
-      message: options.message,
-      detail: options.detail
+      // Fremde Eingabe aus dem Renderer, wie bei choose begrenzt
+      message: options.message.slice(0, 500),
+      detail: typeof options.detail === 'string' ? options.detail.slice(0, 2000) : undefined
     }
     const res = win
       ? await dialog.showMessageBox(win, boxOptions)
@@ -92,8 +93,9 @@ export function registerDialogHandlers(): void {
       buttons: ['OK'],
       defaultId: 0,
       noLink: true,
-      message: options.message,
-      detail: options.detail
+      // Fremde Eingabe aus dem Renderer, wie bei choose begrenzt
+      message: options.message.slice(0, 500),
+      detail: typeof options.detail === 'string' ? options.detail.slice(0, 2000) : undefined
     }
     if (win) await dialog.showMessageBox(win, boxOptions)
     else await dialog.showMessageBox(boxOptions)

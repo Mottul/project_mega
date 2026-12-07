@@ -69,6 +69,13 @@ function readString(r: Reader): string {
   return s
 }
 
+/** Grenzen für FREMDE Pakete (Feedback aus dem LAN): Ein 64-KB-Datagramm voller
+ *  Mini-Bundles würde sonst hunderte Einträge liefern, lange Adressen/Strings
+ *  unnötig Speicher und UI-Last. Reale OSC-Feedback-Adressen sind kurz. */
+const MAX_PRO_PAKET = 64
+const MAX_ADRESSE = 255
+const MAX_STRING = 1024
+
 /** Dekodiert ein OSC-Paket (Message oder #bundle) zu flachen Feedback-Einträgen. */
 export function decodeOsc(buf: Buffer): OscFeedback[] {
   const out: OscFeedback[] = []
@@ -77,11 +84,13 @@ export function decodeOsc(buf: Buffer): OscFeedback[] {
 }
 
 function decodePacket(buf: Buffer, start: number, end: number, out: OscFeedback[]): void {
+  if (out.length >= MAX_PRO_PAKET) return
   if (end - start < 4) return
   // '#bundle\0' -> Elemente (je int32-Länge + Inhalt), Zeitstempel ignorieren wir.
   if (buf[start] === 0x23 /* '#' */) {
     let pos = start + 16 // 8 Byte "#bundle\0" + 8 Byte Timetag
     while (pos + 4 <= end) {
+      if (out.length >= MAX_PRO_PAKET) return
       const size = buf.readInt32BE(pos)
       pos += 4
       if (size < 0 || pos + size > end) break
@@ -94,7 +103,7 @@ function decodePacket(buf: Buffer, start: number, end: number, out: OscFeedback[
   const r: Reader = { buf, pos: start }
   try {
     const address = readString(r)
-    if (!address.startsWith('/')) return
+    if (!address.startsWith('/') || address.length > MAX_ADRESSE) return
     const args: (number | string | boolean)[] = []
     if (r.pos < end && buf[r.pos] === 0x2c /* ',' */) {
       const tags = readString(r)
@@ -117,9 +126,11 @@ function decodePacket(buf: Buffer, start: number, end: number, out: OscFeedback[
             r.pos += 8
             break
           case 's':
-          case 'S':
-            args.push(readString(r))
+          case 'S': {
+            const s = readString(r)
+            args.push(s.length > MAX_STRING ? `${s.slice(0, MAX_STRING)}…` : s)
             break
+          }
           case 'T':
             args.push(true)
             break

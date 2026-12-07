@@ -1,6 +1,17 @@
 import { resolve } from 'path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
+import type { Plugin } from 'vite'
+import { ohneInlineSkripte } from './src/shared/csp'
+
+// 'unsafe-inline' im script-src braucht nur der Vite-Dev-Server (React-Refresh-Präambel).
+// Der Build hat keine Inline-Skripte – dort streichen, sonst ließe die CSP jede spätere
+// HTML-Injektion im Renderer als Skript laufen. Wirft, wenn die CSP fehlt (Build hält an).
+const prodCsp: Plugin = {
+  name: 'mottulbox-prod-csp',
+  apply: 'build',
+  transformIndexHtml: { order: 'post', handler: ohneInlineSkripte }
+}
 
 // main + preload werden als CommonJS gebaut (kein "type":"module" in package.json),
 // damit better-sqlite3 (nativ, CJS) per require und pdfjs-dist (ESM) per dynamischem
@@ -32,6 +43,6 @@ export default defineConfig({
         '@shared': resolve('src/shared')
       }
     },
-    plugins: [react()]
+    plugins: [react(), prodCsp]
   }
 })

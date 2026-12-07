@@ -3,7 +3,7 @@
 // (sendFile, player/remoteServer.ts). Den Bereich liest shared/range.ts; vorher rechnete jede
 // der drei Stellen ihn selbst.
 
-import { createReadStream, statSync, type ReadStream } from 'node:fs'
+import { createReadStream, type ReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { pipeline, Readable } from 'node:stream'
@@ -49,14 +49,17 @@ export async function fileResponse(
  * – beim Spulen im Video ständig –, endet pipe zwar, lässt den Lesestrom aber offen, und die
  * Datei blieb bis zum Beenden der App geöffnet (im Test nachgestellt). pipeline zerstört ihn.
  * Liefert den Lesestrom zurück (für Tests), null bei 416.
+ *
+ * await statt statSync: Die Datei darf auf einem (toten) Netzlaufwerk liegen – ein hängender
+ * statSync blockierte je Anfrage den Main-Loop der ganzen App.
  */
-export function sendFile(
+export async function sendFile(
   req: IncomingMessage,
   res: ServerResponse,
   abs: string,
   contentType: string
-): ReadStream | null {
-  const total = statSync(abs).size
+): Promise<ReadStream | null> {
+  const total = (await stat(abs)).size
   const range = parseRange(req.headers.range, total)
   if (range === 'unerfuellbar') {
     res.writeHead(416, { 'Content-Range': `bytes */${total}` })

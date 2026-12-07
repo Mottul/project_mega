@@ -109,9 +109,29 @@ function downloadOnce(url, dest, redirects = 0) {
           reject(Object.assign(err, { status, retryAfter: res.headers['retry-after'] }))
           return
         }
+        // WICHTIG (wie in fetch-electron-bin.mjs): Abbrüche des Response-Streams
+        // explizit behandeln. Ohne diese Handler löst der Promise bei einem
+        // Verbindungsabriss NIE auf – der Event-Loop leert sich und Node beendet
+        // sich still mit Exit 0 ("hing bei 99 %"), oder schlimmer: die Datei war
+        // unvollständig. Deshalb auch die Vollständigkeit hart prüfen.
+        const total = Number(res.headers['content-length'] || 0)
+        let got = 0
+        res.on('data', (c) => {
+          got += c.length
+        })
+        res.on('aborted', () =>
+          reject(new Error('Verbindung abgebrochen (Download unvollständig)'))
+        )
+        res.on('error', (err) => reject(new Error(`Download-Fehler: ${err.message}`)))
         const out = createWriteStream(dest)
         res.pipe(out)
-        out.on('finish', () => out.close(() => resolve()))
+        out.on('finish', () => {
+          out.close(() => {
+            if (total && got !== total) {
+              reject(new Error(`Download unvollständig (${got} von ${total} Bytes)`))
+            } else resolve()
+          })
+        })
         out.on('error', reject)
       })
       .on('error', reject)
@@ -155,9 +175,12 @@ async function verifyBtbN(url, archive) {
 }
 
 function run(cmd, args) {
-  const r = spawnSync(cmd, args, { stdio: 'inherit' })
+  // Timeout: Ein hängender Entpacker würde sonst den Lauf (und damit dev/package) blockieren.
+  const r = spawnSync(cmd, args, { stdio: 'inherit', timeout: 10 * 60_000 })
   if (r.error) throw new Error(`${cmd} nicht ausführbar: ${r.error.message}`)
-  if (r.status !== 0) throw new Error(`${cmd} fehlgeschlagen (Code ${r.status})`)
+  if (r.status !== 0 || r.signal) {
+    throw new Error(`${cmd} fehlgeschlagen (Code ${r.status ?? r.signal ?? '?'})`)
+  }
 }
 
 /** Das tar von Windows (bsdtar): kann ZIP, ein tar aus Git für Windows im PATH könnte es nicht.

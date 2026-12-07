@@ -20,6 +20,15 @@ passende Paket laden (ohne Anmeldung). Einen Zwischenstand seit dem letzten Rele
 (Anmeldung bei GitHub nötig; die Dateien bleiben 30 Tage). Beide enthalten **kein NDI** – siehe
 [NDI.md](NDI.md).
 
+**Download prüfen (wer mag):** Jedes Release enthält `SHA256SUMS.txt` mit den Prüfsummen der
+Installer. Liegen beide Dateien im selben Ordner, zeigt das, ob der Download vollständig und
+unverändert ist (stimmt die Summe nicht: Datei löschen, neu laden):
+
+- Windows (PowerShell): `Get-FileHash .\Mottulbox-<Version>-setup.exe` und den Wert mit der
+  Zeile in `SHA256SUMS.txt` vergleichen
+- macOS, Linux (Terminal): `sha256sum -c SHA256SUMS.txt --ignore-missing` (macOS ohne
+  `sha256sum`: `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`) – „OK“ hinter der Datei
+
 Ältere Systeme (32-Bit-Windows, macOS 12 und älter) unterstützt die zugrunde liegende
 Electron-Version 45 nicht mehr.
 

@@ -28,6 +28,7 @@ import type { Readable } from 'node:stream'
 import type { StreamConfig, StreamStatus } from '@shared/types'
 import { CPU_ENCODERS } from '@shared/encoderChoice'
 import { resolveEncoder } from '../convert/encoders'
+import { streamHandler } from './streamHttp'
 import type {
   ErfassungsAusgang,
   ErfassungsBild,
@@ -205,34 +206,13 @@ export class StreamSender implements ErfassungsAusgang {
     this.bildwegFehlt = false
     this.falscheRateGemeldet = false
 
-    const server = createServer((req, res) => {
-      if (req.method !== 'GET' && req.method !== 'HEAD') {
-        res.writeHead(405).end()
-        return
-      }
-      const path = (req.url ?? '/').split('?')[0]
-      if (path === '/live.ts') {
-        res.writeHead(200, {
-          'Content-Type': 'video/mp2t',
-          'Cache-Control': 'no-store',
-          'Access-Control-Allow-Origin': '*'
-        })
-        if (req.method === 'HEAD') {
-          res.end()
-          return
-        }
+    const server = createServer(
+      streamHandler(this.tag, (req, res) => {
         res.socket?.setNoDelay(true)
         this.verteiler.add(res)
         logLine(this.tag, 'Empfänger verbunden:', req.socket.remoteAddress ?? '?')
-        return
-      }
-      if (path === '/') {
-        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })
-        res.end('Mottulbox-Stream: /live.ts (H.264 in MPEG-TS) – z. B. in VLC öffnen.\n')
-        return
-      }
-      res.writeHead(404).end()
-    })
+      })
+    )
     try {
       await new Promise<void>((resolve, reject) => {
         server.once('error', reject)

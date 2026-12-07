@@ -57,6 +57,12 @@ nachsehen, ob er läuft, und den Release prüfen, wenn der Nutzer sich meldet.
 
 ## Danach prüfen
 
+- **Prüfsummen:** Unter den Dateien liegt `SHA256SUMS.txt` mit vier Zeilen, und der Text endet mit
+  „Integrität: Prüfsummen in SHA256SUMS.txt (`sha256sum -c SHA256SUMS.txt`)“ – mit dem Befehl in
+  der Klammer. Eine leere Klammer hieße: bash hat die Backticks in der `echo`-Zeile wieder als
+  Befehl ausgeführt (zuerst so gebaut im Dezember 2026, vor dem ersten Release damit behoben).
+  Nur beim ersten Release mit Prüfsummen ausdrücklich prüfen, danach genügt der Blick auf die Datei.
+
 - `gh release view v0.2.0 --json isDraft,isPrerelease,assets`: vier Dateien im Zustand
   `uploaded` – `Mottulbox-<Version>-setup.exe`, `-arm64.dmg`, `-x64.dmg` und `.AppImage`
   (bei `v0.1.0` 190 bis 285 MB je Datei, bei `v0.2.0` 192 bis 285 MB).

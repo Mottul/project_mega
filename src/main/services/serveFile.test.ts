@@ -29,7 +29,10 @@ beforeAll(async () => {
   writeFileSync(gross, '')
   truncateSync(gross, 64 * 1024 * 1024)
   server = createServer((req, res) => {
-    strom = sendFile(req, res, req.url === '/gross' ? gross : klein, 'video/mp4')
+    // sendFile ist async (stat): Der Strom kommt über das Promise
+    void sendFile(req, res, req.url === '/gross' ? gross : klein, 'video/mp4').then((s) => {
+      strom = s
+    })
   })
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
   port = (server.address() as AddressInfo).port
@@ -110,7 +113,8 @@ describe('sendFile – Medien der Fernsteuerung', () => {
       req.on('error', reject)
       req.end()
     })
-    expect(strom).not.toBeNull()
+    // sendFile ist async: der Strom kann erst eineMoment später zugewiesen sein
+    await vi.waitFor(() => expect(strom).not.toBeNull(), { timeout: 3_000, interval: 50 })
     await vi.waitFor(() => expect(strom?.destroyed).toBe(true), { timeout: 3_000, interval: 50 })
   }, 10_000)
 })

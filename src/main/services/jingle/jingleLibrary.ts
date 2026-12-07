@@ -8,8 +8,8 @@ import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { basename, extname, join } from 'node:path'
 import type { JingleImportResult } from '@shared/types'
+import { istGespeicherterName } from '@shared/dateiname'
 
-const SAFE_NAME_RE = /^[a-zA-Z0-9._-]+$/
 const AUDIO_EXT = new Set([
   '.mp3',
   '.wav',
@@ -41,7 +41,7 @@ export function importJingle(src: string): JingleImportResult | null {
 /** Löst einen relativen jingle://-Pfad sicher in einen absoluten Dateipfad auf. */
 export function resolveJingleFile(relative: string): string | null {
   const name = basename(decodeURIComponent(relative))
-  if (!SAFE_NAME_RE.test(name)) return null
+  if (!istGespeicherterName(name)) return null
   const abs = join(jingleDir(), name)
   return existsSync(abs) ? abs : null
 }

@@ -12,11 +12,10 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, rename, rm, stat, statfs, utimes } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { logLine } from '../log'
+import { istGespeicherterName } from '@shared/dateiname'
 
 /** Obergrenze für pieces/ (Intra-Material ≈ 320 MB je Minute 1080p). */
 export const VGEN_CACHE_MAX_BYTES = 20 * 1024 ** 3
-
-const SAFE_NAME_RE = /^[a-zA-Z0-9._-]+$/
 
 export function cacheRoot(): string {
   return join(app.getPath('userData'), 'vgen-cache')
@@ -166,7 +165,7 @@ const PREVIEW_NAME_RE = /^p_[0-9a-f]+\.mp4$/
  */
 export function resolveVgenFile(relative: string): string | null {
   const name = basename(decodeURIComponent(relative))
-  if (!SAFE_NAME_RE.test(name)) return null
+  if (!istGespeicherterName(name)) return null
   const dir = name.endsWith('.jpg')
     ? thumbsDir()
     : PREVIEW_NAME_RE.test(name)

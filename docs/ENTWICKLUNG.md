@@ -95,6 +95,7 @@ npm run dev         # App mit Hot Reload
 | `npm run ndi:setup`                 | optionales NDI-Binding einrichten, siehe [NDI.md](NDI.md)                |
 | `npm run pwa:dev` · `pwa:build`     | Rechner-PWA im Browser entwickeln bzw. nach `out-pwa/` bauen ([Rechner-PWA](#rechner-pwa)) |
 | `npm run pwa:preview`               | gebaute PWA ausliefern, auch im LAN (`--host`) – fürs Handy              |
+| `npm run check:csp`                 | nach `build` und `pwa:build`: kein `'unsafe-inline'` im `script-src` der gebauten index.html (auch in der CI) |
 
 Einzelner Test: `npx vitest run src/renderer/src/tools/led-wall/math.test.ts`
 
