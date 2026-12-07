@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.2.4",
+    "datum": "2026-12-08",
+    "punkte": [
+      "Neuer Rechner „Betrachtungsabstand & Schrift“: Ab wann wirkt das Bild geschlossen, wie groß muss Schrift für die letzte Reihe sein? Auch in der Handy-App.",
+      "Der Netzwerk-Scanner erkennt jetzt auch LED-Prozessoren, Mischpulte, Funk-, Dante- und NDI-Geräte. „Nur zuhören“ spricht keine Geräte einzeln an.",
+      "Am Handy zeigen alle Fernsteuerungen gleich, ob die Verbindung zur Mottulbox steht, und verbinden sich nach einem Abriss selbst neu.",
+      "Der Stage-Timer zeigt eine Pause als Schild „PAUSE“ in der Kopfzeile – auf der Bühne, über NDI und Stream und am Handy.",
+      "Im Stream fürs Heimnetz bleiben Bild und Ton des Video-Players genauer beieinander, auch in langen Shows.",
+      "Kreissegmente im LED-Wall-Konfigurator und im Curving-Rechner biegen sich nicht mehr unnötig über den Halbkreis.",
+      "Auf dem Startbildschirm leeren Esc und ✕ die Suche.",
+      "Die App enthält die neuesten Sicherheitskorrekturen des eingebauten Browsers (Chromium) und ist an mehreren Stellen besser gegen fremde Eingaben geschützt."
+    ]
+  },
+  {
     "version": "0.2.3",
     "datum": "2026-12-03",
     "punkte": [
