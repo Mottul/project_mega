@@ -1678,11 +1678,6 @@ nicht per Import aus `beenden/laufend.ts` (Kreis in den Importen). Anlass seit d
   `docs/WERKZEUGE.md` die richtige Zahl (28, seit G1). Offen: `scripts/check-doc-refs.mjs` um eine
   Prüfung ergänzen – die Zahl vor „Werkzeuge“ in beiden Dateien gleicht der Zahl der Einträge
   in `tools/registry.ts`, sonst läuft sie beim nächsten Werkzeug wieder auseinander.
-- **Liegengebliebener Worktree:** Seit #243 liegt der Worktree von Stufe 1 des Streams unter
-  .claude/worktrees/stream-stufe1 (ohne Branch, Stand ist in main). Sein `node_modules` ist eine
-  Verknüpfung (Junction) auf das `node_modules` des Projektordners – vor dem Entfernen erst die
-  Verknüpfung mit `cmd /c rmdir` lösen, sonst kann das Löschen den gemeinsamen Ordner treffen.
-  Der Worktree von Electron 45 ist entfernt (Entscheidung 8).
 - **Startbildschirm, Video-Player:** Die Kachel zeigt „Ausgabe“ beim Ausgabefenster und seit
   Stufe 2 des Streams auch beim Stream, aber nicht bei NDI (der Stage-Timer schon). Wie dort
   `ndiActive` in den Player-Zustand (`playerState.ts`, `useToolActivity.ts`). Gefunden am

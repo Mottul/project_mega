@@ -455,6 +455,11 @@ Werkzeug-Module ein wie die Desktop-App, nur ohne Electron.
   oder Pakete ändern, bleibt `sw.js` gleich, und die Handys melden keine neue Version. Einmalig nötig war
   Settings → Pages → Source „GitHub Actions“. Jeder andere statische Webspace mit HTTPS geht
   genauso (Inhalt von `out-pwa/` hochladen).
+- **Veröffentlichen gescheitert, Build grün:** Meldet der Schritt „deploy“ „No artifacts named
+  github-pages“, hat GitHub das eben hochgeladene Paket noch nicht gefunden (6. Dezember 2026,
+  nach G1). Kein Fehler im Code: den Lauf neu starten (`gh run rerun <id> --failed` oder Actions
+  → „Re-run failed jobs“) und danach `mottulbox-version` der veröffentlichten Seite mit einem
+  lokalen Build von main vergleichen.
 - **App-Icon** (`build/icon.png`, 1024 px, und `build/icon.ico`): das Logo in Gold `#ffce2c` auf
   `#17131f`, gezeichnet wie `drawLogo` in `tools/test-patterns/mappingCard.ts` (Canvas, Hörner und
   Fühler am Kopfumriss abgeschnitten). PNG: Eckenradius 18 % (184 px), Logo 70 % breit (717 px),

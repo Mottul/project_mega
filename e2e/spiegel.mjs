@@ -527,20 +527,28 @@ try {
         needMedien()
         await cmd({ type: 'setIdlePattern', pattern: 'bars-smpte' })
         await cmd({ type: 'clear' })
-        await sleep(1000)
-        const v = await vorschau()
+        // Warten statt fester Zeit: Auf dem macOS-Runner stand nach 1 s noch das letzte Bild des
+        // Videos im Spiegel (sieben gleich gelbe Proben, PR 306) – das Ruhebild kam später.
         // sieben Farbbalken im oberen Teil: mindestens vier deutlich verschiedene
-        const balken = Array.from({ length: 7 }, (_, i) =>
-          v.feld(Math.floor(((i + 0.5) * 64) / 7), 8)
+        let balken = []
+        const testbild = async () => {
+          const v = await vorschau()
+          balken = Array.from({ length: 7 }, (_, i) => v.feld(Math.floor(((i + 0.5) * 64) / 7), 8))
+          const verschieden = balken.filter((b, i) =>
+            balken.slice(0, i).every((c) => b.some((x, j) => Math.abs(x - c[j]) > 60))
+          )
+          return verschieden.length >= 4
+        }
+        assert.ok(
+          await waitFor(testbild, 8000, 250),
+          `Testbild fehlt: Balken ${balken.map(text).join(' ')}`
         )
-        const verschieden = balken.filter((b, i) =>
-          balken.slice(0, i).every((c) => b.some((x, j) => Math.abs(x - c[j]) > 60))
-        )
-        assert.ok(verschieden.length >= 4, `Testbild fehlt: Balken ${balken.map(text).join(' ')}`)
         await cmd({ type: 'setIdlePattern', pattern: 'off' })
-        await sleep(800)
-        const aus = await vorschau()
-        assert.ok(schwarz(aus.feld(32, 18)) && schwarz(aus.feld(5, 5)), 'mit „aus“ nicht schwarz')
+        const schwarzBild = async () => {
+          const aus = await vorschau()
+          return schwarz(aus.feld(32, 18)) && schwarz(aus.feld(5, 5))
+        }
+        assert.ok(await waitFor(schwarzBild, 8000, 250), 'mit „aus“ nicht schwarz')
       }
     ],
     [

@@ -342,6 +342,9 @@ Schritt, der schon vorher grün ist, prüft nichts.
   messen) kippen unter Last: In der vollen Suite blendete der Testton nach 900 ms noch ein
   (`e2e/testton.mjs`). Liegt der Zielwert auf dem Weg einer Rampe (Einblenden, Pegel-Deckel),
   **zweimal in Folge** treffen lassen – sonst besteht ein kaputter Wert, der nur durchläuft.
+  Ebenso Bilder: Im Spiegel stand nach `clear` und `sleep(1000)` auf dem macOS-Runner noch das
+  letzte Videobild statt des Ruhebilds (PR 306, `spiegel.mjs`) – jetzt wartet der Schritt mit
+  `waitFor` auf Testbild und Schwarz und nennt im Fehler die zuletzt gelesenen Proben.
 - **Native Dialoge ersetzen** (`api.confirm` → `dialog.showMessageBox` im main): Stub per
   `app.evaluate`; mit `holdConfirm` bleibt er offen, bis man ihn beantwortet. `api.choose`
   (mehr als zwei Antworten) läuft über denselben Dialog: `stubConfirmSequence(app, [1])` wählt
