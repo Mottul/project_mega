@@ -1741,6 +1741,10 @@ export type AccentId =
  *  Maße (Höhen, Abstände, Text) schrumpfen proportional -> mehr passt aufs Bild. */
 export type UiDensity = 'normal' | 'compact'
 
+/** Farbreihe des Startbildschirms (Werte in renderer/src/assets/kategorien.css, Klassen und
+ *  Namen in launcher/farben.ts): Kategorie-Titel und Favoriten-Kategorien. */
+export type KategorieFarbe = 'tuerkis' | 'blau' | 'violett' | 'magenta' | 'pink' | 'grau'
+
 /** Selbst benannte Favoriten-Kategorie im Startbildschirm. */
 export interface FavoriteGroup {
   id: string
@@ -1749,6 +1753,8 @@ export interface FavoriteGroup {
   span: number
   /** Werkzeuge in eigener Reihenfolge */
   toolIds: string[]
+  /** Farbe von Titel und Block; fehlt = ohne Farbe (wie vor dem 8. Dezember 2026) */
+  farbe?: KategorieFarbe
 }
 
 export type LauncherTileSize = 'small' | 'medium' | 'large'

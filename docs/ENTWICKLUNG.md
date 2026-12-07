@@ -452,7 +452,9 @@ Werkzeug-Module ein wie die Desktop-App, nur ohne Electron.
   `src/shared`, Build-Konfiguration, Pakete), und lässt sich von Hand starten (Actions →
   „Rechner-PWA“ → Run workflow). Ein Lauf, der die PWA nicht betrifft, ist harmlos: Der Build ist
   reproduzierbar – solange sich weder ihre Quellen noch `main.css`, die Tailwind-Konfiguration
-  oder Pakete ändern, bleibt `sw.js` gleich, und die Handys melden keine neue Version. Einmalig nötig war
+  oder Pakete ändern, bleibt `sw.js` gleich, und die Handys melden keine neue Version. CSS nur
+  für die App (etwa die Farbreihe des Startbildschirms) steht deshalb nicht in `main.css`, sondern
+  in einer eigenen Datei, die nur `renderer/src/main.tsx` lädt (`assets/kategorien.css`). Einmalig nötig war
   Settings → Pages → Source „GitHub Actions“. Jeder andere statische Webspace mit HTTPS geht
   genauso (Inhalt von `out-pwa/` hochladen).
 - **Veröffentlichen gescheitert, Build grün:** Meldet der Schritt „deploy“ „No artifacts named

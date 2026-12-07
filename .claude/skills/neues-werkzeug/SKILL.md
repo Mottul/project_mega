@@ -29,12 +29,15 @@ starten.
    `keywords` (reichlich Synonyme und deutsche/englische Suchwörter), `component` per
    `lazy(() => import('./X').then((m) => ({ default: m.X })))`. **`description` höchstens 50
    Zeichen**, das Wichtigste zuerst (Muster „Testbilder und Testton für Beamer und LED“): Die
-   mittlere Kachel zeigt zwei Zeilen zu knapp 30 Zeichen, sonst endet der Satz mit „…“
+   mittlere Kachel zeigt zwei Zeilen zu gut 30 Zeichen, sonst endet der Satz mit „…“
    (`tools/registry.test.ts` prüft es). Alles Weitere – Formate, Gerätenamen, Funktionen – in die
    `keywords`, die Suche liest beides. Ein Wort im `name` mit 12 und mehr Buchstaben braucht
    seinen Wortteil in `TAILS` (`launcher/text.ts`), sonst trennt die Kachel es nicht sauber.
-   Eine Zeile des Namens hat in der mittleren Kachel bei einem kleinen Werkzeug 119 px (Segoe UI
-   14 px: „abstand & Schrift“ 110 px – knapp; unter Linux passt es nicht mehr).
+   Seit B26 steht der Name unter dem Symbol über die ganze Breite der Kachel: Eine Zeile hat bei
+   1366 × 768 in der kleinen Kachel 129 px (13 px Schrift; bei der Mindestbreite 140 px nur
+   120), in der mittleren 215, in der großen 272. In mittel und groß passt heute jeder Name in
+   eine Zeile, in klein bricht er in zwei – mehr als zwei endet mit „…“ (der Rauchtest prüft
+   alle drei Größen).
 3. **Eintragen** in `src/renderer/src/tools/registry.ts` (Import + Array `tools`) – die einzige
    Stelle, kein weiterer Menüpunkt nötig.
 4. **Oberfläche nach dem Werkzeug-Muster** (`components/ToolShell.tsx`, Vorbild `tools/stage-timer/`).

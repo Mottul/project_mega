@@ -33,7 +33,15 @@ module.exports = {
         success: 'hsl(var(--success) / <alpha-value>)',
         warning: 'hsl(var(--warning) / <alpha-value>)',
         'warning-foreground': 'hsl(var(--warning-foreground) / <alpha-value>)',
-        danger: 'hsl(var(--danger) / <alpha-value>)'
+        danger: 'hsl(var(--danger) / <alpha-value>)',
+        // Farbreihe des Startbildschirms (Kategorie-Titel B31, Favoriten-Kategorien) – Werte in
+        // assets/kategorien.css, nur in der App
+        'kat-tuerkis': 'hsl(var(--kat-tuerkis) / <alpha-value>)',
+        'kat-blau': 'hsl(var(--kat-blau) / <alpha-value>)',
+        'kat-violett': 'hsl(var(--kat-violett) / <alpha-value>)',
+        'kat-magenta': 'hsl(var(--kat-magenta) / <alpha-value>)',
+        'kat-pink': 'hsl(var(--kat-pink) / <alpha-value>)',
+        'kat-grau': 'hsl(var(--kat-grau) / <alpha-value>)'
       },
       borderRadius: {
         lg: '0.625rem',

@@ -8,6 +8,8 @@ import { setAktivMelder } from './lib/aktivMelden'
 import { setStorageErrorHandler } from './lib/persistStorage'
 import { toast } from './lib/toast'
 import './assets/main.css'
+// Farben der Kategorien des Startbildschirms – nur die App, nicht die Rechner-PWA
+import './assets/kategorien.css'
 
 // Gespeichertes Theme SYNCHRON vor dem ersten Rendern setzen -> kein Flackern.
 // (settings.json bleibt die Quelle der Wahrheit; der Hook gleicht später ab.)

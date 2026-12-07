@@ -90,12 +90,13 @@ try {
       }
     ],
     [
-      'Kacheln: kein Name abgeschnitten (1366 × 768, mittlere und große Kacheln)',
+      'Kacheln: kein Name abgeschnitten (1366 × 768, alle drei Größen)',
       async () => {
         // Mittel ist die Vorgabe; am 14.11.2026 hieß es dort „LED-Wall-Konfigura…“,
-        // „Projektionsverhä…“, „Stromlast & Absi…“ (Paket B6)
+        // „Projektionsverhä…“, „Stromlast & Absi…“ (Paket B6). Klein erst seit B26: Der Name
+        // steht unter dem Symbol und hat die ganze Breite – vorher blieben ihm rund 60 px.
         await page.setViewportSize({ width: 1366, height: 768 })
-        for (const groesse of ['Mittlere Kacheln', 'Große Kacheln']) {
+        for (const groesse of ['Kleine Kacheln', 'Mittlere Kacheln', 'Große Kacheln']) {
           await kachelgroesse(groesse)
           // ohne Kacheln wären beide Prüfungen leer grün
           const hoehen = await kachelHoehen()
@@ -108,6 +109,160 @@ try {
           )
         }
         await kachelgroesse('Mittlere Kacheln')
+      }
+    ],
+    [
+      'Kachel (B26): Symbol mittig, links der Punkt – rot mit offener Ausgabe –, rechts der Stern',
+      async () => {
+        await page.setViewportSize({ width: 1366, height: 768 })
+        const player = page.getByRole('button', { name: 'Video-Player', exact: true })
+        await page.evaluate(() => window.api.player.openOutput('fenster'))
+        try {
+          const punkt = player.locator('[data-aktivitaet]')
+          assert.ok(
+            await waitFor(async () => (await punkt.getAttribute('data-aktivitaet')) === 'ausgabe'),
+            'kein Punkt „Ausgabe“ an der Kachel des Players'
+          )
+          assert.equal(await punkt.getAttribute('title'), 'Ausgabe offen')
+          // rot = danger (Rot-Regel), nicht grün
+          const farben = await punkt.evaluate((el) => {
+            const probe = document.createElement('span')
+            probe.style.background = 'hsl(var(--danger))'
+            document.body.append(probe)
+            const soll = getComputedStyle(probe).backgroundColor
+            probe.remove()
+            return [getComputedStyle(el).backgroundColor, soll]
+          })
+          assert.equal(farben[0], farben[1], 'Punkt nicht in der Farbe danger')
+          for (const groesse of ['Kleine Kacheln', 'Mittlere Kacheln', 'Große Kacheln']) {
+            await kachelgroesse(groesse)
+            const lage = await player.evaluate((kachel) => {
+              const r = (el) => el.getBoundingClientRect()
+              const k = r(kachel)
+              const symbol = r(kachel.querySelector('[data-kachel-symbol]'))
+              const punkt = r(kachel.querySelector('[data-aktivitaet]'))
+              const stern = r(kachel.querySelector('[aria-pressed]'))
+              return {
+                mitte: Math.abs(symbol.left + symbol.width / 2 - (k.left + k.width / 2)),
+                punktLinks: punkt.right <= symbol.left,
+                sternRechts: stern.left >= symbol.right - 4,
+                innen: punkt.left >= k.left && stern.right <= k.right
+              }
+            })
+            assert.ok(lage.mitte <= 1.5, `${groesse}: Symbol ${lage.mitte} px neben der Mitte`)
+            assert.ok(lage.punktLinks, `${groesse}: Punkt nicht links vom Symbol`)
+            assert.ok(lage.sternRechts, `${groesse}: Stern nicht rechts vom Symbol`)
+            assert.ok(lage.innen, `${groesse}: Punkt oder Stern ragen aus der Kachel`)
+          }
+          await kachelgroesse('Mittlere Kacheln')
+          // Der Stern schaltet den Favoriten um und öffnet das Werkzeug nicht
+          const stern = player.getByTitle('Zu Favoriten hinzufügen')
+          const vorher = page.url()
+          await stern.click()
+          assert.ok(
+            await waitFor(
+              async () => (await player.getByTitle('Aus Favoriten entfernen').count()) > 0
+            ),
+            'Stern schaltet nicht um'
+          )
+          assert.equal(page.url(), vorher, 'Stern hat das Werkzeug geöffnet')
+          await player.getByTitle('Aus Favoriten entfernen').first().click()
+          assert.ok(await waitFor(async () => (await stern.count()) > 0, 5_000))
+        } finally {
+          await page.evaluate(() => window.api.player.closeOutput())
+        }
+        assert.ok(
+          await waitFor(async () => (await player.locator('[data-aktivitaet]').count()) === 0),
+          'Punkt bleibt nach dem Schließen der Ausgabe'
+        )
+      }
+    ],
+    [
+      'Kategorie-Titel (B31): sechs Titel mit Symbol in eigener Farbe und der Zahl der Werkzeuge',
+      async () => {
+        const titel = await page.evaluate(() =>
+          [...document.querySelectorAll('main h2[data-kategorie]')].map((h2) => {
+            const svg = h2.querySelector('svg')
+            const kacheln = h2.parentElement.querySelectorAll('[aria-describedby^="tool-desc-"]')
+            return {
+              kategorie: h2.dataset.kategorie,
+              symbol: Boolean(svg),
+              farbe: svg && getComputedStyle(svg).color,
+              text: getComputedStyle(h2).color,
+              zahl: h2.lastElementChild.firstChild.textContent,
+              kacheln: kacheln.length
+            }
+          })
+        )
+        assert.equal(titel.length, 6, JSON.stringify(titel))
+        for (const t of titel) {
+          assert.ok(t.symbol, `${t.kategorie}: kein Symbol`)
+          assert.notEqual(t.farbe, t.text, `${t.kategorie}: Symbol in der Schriftfarbe`)
+          assert.equal(t.zahl, String(t.kacheln), `${t.kategorie}: Zahl`)
+        }
+        assert.equal(new Set(titel.map((t) => t.farbe)).size, 6, 'Farben doppelt')
+      }
+    ],
+    [
+      'Favoriten-Kategorie mit eigener Farbe: Strich und Symbol im Titel, Block getönt, gemerkt',
+      async () => {
+        const jingle = page.getByRole('button', { name: 'Jingle-Player', exact: true })
+        await jingle.getByTitle('Zu Favoriten hinzufügen').click()
+        const block = page.locator('[data-farbe]').first()
+        assert.ok(await waitFor(async () => (await block.count()) > 0, 5_000), 'keine Kategorie')
+        assert.equal(await block.getAttribute('data-farbe'), 'ohne', 'ab Werk ohne Farbe')
+        const name = await block.locator('h3 > span').first().textContent()
+        const grau = await block.evaluate((el) => getComputedStyle(el).backgroundColor)
+        const farbeWaehlen = async (farbe) => {
+          await block.hover()
+          await page.getByRole('button', { name: `Farbe der Kategorie ${name}` }).click()
+          await page.getByRole('menuitemradio', { name: farbe }).click()
+        }
+        await farbeWaehlen('Pink')
+        assert.ok(
+          await waitFor(async () => (await block.getAttribute('data-farbe')) === 'pink', 5_000),
+          'Farbe nicht übernommen'
+        )
+        const farben = () =>
+          block.evaluate((el) => {
+            const probe = document.createElement('span')
+            probe.style.color = 'hsl(var(--kat-pink))'
+            document.body.append(probe)
+            const soll = getComputedStyle(probe).color
+            probe.remove()
+            const h3 = el.querySelector('h3')
+            return {
+              soll,
+              strich: getComputedStyle(h3).borderLeftColor,
+              symbol: getComputedStyle(h3.querySelector('svg')).color,
+              flaeche: getComputedStyle(el).backgroundColor
+            }
+          })
+        // Der Block blendet seine Farbe über (transition-colors) – auf das Ende warten
+        let f = await farben()
+        await waitFor(async () => {
+          const vorher = f.flaeche
+          f = await farben()
+          return f.flaeche !== grau && f.flaeche === vorher
+        }, 5_000)
+        assert.equal(f.strich, f.soll, 'Strich nicht in der Farbe')
+        assert.equal(f.symbol, f.soll, 'Symbol nicht in der Farbe')
+        assert.notEqual(f.flaeche, grau, 'Block nicht getönt')
+        // in settings.json gemerkt (übersteht den Neustart)
+        assert.ok(
+          await waitFor(async () => {
+            const s = await page.evaluate(() => window.api.getSettings())
+            return s.favoriteGroups[0]?.farbe === 'pink'
+          }, 5_000),
+          'Farbe nicht gespeichert'
+        )
+        // zurück wie im frischen Profil: ohne Farbe, ohne Favoriten
+        await farbeWaehlen('Ohne Farbe')
+        assert.ok(
+          await waitFor(async () => (await block.getAttribute('data-farbe')) === 'ohne', 5_000)
+        )
+        await jingle.first().getByTitle('Aus Favoriten entfernen').click()
+        assert.ok(await waitFor(async () => (await jingle.count()) === 1, 5_000), 'Favorit bleibt')
       }
     ],
     [

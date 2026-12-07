@@ -1,0 +1,24 @@
+/* Farbreihe des Startbildschirms: Symbol und Strich an den Kategorie-Titeln (B31) und die
+   Farbe, die man einer eigenen Favoriten-Kategorie gibt (Titel und getönter Block). Welche
+   Kategorie welche Farbe trägt, steht in launcher/farben.ts. Kein Rot, Grün oder Bernstein, die
+   tragen Status; die Kacheln bleiben in der Akzentfarbe. Nur die App lädt diese Datei
+   (renderer/src/main.tsx), nicht die Rechner-PWA: Stünden die Werte in main.css, wäre jede
+   Änderung hier eine neue Version am Handy. Kontrast (mindestens 3 : 1 auf Seite und Karte, hell
+   und dunkel; Schrift im getönten Block) und Abstand der Farbtöne prüft launcher/kategorien.test.ts. */
+:root {
+  --kat-tuerkis: 187 80% 48%;
+  --kat-blau: 218 90% 66%;
+  --kat-violett: 258 85% 74%;
+  --kat-magenta: 292 70% 68%;
+  --kat-pink: 330 85% 68%;
+  --kat-grau: 220 14% 66%;
+}
+
+:root.light {
+  --kat-tuerkis: 189 90% 30%;
+  --kat-blau: 217 85% 45%;
+  --kat-violett: 262 70% 52%;
+  --kat-magenta: 292 60% 42%;
+  --kat-pink: 333 75% 44%;
+  --kat-grau: 220 12% 42%;
+}

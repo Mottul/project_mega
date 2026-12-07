@@ -13,10 +13,11 @@ import { isSmallTool } from '@shared/toolWindows'
 import { MottulboxLogo } from '@renderer/components/MottulboxLogo'
 import { cn } from '@renderer/lib/utils'
 import { findTool, tools } from '@renderer/tools/registry'
-import { CATEGORY_LABELS, type ToolModule } from '@renderer/tools/types'
+import type { ToolModule } from '@renderer/tools/types'
 import type { LauncherTileSize, ToolCategoryId } from '@shared/types'
 import { FavoritesBoard, type DragItem } from './FavoritesBoard'
 import { flatten } from './favoriteGroups'
+import { KategorieTitel } from './KategorieTitel'
 import { matches } from './suche'
 import { ToolCard, tileGridStyle, type TileDrag, type TileDrop, type TileMove } from './ToolCard'
 import { useLauncherPrefs } from './useLauncherPrefs'
@@ -284,9 +285,7 @@ export function Launcher(): JSX.Element {
             {!favoritesOnly &&
               groupsByCategory.map((g) => (
                 <section key={g.cat}>
-                  <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {CATEGORY_LABELS[g.cat]}
-                  </h2>
+                  <KategorieTitel kategorie={g.cat} anzahl={g.items.length} />
                   <div className={grid} style={tileGridStyle(tileSize)}>
                     {g.items.map((tool) => card(tool, { drag: catalogDrag(tool) }))}
                   </div>

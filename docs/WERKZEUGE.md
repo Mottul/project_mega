@@ -66,19 +66,26 @@ Jedes Werkzeug ist gleich aufgebaut:
   Kacheln wieder da. Kacheln und die Köpfe der Schublade zeigen beim Wandern mit Tab einen
   Fokus-Ring.
 - **Ansicht „Alle“ oder „Favoriten“.** Der Stern an einer Kachel macht ein Werkzeug zum Favoriten.
+  In „Alle“ stehen die Werkzeuge nach Kategorien; jeder Titel trägt ein Symbol und einen
+  Farbstrich der Kategorie und die Zahl der Werkzeuge (mit Suche: der Treffer).
 - **Favoriten-Kategorien:** selbst benannt, frei angeordnet und mit eigener Breite (ganze Zeile,
   ¾, ⅔, ½, ⅓, ¼) – so stehen eine bis vier Kategorien nebeneinander. Kacheln und Kategorien
   lassen sich ziehen oder mit den Pfeil-Knöpfen (auch per Tastatur) verschieben, eine Kategorie
   alphabetisch sortieren. Eine Kachel aus „Alle“ in eine Kategorie zu ziehen macht sie zum
   Favoriten. Beim Löschen einer Kategorie wandern ihre Werkzeuge in die Nachbar-Kategorie.
-- **Kachelgröße** klein, mittel oder groß. Namen und Beschreibungen sind bei mittleren und großen
-  Kacheln ganz zu lesen: Ein langer Name bricht in eine zweite Zeile um („LED-Wall-“ /
-  „Konfigurator“, „Projektions-“ / „verhältnis“), die Beschreibung ist ein kurzer Satz. Kleine
-  Kacheln zeigen die Beschreibung beim Darüberfahren.
-- **Was gerade läuft**, zeigt die Kachel mit pulsierendem Punkt: laufende Konvertierungen,
-  Downloads, Timer, offene Ausgaben von Player und Stage-Timer (Fenster oder NDI) – und ob die
-  Handy-Fernsteuerung des Werkzeugs aktiv ist. Alle Kacheln einer Größe sind gleich hoch, auch
-  bei kurzer Beschreibung. Der Handy-Knopf oben
+  **Farbe:** An der Überschrift (Symbol Palette) bekommt jede Kategorie eine Farbe – Türkis, Blau,
+  Violett, Magenta, Pink oder Grau, dieselben wie an den Titeln in „Alle“. Strich und Symbol des
+  Titels stehen dann in ihr, und der ganze Block ist leicht getönt; „Ohne Farbe“ lässt ihn grau.
+- **Kachelgröße** klein, mittel oder groß. Das Symbol steht in der Mitte der Kachel, Name und
+  Beschreibung zentriert darunter. Namen sind in allen drei Größen ganz zu lesen: In kleinen
+  Kacheln bricht ein langer Name in eine zweite Zeile um („LED-Wall-“ / „Konfigurator“,
+  „Projektions-“ / „verhältnis“), die Beschreibung ist ein kurzer Satz. Kleine Kacheln zeigen die
+  Beschreibung beim Darüberfahren; bei 1366 × 768 stehen acht in einer Zeile.
+- **Was gerade läuft**, zeigt links neben dem Symbol ein pulsierender Punkt – grün, rot bei einer
+  offenen Ausgabe; was genau läuft, steht beim Darüberfahren: laufende Konvertierungen,
+  Downloads, Timer, offene Ausgaben von Player und Stage-Timer (Fenster oder NDI). Daneben das
+  Funk-Zeichen, wenn die Handy-Fernsteuerung des Werkzeugs aktiv ist; rechts vom Symbol der Stern.
+  Alle Kacheln einer Größe sind gleich hoch, auch bei kurzer Beschreibung. Der Handy-Knopf oben
   zeigt den QR-Code der [Fernsteuer-App](FERNSTEUERUNG.md).
 - **Eigene Fenster:** Jedes große Werkzeug lässt sich zusätzlich in einem eigenen Fenster öffnen
   („In neuem Fenster öffnen“ an der Kachel, „Eigenes Fenster“ in der Kopfleiste) – etwa Video-Player

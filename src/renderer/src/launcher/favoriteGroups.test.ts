@@ -12,6 +12,7 @@ import {
   normalizeGroups,
   removeGroup,
   renameGroup,
+  setFarbe,
   setSpan,
   sortGroup,
   toggleTool
@@ -62,6 +63,30 @@ describe('Favoriten-Kategorien', () => {
     expect(moveGroup(three, 'x', -1)).toBe(three)
     expect(dropGroup(three, 'x', 'z', true).map((x) => x.id)).toEqual(['y', 'z', 'x'])
     expect(nextGroupName(three)).toBe('Kategorie 4')
+  })
+
+  it('Farbe: setzen, entfernen, bleibt beim Bearbeiten; Gespeichertes nur aus der Reihe', () => {
+    const groups = [g('x', ['a']), g('y', [])]
+    const bunt = setFarbe(groups, 'y', 'pink')
+    expect(bunt[1].farbe).toBe('pink')
+    expect(bunt[0]).toBe(groups[0])
+    // „Ohne Farbe“ entfernt das Feld – settings.json sieht aus wie vorher
+    expect('farbe' in setFarbe(bunt, 'y', undefined)[1]).toBe(false)
+    const bearbeitet = moveGroup(setSpan(renameGroup(bunt, 'y', 'Ton'), 'y', 6), 'y', -1)
+    expect(bearbeitet[0]).toMatchObject({ name: 'Ton', span: 6, farbe: 'pink' })
+    // Löschen: Die Nachbar-Kategorie behält ihre eigene Farbe
+    const zwei = [setFarbe([g('x', ['a'])], 'x', 'blau')[0], bunt[1]]
+    expect(removeGroup(zwei, 'y')[0].farbe).toBe('blau')
+    // settings.json kann alles enthalten: Unbekanntes (auch von einer neueren Version) = ohne
+    const gespeichert = [
+      { ...g('a', []), farbe: 'tuerkis' },
+      { ...g('b', []), farbe: 'rot' },
+      { ...g('c', []), farbe: 'toString' },
+      { ...g('d', []), farbe: 3 }
+    ] as unknown as FavoriteGroup[]
+    const n = normalizeGroups(gespeichert, [])
+    expect(n[0].farbe).toBe('tuerkis')
+    expect(n.slice(1).some((x) => 'farbe' in x)).toBe(false)
   })
 
   it('Löschen: Werkzeuge bleiben Favoriten (Nachbar-Kategorie), letzte nur leer', () => {
