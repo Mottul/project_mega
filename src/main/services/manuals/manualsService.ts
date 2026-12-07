@@ -23,6 +23,7 @@ import type {
 import { getDb } from '../db'
 import { logLine } from '../log'
 import { extractPdfText } from './pdfText'
+import { MARK_AUF, MARK_ZU, snippetAlsHtml } from './snippet'
 
 interface ManualRow {
   id: number
@@ -233,7 +234,7 @@ export function searchManuals(query: string): ManualSearchHit[] {
     .prepare(
       `SELECT m.id AS manualId, m.title AS title, m.manufacturer AS manufacturer,
               mp.page_no AS pageNo,
-              snippet(pages_fts, 0, '<mark>', '</mark>', '…', 12) AS snippet,
+              snippet(pages_fts, 0, '${MARK_AUF}', '${MARK_ZU}', '…', 12) AS snippet,
               bm25(pages_fts) AS score
        FROM pages_fts
        JOIN manual_pages mp ON mp.id = pages_fts.rowid
@@ -243,7 +244,7 @@ export function searchManuals(query: string): ManualSearchHit[] {
        LIMIT 200`
     )
     .all(match) as ManualSearchHit[]
-  return rows
+  return rows.map((hit) => ({ ...hit, snippet: snippetAlsHtml(hit.snippet) }))
 }
 
 /** Volltextsuche INNERHALB eines Manuals (nutzt den vorhandenen FTS-Index). */
@@ -254,10 +255,10 @@ export function searchInManual(
   const match = toMatchQuery(query)
   if (!match) return []
   const db = getDb()
-  return db
+  const rows = db
     .prepare(
       `SELECT mp.page_no AS pageNo,
-              snippet(pages_fts, 0, '<mark>', '</mark>', '…', 14) AS snippet
+              snippet(pages_fts, 0, '${MARK_AUF}', '${MARK_ZU}', '…', 14) AS snippet
        FROM pages_fts
        JOIN manual_pages mp ON mp.id = pages_fts.rowid
        WHERE mp.manual_id = ? AND mp.page_no > 0 AND pages_fts MATCH ?
@@ -265,6 +266,7 @@ export function searchInManual(
        LIMIT 500`
     )
     .all(manualId, match) as { pageNo: number; snippet: string }[]
+  return rows.map((hit) => ({ ...hit, snippet: snippetAlsHtml(hit.snippet) }))
 }
 
 export function getManual(id: number): ManualDetail {

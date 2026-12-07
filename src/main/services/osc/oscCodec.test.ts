@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decodeOsc, encodeOsc } from './oscCodec'
 import type { OscMessage } from '@shared/types'
+import { wuerfel, zufall } from '@shared/zufall'
 
 /** decode ohne das nichtdeterministische 'at'-Feld. */
 const dec = (buf: Buffer): { address: string; args: (number | string | boolean)[] }[] =>
@@ -146,5 +147,55 @@ describe('Bundle-Decode', () => {
       { address: '/a', args: [1] },
       { address: '/b', args: [2] }
     ])
+  })
+})
+
+// Zufallstest: kein Erwartungswert je Eingabe, sondern Zusicherungen, die immer gelten müssen.
+// Fester Startwert, damit ein roter Lauf wiederholbar ist.
+const LAUF = 5000
+
+describe('decodeOsc – Zufallstest', () => {
+  it('wirft für kein Datagramm und überschreitet nie die Paketgrenze', () => {
+    const rnd = zufall(0x0d5c0de)
+    const bausteine = [
+      Buffer.from('#bundle\0'),
+      Buffer.from('/go\0\0\0,f\0\0', 'binary'),
+      Buffer.from('/x\0\0\0,s\0\0text\0\0\0', 'binary'),
+      Buffer.from([0x23, 0x00, 0x00, 0x00]),
+      Buffer.alloc(8, 0xff),
+      Buffer.from('/sehr/lange/adresse/' + 'a'.repeat(400) + '\0'),
+      Buffer.from([0x2c, 0x69, 0x66, 0x64, 0x68, 0x73, 0x54, 0x46]) // alle Typ-Tags
+    ]
+    for (let i = 0; i < LAUF; i++) {
+      const teile: Buffer[] = []
+      const n = wuerfel(rnd, 6)
+      for (let j = 0; j <= n; j++) {
+        const b = bausteine[wuerfel(rnd, bausteine.length)]
+        if (b) teile.push(b)
+        if (rnd() < 0.3)
+          teile.push(Buffer.from([wuerfel(rnd, 256), wuerfel(rnd, 256), wuerfel(rnd, 256)]))
+      }
+      // ein Wurf direkt an die Grenze: 64 Einträge hintereinander
+      if (rnd() < 0.2) {
+        const msg = Buffer.from('/z\0\0\0,T\0\0', 'binary')
+        for (let k = 0; k < 80; k++) teile.push(msg)
+      }
+      const buf = Buffer.concat(teile)
+      const out = decodeOsc(buf) // ein Wurf hier failt den Test von selbst
+      expect(out.length).toBeLessThanOrEqual(64)
+      for (const fb of out) {
+        expect(fb.address.startsWith('/')).toBe(true)
+        expect(fb.address.length).toBeLessThanOrEqual(255)
+      }
+    }
+  })
+
+  it('kappt lange Strings auf die Grenze', () => {
+    const adresse = '/laut\0\0\0'
+    const tags = ',s\0\0'
+    const text = Buffer.from('x'.repeat(2000) + '\0\0\0', 'binary')
+    const buf = Buffer.concat([Buffer.from(adresse, 'binary'), Buffer.from(tags, 'binary'), text])
+    const out = decodeOsc(buf)
+    expect(out[0]?.args[0]).toMatch(/^x{1024}…$/)
   })
 })

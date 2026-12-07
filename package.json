@@ -10,6 +10,9 @@
   "engines": {
     "node": ">=22.13.0"
   },
+  "overrides": {
+    "cross-spawn": "7.1.2"
+  },
   "scripts": {
     "dev": "node scripts/fetch-electron-bin.mjs && node scripts/download-ffmpeg.mjs --max-age 7 && electron-vite dev",
     "start": "node scripts/fetch-electron-bin.mjs && node scripts/download-ffmpeg.mjs --max-age 7 && electron-vite preview",
@@ -26,6 +29,7 @@
     "format:check": "prettier --check .",
     "check:files": "node scripts/check-filenames.mjs",
     "check:refs": "node scripts/check-doc-refs.mjs",
+    "check:csp": "node scripts/check-csp.mjs",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "ndi:setup": "node scripts/setup-ndi.mjs",

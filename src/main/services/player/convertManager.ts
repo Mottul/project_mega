@@ -393,7 +393,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
   }
 
   /** Dedup-Schlüssel: unverändert hängt nur an der Quelle, gebacken auch an Wand und Look */
-  private keyFor(job: ConvertJob, spec: Spec): string {
+  private async keyFor(job: ConvertJob, spec: Spec): Promise<string> {
     return spec.fit === 'original'
       ? convKeyFor(job.sourcePath, 'original', 0, 0)
       : convKeyFor(
@@ -467,7 +467,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
   private async runImport(job: ConvertJob, spec: Spec, signal: AbortSignal): Promise<void> {
     let inserted = false
     try {
-      const convKey = this.keyFor(job, spec)
+      const convKey = await this.keyFor(job, spec)
 
       // Dedup: gleiche Quelle, gleicher Fit, gleiche Auflösung, gleicher Look, gleiche Lautheit
       // (unverändert: gleiche Quelle).
@@ -562,7 +562,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
         this.update(job, { status: 'done', progress: 1, mediaId: null })
         return
       }
-      const convKey = this.keyFor(job, spec)
+      const convKey = await this.keyFor(job, spec)
       const collision = findByConvKey(convKey)
       if (collision && collision.id === id) {
         this.update(job, { status: 'done', progress: 1, mediaId: id }) // bereits in dieser Auflösung

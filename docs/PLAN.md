@@ -21,7 +21,6 @@ ist und **wann** es drankommt, steht nur hier.
   [Kleines Werkzeug](#muster-2-kleines-werkzeug)
 - [So wird ein Paket umgesetzt](#so-wird-ein-paket-umgesetzt)
 - [Übersicht und Reihenfolge](#übersicht-und-reihenfolge)
-- **Zuerst:** [R – Nachbesserung des Reviews vom 4. Dezember](#r--nachbesserung-des-reviews-vom-4-dezember)
 - **Bedienung:** [W – Arbeitsfläche für weitere Werkzeuge](#w--arbeitsfläche-für-weitere-werkzeuge),
   [K – Kleine Werkzeuge](#k--kleine-werkzeuge),
   [B – kleine Pakete](#b--bedienung-und-design-kleine-pakete), [D – Rückgängig](#d--rückgängig)
@@ -276,96 +275,17 @@ alles andere lässt sich vorziehen.
 
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
-| **1 – Zuerst** | R1 | Die Korrekturen aus dem Review vom 4. Dezember zu Sicherheit und Technik liegen ungesichert in der Arbeitskopie und müssen vor jedem weiteren Paket nach main (der vorgezogene Rechner Betrachtungsabstand, G1, ist seit dem 6. Dezember 2026 gebaut) |
+| **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B33 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B33 aus der Design-Runde vom 6. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
-| **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S2, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
+| **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
 **Laufend – Update-PRs von Dependabot:** jeden Montag durchsehen und nach grüner CI mergen (7 Tage
 Abstand, [SICHERHEIT.md](SICHERHEIT.md#updates-einspielen)). Eine neue Electron-Hauptversion vor
 dem Merge an den Breaking Changes prüfen (Skill `abhaengigkeiten`).
-
-## R – Nachbesserung des Reviews vom 4. Dezember
-
-Ein Review mit vier Prüfern (Sicherheit main, Sicherheit Renderer und PWA, Build und CI,
-Bedienung) hat am 4. Dezember 2026 einen hohen und dreizehn mittlere Funde gemeldet und die
-dringenden gleich in der Arbeitskopie von main behoben – **nicht committet**. Am 5. Dezember
-geprüft: Lint, Typen und alle 1785 Tests grün, die Korrekturen sind sinnvoll, aber noch nicht
-fertig (Liste je Paket). Was das Review darüber hinaus vorschlägt, steht als eigene Pakete in S,
-B, E und F; die Aufteilung in zwei Pull Requests ist entschieden (Entscheidung 17). Die
-Bedienung (R2) ist erledigt, siehe [Erledigt](#erledigt--nicht-neu-planen).
-
-Für R1 gilt: **erst ab 7. Dezember committen.** Das Review hat cross-spawn 7.1.2 (vom
-29. November, Override gegen eine Lücke nur in Entwicklung und CI) und minimatch 11.0.10 (vom
-30. November, über `npm audit fix`) eingespielt – jünger als die 7 Tage aus
-[SICHERHEIT.md](SICHERHEIT.md#updates-einspielen). Ebenfalls neu: `@vitest/coverage-v8`
-4.1.12 (alt genug, misst die Abdeckung).
-
-| Paket | Inhalt | Größe | Braucht |
-| ----- | ------ | ----- | ------- |
-| **R1** | Sicherheit und Technik aus dem Review fertig machen, ein Pull Request | M | – |
-
-### R1 – Sicherheit und Technik aus dem Review
-
-**Heute in der Arbeitskopie:** Suchtreffer der Manuals werden escapt (`manualsService.ts`, Marker
-U+0001/U+0002 statt `<mark>`, `pdfText.ts` entfernt Steuerzeichen) – vorher lief fremder
-PDF-Text als HTML im Renderer, mit Zugriff auf die ganze `api`; der Stream fürs Heimnetz läuft
-hinter `nurEigeneHerkunft`, ohne `Access-Control-Allow-Origin: *`, und weist `Sec-Fetch-Site:
-cross-site` ab (`streamSender.ts`); OSC-Feedback ist begrenzt (64 Einträge je Paket, Adresse 255,
-Text 1024 Zeichen, 200 Meldungen je Sekunde – `oscCodec.ts`, `oscService.ts`); `statSync` auf
-Nutzerdateien ist `await stat` (`serveFile.ts`, `mediaLibrary.ts`, `videoGenSources.ts`,
-`convertManager.ts`, `remoteServer.ts`); `.` und `..` gehen nicht mehr als sicherer Dateiname
-durch (`mediaLibrary.ts`, `jingleLibrary.ts`, `videoGenCache.ts`); Windows-Gerätenamen beim Upload
-(`remoteServer.ts`); `busy_timeout` für SQLite (`db.ts`); Dialogtexte und Renderer-Log begrenzt
-(`dialog.handlers.ts`, `util.handlers.ts`); CSP ohne `'unsafe-inline'` für Skripte im Build von
-App und PWA (`electron.vite.config.ts`, `src/pwa/build/plugin.ts` – Inline-Skripte gibt es keine,
-geprüft); Sourcemaps für main und preload; `download-ffmpeg.mjs` erkennt abgebrochene Downloads;
-Prüfsummen im Release (`.github/workflows/installer.yml`); ein neuer Zufallstest für
-`parseRange`, `decodeOsc` und `pruefeHerkunft` (unversioniert unter src/main/services, Name
-fuzz.test.ts).
-
-**Nachbessern:**
-
-1. **Release-Text:** In `installer.yml` steht `` `sha256sum -c SHA256SUMS.txt` `` in einem `echo`
-   mit doppelten Anführungszeichen – bash führt die Backticks als Befehl aus, im Text bleibt eine
-   leere Klammer. Einfache Anführungszeichen oder die Backticks maskieren; die Zeile lokal in bash
-   nachstellen.
-2. **Prettier:** `npm run format:check` scheitert an vier Dateien, darunter
-   `videoGen.handlers.ts` (schließende Klammer der Funktion in der letzten Code-Zeile).
-3. **Sourcemaps wirken nicht:** Node wertet sie im main nur mit
-   `process.setSourceMapsEnabled(true)` aus, und der main wird ohnehin nicht minifiziert. Entweder
-   den Aufruf ganz oben in `src/main/index.ts` ergänzen und an einem Fehler im gepackten Build im
-   Protokoll prüfen, dass Dateien unter src/ genannt werden – oder die Sourcemaps wieder
-   streichen (sie vergrößern den Installer).
-4. **CSP still ersetzt:** Beide Plugins ersetzen eine feste Zeichenkette; ändert jemand die CSP
-   in einer der beiden index.html, greift die Ersetzung nicht mehr, und niemand merkt es. Der
-   Build bricht ab, wenn die Zeichenkette fehlt; ein Schritt in `ci.yml` prüft nach dem Build, dass
-   im `script-src` der gebauten index.html (out/renderer und out-pwa) kein `'unsafe-inline'`
-   steht.
-5. **Gerätenamen beim Upload:** Windows wertet den Teil vor dem *ersten* Punkt und ignoriert
-   Leerzeichen und Punkte am Ende – `CON.x.mp4` und `con .mp4` gehen heute durch. Prüfung in eine
-   reine Funktion mit Test; Vorbild `RESERVED` in `ytRequest.ts`.
-6. **Tests ergänzen:** Suchtreffer mit `<img onerror=…>` im PDF-Text kommen escapt an, `<mark>`
-   bleibt; `..` als Dateiname wird abgewiesen; die OSC-Drossel verwirft über 200/s und schreibt
-   eine Logzeile je Welle; der Stream antwortet 403 bei fremdem `Origin` und bei `Sec-Fetch-Site:
-   cross-site`, VLC (ohne beides) bekommt den Strom.
-7. **Zufallstest einsortieren:** Lose Dateien in `src/main/services/` sind dem ganzen Programm
-   vorbehalten (CLAUDE.md). Die drei Teile in die vorhandenen Tests `range.test.ts`,
-   `oscCodec.test.ts` und `remoteHerkunft.test.ts` verschieben.
-8. **Doku nachziehen:** [SICHERHEIT.md](SICHERHEIT.md) (CSP im Build, Stream hinter dem
-   Herkunfts-Wächter, Grenzen für OSC, Prüfsummen im Release), [INSTALL.md](INSTALL.md) (wie man
-   einen Installer gegen SHA256SUMS.txt prüft), S2 aus diesem Plan streichen (erledigt), Lehren in
-   den Skill `review-checkliste` (Text aus fremden Dateien, der als HTML angezeigt wird: erst
-   escapen, dann eigene Marker ersetzen; kein `statSync` auf Nutzerdateien auch außerhalb von
-   Ordnern).
-
-**Abnahme:** Skill `abschluss-check`; `npm run build` und `npm run pwa:build`, die gebauten
-index.html ohne `'unsafe-inline'` im `script-src`; App starten, Manuals-Suche zeigt Treffer mit
-Markierung; ein Stream läuft in VLC. Der Release-Text lässt sich erst beim nächsten Release
-prüfen (Skill `release`: dort als Prüfpunkt eintragen).
 
 ## W – Arbeitsfläche für weitere Werkzeuge
 
@@ -1571,14 +1491,13 @@ Was die App heute schützt, steht in [SICHERHEIT.md](SICHERHEIT.md). Offen:
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **S1** | **PIN oder Token für die Fernsteuerungen** (optional): Sie sind ohne Passwort; Befehle werden geprüft, Uploads begrenzt, Websites abgewiesen – wer im selben Netz ist, kann aber steuern. Voraussetzung für die ATEM-Steuerung vom Handy (AT8) | M | – |
-| **S2** | **CSP ohne `'unsafe-inline'`** für Skripte im Produktiv-Build; braucht eine eigene Dev-CSP, weil der Vite-Dev-Server eine Inline-Präambel lädt. (`'unsafe-eval'` ist bereits entfernt.) **Liegt umgesetzt in der Arbeitskopie, wird mit R1 gestrichen** | M | R1 |
 | **S3** | **App-Aktualisierung** (`electron-updater` über GitHub Releases): Electron mit Chromium und alle npm-Pakete kommen heute nur mit einem neuen Installer – selbst aktuell halten sich nur ffmpeg und yt-dlp. Seit S5 (28. November 2026) meldet die App eine neue Version und führt zur Seite des Release; offen ist das direkte Aktualisieren (laden, beim Beenden installieren – nie neu starten, solange etwas läuft). Die Installer baut die CI schon und legt sie bei einem Tag `v*` als GitHub Release ab („Installer bauen“); `electron-updater` braucht dort zusätzlich die `latest*.yml` und `.blockmap`-Dateien. Windows warnt ohne Signatur beim Installieren, macOS geht nur mit einem Apple-Entwicklerzertifikat | L | – |
 | **S4** | **NDI im Installer:** Die Lizenz erlaubt die Weitergabe mit Auflagen, die die App noch nicht erfüllt – siehe [NDI.md](NDI.md) | M | S3 |
 | **S6** | **Electron-Fuses und electron-builder fest** (zusammen) | S | – |
 | **S7** | **Download-Skripte härten:** Proxy, feste ffmpeg-Quellen, NDI-Binding auf festen Commit | M | – |
 | **S8** | **main defensiv:** Absender je Kanal, Grenzen für Bytes und Empfänger, kein Befehl über die Shell | M | – |
 | **S9** | **SBOM im Release** (Liste aller Pakete mit Versionen, CycloneDX) | S | – |
-| **S10** | **ffmpeg-Build, dessen NVENC auch mit älteren NVIDIA-Treibern läuft** | S–M | R1 |
+| **S10** | **ffmpeg-Build, dessen NVENC auch mit älteren NVIDIA-Treibern läuft** | S–M | – |
 
 S6 bis S9 stammen aus dem Review vom 4. Dezember 2026; keines schließt eine bekannte Lücke, sie
 machen künftige Fehler unschädlicher oder Releases nachprüfbar. S10 kommt aus der Abnahme am
@@ -1635,8 +1554,8 @@ mit dem master-Build ist NVENC dort für immer weg.
 NVENC-Schnittstelle verlangen (vermutlich 13.0, Treiber ab 570), dann sie statt master nehmen –
 im Skript und im Update der App (`ffmpegUpdatePlan.ts`) gleich (passt zu S7). Dazu schreibt der
 Probelauf den Grund ins Protokoll („Treiber zu alt: braucht 610, da ist 582“), und die
-Encoder-Wahl in der App sagt es auch. `scripts/download-ffmpeg.mjs` ist in R1 geändert – erst
-nach R1.
+Encoder-Wahl in der App sagt es auch. `scripts/download-ffmpeg.mjs` erkennt seit R1 abgebrochene
+Downloads – darauf aufbauen.
 
 **Abnahme:** Unit-Test für den Namen des Release-Builds; am Laptop mit der P1000: Probelauf
 `h264_nvenc` OK, eine Konvertierung zeigt NVENC in der Auftragszeile.
@@ -1987,6 +1906,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Video-Konverter | 🟡 Quick Sync, 6.12. | Mangel S10 (NVENC startet nicht); AMF, VideoToolbox, ProRes 4444 am Mac |
 | Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Mangel ST9 (Import); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
+| Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2177,6 +2097,15 @@ ein- und ausschalten, während der Stream läuft – fängt sich das Bild nach d
 ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit NDI „Wand 1:1“: steht sie im Stream eingepasst
 mit schwarzem Rand?
 
+⏳ **Seit R1 (Review vom 4. Dezember):**
+
+- ⏳ **Manuals-Bibliothek:** Suchen – die Treffer zeigen ihre Stelle markiert wie vorher; die
+  Markierung kommt seit R1 nicht mehr als HTML aus dem PDF-Text (Steuerzeichen als Marker,
+  der Text escapt).
+- ⏳ **Stream fürs Heimnetz in VLC:** Der Strom läuft wie vorher (VLC schickt weder `Origin`
+  noch `Sec-Fetch-Site`); eine fremde Website bekommt 403. Die Fälle prüft
+  `stream/streamHttp.test.ts`, das echte VLC nur das Gerät.
+
 ⏳ **Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
 Extreme, NovaPro UHD Jr, Midas M32, Sennheiser ew 300 G3 und „ew digital“ (Entscheidung 16) –
 Einstellungen dürfen sich dabei auf keinen Fall ändern. Erst mit „Nur zuhören“ scannen, dann
@@ -2265,7 +2194,7 @@ Entschieden – damit nichts neu gefragt wird:
   1. Die Pause des Stage-Timers sieht auch die Bühne: Ausgabe, Bühnen-Anzeige, NDI, Stream und
      Handy (R2).
   2. Die Korrekturen in der Arbeitskopie gehen als zwei Pull Requests nach main: Sicherheit und
-     Technik (R1), Bedienung (R2).
+     Technik (R1), Bedienung (R2) – beide erledigt (7. und 5. Dezember 2026).
   3. Als Pakete aufgenommen: Notfall-Knopf (F23), Wiederaufnahme nach einem Absturz (F24),
      Leiste „Jetzt live“ (F25), „Zuletzt benutzt“ (B18). Die übrigen Vorschläge stehen als
      kleinere Pakete in B, E und S oder unter [Nicht tun](#nicht-tun-nicht-geplant).
@@ -2430,6 +2359,22 @@ Bewusst nicht geplant:
 
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
+
+- **Dezember 2026:** Sicherheit und Technik aus dem Review vom 4. Dezember (R1, 7. Dezember,
+  Entscheidung 17): Suchtreffer der Manuals escapt (Marker U+0001/U+0002, `manuals/snippet.ts`);
+  Stream fürs Heimnetz hinter dem Herkunfts-Wächter ohne `Access-Control-Allow-Origin: *`, mit
+  Abweisung bei `Sec-Fetch-Site: cross-site` (`stream/streamHttp.ts`); OSC-Feedback begrenzt
+  (64 Einträge je Paket, Adresse 255, Text 1024 Zeichen, 200 Meldungen je Sekunde –
+  `oscCodec.ts`, `osc/feedbackDrossel.ts`); `await stat` statt `statSync` auf Nutzerdateien; `.` und `..` nie
+  als Dateiname (`shared/dateiname.ts`), Windows-Gerätenamen beim Upload auch vor dem ersten
+  Punkt (`player/uploadName.ts`); `busy_timeout` für SQLite; Dialogtexte und Renderer-Log
+  begrenzt; CSP ohne `'unsafe-inline'` für Skripte im Build von App und PWA (`shared/csp.ts`,
+  der Build bricht ohne CSP ab, `npm run check:csp` in der CI – war S2); `download-ffmpeg.mjs`
+  erkennt abgebrochene Downloads; Prüfsummen `SHA256SUMS.txt` im Release; Zufallstests für
+  `parseRange`, `decodeOsc` und `pruefeHerkunft` in deren Tests. cross-spawn 7.1.2 (Override)
+  und minimatch 11.0.10 gegen die Meldungen von `npm audit`; die Sourcemaps aus dem Review
+  wieder gestrichen (Node wertet sie im main ohne Schalter nicht aus), `@vitest/coverage-v8`
+  nicht übernommen (nichts benutzt es). Abnahme am Gerät offen (Manuals-Suche, VLC).
 
 - **Dezember 2026:** Rechner „Betrachtungsabstand & Schrift“ (G1, 6. Dezember, vorgezogen –
   Entscheidung 13): kleines Werkzeug `viewing-distance` nach Muster 2, in App und PWA. Karte

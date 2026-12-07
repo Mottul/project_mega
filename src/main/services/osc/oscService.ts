@@ -14,6 +14,7 @@ import {
 import { broadcast } from '../broadcast'
 import { logLine } from '../log'
 import { getSettings, setSettings } from '../store'
+import { FeedbackDrossel } from './feedbackDrossel'
 import { decodeOsc, encodeOsc } from './oscCodec'
 
 let sendSock: dgram.Socket | null = null
@@ -22,6 +23,9 @@ let listening = false
 let lastError: string | null = null
 let sentCount = 0
 let recvCount = 0
+
+// Gemeinsam für alle Empfangs-Sockets: ein Neustart des Empfangs setzt die Welle nicht zurück
+const drossel = new FeedbackDrossel((text) => logLine(text))
 
 function cfg(): OscSettings {
   return getSettings().osc ?? DEFAULT_OSC_SETTINGS
@@ -117,7 +121,10 @@ function startRecv(): void {
   })
   sock.on('message', (data) => {
     recvCount++
-    for (const fb of decodeOsc(data)) broadcast(Channels.osc.onFeedback, fb)
+    const feedbacks = decodeOsc(data)
+    if (feedbacks.length === 0) return
+    if (!drossel.einraeumen(feedbacks.length)) return
+    for (const fb of feedbacks) broadcast(Channels.osc.onFeedback, fb)
   })
   sock.bind(c.inPort, () => {
     listening = true

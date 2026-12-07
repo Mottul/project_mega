@@ -207,9 +207,12 @@ jobs:
           for f in "${dateien[@]}"; do
             [[ -f "$f" ]] || { echo "::error::$f fehlt"; ls -l dist; exit 1; }
           done
+          # Prüfsummen je Installer mitliefern: Wer die Datei woanders herbekommt
+          # (Spiegel, Weiterleitung), kann sie gegen diese Datei prüfen.
+          (cd dist && sha256sum "$(basename "${dateien[0]}")" "$(basename "${dateien[1]}")" "$(basename "${dateien[2]}")" "$(basename "${dateien[3]}")" > SHA256SUMS.txt)
           if gh release view "$TAG" > /dev/null 2>&1; then
             # Erneuter Lauf zum selben Tag: Dateien ersetzen, Text und Status bleiben
-            gh release upload "$TAG" "${dateien[@]}" --clobber
+            gh release upload "$TAG" "${dateien[@]}" dist/SHA256SUMS.txt --clobber
           else
             # Ein Bindestrich in der Version (v1.0.0-beta.1) macht daraus eine Vorabversion
             vorab=()
@@ -224,8 +227,10 @@ jobs:
               echo "$neu"
               echo
               echo "Installer für Windows, macOS (Apple Silicon und Intel) und Linux – nicht signiert und ohne NDI. Installation und Warnungen beim ersten Start: [INSTALL.md](https://github.com/$GH_REPO/blob/$TAG/docs/INSTALL.md)"
+              echo
+              echo "Integrität: Prüfsummen in [SHA256SUMS.txt](https://github.com/$GH_REPO/releases/download/$TAG/SHA256SUMS.txt) (\`sha256sum -c SHA256SUMS.txt\`)."
             } > "$RUNNER_TEMP/notes.md"
-            gh release create "$TAG" "${dateien[@]}" "${vorab[@]}" --verify-tag \
+            gh release create "$TAG" "${dateien[@]}" dist/SHA256SUMS.txt "${vorab[@]}" --verify-tag \
               --title "Mottulbox $version" --generate-notes --notes-file "$RUNNER_TEMP/notes.md"
           fi
           echo "### Release $TAG" >> "$GITHUB_STEP_SUMMARY"

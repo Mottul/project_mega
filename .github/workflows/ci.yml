@@ -50,6 +50,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run pwa:build
+      # Gebaute index.html ohne 'unsafe-inline' im script-src (die Build-Plugins streichen es)
+      - run: npm run check:csp
 
   e2e:
     name: App · ${{ matrix.os }}

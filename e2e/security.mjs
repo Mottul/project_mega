@@ -79,10 +79,11 @@ try {
       }
     ],
     [
-      'window.open: kein neues Fenster; nur http(s) geht an den Browser',
+      'window.open: kein neues Fenster; nur http(s) geht an den Browser; javascript: sperrt die CSP',
       async () => {
         await resetShell()
         const before = await windowCount()
+        const fehlerVorher = ctx.errors.length
         await page.evaluate(() => {
           window.open('https://192.168.1.20/', '_blank')
           window.open('file:///C:/Windows/System32/calc.exe', '_blank')
@@ -91,6 +92,17 @@ try {
         await new Promise((r) => setTimeout(r, 800))
         assert.equal(await windowCount(), before)
         assert.deepEqual(await shellCalls(), [['extern', 'https://192.168.1.20/']])
+        // Die CSP des Builds hat kein 'unsafe-inline' im script-src (R1): Chromium führt die
+        // javascript:-Adresse gar nicht erst aus und meldet das als Konsolenfehler. Genau diese
+        // Meldung wird erwartet – sie zeigt, dass die CSP greift – und aus der Fehlerliste
+        // genommen; jede andere bleibt für „keine Konsolenfehler“ stehen.
+        const cspSperre = (m) => m.startsWith('Running the JavaScript URL violates')
+        assert.ok(
+          await waitFor(async () => ctx.errors.slice(fehlerVorher).some(cspSperre), 3_000),
+          'javascript: ohne CSP-Meldung – greift die CSP des Builds?'
+        )
+        const neu = ctx.errors.splice(fehlerVorher)
+        ctx.errors.push(...neu.filter((m) => !cspSperre(m)))
       }
     ],
     [

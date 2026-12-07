@@ -31,6 +31,9 @@ aufgesetzt:
   der versionierten Datei (es gibt dort nur GPG-Signaturen) – das fängt abgebrochene oder
   vertauschte Downloads, kein verändertes Release. yt-dlp lädt die App selbst und vergleicht dabei
   die Prüfsumme des Releases.
+- **Prüfsummen der Installer:** Jedes Release enthält `SHA256SUMS.txt` mit den SHA-256-Summen der
+  vier Installer (Ablauf „Installer bauen“). Das sichert die Übertragung und Spiegel ab, nicht
+  das Release selbst – die Installer sind nicht signiert. Prüfen: [INSTALL.md](INSTALL.md).
 - **ffmpeg in der fertigen App** (Windows, Linux; abschaltbar im Video-Konverter): einmal am Tag
   der neueste Build von BtbN, der **mindestens 7 Tage alt** ist (dieselbe Regel wie für npm-Pakete;
   bis dahin hat ihn auch die CI getestet). Download nur von
@@ -213,10 +216,18 @@ ESLint 10.14.0:
   `mottulbox`/`bausteine` mit bekannter Version, höchstens 500 Bausteine, jeder einzeln geprüft
   (Kennung, Art, Längen) und erst dann geschrieben; vorhandene werden nur durch eine höhere
   Version ersetzt.
-- **Kein `eval` im Renderer:** Die Content-Security-Policy verbietet `unsafe-eval`; pdfjs 6 kommt
-  ohne eval aus – präparierte PDFs können darüber keinen Code ausführen. (`'unsafe-inline'` für
-  Skripte braucht noch der Vite-Dev-Server, siehe Paket S2 im
-  [Gesamtplan](PLAN.md#s--sicherheit-und-auslieferung).)
+- **Kein `eval`, keine Inline-Skripte im Renderer:** Die Content-Security-Policy verbietet
+  `unsafe-eval`; pdfjs 6 kommt ohne eval aus – präparierte PDFs können darüber keinen Code
+  ausführen. `'unsafe-inline'` für Skripte braucht nur der Vite-Dev-Server (React-Refresh); im
+  Build von App und Rechner-PWA streichen es die Build-Plugins (`src/shared/csp.ts`, der Build
+  bricht ab, wenn die CSP in einer index.html fehlt), und die CI prüft die gebauten Dateien
+  (`npm run check:csp`). Eingeschleustes HTML könnte so kein Skript mehr starten.
+- **Text aus fremden Dateien, der als HTML erscheint:** Die Suchtreffer der Handbücher kommen aus
+  dem Text fremder PDFs und werden als HTML mit Markierung gezeigt. Bis Dezember 2026 lief dieser
+  Text ungefiltert in die Oberfläche, mit Zugriff auf die ganze App-API. Heute markiert die
+  Volltextsuche mit Steuerzeichen, die im PDF-Text nie vorkommen (`pdfText.ts` entfernt sie beim
+  Einlesen), der Treffer wird erst escapt und dann markiert (`manuals/snippet.ts`, Test mit
+  `<img onerror>`).
 - **Fernsteuerungen** sind standardmäßig aus, im lokalen Netz erreichbar und ohne Passwort – in
   fremden Netzen nur bei Bedarf einschalten. Befehle vom Handy werden Feld für Feld geprüft (nur
   bekannte Befehle, Werte begrenzt; das Idle-Bild bleibt dem Rechner vorbehalten), Nutzertexte in
@@ -244,7 +255,21 @@ ESLint 10.14.0:
     [Gesamtplan](PLAN.md#s--sicherheit-und-auslieferung) (Paket S1).
 - **Uploads vom Handy** (Video-Player): höchstens 8 GB je Datei, danach müssen 2 GB frei bleiben –
   geprüft vorab und beim Schreiben, denn die Größenangabe kann fehlen oder falsch sein.
-  Abgebrochene oder abgewiesene Uploads hinterlassen keine Dateien.
+  Abgebrochene oder abgewiesene Uploads hinterlassen keine Dateien. Der Dateiname kommt vom Handy: ohne Pfadanteile,
+  ohne Punkte und Leerzeichen am Ende, Windows-Gerätenamen (`CON`, `NUL`, `COM1` … auch als
+  `con.x.mp4`) bekommen einen Unterstrich davor (`player/uploadName.ts`).
+- **Gespeicherte Namen:** Was über `media:`, `jingle:`, die Fernsteuerung oder den
+  Video-Generator auf eine Ablage der App zeigt, muss ein schlichter Name sein, den die App
+  vergeben haben kann – `.` und `..` nicht (vorher lieferte `media://..` den Benutzerordner).
+  Eine Prüfung für alle: `istGespeicherterName` in `shared/dateiname.ts`.
+- **Stream fürs Heimnetz** (Timer, Player): läuft hinter demselben Herkunfts-Wächter wie die
+  Fernsteuerungen, ohne `Access-Control-Allow-Origin`, und weist `Sec-Fetch-Site: cross-site` ab –
+  eine fremde Seite kann ihn nicht als `<video>` einbetten. VLC und andere Player schicken beides
+  nicht und bekommen den Strom (`stream/streamHttp.ts`, getestet).
+- **OSC-Rückmeldungen** aus dem Netz sind fremde Eingabe: je Paket höchstens 64 Meldungen, Adresse
+  bis 255 und Text bis 1024 Zeichen (`oscCodec.ts`), und höchstens 200 Meldungen je Sekunde an die
+  Fenster, eine Logzeile je Flutwelle (`osc/feedbackDrossel.ts`) – ein Gerät, das den Port flutet,
+  friert die Oberfläche nicht ein.
 - **yt-dlp-Aufrufe** nehmen nur http(s)-Adressen an, und die Adresse steht immer hinter `--`: eine
   Eingabe, die mit „-“ beginnt, wird nie als Option gelesen.
 - **Cookies für yt-dlp** (Anmeldung, aus): Die App liest, speichert und überträgt keine Cookies.

@@ -108,6 +108,10 @@ export async function extractPdfText(
       const text = (tc.items as Array<{ str?: string }>)
         .map((it) => (typeof it.str === 'string' ? it.str : ''))
         .join(' ')
+        // Steuerzeichen zuerst raus: PDF-Text trägt sie nie sinnvoll, und die Suchtreffer-
+        // Marker (U+0001/U+0002, siehe manualsService) müssen im Index eindeutig bleiben.
+        // eslint-disable-next-line no-control-regex
+        .replace(/[\u0000-\u001f\u007f]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
       pages.push({ pageNo: i, text })

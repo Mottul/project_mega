@@ -12,6 +12,7 @@ npm run lint            # ESLint (Flat Config, --max-warnings 0)
 npm run format:check    # Prettier-Prüfung (format = schreiben)
 npm run check:files     # Dateinamen, die unter Windows/macOS kollidieren (auch in der CI)
 npm run check:refs      # Dateiverweise in CLAUDE.md, docs/ und Skills existieren (auch in der CI)
+npm run check:csp       # nach build/pwa:build: CSP der gebauten index.html ohne Inline-Skripte (CI)
 npm run typecheck       # tsc: node- + web-Projekt
 npm run typecheck:test  # tsc: Testdateien
 npm test                # Vitest (einmalig; test:watch für Watch)

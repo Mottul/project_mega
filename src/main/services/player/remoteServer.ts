@@ -23,6 +23,7 @@ import { listMedia, resolveMediaFile } from './mediaLibrary'
 import { applyCommand, getPlayerState } from './playerState'
 import { parsePlayerRemoteCommand } from './remoteCommand'
 import { MOBILE_PAGE } from './remotePage'
+import { uploadDateiname } from './uploadName'
 
 const host = createRemoteHost('remote', 8088)
 
@@ -120,19 +121,7 @@ export function receiveUpload(
   limits: UploadLimits = UPLOAD_LIMITS
 ): void {
   const hdr = req.headers['x-filename']
-  const rawName = Array.isArray(hdr) ? hdr[0] : hdr
-  let fname: string
-  try {
-    fname = decodeURIComponent(rawName || 'upload')
-  } catch {
-    fname = rawName || 'upload'
-  }
-  // Pfadanteile/heikle Zeichen entfernen
-  fname =
-    fname
-      .replace(/[/\\]/g, '_')
-      .replace(/[^\w.\- ]+/g, '_')
-      .slice(0, 120) || 'upload'
+  const fname = uploadDateiname(Array.isArray(hdr) ? hdr[0] : hdr)
 
   const reject = (status: number, error: string): void => {
     if (!res.headersSent) {
@@ -240,8 +229,14 @@ function serveMedia(req: IncomingMessage, res: ServerResponse, name: string): vo
     res.end('not found')
     return
   }
-  // ganz oder als Bereich; schließt die Datei auch, wenn das Handy mitten im Abruf abbricht
-  sendFile(req, res, abs, mediaType(abs))
+  // ganz oder als Bereich; schließt die Datei auch, wenn das Handy mitten im Abruf abbricht.
+  // sendFile stat-aufwendig (await): Die Datei darf auf einem (toten) Netzlaufwerk liegen.
+  void sendFile(req, res, abs, mediaType(abs)).catch((e) => {
+    // Datei inzwischen weg (stat scheiterte) -> kurze, saubere Antwort statt Hängen
+    if (!res.headersSent) res.writeHead(404)
+    res.end('not found')
+    logLine('[player] Ausliefern fehlgeschlagen:', name, e instanceof Error ? e.message : e)
+  })
 }
 
 /** Request-Handler (auch von der Fernsteuer-App unter /player/ genutzt). */

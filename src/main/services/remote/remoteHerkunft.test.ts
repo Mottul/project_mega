@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { wuerfel, zufall } from '@shared/zufall'
 import { eigenerName, pruefeHerkunft } from './remoteHerkunft'
 
 const RECHNER = 'Regie-PC'
@@ -77,6 +78,55 @@ describe('pruefeHerkunft – darf diese Anfrage steuern?', () => {
   it('unlesbarer oder getarnter Host-Kopf', () => {
     for (const host of ['', 'bö se', 'boese.example@192.168.1.10', '192.168.1.10/pfad', 'a b:80']) {
       expect(urteil(host), JSON.stringify(host)).toBe('fremder-name')
+    }
+  })
+})
+
+// Zufallstest: kein Erwartungswert je Eingabe, sondern Zusicherungen, die immer gelten müssen.
+// Fester Startwert, damit ein roter Lauf wiederholbar ist.
+const LAUF = 5000
+
+describe('pruefeHerkunft – Zufallstest', () => {
+  it('nennt nie „ok“ für Ursprünge, die nicht der eigene Host sind', () => {
+    const rnd = zufall(0x4e1d)
+    const namen = [
+      'regie-pc',
+      'regie-pc.fritz.box',
+      'boese.example',
+      'regie-pc.boese.example',
+      'localhost',
+      'localhost.evil',
+      '192.168.1.50',
+      '10.0.0.1',
+      '[::1]',
+      '',
+      'regie-pc.',
+      '.regie-pc',
+      'REGIE-PC.FIRMA.DE',
+      'sub.regie-pc.net'
+    ]
+    const ports = ['', ':8080', ':99999', ':0']
+    for (let i = 0; i < LAUF; i++) {
+      const host = (namen[wuerfel(rnd, namen.length)] ?? '') + ports[wuerfel(rnd, ports.length)]
+      const roll = rnd()
+      const origin =
+        roll < 0.15
+          ? undefined
+          : roll < 0.25
+            ? 'null'
+            : `http://${namen[wuerfel(rnd, namen.length)]}${ports[wuerfel(rnd, ports.length)]}`
+      const urteil = pruefeHerkunft({ host, origin }, 'regie-pc')
+      expect(['ok', 'fremde-seite', 'fremder-name']).toContain(urteil)
+      // Der Kern der Abwehr: „ok“ mit Origin nur bei exakt eigener Herkunft; „null“ zählt
+      // als ohne Origin (abgeschotteter Rahmen).
+      if (urteil === 'ok' && origin !== undefined && origin !== 'null') {
+        expect(host.toLowerCase()).toBe(origin.replace(/^http:\/\//, '').toLowerCase())
+      }
+      if (origin === 'http://boese.example') {
+        // Blinde Anfragen einer fremden Seite: nie „ok“. („regie-pc.boese.example“ mit gleichem
+        // Host ist die dokumentierte Grenze von eigenerName – dagegen hilft erst eine PIN.)
+        expect(urteil).not.toBe('ok')
+      }
     }
   })
 })

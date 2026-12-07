@@ -16,6 +16,7 @@ import { PWA_BACKGROUND } from '../colors'
 import { buildVersion, lfText, type BuildDatei } from './buildHash'
 import { SW_FILE, serviceWorkerSource } from './serviceWorker'
 import { inSources } from './sources'
+import { ohneInlineSkripte } from '../../shared/csp'
 import { insertVersionMeta } from './version'
 
 /** Module, die window.api/Electron voraussetzen (Pfad nach der Alias-Auflösung) */
@@ -140,7 +141,9 @@ export function pwaPlugins({
       const files = dateien.map(([f]) => f).sort()
       const version = buildVersion(dateien)
       // Erst nach dem Hash eintragen: index.html ändert sich so nur, wenn sich der Build ändert
-      html.source = insertVersionMeta(htmlText, version)
+      // 'unsafe-inline' im script-src braucht nur der Vite-Dev-Server (React-Refresh) – der
+      // Build hat keine Inline-Skripte, also streichen (wirft, wenn die CSP fehlt)
+      html.source = insertVersionMeta(ohneInlineSkripte(htmlText), version)
       this.emitFile({
         type: 'asset',
         fileName: SW_FILE,

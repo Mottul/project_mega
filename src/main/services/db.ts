@@ -12,6 +12,9 @@ function openAndMigrate(dbPath: string): DB {
   const d = new Database(dbPath)
   d.pragma('journal_mode = WAL')
   d.pragma('foreign_keys = ON')
+  // Konkurrierende Zugriffe (IPC-Handler-Stacks, FTS-Trigger-Write während eines
+  // Reads) sollen kurz warten statt sofort SQLITE_BUSY zu werfen.
+  d.pragma('busy_timeout = 3000')
   migrate(d)
   return d
 }
