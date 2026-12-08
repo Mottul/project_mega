@@ -3,7 +3,8 @@ import { matches } from '@renderer/launcher/suche'
 import { tools } from './registry'
 
 // Die mittlere Kachel des Startbildschirms (Vorgabe) zeigt die Beschreibung in zwei Zeilen zu
-// knapp 30 Zeichen (1366 × 768, Paket B6) – was länger ist, endet mitten im Satz mit „…“.
+// gut 30 Zeichen (1366 × 768; Paket B6, seit B26 zentriert über die ganze Breite der Kachel) –
+// was länger ist, endet mitten im Satz mit „…“.
 const BESCHREIBUNG_MAX = 50
 
 const treffer = (q: string): string[] => tools.filter((t) => matches(t, q)).map((t) => t.id)

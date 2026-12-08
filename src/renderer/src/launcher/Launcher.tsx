@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Grid2x2, Grid3x3, LayoutGrid, Search, Square, Star, X } from 'lucide-react'
+import {
+  Grid2x2,
+  Grid3x3,
+  LayoutGrid,
+  PanelLeft,
+  PanelTop,
+  Search,
+  Square,
+  Star,
+  X
+} from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { Input } from '@renderer/components/ui/input'
@@ -13,10 +23,11 @@ import { isSmallTool } from '@shared/toolWindows'
 import { MottulboxLogo } from '@renderer/components/MottulboxLogo'
 import { cn } from '@renderer/lib/utils'
 import { findTool, tools } from '@renderer/tools/registry'
-import { CATEGORY_LABELS, type ToolModule } from '@renderer/tools/types'
-import type { LauncherTileSize, ToolCategoryId } from '@shared/types'
+import type { ToolModule } from '@renderer/tools/types'
+import type { LauncherTileLayout, LauncherTileSize, ToolCategoryId } from '@shared/types'
 import { FavoritesBoard, type DragItem } from './FavoritesBoard'
 import { flatten } from './favoriteGroups'
+import { KategorieTitel } from './KategorieTitel'
 import { matches } from './suche'
 import { ToolCard, tileGridStyle, type TileDrag, type TileDrop, type TileMove } from './ToolCard'
 import { useLauncherPrefs } from './useLauncherPrefs'
@@ -39,7 +50,14 @@ const TILE_SIZES: { value: LauncherTileSize; label: string; Icon: typeof Square 
   { value: 'large', label: 'Große Kacheln', Icon: Square }
 ]
 
-/** Umschalter aus mehreren Knöpfen (Ansicht, Kachelgröße). */
+// Beide Anordnungen bleiben wählbar (8. Dezember 2026, „die Wahl lassen mit dem Schalter“):
+// oben passen mehr Kacheln nebeneinander, links sind sie halb so hoch und lesen sich wie eine Liste
+const TILE_LAYOUTS: { value: LauncherTileLayout; label: string; Icon: typeof Square }[] = [
+  { value: 'oben', label: 'Symbol über dem Namen', Icon: PanelTop },
+  { value: 'links', label: 'Symbol neben dem Namen', Icon: PanelLeft }
+]
+
+/** Umschalter aus mehreren Knöpfen (Ansicht, Kachelgröße, Anordnung). */
 function Segmented<T extends string | boolean>({
   label,
   value,
@@ -87,7 +105,7 @@ export function Launcher(): JSX.Element {
   const remoteApp = useRemoteApp()
   const remoteTools = remoteToolIds(remoteApp)
   const prefs = useLauncherPrefs()
-  const { groups, favoritesOnly, tileSize } = prefs
+  const { groups, favoritesOnly, tileSize, tileLayout } = prefs
   // Zieh-Zustand für Board UND Kacheln aus „Alle" (Ziehen in eine Kategorie = Favorit)
   const [drag, setDrag] = useState<DragItem | null>(null)
   // Ansage für Screenreader nach dem Verschieben per Pfeil
@@ -130,12 +148,13 @@ export function Launcher(): JSX.Element {
 
   const card = (
     tool: ToolModule,
-    extras: { drag?: TileDrag; drop?: TileDrop; move?: TileMove } = {}
+    extras: { drag?: TileDrag; drop?: TileDrop; move?: TileMove; inFavorites?: boolean } = {}
   ): JSX.Element => (
     <ToolCard
       key={tool.id}
       tool={tool}
       size={tileSize}
+      layout={tileLayout}
       activity={activity[tool.id]}
       remote={remoteTools.has(tool.id)}
       favorite={prefs.isFavorite(tool.id)}
@@ -233,6 +252,12 @@ export function Launcher(): JSX.Element {
             onChange={prefs.setTileSize}
             options={TILE_SIZES}
           />
+          <Segmented
+            label="Anordnung der Kacheln"
+            value={tileLayout}
+            onChange={prefs.setTileLayout}
+            options={TILE_LAYOUTS}
+          />
         </div>
       </header>
 
@@ -264,6 +289,7 @@ export function Launcher(): JSX.Element {
                 visible={(t) => matches(t, q)}
                 searching={q !== ''}
                 size={tileSize}
+                layout={tileLayout}
                 drag={drag}
                 setDrag={setDrag}
                 renderTile={card}
@@ -276,7 +302,7 @@ export function Launcher(): JSX.Element {
                 <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Weitere Treffer
                 </h2>
-                <div className={grid} style={tileGridStyle(tileSize)}>
+                <div className={grid} style={tileGridStyle(tileSize, tileLayout)}>
                   {otherHits.map((tool) => card(tool))}
                 </div>
               </section>
@@ -284,10 +310,8 @@ export function Launcher(): JSX.Element {
             {!favoritesOnly &&
               groupsByCategory.map((g) => (
                 <section key={g.cat}>
-                  <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {CATEGORY_LABELS[g.cat]}
-                  </h2>
-                  <div className={grid} style={tileGridStyle(tileSize)}>
+                  <KategorieTitel kategorie={g.cat} anzahl={g.items.length} />
+                  <div className={grid} style={tileGridStyle(tileSize, tileLayout)}>
                     {g.items.map((tool) => card(tool, { drag: catalogDrag(tool) }))}
                   </div>
                 </section>

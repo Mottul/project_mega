@@ -8,19 +8,27 @@ import {
   ArrowDownAZ,
   ChevronLeft,
   ChevronRight,
+  Folder,
   FolderPlus,
   GripVertical,
+  Palette,
   Pencil,
   Star,
   Trash2
 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
+import { Menu, MenuItem } from '@renderer/components/ui/menu'
 import { Select } from '@renderer/components/ui/select'
 import { useDraft } from '@renderer/lib/useDraft'
 import { cn } from '@renderer/lib/utils'
 import type { ToolModule } from '@renderer/tools/types'
-import type { FavoriteGroup, LauncherTileSize } from '@shared/types'
+import type {
+  FavoriteGroup,
+  KategorieFarbe,
+  LauncherTileLayout,
+  LauncherTileSize
+} from '@shared/types'
 import {
   addGroup,
   canMoveTool,
@@ -32,10 +40,12 @@ import {
   nextGroupName,
   removeGroup,
   renameGroup,
+  setFarbe,
   setSpan,
   sortGroup,
   SPAN_OPTIONS
 } from './favoriteGroups'
+import { FARBE, FARBEN } from './farben'
 import { tileGridStyle, type TileDrag, type TileDrop, type TileMove } from './ToolCard'
 
 /** Was gerade gezogen wird – geteilt mit den Kacheln aus „Alle" (Ziehen = Favorit). */
@@ -58,6 +68,7 @@ export function FavoritesBoard({
   visible,
   searching,
   size,
+  layout,
   drag,
   setDrag,
   renderTile,
@@ -71,11 +82,12 @@ export function FavoritesBoard({
   /** Suche aktiv: nicht bearbeitbar (unsichtbare Nachbarn machten Ziele mehrdeutig) */
   searching: boolean
   size: LauncherTileSize
+  layout: LauncherTileLayout
   drag: DragItem | null
   setDrag: (d: DragItem | null) => void
   renderTile: (
     tool: ToolModule,
-    extras: { drag?: TileDrag; drop?: TileDrop; move?: TileMove }
+    extras: { drag?: TileDrag; drop?: TileDrop; move?: TileMove; inFavorites?: boolean }
   ) => JSX.Element
   update: (fn: (g: FavoriteGroup[]) => FavoriteGroup[]) => void
   announce: (text: string) => void
@@ -185,7 +197,7 @@ export function FavoritesBoard({
         {editable && (
           <>
             <span className="text-xs text-muted-foreground">
-              Kacheln und Kategorien ziehen · Name, Breite und Reihenfolge an der Überschrift
+              Kacheln und Kategorien ziehen · Name, Farbe, Breite und Reihenfolge an der Überschrift
             </span>
             <Button
               variant="ghost"
@@ -209,14 +221,19 @@ export function FavoritesBoard({
           if (searching && !items.length) return null
           const span = group.span
           const groupMark = mark?.kind === 'group' && mark.groupId === group.id ? mark : null
+          const farbe = group.farbe ? FARBE[group.farbe] : null
           return (
             <div
               key={group.id}
+              data-farbe={group.farbe ?? 'ohne'}
               style={{ gridColumn: `span ${span} / span ${span}` }}
               onDragOver={(e) => groupDragOver(e, group)}
               onDrop={(e) => groupDrop(e, group)}
               className={cn(
-                'group/panel relative min-w-0 rounded-lg border border-border/60 bg-muted/15 p-3 transition-colors',
+                'group/panel relative min-w-0 rounded-lg border p-3 transition-colors',
+                // mit Farbe ist der ganze Block leicht getönt (Schrift darin geprüft in
+                // kategorien.test.ts), ohne bleibt er grau wie vorher
+                farbe ? [farbe.rahmen, farbe.flaeche] : 'border-border/60 bg-muted/15',
                 mark?.kind === 'end' &&
                   mark.groupId === group.id &&
                   'border-primary/60 bg-primary/5',
@@ -244,6 +261,7 @@ export function FavoritesBoard({
                 canRemove={groups.length > 1 || group.toolIds.length === 0}
                 onRename={(name) => update((g) => renameGroup(g, group.id, name))}
                 onSpan={(s) => update((g) => setSpan(g, group.id, s))}
+                onFarbe={(f) => update((g) => setFarbe(g, group.id, f))}
                 onSort={() => update((g) => sortGroup(g, group.id, (id) => toolById(id)?.name))}
                 onMove={(delta) => {
                   update((g) => moveGroup(g, group.id, delta))
@@ -258,10 +276,10 @@ export function FavoritesBoard({
                 onDragEnd={endDrag}
               />
               {items.length > 0 ? (
-                <div className="grid gap-3" style={tileGridStyle(size)}>
+                <div className="grid gap-3" style={tileGridStyle(size, layout)}>
                   {items.map((tool) => (
                     <div key={tool.id} className="min-w-0">
-                      {renderTile(tool, tileExtras(tool, group))}
+                      {renderTile(tool, { ...tileExtras(tool, group), inFavorites: true })}
                     </div>
                   ))}
                 </div>
@@ -289,6 +307,7 @@ function GroupHeader({
   canRemove,
   onRename,
   onSpan,
+  onFarbe,
   onSort,
   onMove,
   onRemove,
@@ -305,6 +324,7 @@ function GroupHeader({
   canRemove: boolean
   onRename: (name: string) => void
   onSpan: (span: number) => void
+  onFarbe: (farbe: KategorieFarbe | undefined) => void
   onSort: () => void
   onMove: (delta: -1 | 1) => void
   onRemove: () => void
@@ -313,6 +333,7 @@ function GroupHeader({
 }): JSX.Element {
   const btn =
     'rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30'
+  const farbe = group.farbe ? FARBE[group.farbe] : null
   return (
     <div className="mb-2 flex min-h-7 items-center gap-1">
       {editable && (
@@ -336,15 +357,26 @@ function GroupHeader({
           onCancel={() => setEditing(false)}
         />
       ) : (
+        // wie die Titel im Katalog (KategorieTitel): Strich und Symbol in der Farbe der Kategorie
         <h3
-          className="min-w-0 truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          className={cn(
+            'flex min-w-0 items-center gap-2 border-l-[3px] pl-2.5 text-base font-semibold',
+            farbe ? farbe.strich : 'border-muted-foreground/40'
+          )}
           onDoubleClick={() => editable && setEditing(true)}
           title={editable ? 'Doppelklick zum Umbenennen' : undefined}
         >
-          {group.name}
+          <Folder
+            className={cn('size-[18px] shrink-0', farbe ? farbe.text : 'text-muted-foreground')}
+            aria-hidden
+          />
+          <span className="truncate">{group.name}</span>
+          <span className="shrink-0 text-sm font-normal text-muted-foreground">
+            {count}
+            <span className="sr-only"> {count === 1 ? 'Werkzeug' : 'Werkzeuge'}</span>
+          </span>
         </h3>
       )}
-      <span className="shrink-0 text-xs text-muted-foreground/60">{count}</span>
       {editable && !editing && (
         // Leiste erscheint beim Überfahren der Kategorie bzw. mit Tastaturfokus
         <div className="ml-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/panel:opacity-100">
@@ -357,6 +389,34 @@ function GroupHeader({
           >
             <Pencil className="size-3.5" />
           </button>
+          <Menu
+            knopf={<Palette className="size-3.5" />}
+            label={`Farbe der Kategorie ${group.name}`}
+            knopfLabel={`Farbe der Kategorie ${group.name}`}
+            title="Farbe"
+            breite="w-40"
+            className={cn(btn, 'h-auto')}
+          >
+            <MenuItem checked={!group.farbe} onSelect={() => onFarbe(undefined)}>
+              <span
+                aria-hidden
+                className="mr-2 inline-block size-3 rounded-full border border-muted-foreground/60 align-[-1px]"
+              />
+              Ohne Farbe
+            </MenuItem>
+            {FARBEN.map((f) => (
+              <MenuItem key={f} checked={group.farbe === f} onSelect={() => onFarbe(f)}>
+                <span
+                  aria-hidden
+                  className={cn(
+                    'mr-2 inline-block size-3 rounded-full align-[-1px]',
+                    FARBE[f].punkt
+                  )}
+                />
+                {FARBE[f].label}
+              </MenuItem>
+            ))}
+          </Menu>
           <Select
             size="xs"
             aria-label={`Breite der Kategorie ${group.name}`}

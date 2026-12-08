@@ -8,7 +8,10 @@ import type { PlayerState } from '@shared/types'
 
 export interface ToolActivity {
   count: number
+  /** Kurztext, an der Kachel als Tooltip des Punkts („spielt · Ausgabe“) */
   label: string
+  /** Eine Ausgabe ist offen (Fenster, NDI, Stream) – der Punkt der Kachel ist dann rot. */
+  output?: boolean
 }
 
 export function useToolActivity(): Record<string, ToolActivity> {
@@ -115,10 +118,18 @@ export function useToolActivity(): Record<string, ToolActivity> {
     }
   }
   if (timer.running)
-    out['stage-timer'] = { count: 1, label: timer.output ? 'läuft · Ausgabe' : 'läuft' }
-  else if (timer.output) out['stage-timer'] = { count: 1, label: 'Ausgabe offen' }
+    out['stage-timer'] = {
+      count: 1,
+      label: timer.output ? 'läuft · Ausgabe' : 'läuft',
+      output: timer.output
+    }
+  else if (timer.output) out['stage-timer'] = { count: 1, label: 'Ausgabe offen', output: true }
   if (player.playing)
-    out['video-player'] = { count: 1, label: player.output ? 'spielt · Ausgabe' : 'spielt' }
-  else if (player.output) out['video-player'] = { count: 1, label: 'Ausgabe offen' }
+    out['video-player'] = {
+      count: 1,
+      label: player.output ? 'spielt · Ausgabe' : 'spielt',
+      output: player.output
+    }
+  else if (player.output) out['video-player'] = { count: 1, label: 'Ausgabe offen', output: true }
   return out
 }

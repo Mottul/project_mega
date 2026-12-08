@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { AppSettings, FavoriteGroup, LauncherTileSize } from '@shared/types'
+import type {
+  AppSettings,
+  FavoriteGroup,
+  LauncherTileLayout,
+  LauncherTileSize
+} from '@shared/types'
 import { api } from '@renderer/lib/api'
 import { flatten, normalizeGroups, toggleTool } from './favoriteGroups'
 
 // Einstellungen des Startbildschirms: Favoriten in eigenen Kategorien, Ansicht „Nur
-// Favoriten" und Kachelgröße. Persistiert in settings.json (main, Quelle der Wahrheit)
+// Favoriten", Kachelgröße und Anordnung der Kachel. Persistiert in settings.json (main, Quelle der Wahrheit)
 // statt localStorage; favoriteToolIds wird als flache Liste mitgeschrieben (ältere
 // App-Versionen lesen nur diese).
 export interface LauncherPrefs {
@@ -17,12 +22,18 @@ export interface LauncherPrefs {
   setFavoritesOnly: (on: boolean) => void
   tileSize: LauncherTileSize
   setTileSize: (size: LauncherTileSize) => void
+  tileLayout: LauncherTileLayout
+  setTileLayout: (layout: LauncherTileLayout) => void
 }
+
+/** Gespeichertes -> Anordnung; Unbekanntes (auch von einer neueren Version) = Vorgabe „oben“ */
+export const readTileLayout = (x: unknown): LauncherTileLayout => (x === 'links' ? 'links' : 'oben')
 
 export function useLauncherPrefs(): LauncherPrefs {
   const [groups, setGroups] = useState<FavoriteGroup[]>([])
   const [favoritesOnly, setOnly] = useState(false)
   const [tileSize, setSize] = useState<LauncherTileSize>('medium')
+  const [tileLayout, setLayout] = useState<LauncherTileLayout>('oben')
 
   useEffect(() => {
     let alive = true
@@ -31,6 +42,7 @@ export function useLauncherPrefs(): LauncherPrefs {
       setGroups(normalizeGroups(s.favoriteGroups, s.favoriteToolIds))
       setOnly(s.launcherFavoritesOnly ?? false)
       setSize(s.launcherTileSize ?? 'medium')
+      setLayout(readTileLayout(s.launcherTileLayout))
     }
     void api.getSettings().then(apply)
     // Startbildschirm in einem zweiten Fenster geändert -> übernehmen, sonst überschriebe
@@ -71,6 +83,11 @@ export function useLauncherPrefs(): LauncherPrefs {
     void api.setSettings({ launcherTileSize: size })
   }, [])
 
+  const setTileLayout = useCallback((layout: LauncherTileLayout): void => {
+    setLayout(layout)
+    void api.setSettings({ launcherTileLayout: layout })
+  }, [])
+
   return {
     groups,
     isFavorite,
@@ -79,6 +96,8 @@ export function useLauncherPrefs(): LauncherPrefs {
     favoritesOnly,
     setFavoritesOnly,
     tileSize,
-    setTileSize
+    setTileSize,
+    tileLayout,
+    setTileLayout
   }
 }

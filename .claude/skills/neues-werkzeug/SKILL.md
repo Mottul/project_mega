@@ -29,12 +29,18 @@ starten.
    `keywords` (reichlich Synonyme und deutsche/englische Suchwörter), `component` per
    `lazy(() => import('./X').then((m) => ({ default: m.X })))`. **`description` höchstens 50
    Zeichen**, das Wichtigste zuerst (Muster „Testbilder und Testton für Beamer und LED“): Die
-   mittlere Kachel zeigt zwei Zeilen zu knapp 30 Zeichen, sonst endet der Satz mit „…“
+   mittlere Kachel zeigt zwei Zeilen zu gut 30 Zeichen, sonst endet der Satz mit „…“
    (`tools/registry.test.ts` prüft es). Alles Weitere – Formate, Gerätenamen, Funktionen – in die
    `keywords`, die Suche liest beides. Ein Wort im `name` mit 12 und mehr Buchstaben braucht
    seinen Wortteil in `TAILS` (`launcher/text.ts`), sonst trennt die Kachel es nicht sauber.
-   Eine Zeile des Namens hat in der mittleren Kachel bei einem kleinen Werkzeug 119 px (Segoe UI
-   14 px: „abstand & Schrift“ 110 px – knapp; unter Linux passt es nicht mehr).
+   Seit B26 gibt es zwei Anordnungen (Symbol über dem Namen oder links daneben, umschaltbar im
+   Kopf des Startbildschirms). Eine Zeile des Namens hat bei 1366 × 768 mit dem Symbol oben in
+   der kleinen Kachel 111 px (13 px Schrift), in der mittleren 179, in der großen 215; mit dem
+   Symbol daneben 157, 208 und 295 (dort hält der Name dem Stern 24 px frei). In schmaleren
+   Fenstern stehen die Kacheln bei ihrer Mindestbreite (`TILE_MIN` in `launcher/ToolCard.tsx`)
+   und haben weniger. Zwei Zeilen sind erlaubt, mehr enden mit „…“ – der Rauchtest prüft beide
+   Anordnungen und alle drei Größen. Am 8. Dezember 2026 brachen mit dem Symbol oben in der
+   kleinen Kachel neun von 29 Namen um, in mittel und groß nur einer.
 3. **Eintragen** in `src/renderer/src/tools/registry.ts` (Import + Array `tools`) – die einzige
    Stelle, kein weiterer Menüpunkt nötig.
 4. **Oberfläche nach dem Werkzeug-Muster** (`components/ToolShell.tsx`, Vorbild `tools/stage-timer/`).

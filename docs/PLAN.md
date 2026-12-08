@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B33 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B33 aus der Design-Runde vom 6. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25, B27 bis B30, B32, B33 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -484,12 +484,10 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B23** | Arbeitsfläche: kein Zwischenschritt „untereinander“ beim Schmalerziehen | S | – |
 | **B24** | Video-Player: Bühne fest 450 px breit | S | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | B24, Skizze |
-| **B26** | Startbildschirm: Kachel mit Symbol in der Mitte, Name darunter | M | zusammen mit B18 |
 | **B27** | Schublade: Kategorie-Leiste und ziehbare Breite – Pilot an der LED-Wall | M–L | erst messen |
 | **B28** | LED-Wall: Modul als drei Knöpfe oben in der Arbeitsfläche | S | – |
 | **B29** | Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie | S–M | – |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
-| **B31** | Startbildschirm: Kategorie-Titel größer, mit Symbol und Farbe | S | zusammen mit B26 |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 
@@ -688,7 +686,8 @@ offen hatte, sucht es unter 28 wieder heraus oder muss es vorher zu den Favorite
 (`favoriteToolIds`), fortgeschrieben beim Öffnen. Entschieden am 6. Dezember 2026 (Vorschlag
 angenommen, Skizze im Chat): nur in der Ansicht „Alle“, ausgeblendet, sobald die Suche Text
 enthält; Werkzeuge, die schon Favorit sind, stehen trotzdem in der Reihe. Die Skizze gefiel
-(„Zuletzt benutzt gefällt mir“); ihre Kacheln sind die neue Form aus B26.
+(„Zuletzt benutzt gefällt mir“); ihre Kacheln haben die Form aus B26 (erledigt am
+8. Dezember 2026, `launcher/ToolCard.tsx`).
 
 **Abnahme:** E2E: drei Werkzeuge öffnen, zurück zum Start – die Reihe zeigt sie in umgekehrter
 Reihenfolge; nach einem Neustart der App noch da.
@@ -696,9 +695,10 @@ Reihenfolge; nach einem Neustart der App noch da.
 ### B19 – Startbildschirm und App-Menü: Touch und Tastatur
 
 **Heute:** Stern und „Neues Fenster“ auf den Kacheln erscheinen erst beim Überfahren mit der
-Maus (`ToolCard.tsx`) – auf Touch-Monitoren unsichtbar und trotzdem antippbar. Der Dialog des
-App-Menüs (`AppMenu.tsx`) setzt keinen Fokus, hält den Tab nicht im Dialog und hat kein
-sichtbares ✕.
+Maus (`ToolCard.tsx`; der Stern eines Favoriten unter „Alle“ bleibt sichtbar, in den
+Favoriten-Kategorien seit B26 nicht) – auf Touch-Monitoren unsichtbar und trotzdem antippbar.
+Der Dialog des App-Menüs (`AppMenu.tsx`) setzt keinen Fokus, hält den Tab nicht im Dialog und
+hat kein sichtbares ✕.
 
 **So:** Bei `pointer:coarse` (Muster in `info-tip.tsx` und `segmented.tsx`) sind die Knöpfe der
 Kacheln halb sichtbar. Der Dialog des App-Menüs fokussiert beim Öffnen sein erstes Element, Tab
@@ -810,35 +810,6 @@ oder geht der Knopf nur, solange eine Ausgabe offen ist?
 **Abnahme:** E2E: Vorschau aus – nicht im Bild, die Ausgabe spielt ohne Neustart weiter; nach
 einem Neustart der App bleibt sie aus.
 
-### B26 – Startbildschirm: Kachel mit Symbol in der Mitte, Name darunter
-
-**Heute:** `launcher/ToolCard.tsx` stellt das Symbol links und den Namen linksbündig daneben
-(drei Größen klein, mittel, groß; mittel und groß mit Beschreibung). Der Stern steht oben rechts,
-„In neuem Fenster öffnen“ schwebt beim Darüberfahren daneben; was läuft, steht als grünes Schild
-hinter dem Namen („spielt · Ausgabe“, „konvertiert · 2“), dazu das Schild „Fernsteuerung“ und
-hinter dem Namen das Zeichen „eigenes kleines Fenster“.
-
-**So (Wunsch vom 6. Dezember 2026, an der Skizze zu B18):** Das Symbol steht mittig, der Name
-zentriert darunter („gefällt mir sogar besser als das momentan verwendete“). Die kleinen Zeichen
-rücken neben das Symbol: links, was läuft (Punkt grün, rot nur bei einer Ausgabe – Rot-Regel;
-Funk-Zeichen für die Fernsteuerung), rechts der Stern und das Zeichen „eigenes kleines Fenster“.
-Das Symbol bekommt einen Rahmen in der Akzentfarbe statt der getönten Fläche von heute
-(`bg-primary/15`) – entschieden am 6. Dezember 2026 an vier Skizzen (Fläche, Rahmen, beides,
-getönte Kopfzone) und zwei Mischungen: „Ich nehme doch nur B“, also nur der Rahmen, keine Fläche,
-keine Kopfzone. Der Text des Schilds steht kurz unter dem Namen, die Beschreibung (mittel, groß)
-darunter.
-„In neuem Fenster öffnen“ bleibt oben rechts beim Darüberfahren, die Pfeile zum Sortieren unten.
-Dieselbe Kachel in „Zuletzt benutzt“ (B18), in den Favoriten und in den Kategorien.
-
-**An der Skizze klären:** Bleibt der Kurztext unter dem Namen, oder reicht der Punkt (Text im
-Tooltip)? Wie hoch wird die Kachel – passen in der kleinen Größe weiter so viele in eine Zeile
-(Mindestbreite heute 160 px, mit dem Namen unter dem Symbol eher schmaler)? Gilt die Form auch
-für „groß“?
-
-**Abnahme:** E2E: Kachel des Players mit offener Ausgabe – roter Punkt links vom Symbol, Stern
-rechts; Stern anklicken wechselt den Favoriten, ohne das Werkzeug zu öffnen; alle Kacheln einer
-Zeile gleich hoch (heute `gridAutoRows: '1fr'`). Am Gerät: Touch (B19) und helles Design.
-
 ### B27 – Schublade: Kategorie-Leiste und ziehbare Breite – Pilot an der LED-Wall
 
 **Heute:** Die Schublade (`ToolShell`, 360 px, Jingle 400, OSC 380) stapelt ihre Bereiche
@@ -924,19 +895,6 @@ zu spielen) oder ein Link, den VLC annimmt (Android: `intent:`-Adresse auf VLC, 
 
 **Abnahme:** E2E: Stream an – QR-Code zeigt die Adresse (Inhalt des Bildes gegen die Adresse);
 am Gerät: Code scannen, Stream läuft in VLC.
-
-### B31 – Startbildschirm: Kategorie-Titel größer, mit Symbol und Farbe
-
-**Heute:** Die Titel der Kategorien sind klein, in Versalien und grau (`text-xs uppercase
-text-muted-foreground` in `launcher/Launcher.tsx`) – zwischen den Kacheln gehen sie unter.
-
-**So (entschieden am 6. Dezember 2026):** größerer Titel in normaler Schreibung, mit einem
-Symbol und einem Farbstrich je Kategorie, dazu die Zahl der Werkzeuge. Die Farben aus einer
-eigenen Reihe von Kategoriefarben (nicht Rot, Grün oder Bernstein – die tragen Status; hell und
-dunkel lesbar). Die Kacheln bleiben in der Akzentfarbe (B26). Zusammen mit B26 bauen.
-
-**Abnahme:** E2E: sechs Titel mit Symbol; Farben in Hell und Dunkel mit genug Kontrast
-(Prüfung im Test wie bei der Akzentfarbe, B13).
 
 ### B32 – Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld
 
@@ -1682,11 +1640,6 @@ nicht per Import aus `beenden/laufend.ts` (Kreis in den Importen). Anlass seit d
   Stufe 2 des Streams auch beim Stream, aber nicht bei NDI (der Stage-Timer schon). Wie dort
   `ndiActive` in den Player-Zustand (`playerState.ts`, `useToolActivity.ts`). Gefunden am
   21. November 2026.
-- **Startbildschirm, kleine Kacheln:** Namen sind auch zweizeilig abgeschnitten, bei 1366 × 768
-  „DMX-Dip-Schalter“, „Projektionsverhältnis“, „Stromlast & Absicherung“, „Audio-Delay & SPL“
-  und „RTA (Echtzeit-Analysator)“. Neben Symbol, Platz für den Stern (`pr-7`) und dem
-  Fenster-Zeichen der kleinen Werkzeuge bleiben dem Namen rund 60 px (`ToolCard.tsx`). Mittlere
-  und große Kacheln sind seit B6 ganz lesbar. Gefunden in B6 am 24. November 2026.
 - **Video-Generator, Storyboard: Die Einfüge-Markierung flackert beim Ziehen.** Hält man eine
   Kachel über einer anderen, springt der Balken bei jedem `dragover` zwischen „vor dieser Kachel“
   und „am Ende“ (gemessen über Kachel 3: 12 zu 13 Proben), weil Kachel und Liste beide `over`
@@ -1694,6 +1647,11 @@ nicht per Import aus `beenden/laufend.ts` (Kreis in den Importen). Anlass seit d
   richtigen Stelle. Abhilfe wie beim Loslassen seit W1: `over` tut nichts, wenn ein inneres Ziel
   das Ereignis schon genommen hat (`defaultPrevented`); E2E mit echtem Zug über `page.mouse`.
   Älter als W1, gefunden dort am 26. November 2026.
+- **Test der Fernsteuer-App wackelt unter macOS:** In der CI zu PR 308 (8. Dezember 2026)
+  scheiterte `remote/remoteApp.test.ts` einmal („Lebenszyklus“, die App lief nach `sync()`
+  nicht). Erneut gestartet war er grün. Vermutete Ursache: `freePort()` gibt den gefundenen Port
+  frei, bevor die App ihn belegt – dazwischen kann ein anderer Test ihn nehmen. Abhilfe: bei
+  belegtem Port mit einem neuen wiederholen oder den Port erst beim Start vergeben lassen.
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -1902,6 +1860,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Mangel ST9 (Import); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
+| Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2101,6 +2060,16 @@ mit schwarzem Rand?
   noch `Sec-Fetch-Site`); eine fremde Website bekommt 403. Die Fälle prüft
   `stream/streamHttp.test.ts`, das echte VLC nur das Gerät.
 
+⏳ **Seit B26 und B31, Startbildschirm** (8. Dezember 2026):
+
+- ⏳ **Touch-Monitor:** Stern, Punkt und „In neuem Fenster öffnen“ an der neuen Kachel antippen,
+  in beiden Anordnungen (Symbol oben und daneben) – der Stern schaltet den Favoriten um, ohne das
+  Werkzeug zu öffnen. Stern und Fenster-Knopf erscheinen weiter nur beim Darüberfahren (das
+  bleibt B19).
+- ⏳ **Helles Design und am echten Bildschirm:** Sind die sechs Farben der Kategorie-Titel und
+  einer getönten Favoriten-Kategorie gut zu unterscheiden, auch auf einem Beamer oder einem
+  matten Monitor? Der Kontrast ist im Test gerechnet, nicht gesehen.
+
 ⏳ **Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
 Extreme, NovaPro UHD Jr, Midas M32, Sennheiser ew 300 G3 und „ew digital“ (Entscheidung 16) –
 Einstellungen dürfen sich dabei auf keinen Fall ändern. Erst mit „Nur zuhören“ scannen, dann
@@ -2177,7 +2146,7 @@ Entschieden – damit nichts neu gefragt wird:
      wenigen Bereichen (B27).
   2. Modul der LED-Wall als drei Knöpfe oben in der Arbeitsfläche (B28).
   3. Startbildschirm: Kategorie-Titel größer, mit Farbe am Titel; die Kacheln bleiben in der
-     Akzentfarbe (B31).
+     Akzentfarbe (B31, umgesetzt am 8. Dezember 2026 zusammen mit B26).
   4. NovaStar wird ein kleines Werkzeug im eigenen Fenster, nur in der App (W4).
   5. Name und Kunde im Kopf der Projektdatei, kein app-weites Projekt (F27).
   6. Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie (B29).
@@ -2354,6 +2323,30 @@ Bewusst nicht geplant:
 
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
+
+- **Dezember 2026:** Startbildschirm, neue Kachel und Kategorie-Titel (B26 und B31 zusammen,
+  8. Dezember). Kachel: Symbol im Rahmen der Akzentfarbe, oben rechts daran der Punkt (grün,
+  rot nur mit einer Ausgabe – `output` in `useToolActivity.ts`), unten rechts das Funk-Zeichen
+  der Fernsteuerung; Stern oben rechts in der Kachel. Entschieden am 8. Dezember an der Skizze:
+  kein Kurztext unter dem Namen (der Text steht im Tooltip des Punkts und wird mit der
+  Beschreibung vorgelesen). Am selben Tag nach dem ersten Stand am Bildschirm mit 1920 × 1080
+  („ich bin nicht zufrieden … machens richtig“): Die Kachel ist so hoch wie ihr Inhalt (vorher
+  war ein Drittel der mittleren Kachel leer), kleiner (mittel ab 180 px: drei je Kategorie von
+  ⅓ Breite statt zwei; klein ab 128), das Symbol größer. Dazu eine zweite **Anordnung** „Symbol
+  neben dem Namen“ per Umschalter im Kopf, gemerkt in settings.json (`launcherTileLayout`; „die
+  Wahl lassen mit dem Schalter“). In den Favoriten-Kategorien erscheint der Stern erst beim
+  Darüberfahren – dort sagte er an jeder Kachel dasselbe. Mit dem Symbol daneben stehen Stern und
+  „In neuem Fenster öffnen“ nebeneinander: Übereinander verdeckten die Pfeile zum Verschieben in
+  der kleinen Kachel den Fenster-Knopf (der Rauchtest misst es jetzt). Die Namen sind in beiden
+  Anordnungen und allen drei Größen ganz zu lesen (war ein Befund in E6). Titel: größer, normale Schreibung, Symbol und Strich je Kategorie und die
+  Zahl der Werkzeuge (`launcher/KategorieTitel.tsx`). Auf Wunsch dazu (8. Dezember: „anpassbare
+  Farbe natürlich“): Jede eigene Favoriten-Kategorie bekommt an ihrer Überschrift eine Farbe aus
+  derselben Reihe, Titel mit Strich und Symbol darin, der ganze Block leicht getönt
+  (`farbe` in `FavoriteGroup`, geprüft in `normalizeGroups`). Die Farbreihe (Türkis, Blau,
+  Violett, Magenta, Pink, Grau; kein Rot, Grün oder Bernstein) steht in
+  `assets/kategorien.css`, nur in der App – die PWA bleibt unverändert. Kontrast auf Seite,
+  Karte und im getönten Block sowie der Abstand der Farbtöne prüft `launcher/kategorien.test.ts`.
+  Abnahme am Gerät offen (Touch, helles Design).
 
 - **Dezember 2026:** Sicherheit und Technik aus dem Review vom 4. Dezember (R1, 7. Dezember,
   Entscheidung 17): Suchtreffer der Manuals escapt (Marker U+0001/U+0002, `manuals/snippet.ts`);

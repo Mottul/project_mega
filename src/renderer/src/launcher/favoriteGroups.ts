@@ -6,7 +6,8 @@
 // Werkzeug-IDs, die es (z.B. nach einem Update) nicht mehr gibt, bleiben gespeichert,
 // werden aber übersprungen: verschoben wird immer zwischen sichtbaren Kacheln.
 
-import type { FavoriteGroup } from '@shared/types'
+import type { FavoriteGroup, KategorieFarbe } from '@shared/types'
+import { istFarbe } from './farben'
 
 export const SPAN_OPTIONS: { span: number; label: string }[] = [
   { span: 12, label: 'Ganze Breite' },
@@ -26,7 +27,8 @@ export function newGroupId(): string {
 
 /**
  * Gespeichertes -> gültige Gruppen. Altbestand (nur die flache Favoritenliste) wird zur
- * Gruppe „Favoriten"; doppelte Werkzeuge zählen nur einmal; unbekannte Breite = ganze Zeile.
+ * Gruppe „Favoriten"; doppelte Werkzeuge zählen nur einmal; unbekannte Breite = ganze Zeile;
+ * eine unbekannte Farbe (auch aus einer neueren App-Version) = ohne Farbe.
  */
 export function normalizeGroups(
   groups: FavoriteGroup[] | undefined,
@@ -46,7 +48,8 @@ export function normalizeGroups(
       id: g.id,
       name: typeof g.name === 'string' && g.name.trim() ? g.name.trim() : DEFAULT_GROUP_NAME,
       span: SPANS.has(g.span) ? g.span : 12,
-      toolIds
+      toolIds,
+      ...(istFarbe(g.farbe) ? { farbe: g.farbe } : {})
     })
   }
   // Favoriten ohne Gruppe (Altbestand oder ältere App-Version) -> in die erste Gruppe
@@ -89,6 +92,21 @@ export function renameGroup(groups: FavoriteGroup[], id: string, name: string): 
 export function setSpan(groups: FavoriteGroup[], id: string, span: number): FavoriteGroup[] {
   if (!SPANS.has(span)) return groups
   return groups.map((g) => (g.id === id ? { ...g, span } : g))
+}
+
+/** Farbe von Titel und Block; `undefined` = ohne Farbe (das Feld fällt dann weg) */
+export function setFarbe(
+  groups: FavoriteGroup[],
+  id: string,
+  farbe: KategorieFarbe | undefined
+): FavoriteGroup[] {
+  return groups.map((g) => {
+    if (g.id !== id) return g
+    const next = { ...g }
+    if (farbe) next.farbe = farbe
+    else delete next.farbe
+    return next
+  })
 }
 
 /**

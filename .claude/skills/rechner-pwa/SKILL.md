@@ -26,7 +26,12 @@ Leitbild und Teil K.
   genauso bauen: Melder setzen, nicht importieren.
 - **Tailwind-Klassen nur aus `src/pwa/build/sources.ts`:** Bindet das Werkzeug einen neuen Ordner
   ein (wie `tools/_tone`), dort eintragen – der Build meldet sonst die Datei. Grund: Jede
-  Klasse irgendwo in der App ergäbe sonst eine neue PWA-Version.
+  Klasse irgendwo in der App ergäbe sonst eine neue PWA-Version. Aus demselben Grund stehen
+  CSS-Variablen, die nur die App braucht, nicht in `main.css`, sondern in einer eigenen Datei,
+  die nur `renderer/src/main.tsx` lädt (Vorbild `assets/kategorien.css`, die Farbreihe des
+  Startbildschirms, B31). Neue Farben dafür in `tailwind.config.js` ändern die PWA nicht, solange
+  keine Datei aus `sources.ts` sie benutzt – vor dem PR die Prüfsumme von `sw.js` aus
+  `npm run pwa:build` gegen main vergleichen (gleich = keine neue Version; B26 am 8. Dezember 2026).
 - Neues Werkzeug: in `SMALL_TOOLS`, `tools/registry.ts` **und** `src/pwa/tools.ts`
   (`src/pwa/tools.test.ts` vergleicht); Beschreibung im Manifest (`src/pwa/build/plugin.ts`)
   und in `src/pwa/index.html` nachziehen. Jede Änderung, die die PWA erreicht, meldet sich am

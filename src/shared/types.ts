@@ -1741,6 +1741,10 @@ export type AccentId =
  *  Maße (Höhen, Abstände, Text) schrumpfen proportional -> mehr passt aufs Bild. */
 export type UiDensity = 'normal' | 'compact'
 
+/** Farbreihe des Startbildschirms (Werte in renderer/src/assets/kategorien.css, Klassen und
+ *  Namen in launcher/farben.ts): Kategorie-Titel und Favoriten-Kategorien. */
+export type KategorieFarbe = 'tuerkis' | 'blau' | 'violett' | 'magenta' | 'pink' | 'grau'
+
 /** Selbst benannte Favoriten-Kategorie im Startbildschirm. */
 export interface FavoriteGroup {
   id: string
@@ -1749,9 +1753,14 @@ export interface FavoriteGroup {
   span: number
   /** Werkzeuge in eigener Reihenfolge */
   toolIds: string[]
+  /** Farbe von Titel und Block; fehlt = ohne Farbe (wie vor dem 8. Dezember 2026) */
+  farbe?: KategorieFarbe
 }
 
 export type LauncherTileSize = 'small' | 'medium' | 'large'
+
+/** Anordnung der Kachel: Symbol über dem Namen oder links daneben (wählbar seit 8. Dezember 2026) */
+export type LauncherTileLayout = 'oben' | 'links'
 
 /** Art eines Datei-Dialogs – je Art merkt sich die App den zuletzt benutzten Ordner. */
 export type DialogDirKind = 'dateien' | 'ordner' | 'speichern' | 'projekte' | 'fotos' | 'bausteine'
@@ -1970,6 +1979,8 @@ export interface AppSettings {
   favoriteGroups: FavoriteGroup[]
   /** Kachelgröße im Startbildschirm */
   launcherTileSize: LauncherTileSize
+  /** Anordnung der Kacheln im Startbildschirm */
+  launcherTileLayout: LauncherTileLayout
   /** UI-Dichte (Normal/Kompakt) der Bedienoberfläche. */
   uiDensity: UiDensity
   /** yt-dlp beim Start prüfen und bei Bedarf aktualisieren. */
@@ -2035,6 +2046,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   launcherFavoritesOnly: false,
   favoriteGroups: [],
   launcherTileSize: 'medium',
+  launcherTileLayout: 'oben',
   uiDensity: 'normal',
   ytdlpAutoUpdate: true,
   ffmpegAutoUpdate: true,
