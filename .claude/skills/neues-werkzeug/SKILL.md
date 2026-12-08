@@ -33,11 +33,14 @@ starten.
    (`tools/registry.test.ts` prüft es). Alles Weitere – Formate, Gerätenamen, Funktionen – in die
    `keywords`, die Suche liest beides. Ein Wort im `name` mit 12 und mehr Buchstaben braucht
    seinen Wortteil in `TAILS` (`launcher/text.ts`), sonst trennt die Kachel es nicht sauber.
-   Seit B26 steht der Name unter dem Symbol über die ganze Breite der Kachel: Eine Zeile hat bei
-   1366 × 768 in der kleinen Kachel 129 px (13 px Schrift; bei der Mindestbreite 140 px nur
-   120), in der mittleren 215, in der großen 272. In mittel und groß passt heute jeder Name in
-   eine Zeile, in klein bricht er in zwei – mehr als zwei endet mit „…“ (der Rauchtest prüft
-   alle drei Größen).
+   Seit B26 gibt es zwei Anordnungen (Symbol über dem Namen oder links daneben, umschaltbar im
+   Kopf des Startbildschirms). Eine Zeile des Namens hat bei 1366 × 768 mit dem Symbol oben in
+   der kleinen Kachel 111 px (13 px Schrift), in der mittleren 179, in der großen 215; mit dem
+   Symbol daneben 157, 208 und 295 (dort hält der Name dem Stern 24 px frei). In schmaleren
+   Fenstern stehen die Kacheln bei ihrer Mindestbreite (`TILE_MIN` in `launcher/ToolCard.tsx`)
+   und haben weniger. Zwei Zeilen sind erlaubt, mehr enden mit „…“ – der Rauchtest prüft beide
+   Anordnungen und alle drei Größen. Am 8. Dezember 2026 brachen mit dem Symbol oben in der
+   kleinen Kachel neun von 29 Namen um, in mittel und groß nur einer.
 3. **Eintragen** in `src/renderer/src/tools/registry.ts` (Import + Array `tools`) – die einzige
    Stelle, kein weiterer Menüpunkt nötig.
 4. **Oberfläche nach dem Werkzeug-Muster** (`components/ToolShell.tsx`, Vorbild `tools/stage-timer/`).

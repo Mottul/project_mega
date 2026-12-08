@@ -23,7 +23,12 @@ import { Select } from '@renderer/components/ui/select'
 import { useDraft } from '@renderer/lib/useDraft'
 import { cn } from '@renderer/lib/utils'
 import type { ToolModule } from '@renderer/tools/types'
-import type { FavoriteGroup, KategorieFarbe, LauncherTileSize } from '@shared/types'
+import type {
+  FavoriteGroup,
+  KategorieFarbe,
+  LauncherTileLayout,
+  LauncherTileSize
+} from '@shared/types'
 import {
   addGroup,
   canMoveTool,
@@ -63,6 +68,7 @@ export function FavoritesBoard({
   visible,
   searching,
   size,
+  layout,
   drag,
   setDrag,
   renderTile,
@@ -76,11 +82,12 @@ export function FavoritesBoard({
   /** Suche aktiv: nicht bearbeitbar (unsichtbare Nachbarn machten Ziele mehrdeutig) */
   searching: boolean
   size: LauncherTileSize
+  layout: LauncherTileLayout
   drag: DragItem | null
   setDrag: (d: DragItem | null) => void
   renderTile: (
     tool: ToolModule,
-    extras: { drag?: TileDrag; drop?: TileDrop; move?: TileMove }
+    extras: { drag?: TileDrag; drop?: TileDrop; move?: TileMove; inFavorites?: boolean }
   ) => JSX.Element
   update: (fn: (g: FavoriteGroup[]) => FavoriteGroup[]) => void
   announce: (text: string) => void
@@ -269,10 +276,10 @@ export function FavoritesBoard({
                 onDragEnd={endDrag}
               />
               {items.length > 0 ? (
-                <div className="grid gap-3" style={tileGridStyle(size)}>
+                <div className="grid gap-3" style={tileGridStyle(size, layout)}>
                   {items.map((tool) => (
                     <div key={tool.id} className="min-w-0">
-                      {renderTile(tool, tileExtras(tool, group))}
+                      {renderTile(tool, { ...tileExtras(tool, group), inFavorites: true })}
                     </div>
                   ))}
                 </div>

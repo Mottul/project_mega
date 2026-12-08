@@ -695,9 +695,10 @@ Reihenfolge; nach einem Neustart der App noch da.
 ### B19 – Startbildschirm und App-Menü: Touch und Tastatur
 
 **Heute:** Stern und „Neues Fenster“ auf den Kacheln erscheinen erst beim Überfahren mit der
-Maus (`ToolCard.tsx`) – auf Touch-Monitoren unsichtbar und trotzdem antippbar. Der Dialog des
-App-Menüs (`AppMenu.tsx`) setzt keinen Fokus, hält den Tab nicht im Dialog und hat kein
-sichtbares ✕.
+Maus (`ToolCard.tsx`; der Stern eines Favoriten unter „Alle“ bleibt sichtbar, in den
+Favoriten-Kategorien seit B26 nicht) – auf Touch-Monitoren unsichtbar und trotzdem antippbar.
+Der Dialog des App-Menüs (`AppMenu.tsx`) setzt keinen Fokus, hält den Tab nicht im Dialog und
+hat kein sichtbares ✕.
 
 **So:** Bei `pointer:coarse` (Muster in `info-tip.tsx` und `segmented.tsx`) sind die Knöpfe der
 Kacheln halb sichtbar. Der Dialog des App-Menüs fokussiert beim Öffnen sein erstes Element, Tab
@@ -1646,6 +1647,11 @@ nicht per Import aus `beenden/laufend.ts` (Kreis in den Importen). Anlass seit d
   richtigen Stelle. Abhilfe wie beim Loslassen seit W1: `over` tut nichts, wenn ein inneres Ziel
   das Ereignis schon genommen hat (`defaultPrevented`); E2E mit echtem Zug über `page.mouse`.
   Älter als W1, gefunden dort am 26. November 2026.
+- **Test der Fernsteuer-App wackelt unter macOS:** In der CI zu PR 308 (8. Dezember 2026)
+  scheiterte `remote/remoteApp.test.ts` einmal („Lebenszyklus“, die App lief nach `sync()`
+  nicht). Erneut gestartet war er grün. Vermutete Ursache: `freePort()` gibt den gefundenen Port
+  frei, bevor die App ihn belegt – dazwischen kann ein anderer Test ihn nehmen. Abhilfe: bei
+  belegtem Port mit einem neuen wiederholen oder den Port erst beim Start vergeben lassen.
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -2056,9 +2062,10 @@ mit schwarzem Rand?
 
 ⏳ **Seit B26 und B31, Startbildschirm** (8. Dezember 2026):
 
-- ⏳ **Touch-Monitor:** Stern, Punkt und „In neuem Fenster öffnen“ an der neuen Kachel antippen –
-  der Stern schaltet den Favoriten um, ohne das Werkzeug zu öffnen. Stern und Fenster-Knopf
-  erscheinen weiter nur beim Darüberfahren (das bleibt B19).
+- ⏳ **Touch-Monitor:** Stern, Punkt und „In neuem Fenster öffnen“ an der neuen Kachel antippen,
+  in beiden Anordnungen (Symbol oben und daneben) – der Stern schaltet den Favoriten um, ohne das
+  Werkzeug zu öffnen. Stern und Fenster-Knopf erscheinen weiter nur beim Darüberfahren (das
+  bleibt B19).
 - ⏳ **Helles Design und am echten Bildschirm:** Sind die sechs Farben der Kategorie-Titel und
   einer getönten Favoriten-Kategorie gut zu unterscheiden, auch auf einem Beamer oder einem
   matten Monitor? Der Kontrast ist im Test gerechnet, nicht gesehen.
@@ -2318,14 +2325,20 @@ Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WER
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
 - **Dezember 2026:** Startbildschirm, neue Kachel und Kategorie-Titel (B26 und B31 zusammen,
-  8. Dezember). Kachel: Symbol mittig im Rahmen der Akzentfarbe, links davon der Punkt (grün,
-  rot nur mit einer Ausgabe – `output` in `useToolActivity.ts`) und das Funk-Zeichen der
-  Fernsteuerung, rechts Stern und Fenster-Zeichen, darunter Name und Beschreibung zentriert.
-  Entschieden am 8. Dezember an der Skizze: kein Kurztext unter dem Namen (der Text steht im
-  Tooltip des Punkts und wird mit der Beschreibung vorgelesen), kleine Kacheln ab 140 statt
-  160 px (bei 1366 × 768 acht je Zeile statt sieben), dieselbe Form in allen drei Größen. Die
-  Namen kleiner Kacheln sind damit ganz zu lesen (war ein Befund in E6; der Rauchtest prüft jetzt
-  alle drei Größen). Titel: größer, normale Schreibung, Symbol und Strich je Kategorie und die
+  8. Dezember). Kachel: Symbol im Rahmen der Akzentfarbe, oben rechts daran der Punkt (grün,
+  rot nur mit einer Ausgabe – `output` in `useToolActivity.ts`), unten rechts das Funk-Zeichen
+  der Fernsteuerung; Stern oben rechts in der Kachel. Entschieden am 8. Dezember an der Skizze:
+  kein Kurztext unter dem Namen (der Text steht im Tooltip des Punkts und wird mit der
+  Beschreibung vorgelesen). Am selben Tag nach dem ersten Stand am Bildschirm mit 1920 × 1080
+  („ich bin nicht zufrieden … machens richtig“): Die Kachel ist so hoch wie ihr Inhalt (vorher
+  war ein Drittel der mittleren Kachel leer), kleiner (mittel ab 180 px: drei je Kategorie von
+  ⅓ Breite statt zwei; klein ab 128), das Symbol größer. Dazu eine zweite **Anordnung** „Symbol
+  neben dem Namen“ per Umschalter im Kopf, gemerkt in settings.json (`launcherTileLayout`; „die
+  Wahl lassen mit dem Schalter“). In den Favoriten-Kategorien erscheint der Stern erst beim
+  Darüberfahren – dort sagte er an jeder Kachel dasselbe. Mit dem Symbol daneben stehen Stern und
+  „In neuem Fenster öffnen“ nebeneinander: Übereinander verdeckten die Pfeile zum Verschieben in
+  der kleinen Kachel den Fenster-Knopf (der Rauchtest misst es jetzt). Die Namen sind in beiden
+  Anordnungen und allen drei Größen ganz zu lesen (war ein Befund in E6). Titel: größer, normale Schreibung, Symbol und Strich je Kategorie und die
   Zahl der Werkzeuge (`launcher/KategorieTitel.tsx`). Auf Wunsch dazu (8. Dezember: „anpassbare
   Farbe natürlich“): Jede eigene Favoriten-Kategorie bekommt an ihrer Überschrift eine Farbe aus
   derselben Reihe, Titel mit Strich und Symbol darin, der ganze Block leicht getönt

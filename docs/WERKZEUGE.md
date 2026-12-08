@@ -76,17 +76,25 @@ Jedes Werkzeug ist gleich aufgebaut:
   **Farbe:** An der Überschrift (Symbol Palette) bekommt jede Kategorie eine Farbe – Türkis, Blau,
   Violett, Magenta, Pink oder Grau, dieselben wie an den Titeln in „Alle“. Strich und Symbol des
   Titels stehen dann in ihr, und der ganze Block ist leicht getönt; „Ohne Farbe“ lässt ihn grau.
-- **Kachelgröße** klein, mittel oder groß. Das Symbol steht in der Mitte der Kachel, Name und
-  Beschreibung zentriert darunter. Namen sind in allen drei Größen ganz zu lesen: In kleinen
-  Kacheln bricht ein langer Name in eine zweite Zeile um („LED-Wall-“ / „Konfigurator“,
-  „Projektions-“ / „verhältnis“), die Beschreibung ist ein kurzer Satz. Kleine Kacheln zeigen die
-  Beschreibung beim Darüberfahren; bei 1366 × 768 stehen acht in einer Zeile.
-- **Was gerade läuft**, zeigt links neben dem Symbol ein pulsierender Punkt – grün, rot bei einer
+- **Kacheln:** im Kopf die **Größe** (klein, mittel, groß) und daneben die **Anordnung** – das
+  Symbol über dem Namen (Vorgabe, Name und Beschreibung zentriert darunter) oder links daneben;
+  beides bleibt gemerkt. Die Kachel ist so hoch wie ihr Inhalt, ohne freigehaltene Zeilen, und
+  alle Kacheln eines Rasters sind gleich hoch. Namen sind in beiden Anordnungen und allen drei
+  Größen ganz zu lesen: Ein langer Name bricht in eine zweite Zeile um („LED-Wall-“ /
+  „Konfigurator“, „Projektions-“ / „verhältnis“), die Beschreibung ist ein kurzer Satz. Kleine
+  Kacheln zeigen sie beim Darüberfahren. Bei 1920 × 1080 stehen in einer Favoriten-Kategorie von
+  ⅓ Breite mit dem Symbol oben drei mittlere oder vier kleine Kacheln nebeneinander; mit dem
+  Symbol daneben zwei, dafür ist die Kachel nur gut halb so hoch.
+- **Was gerade läuft**, zeigt oben rechts am Symbol ein pulsierender Punkt – grün, rot bei einer
   offenen Ausgabe; was genau läuft, steht beim Darüberfahren: laufende Konvertierungen,
-  Downloads, Timer, offene Ausgaben von Player und Stage-Timer (Fenster oder NDI). Daneben das
-  Funk-Zeichen, wenn die Handy-Fernsteuerung des Werkzeugs aktiv ist; rechts vom Symbol der Stern.
-  Alle Kacheln einer Größe sind gleich hoch, auch bei kurzer Beschreibung. Der Handy-Knopf oben
-  zeigt den QR-Code der [Fernsteuer-App](FERNSTEUERUNG.md).
+  Downloads, Timer, offene Ausgaben von Player und Stage-Timer (Fenster oder NDI). Unten rechts am
+  Symbol das Funk-Zeichen, wenn die Handy-Fernsteuerung des Werkzeugs aktiv ist. Der **Stern**
+  steht oben rechts in der Kachel: unter „Alle“ an jedem Favoriten sichtbar, in den
+  Favoriten-Kategorien erst beim Darüberfahren (dort ist jede Kachel Favorit) – zum Entfernen.
+  Ebenfalls erst beim Darüberfahren erscheinen „In neuem Fenster öffnen“ (mit dem Symbol oben
+  unter dem Stern, mit dem Symbol daneben links neben ihm) und in den Favoriten-Kategorien unten
+  rechts die Pfeile zum Verschieben. Der Handy-Knopf oben zeigt den QR-Code der
+  [Fernsteuer-App](FERNSTEUERUNG.md).
 - **Eigene Fenster:** Jedes große Werkzeug lässt sich zusätzlich in einem eigenen Fenster öffnen
   („In neuem Fenster öffnen“ an der Kachel, „Eigenes Fenster“ in der Kopfleiste) – etwa Video-Player
   und Jingles gleichzeitig. Ist ein Werkzeug in mehreren Fenstern offen, zeigen alle denselben
@@ -94,7 +102,8 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Kleine Werkzeuge** (Kreisrechner, DMX-Dip-Schalter, Projektionsverhältnis, Audio-Delay,
   RTA, Testtongenerator, Beamer-Lumen, Timecode-Rechner, Stromlast, Kameraobjektiv,
   Rigging-Last; an der Kachel ein
-  kleines Fenster-Zeichen) öffnen sich **immer in einem eigenen, passend kleinen Fenster**, nie im
+  kleines Fenster-Zeichen, mit dem Symbol oben in der Ecke oben links, mit dem Symbol daneben
+  hinter dem Namen) öffnen sich **immer in einem eigenen, passend kleinen Fenster**, nie im
   Hauptfenster – das bleibt für die großen Werkzeuge frei. Je Werkzeug gibt es höchstens ein
   Fenster; ein zweiter Klick holt es nach vorn. **Die Höhe folgt dem Inhalt** (auch im
   Kompaktmodus und nach dem Breiterziehen), höchstens bis zur Bildschirmhöhe. Die Breite lässt

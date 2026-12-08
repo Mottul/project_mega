@@ -1759,6 +1759,9 @@ export interface FavoriteGroup {
 
 export type LauncherTileSize = 'small' | 'medium' | 'large'
 
+/** Anordnung der Kachel: Symbol über dem Namen oder links daneben (wählbar seit 8. Dezember 2026) */
+export type LauncherTileLayout = 'oben' | 'links'
+
 /** Art eines Datei-Dialogs – je Art merkt sich die App den zuletzt benutzten Ordner. */
 export type DialogDirKind = 'dateien' | 'ordner' | 'speichern' | 'projekte' | 'fotos' | 'bausteine'
 
@@ -1976,6 +1979,8 @@ export interface AppSettings {
   favoriteGroups: FavoriteGroup[]
   /** Kachelgröße im Startbildschirm */
   launcherTileSize: LauncherTileSize
+  /** Anordnung der Kacheln im Startbildschirm */
+  launcherTileLayout: LauncherTileLayout
   /** UI-Dichte (Normal/Kompakt) der Bedienoberfläche. */
   uiDensity: UiDensity
   /** yt-dlp beim Start prüfen und bei Bedarf aktualisieren. */
@@ -2041,6 +2046,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   launcherFavoritesOnly: false,
   favoriteGroups: [],
   launcherTileSize: 'medium',
+  launcherTileLayout: 'oben',
   uiDensity: 'normal',
   ytdlpAutoUpdate: true,
   ffmpegAutoUpdate: true,
