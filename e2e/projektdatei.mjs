@@ -30,6 +30,29 @@ async function expand(title) {
   if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click()
 }
 
+/**
+ * Modul der Wand wählen – seit B35 eine Knopfgruppe in der Arbeitsfläche. Unter 1100 px (die
+ * Bildschirme der CI unter Windows und macOS) schwebt die Schublade darüber und fängt den Klick ab:
+ * dann erst zu, danach wieder auf, weil die Schritte danach in ihr weiterarbeiten.
+ */
+async function modul(name) {
+  const knopf = page.locator('header').getByRole('button', { name: 'Einstellungen', exact: true })
+  const schwebt =
+    (await knopf.getAttribute('aria-expanded')) === 'true' &&
+    (await drawer().getAttribute('data-pinned')) === 'false'
+  if (schwebt) {
+    await knopf.click()
+    await drawer().waitFor({ state: 'detached' })
+  }
+  const wahl = page.getByTestId('modul-wahl').getByRole('button', { name, exact: true })
+  await wahl.click()
+  assert.ok(await waitFor(async () => (await wahl.getAttribute('aria-pressed')) === 'true'))
+  if (schwebt) {
+    await knopf.click()
+    await drawer().waitFor()
+  }
+}
+
 /** Alle Rückfragen (showMessageBox) mitschreiben und der Reihe nach beantworten */
 async function answer(responses) {
   await app.evaluate(({ dialog }, seq) => {
@@ -268,11 +291,7 @@ try {
     [
       'Strg+O aus einem gepufferten Feld: Entwurf zählt als ungespeichert',
       async () => {
-        // das Modul steht seit B35 als Knopfgruppe in der Arbeitsfläche
-        await page
-          .getByTestId('modul-wahl')
-          .getByRole('button', { name: 'uS2+', exact: true })
-          .click()
+        await modul('uS2+')
         await expand('Curving')
         await drawer().getByRole('button', { name: 'Squircle', exact: true }).click()
         await answer([])

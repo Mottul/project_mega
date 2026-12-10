@@ -449,7 +449,13 @@ Schritt, der schon vorher grün ist, prüft nichts.
   Namen ändert sich mit den Werten); was unter „Erweitert“ ab Werk zu ist (ATEM-Verbindung,
   Zielordner, Verarbeitung), vor dem Zugriff an `aria-expanded` prüfen und aufklappen. Das Modul
   der LED-Wand steht seit B35 in der Arbeitsfläche: `getByTestId('modul-wahl').getByRole('button',
-  { name: 'uS2+', exact: true })`.
+  { name: 'uS2+', exact: true })`. Unter 1100 px (Bildschirme der CI unter Windows und macOS)
+  schwebt eine offene Schublade über der Arbeitsfläche und fängt Klicks dorthin ab – Playwright
+  wartet dann 30 s mit „… from <aside data-testid="settings-drawer"> subtree intercepts pointer
+  events“. Lokal mit breitem Bildschirm fällt das nicht auf (PR 320): Schublade vorher zu, danach
+  wieder auf (Helfer `modul()` in `e2e/projektdatei.mjs`), oder das Fenster per
+  `setViewportSize` breiter stellen. Prüfen lässt es sich lokal mit einer Wegwerf-Kopie des
+  Skripts, die gleich nach `launchApp()` `setViewportSize({ width: 1024, height: 700 })` setzt.
 - **Tastendruck im Ausgabefenster** (zweimal Esc schließt): `win.keyboard.press` erreicht
   `before-input-event` nicht zuverlässig. Erst warten, bis das Fenster geladen ist
   (`webContents.isLoading()` = false), dann per `app.evaluate` `w.focus()` und
