@@ -3,6 +3,8 @@
 // benannt wie die Schalter der Leiste. Im Dialog unter „Darstellung“ „Linien“ statt Überschriften:
 // keine Überschrift, eine Linie zwischen den Gruppen, die Schublade wird um die Überschriften
 // kürzer. Timer oder Uhr steht als Knopfgruppe über der Vorschau; als Uhr fällt „Ablauf“ weg.
+// Gemeinsame Bausteine (Schritt 2): NDI in Player und Timer derselbe Abschnitt, die Auflösung in
+// Player, Testbild und Video-Generator derselbe Baustein mit Vorgaben und „Aus LED-Wall“.
 // Still: kein Ausgabefenster, kein Ton.
 
 import assert from 'node:assert/strict'
@@ -175,6 +177,72 @@ await runSteps('Schublade in Gruppen (B35)', [
       assert.ok(kuerzer >= 70, `nur ${kuerzer} px kürzer`)
       await gruppenArt('Überschriften', 'ueberschriften')
       assert.ok(await waitFor(async () => (await gruppen())[0].ueberschrift === 'Inhalt', 5_000))
+    }
+  ],
+  [
+    'NDI: derselbe Abschnitt in Player und Timer – Kopf mit Name, Auflösung und Bildrate',
+    async () => {
+      for (const route of ['/tool/video-player', '/tool/stage-timer']) {
+        await oeffnen(route)
+        const kopf = schublade().locator('section > button[data-info-name="NDI"]')
+        assert.match(
+          await kopf.locator('span.text-xs.truncate').innerText(),
+          /^„.+“ · \d+ × \d+ · (25|30|50) fps$/,
+          route
+        )
+        await kopf.click()
+        // mit Binding die Felder, ohne (CI) der Hinweis – in beiden Werkzeugen gleich
+        const bereich = kopf.locator('xpath=..')
+        const ndi = await page.evaluate(() => window.api.timer.ndiStatus())
+        if (ndi.available) {
+          for (const name of ['Quellenname im Netz', 'Auflösung', 'Bildrate'])
+            await bereich.locator(`[data-info-name="${name}"]`).waitFor()
+          assert.equal(
+            await bereich.locator('[data-info-name="Ton mitsenden"]').count(),
+            route.includes('player') ? 1 : 0,
+            `Ton nur im Player (${route})`
+          )
+        } else await bereich.getByText(/NDI-Modul nicht verfügbar/).waitFor()
+        await kopf.click()
+      }
+    }
+  ],
+  [
+    'Auflösung: derselbe Baustein in Player, Testbild und Video-Generator, „Aus LED-Wall“',
+    async () => {
+      const vorgaben = ['1280 × 720', '1920 × 1080', '2560 × 1440', '3840 × 2160']
+      for (const [route, name] of [
+        ['/tool/video-player', 'Wand-Auflösung'],
+        ['/tool/test-patterns', 'Auflösung'],
+        ['/tool/video-generator', 'Größe']
+      ]) {
+        await oeffnen(route)
+        const feld = schublade().locator(`[data-info-name="${name}"]`).first()
+        await feld.waitFor()
+        const breite = feld.getByRole('textbox', { name: 'Breite', exact: true })
+        const hoehe = feld.getByRole('textbox', { name: 'Höhe', exact: true })
+        for (const v of vorgaben) await feld.getByRole('button', { name: v, exact: true }).waitFor()
+
+        // Vorgabe: Maße übernommen, die Vorgabe als gewählt markiert
+        const hd = feld.getByRole('button', { name: '1280 × 720', exact: true })
+        await hd.click()
+        assert.ok(
+          await waitFor(async () => (await breite.inputValue()) === '1280', 5_000),
+          `${route}: Breite nach „1280 × 720“`
+        )
+        assert.equal(await hoehe.inputValue(), '720')
+        assert.equal(await hd.getAttribute('aria-pressed'), 'true')
+
+        // frischer Konfigurator: 496-2,0, 4 × 2,5 m = 8 × 5 Module à 240 px; Herkunft darunter
+        await feld.getByRole('button', { name: 'Aus LED-Wall', exact: true }).click()
+        assert.ok(
+          await waitFor(async () => (await breite.inputValue()) === '1920', 5_000),
+          `${route}: Breite aus der LED-Wand`
+        )
+        assert.equal(await hoehe.inputValue(), '1200')
+        await feld.getByText(/^Aus dem LED-Wall-Konfigurator/).waitFor()
+        assert.equal(await hd.getAttribute('aria-pressed'), 'false')
+      }
     }
   ]
 ])

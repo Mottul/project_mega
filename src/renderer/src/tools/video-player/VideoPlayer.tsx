@@ -23,7 +23,6 @@ import { WorkArea } from '@renderer/components/WorkArea'
 import { Alert } from '@renderer/components/ui/alert'
 import { api } from '@renderer/lib/api'
 import { updateSettings, useSettings } from '@renderer/lib/settings'
-import { toast } from '@renderer/lib/toast'
 import { EMPTY_PLAYER_STATE } from '@shared/player'
 import {
   DEFAULT_PLAYER_SETTINGS,
@@ -137,27 +136,6 @@ export function VideoPlayer(): JSX.Element {
     void persistPlayer({ wallWidth: ww, wallHeight: hh })
   }
 
-  /** Auflösung der im LED-Wall-Konfigurator gewählten Wand (wie beim Testbild) */
-  async function fromLedWall(): Promise<void> {
-    const [{ useLedWall }, { computeWall }] = await Promise.all([
-      import('../led-wall/store'),
-      import('../led-wall/compute')
-    ])
-    const s = useLedWall.getState()
-    const d = computeWall(s)
-    setWall(d.resX, d.resY)
-    const wand = s.walls.length > 1 ? `${s.walls.find((w) => w.id === s.wallId)?.name ?? ''}: ` : ''
-    toast.success(
-      'Wand-Auflösung aus dem LED-Wall-Konfigurator',
-      `${wand}${d.resX} × ${d.resY} px (${d.cols} × ${d.rows} Module ${d.mod.name})`
-    )
-  }
-
-  function fromMonitor(): void {
-    const d = out.display
-    if (d) setWall(Math.round(d.width * d.scaleFactor), Math.round(d.height * d.scaleFactor))
-  }
-
   async function persistSaved(next: SavedPlaylist[]): Promise<void> {
     setSaved(next)
     await api.setSettings({ player: { savedPlaylists: next } })
@@ -229,14 +207,7 @@ export function VideoPlayer(): JSX.Element {
         <>
           <PanelGroup name="Inhalt">
             {!locked && (
-              <WallSection
-                wallW={wallW}
-                wallH={wallH}
-                onWall={setWall}
-                onFromMonitor={fromMonitor}
-                onFromLedWall={() => void fromLedWall()}
-                canFromMonitor={!!out.display}
-              />
+              <WallSection wallW={wallW} wallH={wallH} onWall={setWall} monitor={out.display} />
             )}
             <FitSection
               fit={fit}

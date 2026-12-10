@@ -1,7 +1,6 @@
 // Einstellungen des Video-Generators (rechtes Panel): Ausgabe, Vorgaben, Ton & Musik und die
 // Auswahl (ein oder mehrere Elemente zugleich; leer = Vorgabe).
 
-import { useState } from 'react'
 import {
   ArrowDown,
   ArrowLeft,
@@ -16,14 +15,13 @@ import {
   Trash2,
   Wand2
 } from 'lucide-react'
+import { AufloesungFeld } from '@renderer/components/AufloesungFeld'
 import { Button } from '@renderer/components/ui/button'
 import { Checkbox } from '@renderer/components/ui/checkbox'
 import { DecimalField } from '@renderer/components/ui/decimal-field'
-import { NumberField } from '@renderer/components/ui/number-field'
 import { Select } from '@renderer/components/ui/select'
 import { PanelSection } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
-import { useSettings } from '@renderer/lib/settings'
 import { toast } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { DEFAULT_LOUDNESS, LOUDNESS_CHOICES } from '@shared/loudness'
@@ -60,14 +58,7 @@ import {
   VGEN_LIMITS
 } from '@shared/videoGenProject'
 import type { Meta } from './meta'
-import {
-  FORMAT_OPTIONS,
-  QUALITY_OPTIONS,
-  SIZE_PRESETS,
-  basename,
-  fmtDuration,
-  sizePresetId
-} from './presets'
+import { FORMAT_OPTIONS, QUALITY_OPTIONS, VGEN_GROESSEN, basename, fmtDuration } from './presets'
 import { useVideoGen } from './store'
 
 const label = 'block text-xs font-medium text-muted-foreground'
@@ -90,23 +81,9 @@ function common<T>(els: VgenElement[], pick: (e: VgenElement) => T): T | undefin
 export function OutputPanel({ caps }: { caps: ConvertCapabilities | null }): JSX.Element {
   const output = useVideoGen((s) => s.project.output)
   const setOutput = useVideoGen((s) => s.setOutput)
-  const wallW = useSettings((s) => s.player.wallWidth)
-  const wallH = useSettings((s) => s.player.wallHeight)
-  const [note, setNote] = useState<string | null>(null)
-  const preset = sizePresetId(output.width, output.height)
   const fpsValue = VGEN_FPS.findIndex((f) => Math.abs(f.value - output.fps) < 1e-6)
   const family = FORMAT_OPTIONS.find((f) => f.value === output.format)
   const longGop = output.format === 'h264' || output.format === 'hevc'
-
-  async function fromLedWall(): Promise<void> {
-    const [{ useLedWall }, { computeWall }] = await Promise.all([
-      import('../led-wall/store'),
-      import('../led-wall/compute')
-    ])
-    const wall = computeWall(useLedWall.getState())
-    setOutput({ width: Math.floor(wall.resX / 2) * 2, height: Math.floor(wall.resY / 2) * 2 })
-    setNote(`LED-Wand: ${wall.cols} × ${wall.rows} Module = ${wall.resX} × ${wall.resY} px.`)
-  }
 
   return (
     <PanelSection
@@ -115,60 +92,18 @@ export function OutputPanel({ caps }: { caps: ConvertCapabilities | null }): JSX
       icon={Monitor}
       summary={`${output.width} × ${output.height} · ${fpsValue >= 0 ? VGEN_FPS[fpsValue].label : `${output.fps} fps`} · ${family?.label ?? output.format}${output.loop ? ' · Schleife' : ''}`}
     >
-      <label className="block space-y-1">
-        <span className={label}>Größe</span>
-        <Select
-          className="w-full"
-          value={preset}
-          onChange={(e) => {
-            const p = SIZE_PRESETS.find((x) => x.id === e.target.value)
-            if (p) setOutput({ width: p.width, height: p.height })
-          }}
-        >
-          {SIZE_PRESETS.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-          <option value="custom">Eigene Größe</option>
-        </Select>
-      </label>
-      <div className="flex items-center gap-2">
-        <NumberField
-          aria-label="Breite"
-          value={output.width}
-          min={16}
-          max={8192}
-          onCommit={(v) => setOutput({ width: Math.floor(v / 2) * 2 })}
-        />
-        <span className="text-muted-foreground">×</span>
-        <NumberField
-          aria-label="Höhe"
-          value={output.height}
-          min={16}
-          max={8192}
-          onCommit={(v) => setOutput({ height: Math.floor(v / 2) * 2 })}
-        />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={!wallW || !wallH}
-          onClick={() => {
-            if (wallW && wallH) {
-              setOutput({ width: Math.floor(wallW / 2) * 2, height: Math.floor(wallH / 2) * 2 })
-              setNote(`Wie die Player-Wand: ${wallW} × ${wallH} px.`)
-            }
-          }}
-        >
-          Wie Player-Wand
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => void fromLedWall()}>
-          Aus LED-Wall-Konfigurator
-        </Button>
-      </div>
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+      <AufloesungFeld
+        label="Größe"
+        hint="Breite und Höhe des Videos in Pixeln; Video-Encoder brauchen gerade Maße. „Wie Player-Wand“ und „Aus LED-Wall“ übernehmen die Wand des Video-Players bzw. des LED-Wall-Konfigurators."
+        breite={output.width}
+        hoehe={output.height}
+        max={8192}
+        gerade
+        vorgaben={VGEN_GROESSEN}
+        onChange={(width, height) => setOutput({ width, height })}
+        playerWand
+        ledWand
+      />
       <div className="grid grid-cols-2 gap-2">
         <label className="space-y-1">
           <span className={label}>Bildrate</span>

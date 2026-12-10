@@ -7,6 +7,7 @@ import { NumberField } from '@renderer/components/ui/number-field'
 import { Progress } from '@renderer/components/ui/progress'
 import { Select } from '@renderer/components/ui/select'
 import { OutputControls, useOutputTarget } from '@renderer/components/OutputControl'
+import { AufloesungFeld } from '@renderer/components/AufloesungFeld'
 import { BarDivider, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { api } from '@renderer/lib/api'
@@ -22,13 +23,6 @@ import { PatternPreview } from './PatternPreview'
 import { MappingSettings } from './MappingSettings'
 import { ToneSection, ToneToggle, useTestTone } from './TestTone'
 import { toneSummary } from '../_tone/plan'
-
-const RES_PRESETS = [
-  { label: '1280 × 720', w: 1280, h: 720 },
-  { label: '1920 × 1080', w: 1920, h: 1080 },
-  { label: '2560 × 1440', w: 2560, h: 1440 },
-  { label: '3840 × 2160 (4K)', w: 3840, h: 2160 }
-]
 
 const LOOP_COLOR_OPTIONS = [
   { hex: '#ffffff', label: 'Weiß' },
@@ -138,11 +132,6 @@ export function TestPatterns(): JSX.Element {
 
   function setRes(w: number, h: number): void {
     patch({ width: Math.max(16, w), height: Math.max(16, h) })
-  }
-
-  function fromMonitor(): void {
-    const d = out.display
-    if (d) setRes(Math.round(d.width * d.scaleFactor), Math.round(d.height * d.scaleFactor))
   }
 
   async function showFullscreen(ziel: AusgabeZiel): Promise<void> {
@@ -476,39 +465,14 @@ export function TestPatterns(): JSX.Element {
             icon={Ratio}
             summary={`${config.width} × ${config.height}${!isMapping && config.showInfo ? (config.label ? ` · „${config.label}“` : ' · Auflösung eingeblendet') : ''}`}
           >
-            <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Auflösung</span>
-              <div className="flex items-center gap-2">
-                <NumberField
-                  value={config.width}
-                  min={16}
-                  max={16384}
-                  onCommit={(v) => setRes(v, config.height)}
-                />
-                <span className="text-muted-foreground">×</span>
-                <NumberField
-                  value={config.height}
-                  min={16}
-                  max={16384}
-                  onCommit={(v) => setRes(config.width, v)}
-                />
-              </div>
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                {RES_PRESETS.map((r) => (
-                  <Button
-                    key={r.label}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setRes(r.w, r.h)}
-                  >
-                    {r.label}
-                  </Button>
-                ))}
-                <Button variant="ghost" size="sm" onClick={fromMonitor} disabled={!out.display}>
-                  Vom Monitor
-                </Button>
-              </div>
-            </div>
+            <AufloesungFeld
+              hint="Das Testbild entsteht pixelgenau in dieser Größe – für die Ausgabe und den Export. „Vom Monitor“ übernimmt die Auflösung des Ausgabe-Monitors, „Aus LED-Wall“ die der im Konfigurator gewählten Wand."
+              breite={config.width}
+              hoehe={config.height}
+              onChange={setRes}
+              monitor={out.display}
+              ledWand
+            />
 
             {/* Mapping-Testbild zeigt Auflösung + Text selbst (Einstellung oben). */}
             {!isMapping && (

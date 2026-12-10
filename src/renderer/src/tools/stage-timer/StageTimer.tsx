@@ -15,7 +15,6 @@ import {
   Pause,
   Play,
   Plus,
-  Radio,
   RotateCcw,
   Square,
   Timer as TimerIcon,
@@ -23,11 +22,9 @@ import {
   X
 } from 'lucide-react'
 import { QrCode } from '@renderer/components/QrCode'
-import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { Input } from '@renderer/components/ui/input'
-import { TextField } from '@renderer/components/ui/text-field'
 import {
   BarDivider,
   BarToggle,
@@ -38,6 +35,7 @@ import {
 } from '@renderer/components/ToolShell'
 import { OutputControls, useOutputTarget } from '@renderer/components/OutputControl'
 import { RemoteSection, RemoteToggle, useRemoteControl } from '@renderer/components/RemoteControl'
+import { NdiSection, useNdi, type NdiAufloesung } from '@renderer/components/NdiAusgabe'
 import { StreamSection, useStream } from '@renderer/components/StreamAusgabe'
 import { Checkbox } from '@renderer/components/ui/checkbox'
 import { Field } from '@renderer/components/ui/field'
@@ -202,17 +200,17 @@ function BrowserAnzeige({ remote }: { remote: RemoteStatus | null }): JSX.Elemen
   )
 }
 
-const NDI_RESOLUTIONS: [number, number][] = [
+/** Auflösungen des Timer-NDI (Kennung „B×H“) */
+const NDI_AUFLOESUNGEN: NdiAufloesung<string>[] = [
   [1920, 1080],
   [1280, 720]
-]
+].map(([w, h]) => ({ value: `${w}x${h}`, label: `${w} × ${h}`, kurz: `${w} × ${h}` }))
 
-/** NDI-Zustand des Timers: von der Ausgabe-Leiste (Ein/Aus) und dem Panel geteilt. */
+/** NDI-Zustand des Timers: der gemeinsame aus components/NdiAusgabe.tsx, dazu der Umzug alter Werte */
 function useTimerNdi(cfg: TimerNdiConfig): {
   status: TimerNdiStatus | null
   toggle: () => Promise<void>
 } {
-  const [status, setStatus] = useState<TimerNdiStatus | null>(null)
   useEffect(() => {
     // frühere Versionen: nur im localStorage
     migrateLocalStorage('stage-timer-ndi', (old) => {
@@ -224,105 +222,7 @@ function useTimerNdi(cfg: TimerNdiConfig): {
       return { timer: { ndi } }
     })
   }, [])
-
-  useEffect(() => {
-    void api.timer.ndiStatus().then(setStatus)
-    return api.timer.onNdiChanged(setStatus)
-  }, [])
-
-  // Frame-Zähler leben nur im main -> während des Sendens gelegentlich nachfragen.
-  useEffect(() => {
-    if (!status?.running) return
-    const t = setInterval(() => void api.timer.ndiStatus().then(setStatus), 2000)
-    return () => clearInterval(t)
-  }, [status?.running])
-
-  async function toggle(): Promise<void> {
-    setStatus(await (status?.running ? api.timer.ndiStop() : api.timer.ndiStart(cfg)))
-  }
-  return { status, toggle }
-}
-
-/** NDI-Ausgabe (experimentell): Timer-Anzeige als NDI-Quelle ins Netz senden.
- *  Ohne installiertes NDI-Modul zeigt das Panel nur einen Hinweis. */
-function NdiPanel({ status }: { status: TimerNdiStatus | null }): JSX.Element {
-  // gemerkt in settings.json (timer.ndi), in allen Fenstern gleich
-  const cfg = useSettings((s) => s.timer.ndi) ?? DEFAULT_TIMER_SETTINGS.ndi
-
-  function patchCfg(patch: Partial<TimerNdiConfig>): void {
-    updateSettings({ timer: { ndi: patch } })
-  }
-
-  if (!status) return <p className="text-xs text-muted-foreground">Lade…</p>
-
-  if (!status.available) {
-    return (
-      <div className="space-y-2 text-xs text-muted-foreground">
-        <p>
-          NDI-Modul nicht verfügbar – die App läuft normal weiter. Zum Aktivieren einmalig
-          <span className="font-mono"> npm run ndi:setup</span> ausführen (siehe docs/NDI.md).
-        </p>
-        {status.error && <p className="break-words font-mono text-[10px]">{status.error}</p>}
-      </div>
-    )
-  }
-
-  const running = status.running
-  return (
-    <>
-      <Field label="Quellenname im Netz">
-        <TextField
-          value={cfg.name}
-          disabled={running}
-          maxLength={60}
-          onCommit={(name) => patchCfg({ name })}
-        />
-      </Field>
-      <div className="grid grid-cols-2 gap-2">
-        <Field label="Auflösung">
-          <Select
-            className="w-full"
-            disabled={running}
-            value={`${cfg.width}x${cfg.height}`}
-            onChange={(e) => {
-              const [w, h] = e.target.value.split('x').map(Number)
-              patchCfg({ width: w, height: h })
-            }}
-          >
-            {NDI_RESOLUTIONS.map(([w, h]) => (
-              <option key={`${w}x${h}`} value={`${w}x${h}`}>
-                {w} × {h}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Bildrate">
-          <Select
-            className="w-full"
-            disabled={running}
-            value={cfg.fps}
-            onChange={(e) => patchCfg({ fps: Number(e.target.value) })}
-          >
-            {[25, 30, 50].map((f) => (
-              <option key={f} value={f}>
-                {f} fps
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
-      {running ? (
-        <p className="text-xs text-muted-foreground">
-          Sendet als <span className="font-medium text-foreground">„{status.config.name}“</span> ·{' '}
-          {status.config.width}×{status.config.height}@{status.config.fps} ·{' '}
-          <span className="tabular-nums">{status.framesSent}</span> Frames
-        </p>
-      ) : (
-        <p className="text-xs text-muted-foreground">Ein/Aus mit „NDI“ in der Ausgabe-Leiste.</p>
-      )}
-      {status.error && <p className="text-xs text-danger">{status.error}</p>}
-    </>
-  )
+  return useNdi(api.timer, () => cfg)
 }
 
 /** Datenraten für den Stream (kbit/s): Die Timer-Anzeige ist meist ruhig – 4 Mbit/s reichen für
@@ -568,16 +468,24 @@ export function StageTimer(): JSX.Element {
           </PanelGroup>
 
           <PanelGroup name="Ausgaben">
-            <PanelSection
-              id="ndi"
-              title="NDI"
-              icon={Radio}
-              defaultOpen={false}
-              summary={`„${ndiCfg.name}“ · ${ndiCfg.width} × ${ndiCfg.height} · ${ndiCfg.fps} fps`}
-              right={ndi.status?.running ? <Badge tone="success">sendet</Badge> : undefined}
-            >
-              <NdiPanel status={ndi.status} />
-            </PanelSection>
+            <NdiSection
+              status={ndi.status}
+              name={ndiCfg.name}
+              fps={ndiCfg.fps}
+              aufloesung={`${ndiCfg.width}x${ndiCfg.height}`}
+              aufloesungen={NDI_AUFLOESUNGEN}
+              onChange={(p) => {
+                const patch: Partial<TimerNdiConfig> = {}
+                if (p.name !== undefined) patch.name = p.name
+                if (p.fps !== undefined) patch.fps = p.fps
+                if (p.aufloesung !== undefined) {
+                  const [w, h] = p.aufloesung.split('x').map(Number)
+                  patch.width = w
+                  patch.height = h
+                }
+                updateSettings({ timer: { ndi: patch } })
+              }}
+            />
 
             <StreamSection
               status={stream.status}
