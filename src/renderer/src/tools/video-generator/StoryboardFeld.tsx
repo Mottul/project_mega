@@ -137,6 +137,26 @@ export function StoryboardFeld({
             align="end"
             className="size-6 p-0 text-muted-foreground hover:text-foreground"
           >
+            {/* Aktionen an der Auswahl stehen hier, nicht in der Schublade (B35) */}
+            <MenuLabel>Auswahl</MenuLabel>
+            <MenuItem
+              disabled={selected.length === 0}
+              shortcut="Alt+←"
+              onSelect={() => onNudge(-1)}
+            >
+              Nach vorn
+            </MenuItem>
+            <MenuItem disabled={selected.length === 0} shortcut="Alt+→" onSelect={() => onNudge(1)}>
+              Nach hinten
+            </MenuItem>
+            <MenuItem
+              disabled={selected.length === 0}
+              shortcut="Entf"
+              onSelect={() => onRemove(selected)}
+            >
+              Entfernen
+            </MenuItem>
+            <MenuSeparator />
             <MenuLabel>Sortieren</MenuLabel>
             <MenuItem disabled={elements.length < 2} onSelect={() => onSort('name')}>
               nach Name

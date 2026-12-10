@@ -50,7 +50,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   (`shared/fotos.ts`, Protokoll `foto:`, Ablage und Einfügen in `services/fotos/`).
 - **Werkzeug-Layout** (für alle gleich): `ToolShell` mit `bar` (`ToolBar`: Ausgabe, rot solange
   live – oder `kind="job"` für den Auftrag) und `aside` (Schublade links aus `PanelSection`s mit
-  `summary`; Felder per `Field`/`Checkbox` mit `hint` = ⓘ – Beschriftung und erster Satz des `hint`
+  `summary` in `PanelGroup`s: Auswahl – nur mit Auswahl –, Inhalt, Ablauf, Ausgaben, Erweitert;
+  Felder per `Field`/`Checkbox` mit `hint` = ⓘ – Beschriftung und erster Satz des `hint`
   erscheinen auch in der Info-Zeile der Kopfzeile, `lib/infoZeile.ts`; Knöpfe ohne `hint` per
   `data-info`). Aktionen nie in die Schublade (gespeicherte Stände: `components/VorlagenMenu.tsx`);
   App-weites (Design, Akzent, ffmpeg, yt-dlp, Encoder) ins App-Menü `components/app/AppMenu.tsx` (Dialog mit

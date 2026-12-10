@@ -8,6 +8,10 @@
 // Aktionen raus aus der Schublade (Schritt 3): Vorlagen als Menü „Vorlagen ▾“ in der Leiste,
 // Export der Medien-Info und „Set löschen“ im Jingle-Player in der Arbeitsfläche; Encoder und die
 // Anmeldung von yt-dlp im Dialog unter „Programme“, in der Schublade nur angezeigt.
+// Die übrigen Werkzeuge in der Ordnung (Schritt 4): jede Schublade in Gruppen fester Reihenfolge,
+// „Auswahl“ nur mit Auswahl, Ausgaben so benannt wie ein Knopf der Leiste, Erweitert zugeklappt;
+// das Modul der LED-Wand als Knopfgruppe über den Kennzahlen, die Prüflisten des Mini-Manuals
+// über der Vorschau.
 // Still: kein Ausgabefenster, kein Ton.
 
 import assert from 'node:assert/strict'
@@ -29,7 +33,36 @@ const NAMEN = {
   '/tool/media-info': 'Medien-Info',
   '/tool/osc-control': 'OSC-Steuerung',
   '/tool/jingle-player': 'Jingle-Player',
-  '/tool/youtube-dl': 'YouTube-Downloader'
+  '/tool/youtube-dl': 'YouTube-Downloader',
+  '/tool/hap-converter': 'Video-Konverter',
+  '/tool/mini-manual': 'Mini-Manual',
+  '/tool/atem-control': 'ATEM-Steuerung',
+  '/tool/novastar': 'NovaStar-Steuerung'
+}
+
+/** Reihenfolge der Gruppen in jeder Schublade (SCHUBLADEN_GRUPPEN in components/ToolShell.tsx) */
+const ORDNUNG = ['Auswahl', 'Inhalt', 'Ablauf', 'Ausgaben', 'Erweitert']
+
+/** Schritt 4: Gruppen und Abschnitte ab Werk (ohne Auswahl) je Werkzeug */
+const SCHUBLADEN = {
+  '/tool/test-patterns': {
+    Inhalt: ['Testbild', 'Auflösung & Anzeige'],
+    Ausgaben: ['Ton']
+  },
+  '/tool/led-wall': { Inhalt: ['Wand', 'Prozessor', 'Strom'], Erweitert: ['Projekt'] },
+  '/tool/jingle-player': { Inhalt: ['Set'], Ausgaben: ['Handy'] },
+  '/tool/osc-control': { Ausgaben: ['Handy'], Erweitert: ['Verbindung', 'NovaStar (LED)'] },
+  '/tool/video-generator': { Inhalt: ['Ausgabe', 'Vorgaben', 'Ton & Musik'] },
+  '/tool/hap-converter': {
+    Inhalt: ['Format & Qualität', 'Bild & Ton'],
+    Erweitert: ['Verarbeitung']
+  },
+  '/tool/media-info': { Inhalt: ['Prüfprofil'] },
+  '/tool/mini-manual': { Inhalt: ['Projekt', 'Kapitel'], Ausgaben: ['Handy'] },
+  '/tool/youtube-dl': { Inhalt: ['Format'], Erweitert: ['Zielordner'] },
+  '/tool/packing-list': { Inhalt: ['Projekt'] },
+  '/tool/atem-control': { Erweitert: ['Verbindung', 'Tastatur'] },
+  '/tool/novastar': { Ablauf: ['Ausblenden'], Erweitert: ['Verbindung'] }
 }
 
 /** Werkzeug bei 1366 × 768 öffnen, Schublade auf (angeheftet ab Werk) */
@@ -420,6 +453,127 @@ await runSteps('Schublade in Gruppen (B35)', [
       await page.keyboard.press('Escape')
       await dlg.waitFor({ state: 'detached' })
       await abschnitt('Import').click()
+    }
+  ],
+  [
+    'Alle Werkzeuge: Gruppen in fester Reihenfolge, Ausgaben wie die Leiste, Erweitert zu',
+    async () => {
+      for (const [route, soll] of Object.entries(SCHUBLADEN)) {
+        await oeffnen(route)
+        const g = await gruppen()
+        const namen = g.map((x) => x.name)
+        assert.deepEqual(
+          namen,
+          ORDNUNG.filter((n) => namen.includes(n)),
+          `${route}: Reihenfolge`
+        )
+        assert.deepEqual(
+          Object.fromEntries(g.map((x) => [x.name, titel(x)])),
+          soll,
+          `${route}: Gruppen und Abschnitte`
+        )
+        // jeder Abschnitt steht in einer Gruppe – nichts mehr lose in der Schublade
+        const lose = await schublade().evaluate(
+          (el) =>
+            [...el.querySelectorAll('section')].filter(
+              (sec) =>
+                sec.querySelector(':scope > button[data-info-name]') &&
+                !sec.closest('[data-gruppe]')
+            ).length
+        )
+        assert.equal(lose, 0, `${route}: Abschnitt ohne Gruppe`)
+        for (const x of g) {
+          if (x.name === 'Ausgaben') {
+            for (const t of titel(x)) {
+              assert.ok(
+                (await leiste().getByRole('button', { name: t, exact: true }).count()) >= 1,
+                `${route}: Ausgabe „${t}“ ohne Knopf gleichen Namens in der Leiste`
+              )
+            }
+          }
+          // Erweitert ab Werk zu – nur die NovaStar-Verbindung bleibt offen (ohne IP geht nichts)
+          if (x.name === 'Erweitert' && !route.endsWith('novastar')) {
+            assert.ok(
+              x.abschnitte.every((a) => !a.offen),
+              `${route}: Erweitert ab Werk offen`
+            )
+          }
+        }
+      }
+    }
+  ],
+  [
+    'Auswahl: erst mit gewähltem Widget, ganz oben; ohne Auswahl keine Gruppe',
+    async () => {
+      await oeffnen('/tool/osc-control')
+      assert.ok(!(await gruppen()).some((x) => x.name === 'Auswahl'), 'Auswahl ohne Auswahl')
+      // ein neues Widget ist gewählt
+      await page.getByRole('button', { name: 'Widget', exact: true }).click()
+      const picker = page.getByText('Widget einfügen').locator('..')
+      await picker.getByRole('button', { name: 'Fader', exact: true }).click()
+      assert.ok(
+        await waitFor(async () => (await gruppen())[0]?.name === 'Auswahl', 5_000),
+        'Gruppe „Auswahl“ fehlt oder steht nicht oben'
+      )
+      assert.deepEqual(titel((await gruppen())[0]), ['Widget'])
+    }
+  ],
+  [
+    'LED-Wall: Modul als Knopfgruppe über den Kennzahlen, Curving nur mit uS2+',
+    async () => {
+      await oeffnen('/tool/led-wall')
+      const wahl = page.getByTestId('tool-main').getByRole('group', { name: 'Modul' })
+      await wahl.waitFor()
+      const kennzahlen = page.getByRole('region', { name: 'Kennzahlen' })
+      const [w, k] = [await wahl.boundingBox(), await kennzahlen.boundingBox()]
+      assert.ok(w.y + w.height <= k.y, 'Modul über den Kennzahlen')
+      const flach = wahl.getByRole('button', { name: '496-2,0', exact: true })
+      assert.equal(await flach.getAttribute('aria-pressed'), 'true')
+      assert.equal(await schublade().getByRole('radiogroup', { name: 'Modultyp' }).count(), 0)
+      // ab Werk scrollt die Schublade bei 1366 × 768 nicht mehr (vorher 914 px)
+      const [hoch, sichtbar] = await schublade().evaluate((el) => {
+        // der Teil der Schublade, der scrollt
+        let s = el.querySelector('[data-gruppe]')
+        while (s && s !== el && !/(auto|scroll)/.test(getComputedStyle(s).overflowY)) {
+          s = s.parentElement
+        }
+        return [s.scrollHeight, s.clientHeight]
+      })
+      assert.ok(hoch <= sichtbar + 1, `Schublade scrollt: ${hoch} > ${sichtbar}`)
+
+      await wahl.getByRole('button', { name: 'uS2+', exact: true }).click()
+      assert.ok(
+        await waitFor(async () => titel((await gruppen())[0]).includes('Curving'), 5_000),
+        'Curving fehlt mit uS2+'
+      )
+      await page
+        .getByTestId('modul-wahl')
+        .getByText(/Indoor Curved/)
+        .waitFor()
+      await flach.click()
+      assert.ok(
+        await waitFor(async () => !titel((await gruppen())[0]).includes('Curving'), 5_000),
+        'Curving bleibt beim flachen Modul'
+      )
+    }
+  ],
+  [
+    'Mini-Manual: Prüflisten über der Vorschau, zugeklappt mit Stand im Kopf',
+    async () => {
+      await oeffnen('/tool/mini-manual')
+      const listen = page.getByTestId('tool-main').getByTestId('prueflisten')
+      const fehlt = listen.getByRole('button', { name: /^Was fehlt noch/ })
+      await fehlt.waitFor()
+      assert.match((await fehlt.textContent()) ?? '', /\d von \d+ erledigt/)
+      assert.equal(await fehlt.getAttribute('aria-expanded'), 'false')
+      await listen.getByRole('button', { name: /^Vor dem Export/ }).waitFor()
+      for (const t of ['Was fehlt noch', 'Vor dem Export']) {
+        assert.equal(
+          await schublade().locator(`section > button[data-info-name="${t}"]`).count(),
+          0,
+          `„${t}“ noch in der Schublade`
+        )
+      }
     }
   ]
 ])

@@ -11,6 +11,7 @@ import type { NovastarStatus } from '@shared/types'
 import {
   BarDivider,
   BarToggle,
+  PanelGroup,
   PanelSection,
   ToolBar,
   ToolShell
@@ -187,65 +188,70 @@ export function Novastar(): JSX.Element {
       }
       aside={
         <>
-          <PanelSection
-            id="connection"
-            title="Verbindung"
-            icon={Link2}
-            summary={host.trim() ? `${host.trim()}:${port}` : 'keine IP'}
-          >
-            <Field
-              label="Prozessor-IP"
-              hint="Die IP lässt sich auch im Netzwerk-Scanner übernehmen (Gerät mit LED-Prozessor-Symbol)."
+          <PanelGroup name="Ablauf">
+            <PanelSection
+              id="fade"
+              title="Ausblenden"
+              icon={Moon}
+              summary={`${ftbSec} s · ${target}`}
             >
-              <Input
-                value={host}
-                placeholder="z. B. 192.168.0.10"
-                onChange={(e) => setHost(e.target.value)}
-                disabled={connected}
-              />
-            </Field>
-            <Field label="Port" hint="Steuer-Port der NovaStar-Prozessoren: 5200.">
-              <Input
-                type="number"
-                value={port}
-                onChange={(e) => setPort(Number(e.target.value) || 5200)}
-                disabled={connected}
-                className="tabular-nums"
-              />
-            </Field>
-          </PanelSection>
-          <PanelSection
-            id="fade"
-            title="Ausblenden"
-            icon={Moon}
-            summary={`${ftbSec} s · ${target}`}
-          >
-            <Field label="Dauer" aside="Sekunden">
-              <Input
-                type="number"
-                step="0.5"
-                min={0.1}
-                value={ftbSec}
-                onChange={(e) => setFtbSec(Number(e.target.value) || 2)}
-                className="tabular-nums"
-              />
-            </Field>
-            <Field
-              label="Aufblenden auf"
-              aside="%"
-              hint="Leer: zurück auf den Wert vor dem Ausblenden."
+              <Field label="Dauer" aside="Sekunden">
+                <Input
+                  type="number"
+                  step="0.5"
+                  min={0.1}
+                  value={ftbSec}
+                  onChange={(e) => setFtbSec(Number(e.target.value) || 2)}
+                  className="tabular-nums"
+                />
+              </Field>
+              <Field
+                label="Aufblenden auf"
+                aside="%"
+                hint="Leer: zurück auf den Wert vor dem Ausblenden."
+              >
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  placeholder="letzter Wert"
+                  value={fadeUpTarget}
+                  onChange={(e) => setFadeUpTarget(e.target.value)}
+                  className="tabular-nums"
+                />
+              </Field>
+            </PanelSection>
+          </PanelGroup>
+          {/* Erweitert, aber offen: Ohne Prozessor-IP lässt sich nichts verbinden */}
+          <PanelGroup name="Erweitert">
+            <PanelSection
+              id="connection"
+              title="Verbindung"
+              icon={Link2}
+              summary={host.trim() ? `${host.trim()}:${port}` : 'keine IP'}
             >
-              <Input
-                type="number"
-                min={0}
-                max={100}
-                placeholder="letzter Wert"
-                value={fadeUpTarget}
-                onChange={(e) => setFadeUpTarget(e.target.value)}
-                className="tabular-nums"
-              />
-            </Field>
-          </PanelSection>
+              <Field
+                label="Prozessor-IP"
+                hint="Die IP lässt sich auch im Netzwerk-Scanner übernehmen (Gerät mit LED-Prozessor-Symbol)."
+              >
+                <Input
+                  value={host}
+                  placeholder="z. B. 192.168.0.10"
+                  onChange={(e) => setHost(e.target.value)}
+                  disabled={connected}
+                />
+              </Field>
+              <Field label="Port" hint="Steuer-Port der NovaStar-Prozessoren: 5200.">
+                <Input
+                  type="number"
+                  value={port}
+                  onChange={(e) => setPort(Number(e.target.value) || 5200)}
+                  disabled={connected}
+                  className="tabular-nums"
+                />
+              </Field>
+            </PanelSection>
+          </PanelGroup>
         </>
       }
       main={

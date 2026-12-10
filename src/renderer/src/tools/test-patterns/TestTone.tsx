@@ -95,7 +95,7 @@ export function ToneSection({
   return (
     <PanelSection
       id="tone"
-      title="Testton"
+      title="Ton"
       icon={AudioLines}
       defaultOpen={false}
       summary={toneSummary(s)}

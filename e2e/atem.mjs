@@ -1026,6 +1026,11 @@ try {
     [
       'Beim Start verbinden: letzte Adresse ist gemerkt',
       async () => {
+        // „Verbindung“ steht seit B35 zugeklappt unter „Erweitert“
+        const verbindung = (await schublade()).locator(
+          'section > button[data-info-name="Verbindung"]'
+        )
+        if ((await verbindung.getAttribute('aria-expanded')) !== 'true') await verbindung.click()
         await page.getByRole('checkbox', { name: 'Beim Start verbinden' }).check()
         assert.ok(
           await waitFor(

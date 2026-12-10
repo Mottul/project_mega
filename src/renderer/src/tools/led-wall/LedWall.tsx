@@ -1,8 +1,10 @@
 // LED-Wall-Konfigurator im Werkzeug-Muster (ToolShell):
 //   Leiste „Projekt“  Datei-Menü (Projektdatei .mottul), Vorlagen, Wand-Wahl (mehrere Wände je Planung),
 //                     PDF-Doku (Hoch/Quer) und Übergabe an die Packliste, rechts der Projektname
-//   Schublade         Projekt, Modul, Wand (Größe, Aufbau), Curving-Form (Settings.tsx)
-//   Arbeitsfläche     Kennzahlen; große Zeichenfläche mit Ansicht, Draufsicht (uS2+), Signal-
+//   Schublade         Inhalt: Wand (Größe, Aufbau), Curving-Form, Prozessor, Strom ·
+//                     Erweitert: Projekt (Settings.tsx)
+//   Arbeitsfläche     Modul als Knopfgruppe über den Kennzahlen (B35, wie „Timer oder Uhr“ im
+//                     Stage-Timer); große Zeichenfläche mit Ansicht, Draufsicht (uS2+), Signal-
 //                     und Stromplan; daneben Strom, Aufbau und Moduldaten
 // Die Zeichenfläche füllt die Höhe des Fensters – auf dem Laptop passt alles auf einen Blick.
 
@@ -26,6 +28,7 @@ import { Reiter } from '@renderer/components/ui/reiter'
 import { PrintButton, PrintDialog, type DruckAuftrag } from '@renderer/components/PrintDialog'
 import { Field } from '@renderer/components/ui/field'
 import { Segmented } from '@renderer/components/ui/segmented'
+import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
 import { flushStore } from '@renderer/lib/persistStorage'
 import { useProjectFile } from '@renderer/lib/projectFile'
@@ -41,7 +44,7 @@ import { chainCounts } from './cabling'
 import { computeWall, type WallMetrics } from './compute'
 import { CurvingView } from './Curving'
 import { CURVE_MODE_LABELS } from './curve'
-import { PWR_COLORS, SIG_COLORS } from './data'
+import { MODULES, PWR_COLORS, SIG_COLORS } from './data'
 import { FrontView, fitText } from './FrontView'
 import { gridCellSize } from './front'
 import { LED_WALL_FILE } from './fileSection'
@@ -265,6 +268,7 @@ function Workspace({ d }: { d: WallMetrics }): JSX.Element {
   const wide = width === 0 || width >= SIDE_BY_SIDE
   return (
     <div ref={ref} className={cn('flex flex-col gap-4 p-4', wide && 'h-full min-h-[34rem]')}>
+      <ModulWahl />
       <KeyFigures d={d} width={width} />
       <div className={cn('flex gap-4', wide ? 'min-h-0 flex-1' : 'flex-col')}>
         <Drawing d={d} className={wide ? 'min-w-0 flex-1' : 'h-[32rem]'} />
@@ -280,6 +284,56 @@ function Workspace({ d }: { d: WallMetrics }): JSX.Element {
           <ModuleCard d={d} />
         </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Modul der gewählten Wand – die Grundwahl, als Knopfgruppe über den Kennzahlen (B35, wie „Timer
+ * oder Uhr“ im Stage-Timer; vorher der erste offene Abschnitt der Schublade). Daneben, was vorher
+ * unter jedem Modul stand. Bei mehr als vier Modulen wird an derselben Stelle eine Liste daraus
+ * (Regel: bis vier Möglichkeiten als Knopfgruppe).
+ */
+function ModulWahl(): JSX.Element {
+  const moduleKey = useLedWall((s) => s.moduleKey)
+  const set = useLedWall((s) => s.set)
+  const m = MODULES[moduleKey]
+  const keys = Object.keys(MODULES)
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="modul-wahl">
+      {keys.length <= 4 ? (
+        <Segmented
+          label="Modul"
+          value={moduleKey}
+          onChange={(k) => set({ moduleKey: k })}
+          options={keys.map((k) => ({ value: k, label: MODULES[k].name }))}
+          className="min-w-[16rem]"
+        />
+      ) : (
+        <Select
+          aria-label="Modul"
+          value={moduleKey}
+          onChange={(e) => set({ moduleKey: e.target.value })}
+        >
+          {keys.map((k) => (
+            <option key={k} value={k}>
+              {MODULES[k].name}
+            </option>
+          ))}
+        </Select>
+      )}
+      {m && (
+        <p className="flex min-w-0 items-baseline gap-2 text-sm text-muted-foreground">
+          <span>
+            {m.tag} · PP {fmt(m.pitch, 3)} mm · {m.resX} × {m.resY} px · {m.dimW} × {m.dimH} mm
+          </span>
+          {m.canCurve && (
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">
+              Curving
+            </span>
+          )}
+        </p>
+      )}
     </div>
   )
 }

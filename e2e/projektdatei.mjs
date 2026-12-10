@@ -268,9 +268,10 @@ try {
     [
       'Strg+O aus einem gepufferten Feld: Entwurf zählt als ungespeichert',
       async () => {
-        await expand('Modul')
-        await drawer()
-          .getByRole('radio', { name: /^uS2\+/ })
+        // das Modul steht seit B35 als Knopfgruppe in der Arbeitsfläche
+        await page
+          .getByTestId('modul-wahl')
+          .getByRole('button', { name: 'uS2+', exact: true })
           .click()
         await expand('Curving')
         await drawer().getByRole('button', { name: 'Squircle', exact: true }).click()

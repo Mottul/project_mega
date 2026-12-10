@@ -19,7 +19,7 @@ import {
   Loader2,
   X
 } from 'lucide-react'
-import { PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import { PanelGroup, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
 import { useYtdlp, YtdlpUpdateButton } from '@renderer/components/app/YtdlpSettings'
 import { oeffneEinstellungen } from '@renderer/components/app/einstellungenOeffnen'
 import { Alert } from '@renderer/components/ui/alert'
@@ -258,66 +258,71 @@ export function YoutubeDownloader(): JSX.Element {
       }
       aside={
         <>
-          <PanelSection
-            id="format"
-            title="Format"
-            icon={FileVideo}
-            summary={
-              cfg.format === 'video'
-                ? `${FORMAT_LABEL.video} · ${height}`
-                : FORMAT_LABEL[cfg.format]
-            }
-          >
-            <Field label="Format">
-              <Select
-                className="w-full"
-                value={cfg.format}
-                onChange={(e) => setCfg({ format: e.target.value as YtFormatId })}
-              >
-                {(Object.keys(FORMAT_LABEL) as YtFormatId[]).map((f) => (
-                  <option key={f} value={f}>
-                    {FORMAT_LABEL[f]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            {cfg.format === 'video' && (
-              <Field
-                label="Max. Auflösung"
-                hint="Höchstens diese Höhe; ist das Video kleiner, kommt es in seiner Größe."
-              >
+          <PanelGroup name="Inhalt">
+            <PanelSection
+              id="format"
+              title="Format"
+              icon={FileVideo}
+              summary={
+                cfg.format === 'video'
+                  ? `${FORMAT_LABEL.video} · ${height}`
+                  : FORMAT_LABEL[cfg.format]
+              }
+            >
+              <Field label="Format">
                 <Select
                   className="w-full"
-                  value={cfg.maxHeight ?? 'best'}
-                  onChange={(e) =>
-                    setCfg({
-                      maxHeight: e.target.value === 'best' ? null : Number(e.target.value)
-                    })
-                  }
+                  value={cfg.format}
+                  onChange={(e) => setCfg({ format: e.target.value as YtFormatId })}
                 >
-                  {HEIGHTS.map((h) => (
-                    <option key={h.value} value={h.value}>
-                      {h.label}
+                  {(Object.keys(FORMAT_LABEL) as YtFormatId[]).map((f) => (
+                    <option key={f} value={f}>
+                      {FORMAT_LABEL[f]}
                     </option>
                   ))}
                 </Select>
               </Field>
-            )}
-          </PanelSection>
-          <PanelSection
-            id="target"
-            title="Zielordner"
-            icon={FolderOpen}
-            summary={cfg.outputDir ? folderName(cfg.outputDir) : 'noch keiner gewählt'}
-          >
-            {cfg.outputDir && (
-              <p className="break-all text-xs text-muted-foreground">{cfg.outputDir}</p>
-            )}
-            <Button variant="outline" size="sm" onClick={() => void pickDir()}>
-              <FolderOpen className="size-4" />{' '}
-              {cfg.outputDir ? 'Anderen wählen…' : 'Ordner wählen…'}
-            </Button>
-          </PanelSection>
+              {cfg.format === 'video' && (
+                <Field
+                  label="Max. Auflösung"
+                  hint="Höchstens diese Höhe; ist das Video kleiner, kommt es in seiner Größe."
+                >
+                  <Select
+                    className="w-full"
+                    value={cfg.maxHeight ?? 'best'}
+                    onChange={(e) =>
+                      setCfg({
+                        maxHeight: e.target.value === 'best' ? null : Number(e.target.value)
+                      })
+                    }
+                  >
+                    {HEIGHTS.map((h) => (
+                      <option key={h.value} value={h.value}>
+                        {h.label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+            </PanelSection>
+          </PanelGroup>
+          <PanelGroup name="Erweitert">
+            <PanelSection
+              id="target"
+              title="Zielordner"
+              icon={FolderOpen}
+              defaultOpen={false}
+              summary={cfg.outputDir ? folderName(cfg.outputDir) : 'noch keiner gewählt'}
+            >
+              {cfg.outputDir && (
+                <p className="break-all text-xs text-muted-foreground">{cfg.outputDir}</p>
+              )}
+              <Button variant="outline" size="sm" onClick={() => void pickDir()}>
+                <FolderOpen className="size-4" />{' '}
+                {cfg.outputDir ? 'Anderen wählen…' : 'Ordner wählen…'}
+              </Button>
+            </PanelSection>
+          </PanelGroup>
         </>
       }
       main={

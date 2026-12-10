@@ -1,10 +1,11 @@
-// Schublade des LED-Wall-Konfigurators: alles, was die Wand festlegt (Projekt, Modul, Größe und
-// Aufbau, Curving-Form). Die Arbeitsfläche zeigt, was daraus folgt; die Vorlagen stehen als Menü
-// in der Leiste (Vorlagen.tsx).
+// Schublade des LED-Wall-Konfigurators: was die Wand festlegt – Inhalt: Größe und Aufbau,
+// Curving-Form, Prozessor, Strom; Erweitert: Projekt (Name und Kunde, einmal je Projekt). Das Modul
+// wählt man als Knopfgruppe oben in der Arbeitsfläche (B35), die Vorlagen stehen als Menü in der
+// Leiste (Vorlagen.tsx). Die Arbeitsfläche zeigt, was daraus folgt.
 
 import { useLayoutEffect, useRef } from 'react'
-import { Box, Briefcase, Cpu, Plug, Plus, Ruler, Spline, X } from 'lucide-react'
-import { PanelSection } from '@renderer/components/ToolShell'
+import { Briefcase, Cpu, Plug, Plus, Ruler, Spline, X } from 'lucide-react'
+import { PanelGroup, PanelSection } from '@renderer/components/ToolShell'
 import { Alert } from '@renderer/components/ui/alert'
 import { Button } from '@renderer/components/ui/button'
 import { Checkbox } from '@renderer/components/ui/checkbox'
@@ -57,12 +58,15 @@ export function LedWallSettings({ d }: { d: WallMetrics }): JSX.Element {
   const moduleKey = useLedWall((s) => s.moduleKey)
   return (
     <>
-      <ProjectPanel />
-      <ModulePanel />
-      <WallPanel d={d} />
-      {MODULES[moduleKey]?.canCurve && <CurvingPanel d={d} />}
-      <ProcessorPanel />
-      <PowerPanel />
+      <PanelGroup name="Inhalt">
+        <WallPanel d={d} />
+        {MODULES[moduleKey]?.canCurve && <CurvingPanel d={d} />}
+        <ProcessorPanel />
+        <PowerPanel />
+      </PanelGroup>
+      <PanelGroup name="Erweitert">
+        <ProjectPanel />
+      </PanelGroup>
     </>
   )
 }
@@ -97,54 +101,6 @@ function ProjectPanel(): JSX.Element {
           onChange={(e) => set({ customerName: e.target.value })}
         />
       </Field>
-    </PanelSection>
-  )
-}
-
-function ModulePanel(): JSX.Element {
-  const moduleKey = useLedWall((s) => s.moduleKey)
-  const set = useLedWall((s) => s.set)
-  const m = MODULES[moduleKey]
-  return (
-    <PanelSection
-      id="module"
-      title="Modul"
-      icon={Box}
-      summary={m ? `${m.name} · PP ${num(m.pitch)} mm · ${m.tag}` : undefined}
-    >
-      <div role="radiogroup" aria-label="Modultyp" className="space-y-1.5">
-        {Object.entries(MODULES).map(([key, mod]) => {
-          const on = key === moduleKey
-          return (
-            <button
-              key={key}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => set({ moduleKey: key })}
-              className={cn(
-                'w-full rounded-md border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
-                on
-                  ? 'border-primary/60 bg-primary/[0.08]'
-                  : 'border-border hover:border-primary/40 hover:bg-muted/40'
-              )}
-            >
-              <span className="flex items-baseline gap-2">
-                <span className={cn('font-semibold', on && 'text-primary')}>{mod.name}</span>
-                <span className="text-xs text-muted-foreground">PP {num(mod.pitch)} mm</span>
-                {mod.canCurve && (
-                  <span className="ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary">
-                    Curving
-                  </span>
-                )}
-              </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                {mod.tag} · {mod.resX} × {mod.resY} px · {mod.dimW} × {mod.dimH} mm
-              </span>
-            </button>
-          )
-        })}
-      </div>
     </PanelSection>
   )
 }

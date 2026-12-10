@@ -17,8 +17,16 @@ import {
 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
+import { Checkbox } from '@renderer/components/ui/checkbox'
+import { Field } from '@renderer/components/ui/field'
 import { Input } from '@renderer/components/ui/input'
-import { BarDivider, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import {
+  BarDivider,
+  PanelGroup,
+  PanelSection,
+  ToolBar,
+  ToolShell
+} from '@renderer/components/ToolShell'
 import { RemoteSection, RemoteToggle, useRemoteControl } from '@renderer/components/RemoteControl'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { Select } from '@renderer/components/ui/select'
@@ -325,53 +333,52 @@ export function JinglePlayer(): JSX.Element {
     </div>
   )
 
+  // Gruppen nach B35: das gewählte Pad zuerst (nur solange eines gewählt ist – im Edit-Modus
+  // sagt der Hinweis unter dem Raster, wie man wählt), dann das Set, dann die Ausgabe ans Handy
   const aside = (
     <>
-      <PanelSection
-        id="pad"
-        title="Pad"
-        icon={Settings2}
-        summary={
-          selected ? selected.label || selected.originalName || 'Jingle' : 'kein Pad gewählt'
-        }
-      >
-        {selected ? (
-          <PadSettings
-            pad={selected}
-            onChange={(patch) => s.updatePad(selected.id, patch)}
-            onPick={() => void pickFor(selected.id)}
-            onClear={() => s.clearPad(selected.id)}
-            onRemove={() => {
-              s.removePad(selected.id)
-              setSelectedPadId(null)
-            }}
-          />
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            {live
-              ? 'In den Edit-Modus wechseln und ein Pad anklicken.'
-              : 'Ein Pad anklicken, um es hier zu bearbeiten.'}
-          </p>
+      <PanelGroup name="Auswahl">
+        {selected && (
+          <PanelSection
+            id="pad"
+            title="Pad"
+            icon={Settings2}
+            summary={selected.label || selected.originalName || 'Jingle'}
+          >
+            <PadSettings
+              pad={selected}
+              onChange={(patch) => s.updatePad(selected.id, patch)}
+              onPick={() => void pickFor(selected.id)}
+              onClear={() => s.clearPad(selected.id)}
+              onRemove={() => {
+                s.removePad(selected.id)
+                setSelectedPadId(null)
+              }}
+            />
+          </PanelSection>
         )}
-      </PanelSection>
+      </PanelGroup>
 
-      <RemoteSection
-        rc={rc}
-        hint="Das Handy spielt die Pads und stoppt alles. Dieses Fenster muss dafür offen bleiben. Ein/Aus mit „Handy“ in der Ausgabe-Leiste."
-      />
+      <PanelGroup name="Inhalt">
+        <PanelSection
+          id="set"
+          title="Set"
+          icon={Music}
+          defaultOpen={false}
+          summary={`„${bank.name}“ · ${bank.pads.length} Pads`}
+        >
+          <Field label="Name des Sets" hint="Steht auf dem Reiter über den Pads und am Handy.">
+            <Input value={bank.name} onChange={(e) => s.renameBank(bank.id, e.target.value)} />
+          </Field>
+        </PanelSection>
+      </PanelGroup>
 
-      <PanelSection
-        id="set"
-        title="Set"
-        icon={Music}
-        defaultOpen={false}
-        summary={`„${bank.name}“ · ${bank.pads.length} Pads`}
-      >
-        <label className="block">
-          <span className="mb-1 block text-xs text-muted-foreground">Name</span>
-          <Input value={bank.name} onChange={(e) => s.renameBank(bank.id, e.target.value)} />
-        </label>
-      </PanelSection>
+      <PanelGroup name="Ausgaben">
+        <RemoteSection
+          rc={rc}
+          hint="Das Handy spielt die Pads und stoppt alles. Dieses Fenster muss dafür offen bleiben. Ein/Aus mit „Handy“ in der Ausgabe-Leiste."
+        />
+      </PanelGroup>
     </>
   )
 
@@ -598,13 +605,11 @@ function PadSettings({
 }): JSX.Element {
   return (
     <div className="space-y-3">
-      <label className="block">
-        <span className="mb-1 block text-xs text-muted-foreground">Beschriftung</span>
+      <Field label="Beschriftung" hint="Steht auf dem Pad und am Handy; leer = Dateiname.">
         <Input value={pad.label} onChange={(e) => onChange({ label: e.target.value })} />
-      </label>
+      </Field>
 
-      <div>
-        <span className="mb-1 block text-xs text-muted-foreground">Farbe</span>
+      <Field group label="Farbe">
         <div className="flex flex-wrap gap-1.5">
           {PAD_COLORS.map((c) => (
             <button
@@ -616,13 +621,9 @@ function PadSettings({
             />
           ))}
         </div>
-      </div>
+      </Field>
 
-      <label className="block">
-        <span className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-          <span>Lautstärke</span>
-          <span>{Math.round(pad.volume * 100)} %</span>
-        </span>
+      <Field label="Lautstärke" aside={`${Math.round(pad.volume * 100)} %`}>
         <input
           type="range"
           min={0}
@@ -632,11 +633,13 @@ function PadSettings({
           onChange={(e) => onChange({ volume: Number(e.target.value) })}
           className="w-full accent-primary"
         />
-      </label>
+      </Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <label className="block">
-          <span className="mb-1 block text-xs text-muted-foreground">Modus</span>
+        <Field
+          label="Modus"
+          hint="One-Shot spielt bei jedem Klick von vorn; Toggle startet und stoppt mit demselben Klick."
+        >
           <Select
             className="w-full"
             value={pad.mode}
@@ -645,9 +648,8 @@ function PadSettings({
             <option value="oneshot">One-Shot</option>
             <option value="toggle">Toggle</option>
           </Select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-xs text-muted-foreground">Fade-Out</span>
+        </Field>
+        <Field label="Fade-Out" hint="So lange blendet das Pad beim Stoppen aus.">
           <Select
             className="w-full"
             value={pad.fadeMs}
@@ -659,17 +661,14 @@ function PadSettings({
             <option value={1000}>1 s</option>
             <option value={2000}>2 s</option>
           </Select>
-        </label>
+        </Field>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={pad.loop}
-          onChange={(e) => onChange({ loop: e.target.checked })}
-        />
-        Wiederholen (Loop)
-      </label>
+      <Checkbox
+        label="Wiederholen (Loop)"
+        checked={pad.loop}
+        onChange={(loop) => onChange({ loop })}
+      />
 
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
         <Button variant="outline" size="sm" onClick={onPick}>

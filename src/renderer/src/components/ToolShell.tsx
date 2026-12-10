@@ -200,13 +200,15 @@ export function ToolShell({
 /**
  * Die Gruppen der Schublade (B35), in jedem Werkzeug in dieser Reihenfolge; was ein Werkzeug nicht
  * hat, fällt weg:
+ * - Auswahl: Eigenschaften des gewählten Elements (Pad, Kachel, Clips) – nur solange etwas gewählt
+ *   ist, ganz oben, weil man gerade daran arbeitet. Offen.
  * - Inhalt: was das Werkzeug zeigt oder bearbeitet (Wand, Anzeige). Offen.
  * - Ablauf: wie es läuft (Wiedergabe, Ablauf und Farben). Offen.
  * - Ausgaben: NDI, Stream fürs Heimnetz, Handy – Namen wie die Schalter der Leiste, zugeklappt; Ein
  *   und Aus nur in der Leiste, die Schublade stellt nur ein.
  * - Erweitert: was man einmal einstellt (Import, Verbindung). Zugeklappt.
  */
-export const SCHUBLADEN_GRUPPEN = ['Inhalt', 'Ablauf', 'Ausgaben', 'Erweitert'] as const
+export const SCHUBLADEN_GRUPPEN = ['Auswahl', 'Inhalt', 'Ablauf', 'Ausgaben', 'Erweitert'] as const
 export type SchubladenGruppe = (typeof SCHUBLADEN_GRUPPEN)[number]
 
 /**

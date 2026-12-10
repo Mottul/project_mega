@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom'
 import { Loader2, Play, XCircle } from 'lucide-react'
 import { Alert } from '@renderer/components/ui/alert'
 import { Button } from '@renderer/components/ui/button'
-import { ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import { PanelGroup, ToolBar, ToolShell } from '@renderer/components/ToolShell'
 import { WorkArea } from '@renderer/components/WorkArea'
 import { FORMAT_OPTIONS } from './presets'
 import { useKiosk } from '@renderer/launcher/kiosk'
@@ -262,11 +262,17 @@ export function VideoGenerator(): JSX.Element {
       }
       aside={
         <>
-          {/* Auswahl zuerst: beim Bearbeiten das meistgebrauchte Panel */}
-          <SelectionPanel infoText={singleInfo} plan={plan} onNudge={onNudge} />
-          <OutputPanel caps={caps} />
-          <DefaultsPanel />
-          <AudioPanel meta={meta} caps={vcaps} plan={plan} />
+          {/* Gruppen nach B35: die Auswahl zuerst (beim Bearbeiten das meistgebrauchte, nur
+          solange etwas gewählt ist; Nach vorn, Nach hinten, Entfernen im Menü „⋯“ des
+          Storyboards), dann was das Video ausmacht */}
+          <PanelGroup name="Auswahl">
+            {selected.length > 0 && <SelectionPanel infoText={singleInfo} plan={plan} />}
+          </PanelGroup>
+          <PanelGroup name="Inhalt">
+            <OutputPanel caps={caps} />
+            <DefaultsPanel />
+            <AudioPanel meta={meta} caps={vcaps} plan={plan} />
+          </PanelGroup>
         </>
       }
       main={
