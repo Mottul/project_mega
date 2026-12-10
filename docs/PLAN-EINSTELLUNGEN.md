@@ -2,8 +2,9 @@
 
 **Entwurf zu Paket B35** – Bestandsaufnahme aller Schubladen, Befunde, eine feste Ordnung und die
 Skizzen an Video-Player, Stage-Timer und LED-Wall-Konfigurator. **Was offen ist und wann es drankommt, steht im
-[Gesamtplan](PLAN.md#b35--einstellungen-der-werkzeuge-aufräumen)**; die Fragen unten beantwortet
-Matthias, danach wird je Werkzeug umgebaut. Stand: 10. Dezember 2026.
+[Gesamtplan](PLAN.md#b35--einstellungen-der-werkzeuge-aufräumen)**; die Fragen sind beantwortet
+(„Entschieden“ unten), umgebaut wird je Werkzeug in der Reihenfolge am Ende. Stand: 10. Dezember
+2026.
 
 **Anlass** (Matthias, 10. Dezember 2026): Die globalen Einstellungen sind seit B7 und B9 ein Dialog
 mit vier Bereichen. Die Einstellungen der Werkzeuge stehen weiter in ihrer Schublade
@@ -16,7 +17,7 @@ Namen.
 - [Vorschlag: eine Ordnung für alle Schubladen](#vorschlag-eine-ordnung-für-alle-schubladen)
 - [Skizze: Video-Player und Stage-Timer](#skizze-video-player-und-stage-timer)
 - [Skizze: LED-Wall-Konfigurator](#skizze-led-wall-konfigurator)
-- [Fragen an Matthias](#fragen-an-matthias)
+- [Entschieden](#entschieden)
 - [Reihenfolge der Umsetzung](#reihenfolge-der-umsetzung)
 
 ## Messwerte
@@ -140,16 +141,31 @@ danach).
 - **Vorlagen** (Speichern, Laden, Löschen) wird das Menü „Vorlagen ▾“ in der Leiste neben dem
   Datei-Menü (Frage 4). **Projekt** (Name und Kunde für die PDF-Doku) stellt man einmal je Projekt
   ein und rückt nach unten unter „Erweitert“ (Frage 9).
+- **Modul** wird eine Knopfgruppe oben in der Arbeitsfläche, über den Kennzahlen – wie „Timer oder
+  Uhr“ im Stage-Timer (Wunsch von Matthias bei der Freigabe). Daneben in einer Zeile, was heute
+  unter jedem Modul steht (Typ, Pixel, Maß). Das Modul gilt je Wand, die Knöpfe zeigen das der
+  gewählten Wand. Bei mehr als vier Modulen wird an derselben Stelle eine Auswahlliste daraus. Die
+  Leiste hinter „Wand 1“ wäre die Alternative, sie ist aber für Aktionen am Projekt da.
 - Der Konfigurator plant nur: Ablauf und Ausgaben fallen weg, die Reihenfolge der Planung bleibt
-  (Modul, Wand, Curving, Prozessor, Strom). 893 px statt 914, mit uS2+ 1328 statt 1349 – die
-  Schublade scrollt weiter, aber das Wichtigste steht oben.
+  (Wand, Curving, Prozessor, Strom). Gemessen im nachgestellten Fenster: 606 px statt 914 – die
+  Schublade scrollt bei 1366 × 768 nicht mehr; mit uS2+ (Curving offen) 1041 statt 1349.
 
-## Fragen an Matthias
+## Entschieden
+
+Am 10. Dezember 2026 an einer Vergleichsseite mit echten Aufnahmen beantwortet: alle Vorschläge
+angenommen („wie vorgeschlagen“), mit zwei Zusätzen von Matthias – zu Frage 1 ein Schalter für
+Linien statt Überschriften, zur Freigabe der Skizzen das Modul des LED-Wall-Konfigurators als
+Knopfgruppe in der Arbeitsfläche (oben, Skizze). Die Fragen bleiben stehen, damit nichts neu
+gefragt wird:
 
 1. **Gruppen-Überschriften** („INHALT“, „ABLAUF“ … klein in der Akzentfarbe wie im
    Einstellungs-Dialog) sichtbar oder nur als Reihenfolge? Eine Überschrift kostet 25 px – beim
    Stage-Timer entscheidet das, ob die Schublade scrollt. Vorschlag: sichtbar; wo jeder Pixel
-   zählt, eine dünne Linie statt Text.
+   zählt, eine dünne Linie statt Text. **Entschieden:** sichtbar, dazu ein Schalter im
+   Einstellungs-Dialog unter „Darstellung“ – „Gruppen in der Schublade: Überschriften | Linien“,
+   für alle Werkzeuge gleich. Mit Linien fällt die erste Überschrift weg, die übrigen werden eine
+   feine Linie im normalen Abstand (gemessen: Stage-Timer 614 statt 686 px – den einen Pixel über
+   den 613 sichtbaren beim Bau wegnehmen –, Video-Player 1100 statt 1195, LED-Wall 558 statt 606).
 2. **Encoder einmal für die ganze App?** Im Dialog unter „Programme“ bei ffmpeg statt in Player und
    Video-Konverter; „gleichzeitig“ bliebe je Werkzeug in „Erweitert“. Vorschlag: ja.
 3. **Eigenschaften der Auswahl** (Pad, Widget, Clips): als Gruppe „Auswahl“ ganz oben in der
@@ -169,18 +185,23 @@ danach).
    Vorlage): ganz unten unter „Erweitert“, zugeklappt – oder ins Datei-Menü der Projektdatei?
    Vorschlag: Schublade unten; im Datei-Menü sucht man Dateien, keine Angaben.
 
+Fragen 2 bis 9: wie vorgeschlagen. Timer oder Uhr steht über der Vorschau in der ersten Spalte,
+so breit wie sie.
+
 ## Reihenfolge der Umsetzung
 
 Nach den Antworten, je Schritt ein PR:
 
-1. Baustein für die Gruppen (oder Linien, Frage 1), Reihenfolge und Namen in Video-Player und
-   Stage-Timer nach der Skizze; Timer oder Uhr in die Arbeitsfläche; „Handy & Browser“ in einem.
+1. Baustein für die Gruppen mit dem Schalter Überschriften oder Linien (Frage 1), Reihenfolge und
+   Namen in Video-Player und Stage-Timer nach der Skizze; Timer oder Uhr in die Arbeitsfläche;
+   „Handy & Browser“ in einem.
 2. Gemeinsame Bausteine: Ausgaben (NDI in Player und Timer gleich eingebaut), Auflösung (Player,
    Testbild, Video-Generator).
 3. Aktionen aus den Schubladen (Medien-Info, OSC-Monitor, Menü „Vorlagen ▾“) und App-weites in den
    Dialog (Fragen 2 und 7).
-4. Die übrigen Werkzeuge in die Ordnung, eigene Beschriftungen auf `Field`, Prüflisten des
-   Mini-Manuals (Frage 6).
+4. Die übrigen Werkzeuge in die Ordnung – im LED-Wall-Konfigurator mit dem Modul als Knopfgruppe
+   in der Arbeitsfläche –, eigene Beschriftungen auf `Field`, Prüflisten des Mini-Manuals
+   (Frage 6).
 
 **Abnahme je Schritt:** ein E2E-Schritt prüft in jedem Werkzeug die Gruppen in fester Reihenfolge
 und die drei Ausgaben mit denselben Namen; Messwerte wie oben vorher und nachher; Abnahme am Gerät

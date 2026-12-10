@@ -93,7 +93,8 @@ Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fe
      auch zugeklappt sichtbar). Felder als `Field`/`Checkbox` mit `hint` – Erklärungen hinter
      dem ⓘ (`InfoTip`), keine Absätze unter jeder Option. Beschriftung und erster Satz des `hint`
      zeigt die Info-Zeile der Kopfzeile von selbst (B34, `lib/infoZeile.ts`); der erste Satz
-     sagt also schon das Wichtigste. Knöpfe und Anzeigen ohne `hint` bekommen einen Satz als
+     sagt also schon das Wichtigste und passt mit dem Namen in zwei Zeilen (bei 1366 px Breite
+     rund 120 Zeichen, mehr endet mit „…“). Knöpfe und Anzeigen ohne `hint` bekommen einen Satz als
      `data-info` (Name aus `aria-label`, sichtbarem Text oder `data-info-name`); ein eigener
      Baustein mit `label`/`hint` legt beides als `data-info-name`/`data-info` an seine Hülle
      (Muster `components/ui/field.tsx`). **Keine Aktionen** in die Schublade

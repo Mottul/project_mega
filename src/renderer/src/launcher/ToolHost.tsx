@@ -121,8 +121,13 @@ export function ToolHost(): JSX.Element {
           </span>
         )}
         {/* freier Platz: Name und Erklärung unter der Maus (B34), sonst während der Show die
-            Akku-Warnung – deren Tönung bleibt, ihr Text weicht nur kurz */}
-        <div className="flex min-w-0 flex-1 justify-center px-2" data-info-aus="">
+            Akku-Warnung – deren Tönung bleibt, ihr Text weicht nur kurz. Die Linie davor steht
+            immer, damit die Zeile nicht als Teil des Titels gelesen wird */}
+        <span className="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden="true" />
+        <div
+          className="relative mx-2 flex min-w-0 flex-1 items-center justify-center self-stretch"
+          data-info-aus=""
+        >
           <KopfzeileFrei akku={akku} />
         </div>
         {!kiosk && !compact && (
