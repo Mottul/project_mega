@@ -1,0 +1,300 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 1067" width="1216" role="img" aria-labelledby="t d" font-family="Segoe UI, system-ui, sans-serif">
+  <title id="t">Schubladen von Video-Player und Stage-Timer: heute und Vorschlag (B35)</title>
+  <desc id="d">Vier Spalten. Video-Player heute: Wand, Bild einpassen, Import, Wiedergabe, Idle-Bild, NDI, Stream fürs Heimnetz, Fernsteuerung – Import steht offen an dritter Stelle. Vorschlag: Gruppen Inhalt (Wand, Bild einpassen), Ablauf (Wiedergabe, Wenn nichts läuft), Ausgaben (NDI, Stream fürs Heimnetz, Handy) und Erweitert (Import, zugeklappt). Stage-Timer heute: Anzeige mit der Liste Timer oder Uhr, Ablauf und Farben, Anzeige im Browser mit Start-Knopf, NDI, Stream fürs Heimnetz, Fernsteuerung – Browser-Anzeige und Fernsteuerung sind derselbe Server. Vorschlag: Timer oder Uhr als Knopfgruppe in der Arbeitsfläche; Gruppen Inhalt (Anzeige), Ablauf (Ablauf und Farben), Ausgaben (NDI, Stream fürs Heimnetz, Handy und Browser in einem Abschnitt).</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .win { fill: #fafafa; stroke: #d4d4d8; }
+    .k { fill: #ffffff; stroke: #d4d4d8; }
+    .zb { fill: #f4f4f5; stroke: #e4e4e7; }
+    .sel { fill: #ffffff; stroke: #d4d4d8; }
+    .ico { fill: #fdf3d7; }
+    .icd { fill: #b7791f; }
+    .at { fill: #fdf6ea; stroke: #e5bf83; }
+    .wa-r { stroke: #d97706; stroke-width: 1.5; stroke-dasharray: 5 3; }
+    .neu-r { stroke: #b7791f; stroke-width: 1.5; }
+    .l { stroke: #e4e4e7; stroke-width: 1; }
+    .t { fill: #18181b; font-size: 11px; }
+    .b { fill: #18181b; font-size: 12px; font-weight: 600; }
+    .h { fill: #18181b; font-size: 15px; font-weight: 600; }
+    .s { fill: #52525b; font-size: 10.5px; }
+    .p { fill: #9a6a14; font-size: 10.5px; font-style: italic; }
+    .wt { fill: #b45309; font-size: 10.5px; font-style: italic; }
+    .cap { fill: #9a6a14; font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px; }
+    .cap2 { fill: #71717a; font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; }
+    .cc { fill: #52525b; }
+    .cn { fill: #ffffff; font-size: 10px; font-weight: 700; }
+    .m { fill: #71717a; font-size: 11px; font-style: italic; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #09090b; }
+      .win { fill: #18181b; stroke: #3f3f46; }
+      .k { fill: #1f1f23; stroke: #3f3f46; }
+      .zb { fill: #27272a; stroke: #3f3f46; }
+      .sel { fill: #3f3f46; stroke: #52525b; }
+      .ico { fill: #3a2c0c; }
+      .icd { fill: #f5b041; }
+      .at { fill: #2a1c08; stroke: #7c5212; }
+      .wa-r { stroke: #f59e0b; }
+      .neu-r { stroke: #f5b041; }
+      .l { stroke: #3f3f46; }
+      .t, .b, .h { fill: #fafafa; }
+      .s { fill: #d4d4d8; }
+      .p, .cap { fill: #f5b041; }
+      .wt { fill: #fbbf24; }
+      .cap2 { fill: #a1a1aa; }
+      .cc { fill: #d4d4d8; }
+      .cn { fill: #18181b; }
+      .m { fill: #a1a1aa; }
+    }
+  </style>
+  <rect class="bg" x="0" y="0" width="1216" height="1067" rx="10"/>
+<text class="h" x="14" y="26">Video-Player</text>
+<text class="h" x="634" y="26">Stage-Timer</text>
+<text class="cap2" x="14" y="52">HEUTE</text>
+<text class="cap2" x="306" y="52">VORSCHLAG</text>
+<text class="cap2" x="634" y="52">HEUTE</text>
+<text class="cap2" x="926" y="52">VORSCHLAG</text>
+<path class="l" d="M622 12V871"/>
+<circle class="cc" cx="24" cy="893" r="7"/><text class="cn" x="24" y="896.2" text-anchor="middle">1</text>
+<text class="t" x="37" y="897" style="font-size:11px">Feste Reihenfolge in vier Gruppen, in jedem Werkzeug gleich: Inhalt (was gezeigt oder bearbeitet wird) · Ablauf (wie es läuft) ·</text>
+<text class="s" x="37" y="911" style="font-size:11px">Ausgaben · Erweitert (einmal eingestellt). Die kleinen Überschriften in der Akzentfarbe wie im Einstellungs-Dialog – Frage 1.</text>
+<circle class="cc" cx="24" cy="931" r="7"/><text class="cn" x="24" y="934.2" text-anchor="middle">2</text>
+<text class="t" x="37" y="935" style="font-size:11px">Ausgaben immer NDI, Stream fürs Heimnetz, Handy (beim Timer „Handy &amp; Browser“) – dieselben Bausteine, zugeklappt, der Name wie</text>
+<text class="s" x="37" y="949" style="font-size:11px">der Schalter in der Leiste; Ein und Aus nur dort, die Schublade stellt nur ein.</text>
+<circle class="cc" cx="24" cy="969" r="7"/><text class="cn" x="24" y="972.2" text-anchor="middle">3</text>
+<text class="t" x="37" y="973" style="font-size:11px">Video-Player: „Import“ (Encoder, gleichzeitig, Lautheit) wandert nach „Erweitert“ – ob der Encoder einmal für die ganze App gilt, ist</text>
+<text class="s" x="37" y="987" style="font-size:11px">Frage 2. „Idle-Bild“ heißt „Wenn nichts läuft“ wie sein Feld. Sonst bleibt alles, nur die Reihenfolge ändert sich.</text>
+<circle class="cc" cx="24" cy="1007" r="7"/><text class="cn" x="24" y="1010.2" text-anchor="middle">4</text>
+<text class="t" x="37" y="1011" style="font-size:11px">Stage-Timer: „Anzeige im Browser“ und „Fernsteuerung“ sind derselbe Server – ein Abschnitt ohne Start-Knopf. Timer oder Uhr ist</text>
+<text class="s" x="37" y="1025" style="font-size:11px">der Modus der Show und wird eine Knopfgruppe in der Arbeitsfläche (Frage 5); in der Schublade bleiben nur seine Optionen.</text>
+<text class="m" x="14" y="1053">Werte beispielhaft. Gestrichelt umrandet: Befund heute; durchgezogen in der Akzentfarbe: geändert. Die Felder in den Abschnitten bleiben, wie sie sind.</text>
+<rect class="win" x="14" y="70" width="276" height="722" rx="10"/>
+<text class="b" x="24" y="92">Einstellungen</text>
+<text class="s" x="24" y="108">Video-Player</text>
+<rect class="k" x="24" y="120" width="256" height="88" rx="8"/>
+<rect class="ico" x="34" y="129" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="143" r="5"/>
+<text class="b" x="70" y="141">Wand</text>
+<text class="s" x="70" y="156">1920 × 1080</text>
+<text class="s" x="266" y="147" text-anchor="middle">▾</text>
+<rect class="zb" x="36" y="168" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="179">Wand-Auflösung 1920 × 1080</text>
+<rect class="zb" x="36" y="185" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="196">HD · 4K · …  Vom Monitor · Aus LED-Wa…</text>
+<rect class="k" x="24" y="216" width="256" height="105" rx="8"/>
+<rect class="ico" x="34" y="225" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="239" r="5"/>
+<text class="b" x="70" y="237">Bild einpassen</text>
+<text class="s" x="70" y="252">Blur-Fill · Blur 50 % · Abdunkeln 2…</text>
+<text class="s" x="266" y="243" text-anchor="middle">▾</text>
+<rect class="zb" x="36" y="264" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="275">Fit-Modus</text>
+<rect class="zb" x="36" y="281" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="292">Blur-Stärke</text>
+<rect class="zb" x="36" y="298" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="309">Abdunkelung</text>
+<rect class="k wa-r" x="24" y="329" width="256" height="122" rx="8"/>
+<rect class="ico" x="34" y="338" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="352" r="5"/>
+<text class="b" x="70" y="350">Import</text>
+<text class="s" x="70" y="365">Automatisch · 2 parallel · Lautheit…</text>
+<text class="s" x="266" y="356" text-anchor="middle">▾</text>
+<rect class="zb" x="36" y="377" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="388">Encoder</text>
+<rect class="zb" x="36" y="394" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="405">Gleichzeitige Importe</text>
+<rect class="zb" x="36" y="411" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="422">Lautheit angleichen (EBU R128)</text>
+<text class="wt" x="42" y="439">selten gebraucht, steht offen an 3. Stelle</text>
+<rect class="k" x="24" y="459" width="256" height="105" rx="8"/>
+<rect class="ico" x="34" y="468" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="482" r="5"/>
+<text class="b" x="70" y="480">Wiedergabe</text>
+<text class="s" x="70" y="495">Überblenden 0,5 s · Bilder 8 s</text>
+<text class="s" x="266" y="486" text-anchor="middle">▾</text>
+<rect class="zb" x="36" y="507" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="518">Übergang</text>
+<rect class="zb" x="36" y="524" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="535">Dauer der Überblendung</text>
+<rect class="zb" x="36" y="541" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="552">Bild-Standzeit</text>
+<rect class="k" x="24" y="572" width="256" height="46" rx="8"/>
+<rect class="ico" x="34" y="581" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="595" r="5"/>
+<text class="b" x="70" y="593">Idle-Bild</text>
+<text class="s" x="70" y="608">Aus (schwarz)</text>
+<text class="s" x="266" y="599" text-anchor="middle">▸</text>
+<rect class="k" x="24" y="626" width="256" height="46" rx="8"/>
+<rect class="ico" x="34" y="635" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="649" r="5"/>
+<text class="b" x="70" y="647">NDI</text>
+<text class="s" x="70" y="662">„Mottulbox Player“ · 50 fps</text>
+<text class="s" x="266" y="653" text-anchor="middle">▸</text>
+<rect class="k" x="24" y="680" width="256" height="46" rx="8"/>
+<rect class="ico" x="34" y="689" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="703" r="5"/>
+<text class="b" x="70" y="701">Stream fürs Heimnetz</text>
+<text class="s" x="70" y="716">aus</text>
+<text class="s" x="266" y="707" text-anchor="middle">▸</text>
+<rect class="k" x="24" y="734" width="256" height="46" rx="8"/>
+<rect class="ico" x="34" y="743" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="757" r="5"/>
+<text class="b" x="70" y="755">Fernsteuerung</text>
+<text class="s" x="70" y="770">aus</text>
+<text class="s" x="266" y="761" text-anchor="middle">▸</text>
+<rect class="win" x="306" y="70" width="276" height="801" rx="10"/>
+<text class="b" x="316" y="92">Einstellungen</text>
+<text class="s" x="316" y="108">Video-Player</text>
+<text class="cap" x="320" y="131">INHALT</text>
+<rect class="k" x="316" y="140" width="256" height="88" rx="8"/>
+<rect class="ico" x="326" y="149" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="163" r="5"/>
+<text class="b" x="362" y="161">Wand</text>
+<text class="s" x="362" y="176">1920 × 1080</text>
+<text class="s" x="558" y="167" text-anchor="middle">▾</text>
+<rect class="zb" x="328" y="188" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="199">Wand-Auflösung 1920 × 1080</text>
+<rect class="zb" x="328" y="205" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="216">HD · 4K · …  Vom Monitor · Aus LED-Wa…</text>
+<rect class="k" x="316" y="236" width="256" height="105" rx="8"/>
+<rect class="ico" x="326" y="245" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="259" r="5"/>
+<text class="b" x="362" y="257">Bild einpassen</text>
+<text class="s" x="362" y="272">Blur-Fill · Blur 50 % · Abdunkeln 2…</text>
+<text class="s" x="558" y="263" text-anchor="middle">▾</text>
+<rect class="zb" x="328" y="284" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="295">Fit-Modus</text>
+<rect class="zb" x="328" y="301" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="312">Blur-Stärke</text>
+<rect class="zb" x="328" y="318" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="329">Abdunkelung</text>
+<text class="cap" x="320" y="360">ABLAUF</text>
+<rect class="k" x="316" y="369" width="256" height="105" rx="8"/>
+<rect class="ico" x="326" y="378" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="392" r="5"/>
+<text class="b" x="362" y="390">Wiedergabe</text>
+<text class="s" x="362" y="405">Überblenden 0,5 s · Bilder 8 s</text>
+<text class="s" x="558" y="396" text-anchor="middle">▾</text>
+<rect class="zb" x="328" y="417" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="428">Übergang</text>
+<rect class="zb" x="328" y="434" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="445">Dauer der Überblendung</text>
+<rect class="zb" x="328" y="451" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="462">Bild-Standzeit</text>
+<rect class="k neu-r" x="316" y="482" width="256" height="71" rx="8"/>
+<rect class="ico" x="326" y="491" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="505" r="5"/>
+<text class="b" x="362" y="503">Wenn nichts läuft</text>
+<text class="s" x="362" y="518">Aus (schwarz)</text>
+<text class="s" x="558" y="509" text-anchor="middle">▸</text>
+<text class="p" x="334" y="541">hieß „Idle-Bild“</text>
+<text class="cap" x="320" y="572">AUSGABEN</text>
+<rect class="k" x="316" y="581" width="256" height="46" rx="8"/>
+<rect class="ico" x="326" y="590" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="604" r="5"/>
+<text class="b" x="362" y="602">NDI</text>
+<text class="s" x="362" y="617">„Mottulbox Player“ · 50 fps</text>
+<text class="s" x="558" y="608" text-anchor="middle">▸</text>
+<rect class="k" x="316" y="635" width="256" height="46" rx="8"/>
+<rect class="ico" x="326" y="644" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="658" r="5"/>
+<text class="b" x="362" y="656">Stream fürs Heimnetz</text>
+<text class="s" x="362" y="671">aus</text>
+<text class="s" x="558" y="662" text-anchor="middle">▸</text>
+<rect class="k neu-r" x="316" y="689" width="256" height="71" rx="8"/>
+<rect class="ico" x="326" y="698" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="712" r="5"/>
+<text class="b" x="362" y="710">Handy</text>
+<text class="s" x="362" y="725">aus</text>
+<text class="s" x="558" y="716" text-anchor="middle">▸</text>
+<text class="p" x="334" y="748">hieß „Fernsteuerung“ – wie der Schalter</text>
+<text class="cap" x="320" y="779">ERWEITERT</text>
+<rect class="k neu-r" x="316" y="788" width="256" height="71" rx="8"/>
+<rect class="ico" x="326" y="797" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="811" r="5"/>
+<text class="b" x="362" y="809">Import</text>
+<text class="s" x="362" y="824">Automatisch · 2 parallel · Lautheit…</text>
+<text class="s" x="558" y="815" text-anchor="middle">▸</text>
+<text class="p" x="334" y="847">von Platz 3 hierher, zugeklappt</text>
+<rect class="win" x="634" y="70" width="276" height="580" rx="10"/>
+<text class="b" x="644" y="92">Einstellungen</text>
+<text class="s" x="644" y="108">Stage-Timer</text>
+<rect class="k wa-r" x="644" y="120" width="256" height="105" rx="8"/>
+<rect class="ico" x="654" y="129" width="28" height="28" rx="6"/><circle class="icd" cx="668" cy="143" r="5"/>
+<text class="b" x="690" y="141">Anzeige</text>
+<text class="s" x="690" y="156">Timer (Restzeit) · Uhrzeit klein</text>
+<text class="s" x="886" y="147" text-anchor="middle">▾</text>
+<rect class="zb" x="656" y="168" width="232" height="15" rx="3"/>
+<text class="t" x="662" y="179">Anzeige   Timer (Restzeit) ▾</text>
+<rect class="zb" x="656" y="185" width="232" height="15" rx="3"/>
+<text class="t" x="662" y="196">Uhrzeit klein einblenden</text>
+<text class="wt" x="662" y="213">Timer/Uhr: zwei Möglichkeiten als Liste</text>
+<rect class="k" x="644" y="233" width="256" height="122" rx="8"/>
+<rect class="ico" x="654" y="242" width="28" height="28" rx="6"/><circle class="icd" cx="668" cy="256" r="5"/>
+<text class="b" x="690" y="254">Ablauf und Farben</text>
+<text class="s" x="690" y="269">Überziehung zählen · Gelb ab 5:00 ·…</text>
+<text class="s" x="886" y="260" text-anchor="middle">▾</text>
+<rect class="zb" x="656" y="281" width="232" height="15" rx="3"/>
+<text class="t" x="662" y="292">Wenn die Zeit abgelaufen ist</text>
+<rect class="zb" x="656" y="298" width="232" height="15" rx="3"/>
+<text class="t" x="662" y="309">Beim Überziehen rot blinken</text>
+<rect class="zb" x="656" y="315" width="232" height="15" rx="3"/>
+<text class="t" x="662" y="326">Gelb ab Rest</text>
+<rect class="zb" x="656" y="332" width="232" height="15" rx="3"/>
+<text class="t" x="662" y="343">Rot ab Rest</text>
+<rect class="k wa-r" x="644" y="363" width="256" height="88" rx="8"/>
+<rect class="ico" x="654" y="372" width="28" height="28" rx="6"/><circle class="icd" cx="668" cy="386" r="5"/>
+<text class="b" x="690" y="384">Anzeige im Browser</text>
+<text class="s" x="690" y="399">aus – „Handy &amp; Browser“</text>
+<text class="s" x="886" y="390" text-anchor="middle">▸</text>
+<text class="wt" x="662" y="422">darin der Knopf „Starten“ (Aktion)</text>
+<text class="wt" x="662" y="439">derselbe Server wie „Fernsteuerung“</text>
+<rect class="k" x="644" y="459" width="256" height="46" rx="8"/>
+<rect class="ico" x="654" y="468" width="28" height="28" rx="6"/><circle class="icd" cx="668" cy="482" r="5"/>
+<text class="b" x="690" y="480">NDI</text>
+<text class="s" x="690" y="495">„Mottulbox Timer“ · 1920 × 1080 · 2…</text>
+<text class="s" x="886" y="486" text-anchor="middle">▸</text>
+<rect class="k" x="644" y="513" width="256" height="46" rx="8"/>
+<rect class="ico" x="654" y="522" width="28" height="28" rx="6"/><circle class="icd" cx="668" cy="536" r="5"/>
+<text class="b" x="690" y="534">Stream fürs Heimnetz</text>
+<text class="s" x="690" y="549">aus</text>
+<text class="s" x="886" y="540" text-anchor="middle">▸</text>
+<rect class="k wa-r" x="644" y="567" width="256" height="71" rx="8"/>
+<rect class="ico" x="654" y="576" width="28" height="28" rx="6"/><circle class="icd" cx="668" cy="590" r="5"/>
+<text class="b" x="690" y="588">Fernsteuerung</text>
+<text class="s" x="690" y="603">aus</text>
+<text class="s" x="886" y="594" text-anchor="middle">▸</text>
+<text class="wt" x="662" y="626">derselbe Server wie oben</text>
+<rect class="win" x="926" y="70" width="276" height="606" rx="10"/>
+<text class="b" x="936" y="92">Einstellungen</text>
+<text class="s" x="936" y="108">Stage-Timer</text>
+<rect class="at" x="936" y="120" width="256" height="54" rx="8" style="stroke-dasharray:4 3"/>
+<text class="s" x="948" y="138">in der Arbeitsfläche, nicht in der Schublade</text>
+<rect class="zb" x="948" y="146" width="128" height="20" rx="5"/><rect class="sel" x="950" y="148" width="62" height="16" rx="4"/>
+<text class="b" x="981" y="160" text-anchor="middle" style="font-size:11px">Timer</text>
+<text class="s" x="1044" y="160" text-anchor="middle">Uhr</text>
+<text class="cap" x="940" y="193">INHALT</text>
+<rect class="k neu-r" x="936" y="202" width="256" height="88" rx="8"/>
+<rect class="ico" x="946" y="211" width="28" height="28" rx="6"/><circle class="icd" cx="960" cy="225" r="5"/>
+<text class="b" x="982" y="223">Anzeige</text>
+<text class="s" x="982" y="238">Uhrzeit klein</text>
+<text class="s" x="1178" y="229" text-anchor="middle">▾</text>
+<rect class="zb" x="948" y="250" width="232" height="15" rx="3"/>
+<text class="t" x="954" y="261">Uhrzeit klein einblenden</text>
+<text class="p" x="954" y="278">als Uhr: Sekunden, Datum</text>
+<text class="cap" x="940" y="309">ABLAUF</text>
+<rect class="k" x="936" y="318" width="256" height="122" rx="8"/>
+<rect class="ico" x="946" y="327" width="28" height="28" rx="6"/><circle class="icd" cx="960" cy="341" r="5"/>
+<text class="b" x="982" y="339">Ablauf und Farben</text>
+<text class="s" x="982" y="354">Überziehung zählen · Gelb ab 5:00 ·…</text>
+<text class="s" x="1178" y="345" text-anchor="middle">▾</text>
+<rect class="zb" x="948" y="366" width="232" height="15" rx="3"/>
+<text class="t" x="954" y="377">Wenn die Zeit abgelaufen ist</text>
+<rect class="zb" x="948" y="383" width="232" height="15" rx="3"/>
+<text class="t" x="954" y="394">Beim Überziehen rot blinken</text>
+<rect class="zb" x="948" y="400" width="232" height="15" rx="3"/>
+<text class="t" x="954" y="411">Gelb ab Rest</text>
+<rect class="zb" x="948" y="417" width="232" height="15" rx="3"/>
+<text class="t" x="954" y="428">Rot ab Rest</text>
+<text class="cap" x="940" y="459">AUSGABEN</text>
+<rect class="k" x="936" y="468" width="256" height="46" rx="8"/>
+<rect class="ico" x="946" y="477" width="28" height="28" rx="6"/><circle class="icd" cx="960" cy="491" r="5"/>
+<text class="b" x="982" y="489">NDI</text>
+<text class="s" x="982" y="504">„Mottulbox Timer“ · 1920 × 1080 · 2…</text>
+<text class="s" x="1178" y="495" text-anchor="middle">▸</text>
+<rect class="k" x="936" y="522" width="256" height="46" rx="8"/>
+<rect class="ico" x="946" y="531" width="28" height="28" rx="6"/><circle class="icd" cx="960" cy="545" r="5"/>
+<text class="b" x="982" y="543">Stream fürs Heimnetz</text>
+<text class="s" x="982" y="558">aus</text>
+<text class="s" x="1178" y="549" text-anchor="middle">▸</text>
+<rect class="k neu-r" x="936" y="576" width="256" height="88" rx="8"/>
+<rect class="ico" x="946" y="585" width="28" height="28" rx="6"/><circle class="icd" cx="960" cy="599" r="5"/>
+<text class="b" x="982" y="597">Handy &amp; Browser</text>
+<text class="s" x="982" y="612">aus · Steuerseite und Bühnenanzeige</text>
+<text class="s" x="1178" y="603" text-anchor="middle">▸</text>
+<text class="p" x="954" y="635">ein Abschnitt statt zwei, wie der Schalter</text>
+<text class="p" x="954" y="652">Adressen und QR-Code; Ein/Aus in der Leiste</text>
+</svg>

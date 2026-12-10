@@ -90,6 +90,9 @@ starten.
      Arbeitsfläche schließt sie – das Raster eines Werkzeugs rechnet bei 1024 px also mit der
      ganzen Breite, angeheftet erst ab 1100 px mit 360 px weniger. Nichts davon im Werkzeug
      nachbauen.
+   - Reihenfolge der Abschnitte in der Schublade: Entwurf `docs/PLAN-EINSTELLUNGEN.md` (B35, noch
+     nicht entschieden – Inhalt, Ablauf, Ausgaben, Erweitert; die Ausgaben mit den gemeinsamen
+     Bausteinen und dem Namen des Schalters in der Leiste).
    - Was die ganze App betrifft, gehört ins App-Menü (`components/app/AppMenu.tsx`), nie ins
      Werkzeug. Die Kopfleiste (`ToolHost`) baut das Werkzeug nicht selbst.
    - **Kleines Werkzeug** (Rechner ohne Ausgabe und Schublade): in `SMALL_TOOLS`
