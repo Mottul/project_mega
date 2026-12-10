@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 900" width="1060" role="img" aria-labelledby="t d" font-family="Segoe UI, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 850" width="1060" role="img" aria-labelledby="t d" font-family="Segoe UI, system-ui, sans-serif">
   <title id="t">Show-Check in der Mottulbox: Vorschlag</title>
-  <desc id="d">Oben das Werkzeug Show-Check im Hauptfenster bei 1024 × 600: eine Kopfkarte mit der Gesamtampel „2 Hinweise · kein Problem“, der Zeit der Prüfung und dem Knopf „Erneut prüfen“; darunter eine Karte mit sieben Zeilen – Stromversorgung (auf Akku, 72 %), Energiesparen, Benachrichtigungen (an, mit Knopf zu den Einstellungen), Monitore mit Auflösung, Skalierung und Hz je Monitor und der gemerkten Ausgabe, freier Speicher, Ton mit den gemerkten Geräten und GPU-Encoder. Die Seite scrollt nicht. Darunter die Akku-Leiste oben in einem Bedienfenster: gelb „Läuft auf Akku – 64 %“, solange etwas läuft, rot getönt unter 20 %. Ganz unten eine Zeile, wie sie am Mac aussieht: grau „selbst prüfen“ mit Knopf zu den Systemeinstellungen.</desc>
+  <desc id="d">Oben das Werkzeug Show-Check in seinem eigenen Fenster, 880 px breit, die Höhe folgt dem Inhalt: eine Kopfkarte mit der Gesamtampel „2 Hinweise · kein Problem“, der Zeit der Prüfung und dem Knopf „Erneut prüfen“; darunter eine Karte mit sieben Zeilen – Stromversorgung (auf Akku, 72 %), Energiesparen, Benachrichtigungen (an, mit Knopf zu den Einstellungen), Monitore mit Auflösung, Skalierung und Hz je Monitor und der gemerkten Ausgabe, freier Speicher, Ton mit den gemerkten Geräten und GPU-Encoder. Darunter die Akku-Warnung in der Kopfzeile: im Hauptfenster beim Stage-Timer gelb getönt mit „Läuft auf Akku – 64 %“ im freien Platz, in einem kleinen Fenster rot getönt mit „Akku 18 %“. Ganz unten eine Zeile, wie sie am Mac aussieht: grau „Selbst prüfen“ mit Knopf zu den Systemeinstellungen.</desc>
   <style>
     .bg { fill: #ffffff; }
     .f { fill: #fafafa; stroke: #d4d4d8; }
@@ -14,6 +14,7 @@
     .mu { fill: #a1a1aa; }
     .wat { fill: #fdf6ea; stroke: #e5bf83; }
     .dat { fill: #fdecec; stroke: #f0a3a3; }
+    .pri { fill: #2563eb; }
     .ic { fill: none; stroke: #52525b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .icw { fill: none; stroke: #ffffff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .t { fill: #18181b; font-size: 12px; }
@@ -41,6 +42,7 @@
       .mu { fill: #71717a; }
       .wat { fill: #2a1c08; stroke: #7c5212; }
       .dat { fill: #2a0d0d; stroke: #7f1d1d; }
+      .pri { fill: #60a5fa; }
       .ic { stroke: #d4d4d8; }
       .icw { stroke: #18181b; }
       .t, .b, .h, .g { fill: #fafafa; }
@@ -51,113 +53,124 @@
       .m { fill: #a1a1aa; }
     }
   </style>
-  <rect class="bg" x="0" y="0" width="1060" height="900"/>
+  <rect class="bg" x="0" y="0" width="1060" height="850"/>
 
-  <!-- 1: Werkzeug im Hauptfenster -->
-  <text class="cap" x="18" y="26">SHOW-CHECK IM HAUPTFENSTER · 1024 × 600, OHNE SCROLLEN</text>
-  <rect class="f" x="18" y="36" width="1024" height="600" rx="8"/>
-  <!-- Kopfleiste (ToolHost) -->
-  <rect class="hd" x="18" y="36" width="1024" height="44" rx="8"/>
-  <rect class="hd" x="18" y="70" width="1024" height="10" stroke="none"/>
-  <line class="l" x1="18" y1="80" x2="1042" y2="80"/>
-  <path class="ic" d="M40 52 l-6 6 6 6"/>
-  <text class="h" x="56" y="63">Show-Check</text>
-  <circle class="ic" cx="1016" cy="58" r="1.2"/><circle class="ic" cx="1010" cy="58" r="1.2"/><circle class="ic" cx="1022" cy="58" r="1.2"/>
+  <!-- 1: eigenes Fenster -->
+  <text class="cap" x="18" y="26">SHOW-CHECK IM EIGENEN FENSTER · 880 PX BREIT, DIE HÖHE FOLGT DEM INHALT</text>
+  <rect class="f" x="18" y="36" width="880" height="512" rx="8"/>
+  <!-- Kopfzeile des kleinen Fensters: nur der Name -->
+  <rect class="hd" x="18" y="36" width="880" height="40" rx="8"/>
+  <rect class="hd" x="18" y="66" width="880" height="10" stroke="none"/>
+  <line class="l" x1="18" y1="76" x2="898" y2="76"/>
+  <rect class="pri" x="32" y="48" width="16" height="16" rx="4"/>
+  <text class="h" x="56" y="61">Show-Check</text>
 
   <!-- Kopfkarte: Gesamtampel -->
-  <rect class="k" x="34" y="96" width="992" height="72" rx="8"/>
-  <circle class="wa" cx="70" cy="132" r="18"/>
-  <path class="icw" d="M70 122 v12 M70 140 v0.5"/>
-  <text class="g" x="100" y="128">2 Hinweise · kein Problem</text>
-  <text class="s tn" x="100" y="148">Geprüft um 14:32 · Strom, Monitore und Ton laufen live mit</text>
-  <rect class="btn" x="878" y="116" width="132" height="32" rx="6"/>
-  <path class="ic" d="M898 126 a7 7 0 1 0 2 5 M900 122 v5 h-5"/>
-  <text class="b" x="912" y="137">Erneut prüfen</text>
+  <rect class="k" x="34" y="92" width="848" height="72" rx="8"/>
+  <circle class="wa" cx="70" cy="128" r="18"/>
+  <path class="icw" d="M70 118 v12 M70 136 v0.5"/>
+  <text class="g" x="100" y="124">2 Hinweise · kein Problem</text>
+  <text class="s tn" x="100" y="144">Geprüft um 14:32 · Strom, Monitore und Ton laufen live mit</text>
+  <rect class="btn" x="734" y="112" width="132" height="32" rx="6"/>
+  <path class="ic" d="M754 122 a7 7 0 1 0 2 5 M756 118 v5 h-5"/>
+  <text class="b" x="768" y="133">Erneut prüfen</text>
 
   <!-- Karte mit den sieben Prüfungen -->
-  <rect class="k" x="34" y="184" width="992" height="352" rx="8"/>
+  <rect class="k" x="34" y="180" width="848" height="352" rx="8"/>
 
-  <!-- Stromversorgung -->
-  <circle class="wa" cx="58" cy="208" r="9"/><path class="icw" d="M58 203 v6 M58 212 v0.5"/>
-  <text class="b" x="80" y="212">Stromversorgung</text>
-  <text class="wb tn" x="250" y="212">Auf Akku – 72 %</text>
-  <text class="s" x="352" y="212">Netzteil anschließen. Während der Show warnt eine Leiste in jedem Fenster.</text>
-  <line class="l" x1="34" y1="232" x2="1026" y2="232"/>
+  <circle class="wa" cx="58" cy="204" r="9"/><path class="icw" d="M58 199 v6 M58 208 v0.5"/>
+  <text class="b" x="80" y="208">Stromversorgung</text>
+  <text class="wb tn" x="230" y="208">Auf Akku – 72 %</text>
+  <text class="s" x="332" y="208">Netzteil anschließen.</text>
+  <line class="l" x1="34" y1="228" x2="882" y2="228"/>
 
-  <!-- Energiesparen -->
-  <circle class="ok" cx="58" cy="256" r="9"/><path class="icw" d="M54 256 l3 3 5 -6"/>
-  <text class="b" x="80" y="260">Energiesparen</text>
-  <text class="t" x="250" y="260">Höchstleistung · Standby nie · Bildschirm aus nie</text>
-  <text class="s" x="537" y="260">am Netz und auf Akku</text>
-  <line class="l" x1="34" y1="280" x2="1026" y2="280"/>
+  <circle class="ok" cx="58" cy="252" r="9"/><path class="icw" d="M54 252 l3 3 5 -6"/>
+  <text class="b" x="80" y="256">Energiesparen</text>
+  <text class="t" x="230" y="256">Höchstleistung · Standby nie · Bildschirm aus nie</text>
+  <text class="s" x="508" y="256">am Netz und auf Akku</text>
+  <line class="l" x1="34" y1="276" x2="882" y2="276"/>
 
-  <!-- Benachrichtigungen -->
-  <circle class="wa" cx="58" cy="304" r="9"/><path class="icw" d="M58 299 v6 M58 308 v0.5"/>
-  <text class="b" x="80" y="308">Benachrichtigungen</text>
-  <text class="wb" x="250" y="308">An</text>
-  <text class="s" x="272" y="308">Meldungen können über einer Ausgabe aufpoppen – „Nicht stören“ einschalten.</text>
-  <rect class="btn" x="882" y="292" width="128" height="24" rx="5"/>
-  <text class="t" x="896" y="308">Einstellungen …</text>
-  <line class="l" x1="34" y1="328" x2="1026" y2="328"/>
+  <circle class="wa" cx="58" cy="300" r="9"/><path class="icw" d="M58 295 v6 M58 304 v0.5"/>
+  <text class="b" x="80" y="304">Benachrichtigungen</text>
+  <text class="wb" x="230" y="304">An</text>
+  <text class="s" x="252" y="304">können über einer Ausgabe aufpoppen – „Nicht stören“ einschalten</text>
+  <rect class="btn" x="738" y="288" width="128" height="24" rx="5"/>
+  <text class="t" x="752" y="304">Einstellungen …</text>
+  <line class="l" x1="34" y1="324" x2="882" y2="324"/>
 
-  <!-- Monitore (zwei Zeilen) -->
-  <circle class="ok" cx="58" cy="352" r="9"/><path class="icw" d="M54 352 l3 3 5 -6"/>
-  <text class="b" x="80" y="356">Monitore</text>
-  <text class="t tn" x="250" y="356">1 – 2560 × 1600 · 150 % · 120 Hz (primär)</text>
-  <text class="t tn" x="250" y="376">2 – 1920 × 1080 · 100 % · 60 Hz</text>
-  <text class="s" x="456" y="376">Ausgabe von Player, Timer und Testbild</text>
-  <rect class="btn" x="882" y="340" width="128" height="24" rx="5"/>
-  <text class="t" x="896" y="356">Einstellungen …</text>
-  <line class="l" x1="34" y1="392" x2="1026" y2="392"/>
+  <circle class="ok" cx="58" cy="348" r="9"/><path class="icw" d="M54 348 l3 3 5 -6"/>
+  <text class="b" x="80" y="352">Monitore</text>
+  <text class="t tn" x="230" y="352">1 – 2560 × 1600 · 150 % · 120 Hz (primär)</text>
+  <text class="t tn" x="230" y="372">2 – 1920 × 1080 · 100 % · 60 Hz</text>
+  <text class="s" x="436" y="372">Ausgabe von Player, Timer und Testbild</text>
+  <rect class="btn" x="738" y="336" width="128" height="24" rx="5"/>
+  <text class="t" x="752" y="352">Einstellungen …</text>
+  <line class="l" x1="34" y1="388" x2="882" y2="388"/>
 
-  <!-- Freier Speicher -->
-  <circle class="ok" cx="58" cy="416" r="9"/><path class="icw" d="M54 416 l3 3 5 -6"/>
-  <text class="b" x="80" y="420">Freier Speicher</text>
-  <text class="t tn" x="250" y="420">C: 212 GB frei · Player-Bibliothek D: 1,1 TB frei · Konverter-Ziel D: 1,1 TB frei</text>
-  <line class="l" x1="34" y1="440" x2="1026" y2="440"/>
+  <circle class="ok" cx="58" cy="412" r="9"/><path class="icw" d="M54 412 l3 3 5 -6"/>
+  <text class="b" x="80" y="416">Freier Speicher</text>
+  <text class="t tn" x="230" y="416">C: 212 GB frei · Player-Bibliothek und Konverter-Ziel D: 1,1 TB frei</text>
+  <line class="l" x1="34" y1="436" x2="882" y2="436"/>
 
-  <!-- Ton -->
-  <circle class="ok" cx="58" cy="464" r="9"/><path class="icw" d="M54 464 l3 3 5 -6"/>
-  <text class="b" x="80" y="468">Ton</text>
-  <text class="t" x="250" y="468">Standard: Lautsprecher (Realtek Audio) · Jingle-Player: Focusrite USB · Testton: Standard</text>
-  <rect class="btn" x="882" y="452" width="128" height="24" rx="5"/>
-  <text class="t" x="896" y="468">Einstellungen …</text>
-  <line class="l" x1="34" y1="488" x2="1026" y2="488"/>
+  <circle class="ok" cx="58" cy="460" r="9"/><path class="icw" d="M54 460 l3 3 5 -6"/>
+  <text class="b" x="80" y="464">Ton</text>
+  <text class="t" x="230" y="464">Standard: Lautsprecher (Realtek) · Jingle: Focusrite USB · Testton: Standard</text>
+  <line class="l" x1="34" y1="484" x2="882" y2="484"/>
 
-  <!-- GPU-Encoder -->
-  <circle class="ok" cx="58" cy="512" r="9"/><path class="icw" d="M54 512 l3 3 5 -6"/>
-  <text class="b" x="80" y="516">GPU-Encoder</text>
-  <text class="t" x="250" y="516">NVENC bereit</text>
-  <text class="s" x="330" y="516">Importe und Konvertierung laufen auf der Grafikkarte · ffmpeg 8.0</text>
+  <circle class="ok" cx="58" cy="508" r="9"/><path class="icw" d="M54 508 l3 3 5 -6"/>
+  <text class="b" x="80" y="512">GPU-Encoder</text>
+  <text class="t" x="230" y="512">NVENC bereit</text>
+  <text class="s" x="310" y="512">Importe laufen auf der Grafikkarte · ffmpeg 8.0</text>
 
-  <text class="m" x="34" y="560">Je Zeile ein ⓘ mit dem Wie und Warum (fehlt hier der Übersicht halber). Keine Schublade, keine Leiste: Das Werkzeug stellt nichts ein.</text>
-  <text class="m" x="34" y="578">Rot nur bei einem Problem (z. B. gemerkter Ausgabe-Monitor fehlt, unter 2 GB frei, Akku unter 20 %), gelb für Hinweise, grau „selbst prüfen“.</text>
+  <text class="m" x="914" y="100">Je Zeile ein ⓘ</text>
+  <text class="m" x="914" y="116">mit Wie und Warum</text>
+  <text class="m" x="914" y="132">(hier weggelassen).</text>
+  <text class="m" x="914" y="164">Keine Schublade,</text>
+  <text class="m" x="914" y="180">keine Leiste: Das</text>
+  <text class="m" x="914" y="196">Werkzeug stellt</text>
+  <text class="m" x="914" y="212">nichts ein.</text>
+  <text class="m" x="914" y="244">Rot nur bei einem</text>
+  <text class="m" x="914" y="260">Problem: Ausgabe-</text>
+  <text class="m" x="914" y="276">Monitor fehlt, unter</text>
+  <text class="m" x="914" y="292">2 GB frei, Akku</text>
+  <text class="m" x="914" y="308">unter 20 %.</text>
 
-  <!-- 2: Akku-Leiste in einem Bedienfenster -->
-  <text class="cap" x="18" y="672">AKKU-LEISTE OBEN IN JEDEM BEDIENFENSTER – NUR WENN ETWAS LÄUFT, NIE IN AUSGABEN</text>
-  <rect class="f" x="18" y="682" width="1024" height="84" rx="8"/>
-  <rect class="wat" x="18" y="682" width="1024" height="34" rx="8"/>
-  <rect class="wat" x="18" y="700" width="1024" height="16" stroke="none"/>
-  <circle class="wa" cx="40" cy="699" r="8"/><path class="icw" d="M40 695 v5 M40 703 v0.5"/>
-  <text class="wb tn" x="56" y="703">Läuft auf Akku – 64 %</text>
-  <text class="wt" x="200" y="703">Timer-Ausgabe und Fernsteuerung laufen. Netzteil anschließen.</text>
-  <rect class="hd" x="18" y="716" width="1024" height="44" stroke="none"/>
-  <path class="ic" d="M40 732 l-6 6 6 6"/>
-  <text class="h" x="56" y="743">Stage-Timer</text>
-  <text class="m" x="200" y="743">… das Werkzeug darunter rückt um die Leiste nach unten</text>
+  <!-- 2: Akku-Warnung in der Kopfzeile -->
+  <text class="cap" x="18" y="590">AKKU-WARNUNG IN DER KOPFZEILE – NUR WENN ETWAS LÄUFT, NIE IN AUSGABEN, NICHTS RÜCKT NACH UNTEN</text>
+  <!-- Hauptfenster, Werkzeug Stage-Timer -->
+  <rect class="wat" x="18" y="600" width="1024" height="44" rx="8"/>
+  <path class="ic" d="M34 614 h12 M34 622 h12 M34 630 h12"/>
+  <text class="b" x="54" y="626">Mottulbox</text>
+  <line class="l" x1="124" y1="610" x2="124" y2="634"/>
+  <path class="ic" d="M144 622 h-8 l4 -4 M136 622 l4 4"/>
+  <text class="t" x="152" y="626">Start</text>
+  <rect class="pri" x="196" y="614" width="16" height="16" rx="4"/>
+  <text class="h" x="220" y="627">Stage-Timer</text>
+  <circle class="wa" cx="330" cy="622" r="8"/><path class="icw" d="M330 618 v5 M330 626 v0.5"/>
+  <text class="wb tn" x="346" y="626">Läuft auf Akku – 64 %</text>
+  <text class="wt" x="482" y="626">Timer-Ausgabe läuft · Netzteil anschließen</text>
+  <text class="t" x="828" y="626">Eigenes Fenster</text>
+  <text class="t" x="946" y="626">Kundenansicht</text>
 
-  <rect class="dat" x="18" y="776" width="1024" height="34" rx="8"/>
-  <circle class="da" cx="40" cy="793" r="8"/><path class="icw" d="M40 789 v5 M40 797 v0.5"/>
-  <text class="db tn" x="56" y="797">Akku 18 %</text>
-  <text class="dt" x="130" y="797">Timer-Ausgabe und Fernsteuerung laufen. Jetzt Netzteil anschließen – der Rechner geht sonst bald aus.</text>
+  <!-- kleines Fenster, unter 20 % -->
+  <rect class="dat" x="18" y="660" width="520" height="40" rx="8"/>
+  <rect class="pri" x="32" y="672" width="16" height="16" rx="4"/>
+  <text class="h" x="56" y="685">Testtongenerator</text>
+  <circle class="da" cx="190" cy="680" r="8"/><path class="icw" d="M190 676 v5 M190 684 v0.5"/>
+  <text class="db tn" x="206" y="684">Akku 18 %</text>
+  <text class="dt" x="276" y="684">Jetzt Netzteil anschließen</text>
+
+  <text class="m" x="556" y="676">Kleines Fenster, rot getönt unter 20 %. Wird es eng, bleiben</text>
+  <text class="m" x="556" y="692">Symbol und Stand. Fährt die Maus über ein Element, zeigt der</text>
+  <text class="m" x="556" y="708">freie Platz dessen Namen (B34) – die Tönung bleibt stehen.</text>
 
   <!-- 3: Zeile am Mac -->
-  <text class="cap" x="18" y="840">AM MAC: WAS DIE APP NICHT LESEN KANN</text>
-  <rect class="k" x="18" y="850" width="1024" height="44" rx="8"/>
-  <circle class="mu" cx="42" cy="872" r="9"/><path class="icw" d="M38 872 h8"/>
-  <text class="b" x="64" y="876">Benachrichtigungen</text>
-  <text class="t" x="234" y="876">Selbst prüfen</text>
-  <text class="s" x="318" y="876">Fokus „Nicht stören“ einschalten, damit nichts über einer Ausgabe aufpoppt.</text>
-  <rect class="btn" x="866" y="860" width="160" height="24" rx="5"/>
-  <text class="t" x="880" y="876">Systemeinstellungen …</text>
+  <text class="cap" x="18" y="752">AM MAC: WAS DIE APP NICHT LESEN KANN</text>
+  <rect class="k" x="18" y="762" width="880" height="44" rx="8"/>
+  <circle class="mu" cx="42" cy="784" r="9"/><path class="icw" d="M38 784 h8"/>
+  <text class="b" x="64" y="788">Benachrichtigungen</text>
+  <text class="t" x="214" y="788">Selbst prüfen</text>
+  <text class="s" x="298" y="788">Fokus „Nicht stören“ einschalten</text>
+  <rect class="btn" x="722" y="772" width="160" height="24" rx="5"/>
+  <text class="t" x="736" y="788">Systemeinstellungen …</text>
 </svg>

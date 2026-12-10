@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25, B27 bis B30, B32, B33 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B34 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -371,7 +371,8 @@ Ziel-Helligkeit) und der Roh-Befehl (Feld, Prüfsumme, „Senden“). Die Verbin
 main, das Fenster läuft verdeckt weiter (`background: true`).
 
 **Nicht in der Handy-PWA:** Die Steuerung braucht den main-Prozess (TCP 5200) und damit `api`.
-`SMALL_TOOLS` (`shared/toolWindows.ts`) bekommt dafür eine Kennung „nur App“; die Liste der PWA
+`SMALL_TOOLS` (`shared/toolWindows.ts`) bekommt dafür eine Kennung „nur App“ (baut G3, der
+Show-Check, als Erster – dann hier nur nutzen); die Liste der PWA
 (`src/pwa/tools.ts`) und ihr Test nehmen nur die übrigen. Die Regel „kleine Werkzeuge ohne `api`“
 (Skill `rechner-pwa`, CLAUDE.md) gilt dann für alle außer denen mit „nur App“ – beide nachziehen.
 
@@ -490,6 +491,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
+| **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, offene Fragen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -952,6 +954,54 @@ eines Befehls. Neue Befehle kommen in die Kürzel-Übersicht (B20), wenn sie ein
 **Abnahme:** Unit-Test der Suche über Werkzeuge und Befehle (Reihenfolge, Treffer); E2E:
 Strg+K, „testbild ausgabe“, Enter – das Ausgabefenster ist offen; noch einmal Strg+K – oben
 steht „Testbild-Ausgabe schließen“.
+
+### B34 – Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus
+
+**Wunsch** (Matthias, 10. Dezember 2026): Fährt die Maus über einen Knopf, eine Einstellung, eine
+Auswahl oder eine Anzeige, steht im freien Platz der Kopfzeile eine kurze Beschreibung oder
+wenigstens der Name – wie die Info-Ansicht unten links in MadMapper oder Ableton.
+
+**Heute:** Erklärungen stecken an drei Orten, und keiner erscheint ohne Warten oder Klick: 387
+`title` (Tooltip des Systems nach etwa einer Sekunde), 318 `aria-label` (nur für Screenreader)
+und 167 `hint` (das ⓘ, erst beim Darüberfahren oder Tippen auf das kleine Symbol;
+`components/ui/info-tip.tsx`). Viele Felder haben gar nichts außer ihrer Beschriftung. In der
+Kopfzeile (`launcher/ToolHost.tsx`) steht zwischen Werkzeugname und den Knöpfen rechts ein freier
+Platz (`flex-1`).
+
+**So (Richtung):**
+
+- **Eine Info-Zeile im freien Platz der Kopfzeile,** in jedem Bedienfenster (Startbildschirm,
+  Werkzeug, kleines Fenster), nie in Ausgaben und nicht in der PWA (Handys haben keine Maus). Fährt
+  die Maus über ein Element, steht dort fett der Name, daneben in einer Zeile die Erklärung; ohne
+  Element bleibt sie leer. Sie springt nicht: Wechsel ohne Verzögerung, beim Verlassen kurz
+  stehen lassen, damit sie nicht flackert, wenn die Maus über Lücken fährt.
+- **Eine Quelle für den Text,** nichts doppelt pflegen: Ein Listener am Fenster sucht vom
+  Element unter der Maus aufwärts das nächste mit Beschreibung – zuerst ein neues Attribut für
+  die Info-Zeile, sonst der `hint` des Felds, sonst `title` bzw. `aria-label`, sonst die
+  sichtbare Beschriftung. So hat ab dem ersten Tag fast alles mindestens den Namen; die Bausteine
+  (`Field`, `FieldRow`, `Checkbox`, `BarToggle`, `Button` mit `title` …) reichen ihren Text
+  einmal zentral weiter, nicht jedes Werkzeug.
+- **Mit der Akku-Warnung (G3):** Beide wollen den Platz. Die Tönung der Warnung bleibt, der Text
+  der Info-Zeile steht nur, solange die Maus über einem Element ist.
+- **Tastatur:** Auch der Fokus (Tab) schreibt in die Info-Zeile – dann hilft sie auch ohne Maus.
+
+**Offen (vor dem Bau klären, dann Skizze):**
+
+1. Ersetzt die Info-Zeile die verzögerten Tooltips des Systems (`title`), oder bleiben beide?
+   (Vorschlag: `title` bleibt, wo die Kopfzeile weit weg ist – Ausgaben gibt es nicht, aber
+   große Fenster; erst am Gerät entscheiden.)
+2. Ein Schalter im App-Menü zum Abschalten? (Vorschlag: nein – sie stört nicht, solange sie
+   leer ist.)
+3. Erklärungen nachtragen: nur den Mechanismus bauen (Name überall, Erklärung, wo es sie schon
+   gibt) oder je Werkzeug kurze Erklärungen für alle Bedienelemente schreiben? (Vorschlag: erst
+   der Mechanismus, die Texte danach je Werkzeug, beginnend mit Player und Stage-Timer.)
+4. Bleibt das ⓘ, oder wandert sein Text ganz in die Info-Zeile? (Vorschlag: ⓘ bleibt für lange
+   Erklärungen und für Touch, die Info-Zeile zeigt seinen ersten Satz.)
+
+**Abnahme:** Unit-Test der Suche nach dem Text (Attribut, `hint`, `title`, `aria-label`,
+Beschriftung; das nächste Element gewinnt); E2E: über einen Knopf mit `title` und ein Feld mit
+`hint` fahren – die Info-Zeile zeigt Name und Text; mit Tab auf ein Feld – ebenso; im kleinen
+Fenster ebenso; in einer Ausgabe keine Info-Zeile; die Kopfzeile wird dabei nicht höher.
 
 ## D – Rückgängig
 
@@ -1445,7 +1495,7 @@ und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 
 ### G3 – Show-Check für den Rechner
 
-![Show-Check im Hauptfenster bei 1024 × 600: Gesamtampel, sieben Prüfungen; darunter die Akku-Leiste in einem Bedienfenster und eine Zeile „selbst prüfen“ am Mac](bilder/show-check.svg)
+![Show-Check im eigenen Fenster, 880 px breit: Gesamtampel, sieben Prüfungen; darunter die Akku-Warnung in der Kopfzeile eines Werkzeugs und eines kleinen Fensters und eine Zeile „selbst prüfen“ am Mac](bilder/show-check.svg)
 
 **Wunsch** (Steckbrief, Entscheidung 13 vom 6. Dezember 2026: das erste Paket in Etappe 2; dazu
 aus dem Review vom 4. Dezember die Akku-Warnung): vor der Show auf einen Blick sehen, ob der
@@ -1462,8 +1512,12 @@ gemerkten Tongeräte im Jingle-Player (`outputDeviceId`) und im Testton (`device
 Wachhalten im Takt von drei Sekunden (`services/energie/wachhalten.ts`). `powerMonitor` meldet
 heute nur das Herunterfahren (`beenden/rueckfrage.ts`).
 
-**So** (Skizze oben): ein neues Werkzeug „Show-Check“ im Hauptfenster (kein kleines Werkzeug: es
-braucht `api` und läuft daher nicht in der PWA), dazu eine Akku-Leiste in allen Bedienfenstern.
+**So** (Skizze oben): ein neues kleines Werkzeug „Show-Check“ im eigenen Fenster (Wunsch von
+Matthias, 10. Dezember 2026) – es steht neben dem Hauptfenster, während man einrichtet. Es braucht
+`api` und läuft daher nicht in der PWA: Es bekommt in `SMALL_TOOLS` die Kennung „nur App“, die W4
+für die NovaStar-Steuerung ohnehin vorsieht (G3 baut sie, W4 nutzt sie; Liste der PWA, ihr Test,
+Skill `rechner-pwa` und CLAUDE.md nachziehen). Dazu färbt sich während der Show die Kopfzeile
+jedes Bedienfensters, wenn der Rechner auf Akku läuft.
 
 - **Gesamtampel oben, fest:** groß „Bereit für die Show“ (grün), „2 Hinweise · kein Problem“
   (gelb) oder „1 Problem“ (rot), darunter die Zeit der Prüfung; rechts „Erneut prüfen“.
@@ -1488,8 +1542,9 @@ braucht `api` und läuft daher nicht in der PWA), dazu eine Akku-Leiste in allen
 - **Live, was sich in der Show ändert:** Strom (`powerMonitor` `on-ac`/`on-battery`,
   `navigator.getBattery()` für den Stand), Monitore (`screen` `display-added`/`-removed`/
   `metrics-changed`) und Ton (`devicechange`). Der Rest beim Öffnen und mit „Erneut prüfen“.
-- **Keine Schublade, keine Leiste:** Das Werkzeug stellt nichts ein. Bei 1024 × 600 scrollt die
-  Seite nicht (gezeichnet: 452 px von 498).
+- **Fenster 880 px breit** (`TWO_COLUMNS`), die Höhe folgt dem Inhalt (gezeichnet rund 510 px);
+  eine Karte aus `tools/_calc/ui` wie die Rechner. Schmaler als etwa 600 px steht der Befund
+  unter dem Namen. Keine Schublade, keine Leiste: Das Werkzeug stellt nichts ein.
 - **Windows voll, macOS Grundstock:** Am Mac Strom, Monitore, Speicher, Ton und Encoder;
   Energiesparen und Benachrichtigungen grau „Selbst prüfen“ mit Knopf zu den
   Systemeinstellungen. Ebenso unter Linux (nur E2E in der CI).
@@ -1505,15 +1560,21 @@ braucht `api` und läuft daher nicht in der PWA), dazu eine Akku-Leiste in allen
   das auch die Gesamtampel bildet – mit Test, wie `media-info/hints.ts`. Lesen im main, je
   Prüfung ein Teil mit eigenem Zeitlimit: Scheitert einer, steht die Zeile auf „Selbst prüfen“,
   die anderen kommen trotzdem.
-- **Akku-Leiste während der Show:** nur wenn etwas läuft (dieselbe Liste wie das Wachhalten:
-  `laufendStand()`) und der Rechner auf Akku ist. Der main prüft es im selben Takt wie
-  `services/energie/` und meldet nur Wechsel an alle Fenster; die Fenster lesen den Stand selbst
-  (`navigator.getBattery()`). Gelb „Läuft auf Akku – 64 %“ mit dem, was läuft; unter 20 % rot
-  getönt „Akku 18 % … Jetzt Netzteil anschließen“. Oben in jedem Bedienfenster (Hauptfenster und
-  kleine Werkzeuge), nie in Ausgaben; sie verschwindet, sobald Netzstrom da ist oder nichts mehr
-  läuft. Keine Systemmeldung (die poppte über einer Ausgabe auf).
+- **Akku-Warnung in der Kopfzeile während der Show** (Wunsch von Matthias, 10. Dezember 2026:
+  die Kopfzeile selbst statt einer Leiste darüber – so rückt nichts nach unten): nur wenn etwas
+  läuft (dieselbe Liste wie das Wachhalten: `laufendStand()`) und der Rechner auf Akku ist. Der
+  main prüft es im selben Takt wie `services/energie/` und meldet nur Wechsel an alle Fenster;
+  die Fenster lesen den Stand selbst (`navigator.getBattery()`). Die Kopfzeile tönt sich gelb und
+  zeigt im freien Platz zwischen links und rechts „Läuft auf Akku – 64 %“ mit dem, was läuft;
+  unter 20 % rot getönt „Akku 18 % … Jetzt Netzteil anschließen“. Wird es eng, kürzt sich der
+  Text bis auf Symbol und Stand. Gilt für die Kopfzeile des Startbildschirms, der Werkzeuge
+  (`launcher/ToolHost.tsx`) und der kleinen Fenster, nie für Ausgaben; sie wird wieder normal,
+  sobald Netzstrom da ist oder nichts mehr läuft. Keine Systemmeldung (die poppte über einer
+  Ausgabe auf). Den freien Platz will auch die Hover-Hilfe B34: Fährt die Maus über ein Element,
+  steht dort dessen Name, die Tönung bleibt – die Warnung verschwindet so nie ganz.
 - **Neues Werkzeug** (Skill `neues-werkzeug`): Kennung show-check, Kategorie „Wiedergabe & Show“;
-  Eintrag in `tools/registry.ts`, IPC nach Skill `ipc-kanal`, WERKZEUGE und README.
+  Einträge in `tools/registry.ts` und `SMALL_TOOLS` (nur App), IPC nach Skill `ipc-kanal`,
+  WERKZEUGE und README.
 
 Geplante Dateien (Namen beim Bau prüfen):
 
@@ -1521,11 +1582,11 @@ Geplante Dateien (Namen beim Bau prüfen):
 src/main/services/showcheck/       Lesen je Prüfung (powercfg, reg, statfs, Monitore, Encoder)
 src/shared/showCheck.ts            Bewertung und Gesamtampel, rein, mit Test
 src/renderer/src/tools/show-check/ Werkzeug
-src/renderer/src/components/AkkuLeiste.tsx
+src/renderer/src/lib/useAkkuWarnung.ts  Stand für die Kopfzeilen
 ```
 
-**Entschieden am 10. Dezember 2026:** Akku-Warnung als Leiste in den Bedienfenstern, nur wenn
-etwas läuft; keine Punkte zum Abhaken (was die App nicht lesen kann, steht grau „Selbst prüfen“
+**Entschieden am 10. Dezember 2026:** eigenes Fenster (kleines Werkzeug, nur App);
+Akku-Warnung in der Kopfzeile der Bedienfenster, nur wenn etwas läuft; keine Punkte zum Abhaken (was die App nicht lesen kann, steht grau „Selbst prüfen“
 da – Eigenes gehört in die Packliste); Windows voll, macOS Grundstock. **Offen:** Freigabe der
 Skizze.
 
@@ -1534,13 +1595,14 @@ Skizze.
 - Unit-Tests der Bewertung: jede Zeile in jeder Stufe, Gesamtampel (ein Rot schlägt jedes Gelb),
   ein gescheiterter Teil wird „Selbst prüfen“, Speicher je Laufwerk nur einmal; Lesen der
   powercfg-Ausgabe auf Deutsch und Englisch (Hex-Werte, nicht die Wörter), `reg query` mit und
-  ohne Wert; Akku-Leiste nur bei „auf Akku“ und „etwas läuft“, Wechsel nur einmal gemeldet.
-- Neues E2E-Skript show-check im Ordner `e2e/`: Werkzeug öffnen, sieben Zeilen mit Status, „Erneut prüfen“ läuft
-  durch, bei 1024 × 600 scrollt `tool-main` nicht; die Akku-Leiste über einen Testschalter im
-  main (wie die anderen Schein-Geräte), sichtbar im Hauptfenster und in einem kleinen Werkzeug,
-  nicht in einer Ausgabe.
-- Am Gerät (Matthias): Laptop vom Netzteil ziehen, während der Timer ausgibt – Leiste erscheint
-  und geht wieder; „Nicht stören“ unter Windows 11 ein- und ausschalten und „Erneut prüfen“ –
+  ohne Wert; Akku-Warnung nur bei „auf Akku“ und „etwas läuft“, Wechsel nur einmal gemeldet.
+- E2E: in `e2e/layout.mjs` unter `SMALL` (Höhe, 320 px ohne Querscrollen); ein neues Skript
+  show-check im Ordner `e2e/`: Fenster öffnen, sieben Zeilen mit Status, „Erneut prüfen“ läuft
+  durch; die Akku-Warnung über einen Testschalter im main (wie die anderen Schein-Geräte) –
+  Kopfzeile getönt im Hauptfenster und in einem kleinen Fenster, gleich hoch wie ohne Warnung,
+  nichts in einer Ausgabe. `src/pwa/tools.test.ts`: Show-Check fehlt in der PWA.
+- Am Gerät (Matthias): Laptop vom Netzteil ziehen, während der Timer ausgibt – die Kopfzeile färbt
+  sich und wird wieder normal; „Nicht stören“ unter Windows 11 ein- und ausschalten und „Erneut prüfen“ –
   der Befund folgt (der Registry-Wert ist nur gelesen, nicht an beiden Stellungen geprüft);
   Ausgabe-Monitor abziehen – die Zeile wird rot.
 
