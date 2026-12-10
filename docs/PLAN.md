@@ -489,7 +489,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
-| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Antworten auf acht Fragen, Freigabe der Skizze (Entwurf PLAN-EINSTELLUNGEN) |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Antworten auf neun Fragen, Freigabe der Skizzen (Entwurf PLAN-EINSTELLUNGEN) |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -952,11 +952,12 @@ Eigenschaften der Auswahl, manches steht doppelt.
 **So (Vorschlag im Entwurf):** vier Gruppen in fester Reihenfolge – Inhalt, Ablauf, Ausgaben (immer
 NDI, Stream fürs Heimnetz, Handy), Erweitert; Aktionen in Leiste oder Arbeitsfläche, Verwaltung
 von Vorlagen in ein Menü der Leiste; zuerst Video-Player und Stage-Timer nach der Skizze
-(`docs/bilder/schublade-player-timer.svg`), danach die übrigen Werkzeuge in vier Schritten.
+(`docs/bilder/schublade-player-timer.svg`, dazu `schublade-led-wall.svg`), danach die übrigen Werkzeuge in vier Schritten.
 
-**Offen:** acht Fragen im Entwurf (Gruppen-Überschriften, Encoder app-weit, Eigenschaften der
+**Offen:** neun Fragen im Entwurf (Gruppen-Überschriften, Encoder app-weit, Eigenschaften der
 Auswahl, Menü „Vorlagen“, Timer oder Uhr in der Arbeitsfläche, Prüflisten des Mini-Manuals,
-Anmeldung von yt-dlp, keine Reiter) und die Freigabe der Skizze.
+Anmeldung von yt-dlp, keine Reiter, Projekt im LED-Wall-Konfigurator) und die Freigabe der
+Skizzen.
 
 **Abnahme:** je Schritt ein E2E-Schritt (Gruppen in fester Reihenfolge, drei Ausgaben mit denselben
 Namen in jedem Werkzeug), die Messwerte aus dem Entwurf vorher und nachher, Abnahme am Gerät.

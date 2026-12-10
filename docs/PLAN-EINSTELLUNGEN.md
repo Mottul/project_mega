@@ -1,7 +1,7 @@
 # Entwurf: Einstellungen der Werkzeuge (B35)
 
 **Entwurf zu Paket B35** – Bestandsaufnahme aller Schubladen, Befunde, eine feste Ordnung und die
-Skizze an Video-Player und Stage-Timer. **Was offen ist und wann es drankommt, steht im
+Skizzen an Video-Player, Stage-Timer und LED-Wall-Konfigurator. **Was offen ist und wann es drankommt, steht im
 [Gesamtplan](PLAN.md#b35--einstellungen-der-werkzeuge-aufräumen)**; die Fragen unten beantwortet
 Matthias, danach wird je Werkzeug umgebaut. Stand: 10. Dezember 2026.
 
@@ -15,6 +15,7 @@ Namen.
 - [Befunde über alle Werkzeuge](#befunde-über-alle-werkzeuge)
 - [Vorschlag: eine Ordnung für alle Schubladen](#vorschlag-eine-ordnung-für-alle-schubladen)
 - [Skizze: Video-Player und Stage-Timer](#skizze-video-player-und-stage-timer)
+- [Skizze: LED-Wall-Konfigurator](#skizze-led-wall-konfigurator)
 - [Fragen an Matthias](#fragen-an-matthias)
 - [Reihenfolge der Umsetzung](#reihenfolge-der-umsetzung)
 
@@ -40,7 +41,8 @@ zugeklappter Abschnitt ist 58 px hoch (mit Abstand 66 px).
 
 Video-Player je Abschnitt: Wand 227, Bild einpassen 253, Import 251, Wiedergabe 219, die vier
 zugeklappten je 58 px. Import zugeklappt: 1097 px. Stage-Timer: Anzeige 177, Ablauf und Farben 251,
-die vier zugeklappten je 58 px.
+die vier zugeklappten je 58 px. LED-Wall-Konfigurator: Modul 275, Wand 323; mit einem biegbaren
+Modul (uS2+) kommt „Curving“ offen dazu (423 px), die Schublade hat dann 1349 px.
 
 ## Bestand je Werkzeug
 
@@ -59,7 +61,7 @@ Timer), **Stream fürs Heimnetz** (`StreamSection`; Player, Timer) und NDI (Play
 | OSC-Steuerung | Widget · Verbindung · NovaStar (LED) (zu) · OSC-Monitor (zu) · Fernsteuerung (zu) | „Widget“ sind die Eigenschaften des gewählten Widgets; „OSC-Monitor“ ist nur der Knopf „Öffnen“ eines Ausgabefensters (gehört in die Ausgabe-Leiste); „Verbindung“ (Host, Ports) wird einmal eingestellt. |
 | Video-Generator | Ausgabe · Vorgaben · Ton & Musik · Auswahl (nur mit Auswahl) | „Auswahl“ sind Eigenschaften der gewählten Clips mit Aktionen (Nach vorn, Nach hinten, Entfernen); „Ton & Musik“ bearbeitet die Musikliste (Hinzufügen, Reihenfolge) – Inhalt, keine Einstellung; Ausgabe-Auflösung eigens gebaut. |
 | Video-Konverter | Format & Qualität · Bild & Ton · Verarbeitung | Reihenfolge passt; „Verarbeitung“ (Encoder, gleichzeitige Konvertierungen) wie „Import“ im Player. |
-| LED-Wall-Konfigurator | Vorlagen (zu) · Projekt (zu) · Modul · Wand · Strom (zu) · Prozessor (zu) · Curving | „Vorlagen“ mit Laden und Löschen (Aktionen); „Projekt“ (Name, Kunde) gehört zur Projektdatei; sonst eine gute Ordnung vom Modul zur Wand. |
+| LED-Wall-Konfigurator | Vorlagen (zu) · Projekt (zu) · Modul · Wand · Curving (nur biegbare Module) · Prozessor (zu) · Strom (zu) | „Vorlagen“ mit Laden und Löschen (Aktionen); „Projekt“ (Name, Kunde) gehört zur Projektdatei; sonst eine gute Ordnung vom Modul zur Wand. |
 | Medien-Info | Prüfprofil · Kopieren & Export | „Kopieren & Export“ besteht nur aus Aktionen (Steckbrief, Kurzzeile, JSON und CSV). |
 | Mini-Manual | Projekt · Kapitel · Ausgabe (zu) · Was fehlt noch · Vor dem Export | „Was fehlt noch“ und „Vor dem Export“ sind Prüflisten, keine Einstellungen – zusammen 3,2-fach scrollende Schublade. |
 | YouTube-Downloader | Format · Zielordner · Anmeldung (zu) | „Anmeldung“ (Cookies aus dem Browser, cookies.txt) gilt für yt-dlp überhaupt. |
@@ -119,17 +121,33 @@ einpassen und Wiedergabe. Die Ordnung soll das Finden leichter machen, nicht die
 - **Video-Player:** Inhalt (Wand, Bild einpassen) · Ablauf (Wiedergabe, „Wenn nichts läuft“) ·
   Ausgaben (NDI, Stream fürs Heimnetz, Handy) · Erweitert (Import, zugeklappt). Die Felder bleiben,
   nur Reihenfolge und zwei Namen ändern sich. Ohne Gruppen-Überschriften 1097 px statt 1290 px,
-  mit Überschriften rund 1185 px.
+  mit Überschriften 1195 px.
 - **Stage-Timer:** Timer oder Uhr als Knopfgruppe in der Arbeitsfläche; Inhalt (Anzeige: Uhrzeit
   klein, als Uhr Sekunden und Datum) · Ablauf (Ablauf und Farben) · Ausgaben (NDI, Stream fürs
   Heimnetz, „Handy & Browser“ – Steuerseite und Bühnenanzeige mit Adressen und QR-Code in einem
   Abschnitt, ohne Start-Knopf). Ohne Gruppen-Überschriften rund 608 px – die Schublade scrollt
-  dann nicht mehr (613 px sichtbar); mit Überschriften rund 674 px.
+  dann nicht mehr (613 px sichtbar); mit Überschriften 686 px.
+
+Gegengemessen am 10. Dezember 2026: Der Vorschlag ist im Fenster der gebauten App nachgestellt
+(Abschnitte umgestellt und umbenannt, Überschriften eingefügt, Import zugeklappt) – die Höhen oben
+sind gemessen, eine Überschrift kostet 25 px (17 px Schrift, 12 px Abstand davor, 4 px weniger
+danach).
+
+## Skizze: LED-Wall-Konfigurator
+
+![Schublade des LED-Wall-Konfigurators, heute und Vorschlag](bilder/schublade-led-wall.svg)
+
+- **Vorlagen** (Speichern, Laden, Löschen) wird das Menü „Vorlagen ▾“ in der Leiste neben dem
+  Datei-Menü (Frage 4). **Projekt** (Name und Kunde für die PDF-Doku) stellt man einmal je Projekt
+  ein und rückt nach unten unter „Erweitert“ (Frage 9).
+- Der Konfigurator plant nur: Ablauf und Ausgaben fallen weg, die Reihenfolge der Planung bleibt
+  (Modul, Wand, Curving, Prozessor, Strom). 893 px statt 914, mit uS2+ 1328 statt 1349 – die
+  Schublade scrollt weiter, aber das Wichtigste steht oben.
 
 ## Fragen an Matthias
 
 1. **Gruppen-Überschriften** („INHALT“, „ABLAUF“ … klein in der Akzentfarbe wie im
-   Einstellungs-Dialog) sichtbar oder nur als Reihenfolge? Eine Überschrift kostet rund 22 px – beim
+   Einstellungs-Dialog) sichtbar oder nur als Reihenfolge? Eine Überschrift kostet 25 px – beim
    Stage-Timer entscheidet das, ob die Schublade scrollt. Vorschlag: sichtbar; wo jeder Pixel
    zählt, eine dünne Linie statt Text.
 2. **Encoder einmal für die ganze App?** Im Dialog unter „Programme“ bei ffmpeg statt in Player und
@@ -147,6 +165,9 @@ einpassen und Wiedergabe. Die Ordnung soll das Finden leichter machen, nicht die
 8. **Reiter in der Schublade** (wie im Dialog) statt aufklappbarer Abschnitte? Vorschlag: nein – ein
    Reiter versteckt die anderen, in der Show braucht man aber Wand und Wiedergabe oder Anzeige und
    Ablauf zugleich; die Gruppen mit zugeklappten Ausgaben und „Erweitert“ reichen.
+9. **Projekt im LED-Wall-Konfigurator** (Name und Kunde; stehen auf der PDF-Doku und benennen die
+   Vorlage): ganz unten unter „Erweitert“, zugeklappt – oder ins Datei-Menü der Projektdatei?
+   Vorschlag: Schublade unten; im Datei-Menü sucht man Dateien, keine Angaben.
 
 ## Reihenfolge der Umsetzung
 
