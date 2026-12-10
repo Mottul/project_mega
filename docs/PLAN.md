@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B34 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **3 – Täglich spürbar** | B2 bis B4, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -468,8 +468,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B2** | Strg+K: Werkzeug wechseln von überall | M | – |
 | **B3** | Netzwerk-Scanner: sinnvoller Adapter vorgewählt | S | – |
 | **B4** | Stopp-Symbole gefüllt | S | – |
-| **B7** | App-Einstellungen als Dialog mit Reitern | M | – |
-| **B9** | „Über und Diagnose“: Version, Protokoll, Datenordner | M | B7 |
+| **B9** | „Über und Diagnose“: Version, Protokoll, Datenordner | M | – |
 | **B10** | Mini-Manual: Schritt-Texte ganz sichtbar | S | – |
 | **B11** | Kundenansicht ohne Aufblitzen des Startbildschirms | S | – |
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
@@ -478,7 +477,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B17** | Handy-Steuerseiten: doppelter Tipp dreht nichts um | S | – |
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
-| **B20** | Tastenkürzel-Übersicht in der App | M | besser mit B7 |
+| **B20** | Tastenkürzel-Übersicht in der App | M | – |
 | **B21** | Handy-Steuerseiten: tote Verbindung auch bei Player, Jingle und OSC erkennen | S | – |
 | **B22** | ⓘ am Handy: Blase läuft beim Wischen mit | S | – |
 | **B23** | Arbeitsfläche: kein Zwischenschritt „untereinander“ beim Schmalerziehen | S | – |
@@ -490,7 +489,8 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
-| **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, offene Fragen |
+| **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, eine offene Frage |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Bestandsaufnahme, Skizze |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -532,22 +532,6 @@ Stage-Timer steht es direkt über der echten Checkbox „blinkend“.
 **So:** `fill-current` an den drei `Square`-Symbolen: `StageTimer.tsx` („Stopp“) und
 `JinglePlayer.tsx` („Stopp (Esc)“ in der Leiste und das kleine am Pad). Sonst nichts.
 
-### B7 – App-Einstellungen als Dialog mit Reitern
-
-**Heute:** `AppMenu.tsx` klappt ein 340 px breites Feld mit acht Bereichen auf (Design,
-Akzentfarbe, Anzeige, Projektordner, Firmenprofil, Online-Ablage, ffmpeg, yt-dlp). Bei 768 px
-Fensterhöhe läuft es unten aus dem Bild und scrollt in sich.
-
-**So:** Der Knopf öffnet einen Dialog (Muster `FirmenprofilDialog.tsx`: Rolle `dialog`, Esc und
-Klick daneben schließen, Fokus bleibt im Dialog) mit `Reiter` aus `reiter.tsx`:
-**Darstellung** (Design, Akzentfarbe, Anzeige), **Ordner und Profil** (Projektordner,
-Firmenprofil, Online-Ablage), **Programme** (ffmpeg, yt-dlp). Die Inhalte bleiben die
-vorhandenen Komponenten. Design, Akzent und Dichte wirken weiter sofort.
-
-**Abnahme:** `e2e/layout.mjs` prüft das App-Menü (13 Akzentfarben, yt-dlp-Bereich) und
-`e2e/mini-manual.mjs` das Firmenprofil über das Menü – beide anpassen. Neu: Bei 1024 × 600 liegt
-der ganze Dialog im Fenster.
-
 ### B9 – „Über und Diagnose“: Version, Protokoll, Datenordner
 
 **Heute:** Die Version der App steht seit S5 (28. November 2026) neben dem Namen auf dem
@@ -556,7 +540,7 @@ Version (das war der Wunsch vom 27. November 2026). Die Versionen von Electron, 
 Node stehen nirgends; das Protokoll (`avtoolbox-debug.log`) erreicht man nur über einen Knopf in
 der Manuals-Bibliothek.
 
-**So:** Vierter Reiter **Über** im Dialog aus B7: Version der App, von Electron, Chromium und
+**So:** Vierter Reiter **Über** im Einstellungs-Dialog (B7, `components/app/EinstellungenDialog.tsx`): Version der App, von Electron, Chromium und
 Node, ffmpeg und yt-dlp (beides gibt es schon), Betriebssystem. Knöpfe „Protokoll zeigen“
 (`api.getLogPath` und `api.showItemInFolder` gibt es), „Datenordner öffnen“, „Angaben
 kopieren“ (alles als Text, für eine Fehlermeldung). Neuer Kanal für die Versionsangaben nach
@@ -713,7 +697,7 @@ Touch-Viewport hat der Stern einer Kachel eine Deckkraft über 0.
 **Heute:** Die Kürzel stehen je Werkzeug hinter dem ⓘ und in [WERKZEUGE.md](WERKZEUGE.md); den
 Ausgang aus der Kundenansicht (`kiosk.tsx`) kennt nur, wer den Code liest.
 
-**So:** Eine Übersicht im App-Menü bzw. im Dialog aus B7, gruppiert nach App und Werkzeug. Die
+**So:** Eine Übersicht als eigener Reiter im Einstellungs-Dialog (B7), gruppiert nach App und Werkzeug. Die
 Kürzel kommen aus einer Liste im Code, die auch die Werkzeuge für ihre ⓘ-Texte nutzen – nicht
 abgeschrieben, sonst läuft sie auseinander. Mit F23 kommt das Kürzel des Notfall-Knopfs dazu.
 
@@ -984,23 +968,42 @@ Platz (`flex-1`).
   der Info-Zeile steht nur, solange die Maus über einem Element ist.
 - **Tastatur:** Auch der Fokus (Tab) schreibt in die Info-Zeile – dann hilft sie auch ohne Maus.
 
-**Offen (vor dem Bau klären, dann Skizze):**
+**Entschieden am 10. Dezember 2026:**
 
-1. Ersetzt die Info-Zeile die verzögerten Tooltips des Systems (`title`), oder bleiben beide?
-   (Vorschlag: `title` bleibt, wo die Kopfzeile weit weg ist – Ausgaben gibt es nicht, aber
-   große Fenster; erst am Gerät entscheiden.)
-2. Ein Schalter im App-Menü zum Abschalten? (Vorschlag: nein – sie stört nicht, solange sie
-   leer ist.)
-3. Erklärungen nachtragen: nur den Mechanismus bauen (Name überall, Erklärung, wo es sie schon
-   gibt) oder je Werkzeug kurze Erklärungen für alle Bedienelemente schreiben? (Vorschlag: erst
-   der Mechanismus, die Texte danach je Werkzeug, beginnend mit Player und Stage-Timer.)
-4. Bleibt das ⓘ, oder wandert sein Text ganz in die Info-Zeile? (Vorschlag: ⓘ bleibt für lange
-   Erklärungen und für Touch, die Info-Zeile zeigt seinen ersten Satz.)
+1. Die verzögerten Tooltips des Systems (`title`) bleiben vorerst neben der Info-Zeile; ob sie
+   wegfallen, entscheidet Matthias später am Gerät.
+2. Erst der Mechanismus (Name überall, Erklärung, wo es sie schon gibt); kurze Erklärungen für
+   alle Bedienelemente kommen danach je Werkzeug als eigene Pakete, beginnend mit Video-Player
+   und Stage-Timer.
+3. Das ⓘ bleibt für lange Erklärungen und für Touch; die Info-Zeile zeigt seinen ersten Satz.
+
+**Offen:** ein Schalter im App-Menü zum Abschalten (Vorschlag: nein – sie stört nicht, solange
+sie leer ist). Danach die Skizze. Gebaut wird nach dem Merge von G3 (PR 309, dieselbe
+Kopfzeile).
 
 **Abnahme:** Unit-Test der Suche nach dem Text (Attribut, `hint`, `title`, `aria-label`,
 Beschriftung; das nächste Element gewinnt); E2E: über einen Knopf mit `title` und ein Feld mit
 `hint` fahren – die Info-Zeile zeigt Name und Text; mit Tab auf ein Feld – ebenso; im kleinen
 Fenster ebenso; in einer Ausgabe keine Info-Zeile; die Kopfzeile wird dabei nicht höher.
+
+### B35 – Einstellungen der Werkzeuge aufräumen
+
+**Heute:** Die globalen Einstellungen sind seit B7 (10. Dezember 2026) ein Dialog mit drei
+Reitern. Die Einstellungen der Werkzeuge stehen weiter in ihrer Schublade, jedes Werkzeug mit
+eigener Auswahl und Reihenfolge der `PanelSection`s; manches steht doppelt oder am falschen Ort
+(Wunsch von Matthias am 10. Dezember 2026: „eigentlich dachte ich auch an die Tool-bezogenen
+Einstellungen … können aber später folgen“).
+
+**So:** Erst eine Bestandsaufnahme – je Werkzeug alle Abschnitte der Schublade mit Inhalt, was
+selten und was oft gebraucht wird, was eigentlich app-weit ist (dann in den Dialog aus B7) und was
+eine Aktion ist (dann in Leiste oder Arbeitsfläche). Daraus eine feste Reihenfolge für alle
+Schubladen (z. B. Ausgabe, Inhalt, Darstellung, Fernsteuerung, Erweitert) und eine Skizze an zwei
+Werkzeugen (Video-Player und Stage-Timer), die Matthias freigibt; danach je Werkzeug umbauen.
+
+**Offen:** ob die Schublade dafür auch Reiter bekommt oder bei aufklappbaren Abschnitten bleibt;
+welche Werkzeuge zuerst.
+
+**Abnahme:** folgt mit der Skizze.
 
 ## D – Rückgängig
 
@@ -2388,6 +2391,11 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** App-Einstellungen als Dialog mit Reitern (B7, 10. Dezember): Das 340 px
+  schmale Klappfeld des App-Menüs lief bei 768 px Fensterhöhe aus dem Bild; jetzt ein Dialog
+  (`components/app/EinstellungenDialog.tsx`, fest 38rem hoch, damit er beim Wechsel nicht springt)
+  mit Darstellung, Ordner und Profil, Programme. Entschieden am 10. Dezember: B9 („Über“) kommt
+  danach als eigener PR, bis dahin steht der Abschnitt „Mottulbox“ fest über den Reitern.
 - **Dezember 2026:** Show-Check (G3, 10. Dezember): kleines Werkzeug im eigenen Fenster, nur in
   der App (neue Kennung `nurApp` in `SMALL_TOOLS`, die W4 mitnutzt), Gesamtampel und sieben
   Zeilen, nur lesend; Akku-Warnung als getönte Kopfzeile aller Bedienfenster, solange etwas läuft

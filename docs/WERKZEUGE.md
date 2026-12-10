@@ -23,9 +23,14 @@ eine eigene Seite: [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 
 Jedes Werkzeug ist gleich aufgebaut:
 
-- **Kopfleiste:** links das Menü **„Mottulbox ▾“** mit allem, was die ganze App betrifft (Version,
-  Design, Akzentfarbe, Anzeige, Projektordner, ffmpeg, yt-dlp), dann „Start“, das Werkzeug und sein
-  Knopf **„Einstellungen“**; rechts nur Aktionen des Werkzeugs: „Eigenes Fenster“, „Kundenansicht“.
+- **Kopfleiste:** links das Menü **„Mottulbox ▾“** mit allem, was die ganze App betrifft, dann
+  „Start“, das Werkzeug und sein Knopf **„Einstellungen“**; rechts nur Aktionen des Werkzeugs:
+  „Eigenes Fenster“, „Kundenansicht“. „Mottulbox ▾“ (auf dem Startbildschirm „App-Einstellungen“)
+  öffnet einen Dialog: oben fest Version, neue Version und „Was ist neu“, darunter drei Reiter –
+  **Darstellung** (Design, Akzentfarbe, Anzeige), **Ordner und Profil** (Projektordner,
+  Firmenprofil, Online-Ablage) und **Programme** (ffmpeg, yt-dlp). Er passt auch bei 1024 × 600
+  ganz ins Fenster, merkt sich den zuletzt offenen Reiter und schließt mit Esc oder einem Klick
+  daneben; Design, Akzent und Anzeige wirken sofort.
 - **Ausgabe-Leiste** direkt darunter, in jedem Werkzeug am selben Platz: Monitor, Vollbild, NDI,
   Handy und rechts, was gerade läuft. Solange etwas live ist, ist sie **rot umrandet** und trägt
   „Live“ – Rot ist dafür reserviert (es gibt auch keine rote Akzentfarbe). Werkzeuge ohne

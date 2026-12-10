@@ -51,7 +51,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
 - **Werkzeug-Layout** (für alle gleich): `ToolShell` mit `bar` (`ToolBar`: Ausgabe, rot solange
   live – oder `kind="job"` für den Auftrag) und `aside` (Schublade links aus `PanelSection`s mit
   `summary`; Felder per `Field`/`Checkbox` mit `hint` = ⓘ). Aktionen nie in die Schublade;
-  App-weites (Design, Akzent, ffmpeg, yt-dlp) ins App-Menü `components/app/AppMenu.tsx`.
+  App-weites (Design, Akzent, ffmpeg, yt-dlp) ins App-Menü `components/app/AppMenu.tsx` (Dialog mit
+  Reitern: `EinstellungenDialog.tsx`).
   Mehrere Bereiche, die in der Show gleichzeitig sichtbar sein müssen: `main` als `WorkArea` aus
   `Pane`s (`components/WorkArea.tsx`, Vorbild Video-Player mit Raster in `video-player/layout.ts`)
   – die Seite scrollt dann nie, nur Felder; die Felder in jeder Stufe in derselben Reihenfolge.
