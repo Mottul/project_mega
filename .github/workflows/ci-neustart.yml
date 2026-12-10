@@ -1,0 +1,38 @@
+name: Nicht zugeteilte Jobs neu starten
+
+# Endet ein CI-Lauf rot oder abgebrochen, startet scripts/ci-neustart.mjs die Jobs neu, die GitHub
+# keinem Rechner zugeteilt hat („The job was not acquired by Runner …“) – höchstens zweimal, nur
+# im neuesten Lauf eines Branches. Echte Fehler bleiben rot. Anlass: Macs mit Apple-Chip sind seit
+# dem 10. Dezember 2026 knapp, etwa jeder zweite macOS-Job wurde nach 15 Minuten ohne einen
+# Schritt abgebrochen. Läuft nur, wenn diese Datei auf main liegt (workflow_run).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+# Neu starten (actions) und die Meldungen der Jobs lesen (checks); vom Repository nur das Skript
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+# Je CI-Lauf nur ein Neustarter: Er wartet selbst auf das Ergebnis des neuen Versuchs
+concurrency:
+  group: ci-neustart-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  neu-starten:
+    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      # Das Skript von main, nie Code aus dem Pull Request
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci-neustart.mjs
+          sparse-checkout-cone-mode: false
+      - name: Jobs ohne Rechner neu starten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-neustart.mjs --repo "${{ github.repository }}" --run "${{ github.event.workflow_run.id }}"

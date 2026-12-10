@@ -333,6 +333,15 @@ Stummschalter, Tastaturen der Felder, Abnahme am Gerät), sammelt der Skill `rec
     mit `xvfb-run`); danach das Paket (`electron-builder --dir`, ohne Installer und Signatur)
     und `e2e/paket.mjs` gegen die gepackte App. Arbeits-Branches laufen nur über ihren Pull Request; ein neuer Push bricht
     den veralteten Lauf ab.
+- **Jobs ohne Rechner** (`.github/workflows/ci-neustart.yml`, `scripts/ci-neustart.mjs`): Endet ein
+  CI-Lauf rot oder abgebrochen, startet ein eigener Ablauf die Jobs neu, die GitHub keinem Rechner
+  zugeteilt hat („The job was not acquired by Runner …“, 0 Schritte) – höchstens zweimal, nur im
+  neuesten Lauf eines Branches, und er wartet selbst auf das Ergebnis (was der `GITHUB_TOKEN`
+  auslöst, startet keine weiteren Abläufe). Echte Fehler bleiben rot. Anlass: Macs mit Apple-Chip
+  sind seit dem 10. Dezember 2026 knapp, etwa jeder zweite macOS-Job wurde nach 15 Minuten
+  Warten abgebrochen. Was er entschieden hätte, zeigt
+  `node scripts/ci-neustart.mjs --repo Mottul/project_mega --run <id> --nur-zeigen`. Der Ablauf
+  „Installer bauen“ ist nicht dabei – dort von Hand „Re-run failed jobs“.
 
 ## Build & Paketierung
 

@@ -70,7 +70,12 @@ Helfer in `e2e/harness.mjs`: `launchApp`, `openRoute`, `waitFor` (statt `sleep`)
 `openRoute` setzt nur den Hash und wartet nicht aufs Rendern. Beim Wechsel zwischen Werkzeugen
 deshalb erst warten, bis die alte Leiste weg ist (`getByTestId('tool-bar').waitFor({ state:
 'detached' })` nach `openRoute(page, '/')`, Muster `tool()` in `e2e/layout.mjs`) – sonst liest
-der nächste Schritt auf dem macOS-Runner noch Attribute des vorigen Werkzeugs.
+der nächste Schritt auf dem macOS-Runner noch Attribute des vorigen Werkzeugs. Oder direkt auf
+den Namen des neuen Werkzeugs im Kopf warten (`header`, `getByRole('heading', { level: 1, name,
+exact: true })`) und erst dann lesen, Muster `oeffnen()` in `e2e/schublade-gruppen.mjs`. Ob die
+Schublade offen ist, steht am Knopf „Einstellungen“ (`aria-expanded`) – nicht an der
+Sichtbarkeit der Schublade: Die kam in der macOS-CI erst nach dem Nachsehen, der Klick schloss sie
+wieder (PR 318).
 
 **Ein neues Skript zuerst gegen den unveränderten Build laufen lassen** (Skript schreiben, `node
 e2e/<name>.mjs` vor der Änderung am Code): Es muss dort rot sein, und zwar aus dem Grund, den der
@@ -557,6 +562,11 @@ Schritt, der schon vorher grün ist, prüft nichts.
 
 ## Grenzen
 
+- **macOS-Job ohne Rechner:** Steht an einem abgebrochenen Job mit 0 Schritten „The job was not
+  acquired by Runner“, hatte GitHub keinen Mac frei (seit dem 10. Dezember 2026 häufig) – kein
+  Testfehler. Der Ablauf „Nicht zugeteilte Jobs neu starten“ (`ci-neustart.yml`) startet solche
+  Jobs bis zu zweimal selbst neu; erst danach bleibt der Lauf rot. Nachsehen:
+  `gh api repos/Mottul/project_mega/check-runs/<job-id>/annotations`.
 - **Alle Skripte laufen in einem Prozess nacheinander** (`run.mjs` importiert sie): Hängt eines,
   steht der ganze Lauf bis zum Abbruch der CI (45 min). Deshalb beendet `ctx.close()` die App mit
   Zeitlimit (20 s) und danach hart – in der macOS-CI hing `app.close()` nach `player.mjs` mit
