@@ -59,10 +59,6 @@ export function OnlineSettings(): JSX.Element {
       {online.url && !onlineAdresseOk(online.url) && (
         <p className="text-xs text-danger">Die Adresse muss mit https:// beginnen (ohne „?…“).</p>
       )}
-      <p className="text-xs text-muted-foreground">
-        pCloud: den „Public Folder“ in pCloud Drive wählen und als Adresse den Anfang eines Links
-        daraus bis zum Ordner, z. B. https://filedn.eu/…/ – je Anleitung kommt ein Unterordner dazu.
-      </p>
     </div>
   )
 }

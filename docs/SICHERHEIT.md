@@ -168,7 +168,14 @@ ESLint 10.14.0:
   es startet nichts). Der Show-Check öffnet Systemeinstellungen nur aus einer festen Liste
   (`ms-settings:` bzw. `x-apple.systempreferences:` in `services/showcheck/pruefen.ts`); der
   Renderer nennt nur den Namen der Seite, nie eine Adresse. Gelesen wird über PowerShell mit
-  festem Skript und Zeitlimit, ohne Eingaben aus dem Renderer.
+  festem Skript und Zeitlimit, ohne Eingaben aus dem Renderer. „Über“ (Einstellungs-Dialog) zeigt
+  Protokoll und Datenordner über eigene Kanäle ohne Pfad vom Renderer (`api.ueber`).
+- **Diagnosepaket** (`services/ueber/ueber.ts`): nur auf Knopfdruck, gespeichert über den
+  Speichern-Dialog, nie gesendet. Darin die Einstellungen ohne Pfade, Adressen, Mail, IP,
+  Geheimnisse (Schlüssel mit pin/pass/token/key), Firmenprofil und Online-Ablage
+  (`schwaerzeEinstellungen` in `shared/ueber.ts`, getestet) und die letzten 2 MB des Protokolls
+  mit „~“ statt Benutzerordner – Pfade außerhalb davon (Netzlaufwerke, andere Laufwerke) können im
+  Protokoll stehen bleiben.
 - **Eigene Protokolle** für Handbücher, Player-Medien, Jingles und Fotos der Projektdateien
   (`manual:`, `media:`, `jingle:`, `foto:`) liefern nur Dateien aus den App-Ablagen – der
   Renderer braucht keinen `file://`-Zugriff. `foto://bild/<hash>` nimmt nur 64 Hex-Zeichen und

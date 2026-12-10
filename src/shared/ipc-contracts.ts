@@ -94,6 +94,7 @@ import type {
 } from './types'
 import type { AtemStatus, AtemView } from './atem'
 import type { AkkuWarnung, ShowCheckSystem, SystemSeite } from './showCheck'
+import type { DiagnoseErgebnis, UeberAngaben } from './ueber'
 
 /** Signatur eines Kanals; nur für die Typen, zur Laufzeit gibt es sie nicht. */
 export type KanalFn = (...args: never[]) => unknown
@@ -261,6 +262,14 @@ export const Channels = {
 
   screen: {
     list: anfrage<() => DisplayInfo[]>('screen:list')
+  },
+
+  /** „Über“ im Einstellungs-Dialog (B9): Versionen, Protokoll, Datenordner, Diagnosepaket */
+  ueber: {
+    angaben: anfrage<() => UeberAngaben>('ueber:angaben'),
+    protokollZeigen: anfrage('ueber:protokollZeigen'),
+    datenordnerOeffnen: anfrage('ueber:datenordnerOeffnen'),
+    diagnosepaket: anfrage<() => DiagnoseErgebnis>('ueber:diagnosepaket')
   },
 
   showCheck: {
