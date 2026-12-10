@@ -1913,7 +1913,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
-| Seit G3: Show-Check | ⏳ | Netzteil ziehen, „Nicht stören“, Monitor abziehen, Knöpfe „Einstellungen …“ |
+| Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2123,19 +2123,21 @@ mit schwarzem Rand?
   einer getönten Favoriten-Kategorie gut zu unterscheiden, auch auf einem Beamer oder einem
   matten Monitor? Der Kontrast ist im Test gerechnet, nicht gesehen.
 
-⏳ **Seit G3, Show-Check** (10. Dezember 2026; das E2E spielt den Akku nur vor):
+🟡 **Seit G3, Show-Check** (10. Dezember 2026; das E2E spielt den Akku nur vor):
 
-- ⏳ **Netzteil ziehen,** während der Stage-Timer ausgibt: Die Kopfzeile von Startbildschirm,
-  Werkzeug und kleinem Fenster färbt sich gelb mit dem Akkustand, nicht die Ausgabe; Netzteil
-  wieder an – sie wird normal. Die Zeile „Stromversorgung“ im offenen Show-Check folgt.
-- ⏳ **„Nicht stören“ unter Windows 11** ein- und ausschalten, dann „Erneut prüfen“: Die Zeile
-  „Benachrichtigungen“ folgt. Gelesen ist nur der Wert in der Registry, nicht an beiden
-  Stellungen geprüft – stimmt er nicht, zeigt sie immer „An“.
+- ✅ **Netzteil ziehen,** während der Stage-Timer ausgibt: Die Kopfzeile wird gelb und meldet den
+  Akku (Matthias, Windows-Laptop, 10. Dezember 2026).
+- ❌ → behoben, ⏳ gegenprüfen: **„Nicht stören“ und der Hauptschalter der Benachrichtigungen**
+  wurden auch nach „Erneut prüfen“ falsch angezeigt (Matthias, 10. Dezember). Ursache: Der
+  gelesene Registry-Wert gehört zu Windows 10, Windows 11 setzt ihn nicht mehr. Seitdem liest der
+  Show-Check den Hauptschalter (`ToastEnabled`) und das Profil von „Nicht stören“ im CloudStore –
+  am selben Tag an diesem Laptop in allen drei Stellungen nachgemessen. Gegenprobe: beide Schalter
+  umlegen, „Erneut prüfen“ – „An“ (gelb), „„Nicht stören“ ist an“ und „Aus“ (beide grün).
 - ⏳ **Ausgabe-Monitor des Players abziehen:** Die Zeile „Monitore“ wird rot; wieder anstecken –
   grün.
-- ⏳ **Die Knöpfe „Einstellungen …“** öffnen unter Windows die passende Seite (Energie,
-  Benachrichtigungen, Anzeige, Sound); am Mac die Systemeinstellungen (Batterie, Fokus,
-  Displays, Ton – ältere macOS öffnen nur die Systemeinstellungen).
+- 🟡 **Die Knöpfe „Einstellungen …“** öffnen unter Windows die passende Seite (✅ Matthias,
+  10. Dezember 2026); offen: am Mac die Systemeinstellungen (Batterie, Fokus, Displays, Ton –
+  ältere macOS öffnen nur die Systemeinstellungen).
 
 ⏳ **Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
 Extreme, NovaPro UHD Jr, Midas M32, Sennheiser ew 300 G3 und „ew digital“ (Entscheidung 16) –

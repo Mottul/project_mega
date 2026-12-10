@@ -529,6 +529,12 @@ Gemeinsam ist ihnen: Der eigene Code war richtig, die Vorgabe darunter nicht.
   und fasste dabei Einstellungen und Datenbank der laufenden App an. Die Sperre legt den
   Benutzerordner an: Was auf „Ordner fehlt noch“ prüft (`migrateUserData`), läuft davor.
   Nebenwirkung: `npm run dev` startet nicht neben der installierten App (gleicher Ordner).
+- **Werte des Systems lesen** (Registry, powercfg, Show-Check): erst in JEDER Stellung am echten
+  Gerät nachmessen, dann einbauen. Der Show-Check las „Nicht stören“ aus
+  `NOC_GLOBAL_SETTING_TOASTS_ENABLED` – ein Wert von Windows 10, den Windows 11 nicht mehr setzt;
+  er fehlte also immer, und „fehlt = an“ machte daraus in jeder Stellung „An“ (Abnahme 10.12.2026).
+  Fehlt ein Wert, ist „unbekannt“ ehrlicher als eine Vorgabe; `SHQueryUserNotificationState`
+  meldete in allen Stellungen dasselbe und taugt nicht als Gegenprobe.
 
 ## Live-Ausgaben (Stream fürs Heimnetz, 21. November 2026)
 
