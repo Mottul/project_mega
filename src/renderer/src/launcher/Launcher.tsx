@@ -14,8 +14,9 @@ import {
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { Input } from '@renderer/components/ui/input'
-import { AkkuHinweis, akkuTon } from '@renderer/components/AkkuHinweis'
+import { akkuTon } from '@renderer/components/AkkuHinweis'
 import { AppMenu } from '@renderer/components/app/AppMenu'
+import { KopfzeileFrei } from '@renderer/components/InfoZeile'
 import { useAppUpdate } from '@renderer/components/app/useAppUpdate'
 import { StartVersion, UpdateKnopf, WasIstNeuDialog } from '@renderer/components/app/WasIstNeu'
 import { api } from '@renderer/lib/api'
@@ -200,8 +201,11 @@ export function Launcher(): JSX.Element {
             <h1 className="text-2xl font-semibold tracking-tight">{APP_NAME}</h1>
             <StartVersion update={update} onOpen={() => setNeuOffen(true)} />
           </div>
-          {/* freier Platz: hier steht während der Show die Akku-Warnung */}
-          <AkkuHinweis kopf={akku} className="flex-1 justify-center" />
+          {/* freier Platz: Name und Erklärung unter der Maus (B34), sonst während der Show die
+              Akku-Warnung */}
+          <div className="flex min-w-0 flex-1 justify-center" data-info-aus="">
+            <KopfzeileFrei akku={akku} />
+          </div>
           <div className="flex shrink-0 items-center gap-1">
             <UpdateKnopf update={update} onOpen={() => setNeuOffen(true)} />
             <RemoteAppButton status={remoteApp} />
