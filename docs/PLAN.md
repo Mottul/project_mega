@@ -1422,7 +1422,8 @@ suchen.
 
 ## G – Neue Werkzeuge
 
-Steckbriefe, keine Aufträge. Jedes Werkzeug bekommt vor der Umsetzung einen eigenen Entwurf
+Steckbriefe, keine Aufträge – außer G3, das als Paket mit Skizze ausgearbeitet ist (unter der
+Tabelle). Jedes andere Werkzeug bekommt vor der Umsetzung einen eigenen Entwurf
 (`docs/PLAN-<NAME>.md`) und folgt dem Skill `neues-werkzeug`. Geordnet nach Nutzen je Aufwand.
 Neue Werkzeuge entstehen gleich nach dem [Leitbild](#leitbild-zwei-muster): kleine nach Muster 2
 und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
@@ -1430,7 +1431,7 @@ und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 | Nr. | Werkzeug | Wozu | Baut auf | Größe |
 | --- | -------- | ---- | -------- | ----- |
 | **G2** | **IP- und Subnetz-Rechner** | Netz, Maske, Bereich für Dante, NDI, AV-over-IP | Rechner-Bausteine; passt zum Netzwerk-Scanner | S–M |
-| **G3** | **Show-Check für den Rechner** | Ampel vor der Show: Netzteil, Energieplan, Benachrichtigungen, Monitore und Skalierung, freier Speicher, Audiogeräte, GPU-Encoder. Dazu aus dem Review vom 4. Dezember: während der Show warnen, wenn der Rechner auf Akku läuft oder unter etwa 20 % fällt (Electron `powerMonitor`, Hinweis dort, wo `services/energie/` wach hält) | Ampel-Muster der Medien-Info, Encoder-Erkennung | M |
+| **G3** | **Show-Check für den Rechner** | Ampel vor der Show und Akku-Warnung während der Show – als Paket ausgearbeitet, siehe unten | Ampel-Muster der Medien-Info, Encoder-Erkennung, Wachhalten | M |
 | **G4** | **Cue-Liste** | Ein „Go“ löst nacheinander aus: Clip im Player, Jingle, OSC-Befehl, ATEM-Makro, Timer-Start – macht aus der Werkzeugkiste eine Show-Steuerung | Befehle aller Werkzeuge im main; eigener Abschnitt in der `.mottul` | L |
 | **G5** | **Teleprompter** | Lauftext auf dem Referentenmonitor | Ausgabefenster und Fernsteuerung des Stage-Timers | M |
 | **G6** | **Art-Net/sACN-Tester** | DMX übers Netz senden, Geräte finden | UDP wie OSC; DMX-Dip-Schalter | M–L |
@@ -1441,6 +1442,107 @@ und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 | **G11** | **Weitere Rechner** | Spannungsabfall und Kabelquerschnitt (an die Stromlast angedockt), Edge-Blend (Beamer-Softedge), Video-Datenrate und Dateigröße, Gel-/Farbfilter (Lee ↔ Rosco ↔ RGB), Funkfrequenz-Planer, Sonnenstand und Dämmerung für Open-Air | Rechner-Bausteine; auch in der PWA | je S–M |
 | **G12** | **DMX-Universum-Planer** | Automatische Adressvergabe, Kollisions-Check | DMX-Dip-Schalter; zusammen mit G6 | M |
 | **G13** | **Manuals am Tablet oder Handy** | Handbücher als eigene App (z. B. Capacitor); Konverter und Testbilder bleiben am Desktop | Manuals-Bibliothek | L, Idee |
+
+### G3 – Show-Check für den Rechner
+
+![Show-Check im Hauptfenster bei 1024 × 600: Gesamtampel, sieben Prüfungen; darunter die Akku-Leiste in einem Bedienfenster und eine Zeile „selbst prüfen“ am Mac](bilder/show-check.svg)
+
+**Wunsch** (Steckbrief, Entscheidung 13 vom 6. Dezember 2026: das erste Paket in Etappe 2; dazu
+aus dem Review vom 4. Dezember die Akku-Warnung): vor der Show auf einen Blick sehen, ob der
+Rechner bereit ist – und während der Show gewarnt werden, wenn er auf Akku läuft.
+
+**Heute:** Jede dieser Fragen klärt man in den Systemeinstellungen selbst, und die meisten fallen
+erst auf, wenn es zu spät ist: eine Windows-Meldung über dem Testbild, der Bühnenmonitor, der vor
+dem Start nach zehn Minuten abschaltet, ein Netzteil, das sich gelöst hat. In der App gibt es die
+Teile schon verstreut: Monitore mit Auflösung und Skalierung (`listDisplays` in
+`services/pattern/patternWindow.ts`), die Probe der Encoder (`detectEncoders` in
+`services/convert/encoders.ts`), freien Speicher (`statfs` im Cache des Video-Generators), die
+gemerkten Tongeräte im Jingle-Player (`outputDeviceId`) und im Testton (`deviceId` in
+`shared/testton.ts`), die Liste, was läuft (`laufendStand()` in `services/beenden/`), und das
+Wachhalten im Takt von drei Sekunden (`services/energie/wachhalten.ts`). `powerMonitor` meldet
+heute nur das Herunterfahren (`beenden/rueckfrage.ts`).
+
+**So** (Skizze oben): ein neues Werkzeug „Show-Check“ im Hauptfenster (kein kleines Werkzeug: es
+braucht `api` und läuft daher nicht in der PWA), dazu eine Akku-Leiste in allen Bedienfenstern.
+
+- **Gesamtampel oben, fest:** groß „Bereit für die Show“ (grün), „2 Hinweise · kein Problem“
+  (gelb) oder „1 Problem“ (rot), darunter die Zeit der Prüfung; rechts „Erneut prüfen“.
+- **Darunter eine Karte mit sieben Zeilen,** je Zeile Symbol und Farbe aus `STATUS`, der Name, der
+  Befund in einer Zeile (Monitore eine je Monitor) und das ⓘ mit dem Wie und Warum; wo es hilft,
+  rechts „Einstellungen …“ zur passenden Systemseite (unter Windows `ms-settings:`, über einen
+  neuen Kanal mit fester Liste der Ziele, nie eine Adresse aus dem Renderer):
+
+  | Zeile | Befund | Gelb | Rot |
+  | ----- | ------ | ---- | --- |
+  | Stromversorgung | Netz oder Akku mit Stand; Rechner ohne Akku: „Netzstrom“ | auf Akku | auf Akku unter 20 % |
+  | Energiesparen | Energieplan, Wartezeit bis Standby und bis „Bildschirm aus“, am Netz und auf Akku | eine Wartezeit unter 60 min (die App hält erst wach, wenn etwas läuft – beim Aufbau nicht); Plan „Energiesparmodus“ | – |
+  | Benachrichtigungen | an oder „Nicht stören“ | an | – |
+  | Monitore | je Monitor Auflösung, Skalierung, Hz, primär; welche Ausgabe dort gemerkt ist | – | ein gemerkter Ausgabe-Monitor ist nicht angeschlossen |
+  | Freier Speicher | Systemlaufwerk und die Ordner, die die App beschreibt (Player-Bibliothek, Konverter-Ziel, Cache des Video-Generators), je Laufwerk einmal | unter 10 GB | unter 2 GB |
+  | Ton | Standard-Ausgabe und die gemerkten Geräte von Jingle-Player und Testton | ein gemerktes Gerät fehlt (es spielt dann über das Standardgerät) | – |
+  | GPU-Encoder | was die Probe findet, Version von ffmpeg | ffmpeg fehlt | – |
+
+  Kein Encoder ist kein Hinweis, nur ein Befund („nur CPU – Importe dauern länger“): Daran lässt
+  sich vor der Show nichts ändern. Skalierung ist ebenfalls nur Befund – Testbild und Player
+  rechnen mit echten Pixeln (`scaleFactor`).
+- **Live, was sich in der Show ändert:** Strom (`powerMonitor` `on-ac`/`on-battery`,
+  `navigator.getBattery()` für den Stand), Monitore (`screen` `display-added`/`-removed`/
+  `metrics-changed`) und Ton (`devicechange`). Der Rest beim Öffnen und mit „Erneut prüfen“.
+- **Keine Schublade, keine Leiste:** Das Werkzeug stellt nichts ein. Bei 1024 × 600 scrollt die
+  Seite nicht (gezeichnet: 452 px von 498).
+- **Windows voll, macOS Grundstock:** Am Mac Strom, Monitore, Speicher, Ton und Encoder;
+  Energiesparen und Benachrichtigungen grau „Selbst prüfen“ mit Knopf zu den
+  Systemeinstellungen. Ebenso unter Linux (nur E2E in der CI).
+- **Wie gelesen wird (Windows):** nur lesend und asynchron mit Zeitlimit (`execFile`, nie
+  `spawnSync`): powercfg mit festen Aliasen (`/getactivescheme`, `/query SCHEME_CURRENT
+  SUB_SLEEP STANDBYIDLE` und `SUB_VIDEO VIDEOIDLE`; die Ausgabe ist übersetzt, also nur die
+  beiden Hex-Werte lesen, nicht die Wörter), Benachrichtigungen über `reg query` auf
+  `NOC_GLOBAL_SETTING_TOASTS_ENABLED` unter `HKCU\…\Notifications\Settings` (fehlt der Wert,
+  sind sie an). Ordner auf Netzlaufwerken erst über `isDirReachable()`. Am 10. Dezember 2026 auf
+  dem Laptop von Matthias gelesen: Plan „Höchstleistung“ (eigene GUID, also den Namen nicht an
+  der GUID erkennen), beide Wartezeiten 0 = nie, Akku 72 %, der Wert für Benachrichtigungen fehlt.
+- **Bewertet wird rein:** Die Befunde gehen als Daten in ein reines Modul (Zeile, Stufe, Text),
+  das auch die Gesamtampel bildet – mit Test, wie `media-info/hints.ts`. Lesen im main, je
+  Prüfung ein Teil mit eigenem Zeitlimit: Scheitert einer, steht die Zeile auf „Selbst prüfen“,
+  die anderen kommen trotzdem.
+- **Akku-Leiste während der Show:** nur wenn etwas läuft (dieselbe Liste wie das Wachhalten:
+  `laufendStand()`) und der Rechner auf Akku ist. Der main prüft es im selben Takt wie
+  `services/energie/` und meldet nur Wechsel an alle Fenster; die Fenster lesen den Stand selbst
+  (`navigator.getBattery()`). Gelb „Läuft auf Akku – 64 %“ mit dem, was läuft; unter 20 % rot
+  getönt „Akku 18 % … Jetzt Netzteil anschließen“. Oben in jedem Bedienfenster (Hauptfenster und
+  kleine Werkzeuge), nie in Ausgaben; sie verschwindet, sobald Netzstrom da ist oder nichts mehr
+  läuft. Keine Systemmeldung (die poppte über einer Ausgabe auf).
+- **Neues Werkzeug** (Skill `neues-werkzeug`): Kennung show-check, Kategorie „Wiedergabe & Show“;
+  Eintrag in `tools/registry.ts`, IPC nach Skill `ipc-kanal`, WERKZEUGE und README.
+
+Geplante Dateien (Namen beim Bau prüfen):
+
+```text
+src/main/services/showcheck/       Lesen je Prüfung (powercfg, reg, statfs, Monitore, Encoder)
+src/shared/showCheck.ts            Bewertung und Gesamtampel, rein, mit Test
+src/renderer/src/tools/show-check/ Werkzeug
+src/renderer/src/components/AkkuLeiste.tsx
+```
+
+**Entschieden am 10. Dezember 2026:** Akku-Warnung als Leiste in den Bedienfenstern, nur wenn
+etwas läuft; keine Punkte zum Abhaken (was die App nicht lesen kann, steht grau „Selbst prüfen“
+da – Eigenes gehört in die Packliste); Windows voll, macOS Grundstock. **Offen:** Freigabe der
+Skizze.
+
+**Abnahme:**
+
+- Unit-Tests der Bewertung: jede Zeile in jeder Stufe, Gesamtampel (ein Rot schlägt jedes Gelb),
+  ein gescheiterter Teil wird „Selbst prüfen“, Speicher je Laufwerk nur einmal; Lesen der
+  powercfg-Ausgabe auf Deutsch und Englisch (Hex-Werte, nicht die Wörter), `reg query` mit und
+  ohne Wert; Akku-Leiste nur bei „auf Akku“ und „etwas läuft“, Wechsel nur einmal gemeldet.
+- Neues E2E-Skript show-check im Ordner `e2e/`: Werkzeug öffnen, sieben Zeilen mit Status, „Erneut prüfen“ läuft
+  durch, bei 1024 × 600 scrollt `tool-main` nicht; die Akku-Leiste über einen Testschalter im
+  main (wie die anderen Schein-Geräte), sichtbar im Hauptfenster und in einem kleinen Werkzeug,
+  nicht in einer Ausgabe.
+- Am Gerät (Matthias): Laptop vom Netzteil ziehen, während der Timer ausgibt – Leiste erscheint
+  und geht wieder; „Nicht stören“ unter Windows 11 ein- und ausschalten und „Erneut prüfen“ –
+  der Befund folgt (der Registry-Wert ist nur gelesen, nicht an beiden Stellungen geprüft);
+  Ausgabe-Monitor abziehen – die Zeile wird rot.
 
 ## S – Sicherheit und Auslieferung
 
