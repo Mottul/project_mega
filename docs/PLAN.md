@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B34 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **3 – Täglich spürbar** | B2 bis B4, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -490,6 +490,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, eine offene Frage |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Bestandsaufnahme, Skizze |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -984,6 +985,25 @@ Kopfzeile).
 Beschriftung; das nächste Element gewinnt); E2E: über einen Knopf mit `title` und ein Feld mit
 `hint` fahren – die Info-Zeile zeigt Name und Text; mit Tab auf ein Feld – ebenso; im kleinen
 Fenster ebenso; in einer Ausgabe keine Info-Zeile; die Kopfzeile wird dabei nicht höher.
+
+### B35 – Einstellungen der Werkzeuge aufräumen
+
+**Heute:** Die globalen Einstellungen sind seit B7 (10. Dezember 2026) ein Dialog mit drei
+Reitern. Die Einstellungen der Werkzeuge stehen weiter in ihrer Schublade, jedes Werkzeug mit
+eigener Auswahl und Reihenfolge der `PanelSection`s; manches steht doppelt oder am falschen Ort
+(Wunsch von Matthias am 10. Dezember 2026: „eigentlich dachte ich auch an die Tool-bezogenen
+Einstellungen … können aber später folgen“).
+
+**So:** Erst eine Bestandsaufnahme – je Werkzeug alle Abschnitte der Schublade mit Inhalt, was
+selten und was oft gebraucht wird, was eigentlich app-weit ist (dann in den Dialog aus B7) und was
+eine Aktion ist (dann in Leiste oder Arbeitsfläche). Daraus eine feste Reihenfolge für alle
+Schubladen (z. B. Ausgabe, Inhalt, Darstellung, Fernsteuerung, Erweitert) und eine Skizze an zwei
+Werkzeugen (Video-Player und Stage-Timer), die Matthias freigibt; danach je Werkzeug umbauen.
+
+**Offen:** ob die Schublade dafür auch Reiter bekommt oder bei aufklappbaren Abschnitten bleibt;
+welche Werkzeuge zuerst.
+
+**Abnahme:** folgt mit der Skizze.
 
 ## D – Rückgängig
 
