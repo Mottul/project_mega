@@ -131,7 +131,10 @@ starten.
      `e2e/layout.mjs` aufnehmen – geprüft werden Höhe, 320 px ohne Querscrollen, Kompaktmodus
      und dass ab Werk kein Feld als Fehleingabe markiert ist. Es läuft auch in der Handy-PWA:
      Skill `rechner-pwa` (kein `api`, keine Einstellungen, keine Toasts; Ton und Tastaturen am
-     Handy).
+     Handy). Braucht es den main (liest den Rechner aus, steuert ein Gerät), bekommt es
+     `nurApp: true` in `SMALL_TOOLS` und fehlt in der PWA – Vorbild `tools/show-check/` (lädt
+     beim Öffnen über `api`, die Zeilen kommen später: im E2E vor `assertFits` auf sie warten wie
+     `openSmall` in `e2e/layout.mjs`).
    - Bausteine aus `components/ui`, Eingabefelder mit Puffer (`useDraft`, `TextField`,
      `NumberField`; für Inhalte, die leer sein dürfen und eine Vorschau live mitziehen sollen,
      `TextArea`/`LiveInput` aus `components/ui/textarea`), Auswahllisten nur als `<Select>` (Größe `sm` in Leisten, `xs` in dichten

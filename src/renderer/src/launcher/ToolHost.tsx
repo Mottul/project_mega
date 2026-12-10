@@ -3,9 +3,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, Loader2, Lock } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { ErrorBoundary } from '@renderer/components/ErrorBoundary'
+import { AkkuHinweis, akkuTon } from '@renderer/components/AkkuHinweis'
 import { AppMenu } from '@renderer/components/app/AppMenu'
 import { ToolChromeContext } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
+import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
+import { cn } from '@renderer/lib/utils'
 import { useTitleDetail } from '@renderer/lib/windowTitle'
 import { windowTitle } from '@shared/brand'
 import { isSmallTool, OWN_WINDOW_PARAM } from '@shared/toolWindows'
@@ -32,6 +35,7 @@ export function ToolHost(): JSX.Element {
   const [header, setHeader] = useState<HTMLElement | null>(null)
   const [page, setPage] = useState<HTMLElement | null>(null)
   useFitToolWindow(compact, header, page)
+  const akku = useAkkuKopfzeile()
 
   // Fenstertitel = Werkzeugname · App (auch in eigenen Fenstern), davor ggf. ein Zusatz des
   // Werkzeugs (gebundene Projektdatei). Beim Verlassen zurück auf den App-Namen (Launcher setzt
@@ -91,7 +95,10 @@ export function ToolHost(): JSX.Element {
           mit Einstellungen verwechselt wird. */}
       <header
         ref={setHeader}
-        className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2"
+        className={cn(
+          'flex flex-wrap items-center gap-2 border-b border-border px-3 py-2',
+          akkuTon(akku)
+        )}
       >
         {!kiosk && !compact && (
           <>
@@ -112,7 +119,10 @@ export function ToolHost(): JSX.Element {
             Kundenansicht · Strg+Shift+K zum Verlassen
           </span>
         )}
-        <div className="flex-1" />
+        {/* freier Platz: hier steht während der Show die Akku-Warnung */}
+        <div className="flex min-w-0 flex-1 justify-center px-2">
+          <AkkuHinweis kopf={akku} />
+        </div>
         {!kiosk && !compact && (
           <>
             {!ownWindow && (

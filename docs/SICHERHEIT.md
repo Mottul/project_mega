@@ -165,7 +165,10 @@ ESLint 10.14.0:
   (Paket S1).
 - **Shell-Aufrufe:** „Ordner öffnen“ (`shell.openPath` startet Dateien mit ihrem Programm) nur
   für vorhandene lokale Ordner; „Im Ordner zeigen“ nur mit absolutem Pfad (Netzwerkpfade erlaubt,
-  es startet nichts).
+  es startet nichts). Der Show-Check öffnet Systemeinstellungen nur aus einer festen Liste
+  (`ms-settings:` bzw. `x-apple.systempreferences:` in `services/showcheck/pruefen.ts`); der
+  Renderer nennt nur den Namen der Seite, nie eine Adresse. Gelesen wird über PowerShell mit
+  festem Skript und Zeitlimit, ohne Eingaben aus dem Renderer.
 - **Eigene Protokolle** für Handbücher, Player-Medien, Jingles und Fotos der Projektdateien
   (`manual:`, `media:`, `jingle:`, `foto:`) liefern nur Dateien aus den App-Ablagen – der
   Renderer braucht keinen `file://`-Zugriff. `foto://bild/<hash>` nimmt nur 64 Hex-Zeichen und

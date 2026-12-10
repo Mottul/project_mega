@@ -14,10 +14,12 @@ import {
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { Input } from '@renderer/components/ui/input'
+import { AkkuHinweis, akkuTon } from '@renderer/components/AkkuHinweis'
 import { AppMenu } from '@renderer/components/app/AppMenu'
 import { useAppUpdate } from '@renderer/components/app/useAppUpdate'
 import { StartVersion, UpdateKnopf, WasIstNeuDialog } from '@renderer/components/app/WasIstNeu'
 import { api } from '@renderer/lib/api'
+import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
 import { APP_NAME } from '@shared/brand'
 import { isSmallTool } from '@shared/toolWindows'
 import { MottulboxLogo } from '@renderer/components/MottulboxLogo'
@@ -112,6 +114,7 @@ export function Launcher(): JSX.Element {
   const [announce, setAnnounce] = useState('')
   // Version, „Was ist neu“ und der Hinweis auf eine neue Version (S5)
   const update = useAppUpdate()
+  const akku = useAkkuKopfzeile()
   const [neuOffen, setNeuOffen] = useState(false)
 
   // Übersicht -> Fenstertitel zurück auf den App-Namen.
@@ -189,15 +192,17 @@ export function Launcher(): JSX.Element {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-border px-8 py-6">
+      <header className={cn('border-b border-border px-8 py-6', akkuTon(akku))}>
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             {/* themetreu: folgt der Textfarbe in Hell/Dunkel */}
             <MottulboxLogo height={40} className="shrink-0 text-foreground" title="" />
             <h1 className="text-2xl font-semibold tracking-tight">{APP_NAME}</h1>
             <StartVersion update={update} onOpen={() => setNeuOffen(true)} />
           </div>
-          <div className="flex items-center gap-1">
+          {/* freier Platz: hier steht während der Show die Akku-Warnung */}
+          <AkkuHinweis kopf={akku} className="flex-1 justify-center" />
+          <div className="flex shrink-0 items-center gap-1">
             <UpdateKnopf update={update} onOpen={() => setNeuOffen(true)} />
             <RemoteAppButton status={remoteApp} />
             <AppMenu variant="plain" align="right" />

@@ -52,8 +52,12 @@ const TWO_COLUMNS = 880
  * weiter, auch wenn sein Fenster verdeckt ist (RTA misst, Testtongenerator spielt) – das Fenster
  * wird im Hintergrund nicht gedrosselt, sonst stünde die Messung still (Leq, Max) und der
  * Planungstakt des Tons käme nur noch einmal je Sekunde (Metronom, Pulse).
+ * `nurApp`: braucht den main-Prozess (`api`) und fehlt daher in der Handy-PWA (Show-Check liest
+ * den Rechner aus); alle übrigen laufen dort mit denselben Modulen und dürfen kein `api` nutzen.
  */
-export const SMALL_TOOLS: Readonly<Record<string, { width: number; background?: boolean }>> = {
+export const SMALL_TOOLS: Readonly<
+  Record<string, { width: number; background?: boolean; nurApp?: boolean }>
+> = {
   'circle-calc': { width: ONE_COLUMN },
   'dmx-address': { width: ONE_COLUMN },
   'throw-ratio': { width: ONE_COLUMN },
@@ -66,7 +70,13 @@ export const SMALL_TOOLS: Readonly<Record<string, { width: number; background?: 
   'camera-lens': { width: TWO_COLUMNS },
   rigging: { width: TWO_COLUMNS },
   'curving-calc': { width: TWO_COLUMNS },
-  'viewing-distance': { width: TWO_COLUMNS }
+  'viewing-distance': { width: TWO_COLUMNS },
+  'show-check': { width: TWO_COLUMNS, nurApp: true }
+}
+
+/** Die kleinen Werkzeuge, die auch in der Handy-PWA laufen (alle außer „nur App“) */
+export function pwaToolIds(): string[] {
+  return Object.keys(SMALL_TOOLS).filter((id) => SMALL_TOOLS[id].nurApp !== true)
 }
 
 /** Kennzeichen in der Route (`/tool/<id>?fenster=1`): Das Werkzeug läuft in seinem eigenen Fenster. */

@@ -276,8 +276,8 @@ alles andere lässt sich vorziehen.
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
-| **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25, B27 bis B30, B32, B33 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
+| **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B34 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -371,9 +371,9 @@ Ziel-Helligkeit) und der Roh-Befehl (Feld, Prüfsumme, „Senden“). Die Verbin
 main, das Fenster läuft verdeckt weiter (`background: true`).
 
 **Nicht in der Handy-PWA:** Die Steuerung braucht den main-Prozess (TCP 5200) und damit `api`.
-`SMALL_TOOLS` (`shared/toolWindows.ts`) bekommt dafür eine Kennung „nur App“; die Liste der PWA
-(`src/pwa/tools.ts`) und ihr Test nehmen nur die übrigen. Die Regel „kleine Werkzeuge ohne `api`“
-(Skill `rechner-pwa`, CLAUDE.md) gilt dann für alle außer denen mit „nur App“ – beide nachziehen.
+Dafür gibt es seit G3 (Show-Check) die Kennung `nurApp` in `SMALL_TOOLS`
+(`shared/toolWindows.ts`): Eintrag mit `nurApp: true`, dann fehlt das Werkzeug in der PWA
+(`pwaToolIds`), und es darf `api` nutzen.
 
 **Abnahme:** `e2e/layout.mjs`: Das Fenster öffnet klein, die Höhe folgt dem Inhalt, Verbinden
 (Schein-Prozessor auf 127.0.0.1), Helligkeit, Blackout und ein Preset ohne Scrollen; der
@@ -490,6 +490,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
+| **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, offene Fragen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -952,6 +953,54 @@ eines Befehls. Neue Befehle kommen in die Kürzel-Übersicht (B20), wenn sie ein
 **Abnahme:** Unit-Test der Suche über Werkzeuge und Befehle (Reihenfolge, Treffer); E2E:
 Strg+K, „testbild ausgabe“, Enter – das Ausgabefenster ist offen; noch einmal Strg+K – oben
 steht „Testbild-Ausgabe schließen“.
+
+### B34 – Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus
+
+**Wunsch** (Matthias, 10. Dezember 2026): Fährt die Maus über einen Knopf, eine Einstellung, eine
+Auswahl oder eine Anzeige, steht im freien Platz der Kopfzeile eine kurze Beschreibung oder
+wenigstens der Name – wie die Info-Ansicht unten links in MadMapper oder Ableton.
+
+**Heute:** Erklärungen stecken an drei Orten, und keiner erscheint ohne Warten oder Klick: 387
+`title` (Tooltip des Systems nach etwa einer Sekunde), 318 `aria-label` (nur für Screenreader)
+und 167 `hint` (das ⓘ, erst beim Darüberfahren oder Tippen auf das kleine Symbol;
+`components/ui/info-tip.tsx`). Viele Felder haben gar nichts außer ihrer Beschriftung. In der
+Kopfzeile (`launcher/ToolHost.tsx`) steht zwischen Werkzeugname und den Knöpfen rechts ein freier
+Platz (`flex-1`).
+
+**So (Richtung):**
+
+- **Eine Info-Zeile im freien Platz der Kopfzeile,** in jedem Bedienfenster (Startbildschirm,
+  Werkzeug, kleines Fenster), nie in Ausgaben und nicht in der PWA (Handys haben keine Maus). Fährt
+  die Maus über ein Element, steht dort fett der Name, daneben in einer Zeile die Erklärung; ohne
+  Element bleibt sie leer. Sie springt nicht: Wechsel ohne Verzögerung, beim Verlassen kurz
+  stehen lassen, damit sie nicht flackert, wenn die Maus über Lücken fährt.
+- **Eine Quelle für den Text,** nichts doppelt pflegen: Ein Listener am Fenster sucht vom
+  Element unter der Maus aufwärts das nächste mit Beschreibung – zuerst ein neues Attribut für
+  die Info-Zeile, sonst der `hint` des Felds, sonst `title` bzw. `aria-label`, sonst die
+  sichtbare Beschriftung. So hat ab dem ersten Tag fast alles mindestens den Namen; die Bausteine
+  (`Field`, `FieldRow`, `Checkbox`, `BarToggle`, `Button` mit `title` …) reichen ihren Text
+  einmal zentral weiter, nicht jedes Werkzeug.
+- **Mit der Akku-Warnung (G3):** Beide wollen den Platz. Die Tönung der Warnung bleibt, der Text
+  der Info-Zeile steht nur, solange die Maus über einem Element ist.
+- **Tastatur:** Auch der Fokus (Tab) schreibt in die Info-Zeile – dann hilft sie auch ohne Maus.
+
+**Offen (vor dem Bau klären, dann Skizze):**
+
+1. Ersetzt die Info-Zeile die verzögerten Tooltips des Systems (`title`), oder bleiben beide?
+   (Vorschlag: `title` bleibt, wo die Kopfzeile weit weg ist – Ausgaben gibt es nicht, aber
+   große Fenster; erst am Gerät entscheiden.)
+2. Ein Schalter im App-Menü zum Abschalten? (Vorschlag: nein – sie stört nicht, solange sie
+   leer ist.)
+3. Erklärungen nachtragen: nur den Mechanismus bauen (Name überall, Erklärung, wo es sie schon
+   gibt) oder je Werkzeug kurze Erklärungen für alle Bedienelemente schreiben? (Vorschlag: erst
+   der Mechanismus, die Texte danach je Werkzeug, beginnend mit Player und Stage-Timer.)
+4. Bleibt das ⓘ, oder wandert sein Text ganz in die Info-Zeile? (Vorschlag: ⓘ bleibt für lange
+   Erklärungen und für Touch, die Info-Zeile zeigt seinen ersten Satz.)
+
+**Abnahme:** Unit-Test der Suche nach dem Text (Attribut, `hint`, `title`, `aria-label`,
+Beschriftung; das nächste Element gewinnt); E2E: über einen Knopf mit `title` und ein Feld mit
+`hint` fahren – die Info-Zeile zeigt Name und Text; mit Tab auf ein Feld – ebenso; im kleinen
+Fenster ebenso; in einer Ausgabe keine Info-Zeile; die Kopfzeile wird dabei nicht höher.
 
 ## D – Rückgängig
 
@@ -1423,14 +1472,14 @@ suchen.
 ## G – Neue Werkzeuge
 
 Steckbriefe, keine Aufträge. Jedes Werkzeug bekommt vor der Umsetzung einen eigenen Entwurf
-(`docs/PLAN-<NAME>.md`) und folgt dem Skill `neues-werkzeug`. Geordnet nach Nutzen je Aufwand.
+(`docs/PLAN-<NAME>.md`) oder wird hier als Paket mit Skizze ausgearbeitet (wie G14 und G3) und
+folgt dem Skill `neues-werkzeug`. Geordnet nach Nutzen je Aufwand.
 Neue Werkzeuge entstehen gleich nach dem [Leitbild](#leitbild-zwei-muster): kleine nach Muster 2
 und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 
 | Nr. | Werkzeug | Wozu | Baut auf | Größe |
 | --- | -------- | ---- | -------- | ----- |
 | **G2** | **IP- und Subnetz-Rechner** | Netz, Maske, Bereich für Dante, NDI, AV-over-IP | Rechner-Bausteine; passt zum Netzwerk-Scanner | S–M |
-| **G3** | **Show-Check für den Rechner** | Ampel vor der Show: Netzteil, Energieplan, Benachrichtigungen, Monitore und Skalierung, freier Speicher, Audiogeräte, GPU-Encoder. Dazu aus dem Review vom 4. Dezember: während der Show warnen, wenn der Rechner auf Akku läuft oder unter etwa 20 % fällt (Electron `powerMonitor`, Hinweis dort, wo `services/energie/` wach hält) | Ampel-Muster der Medien-Info, Encoder-Erkennung | M |
 | **G4** | **Cue-Liste** | Ein „Go“ löst nacheinander aus: Clip im Player, Jingle, OSC-Befehl, ATEM-Makro, Timer-Start – macht aus der Werkzeugkiste eine Show-Steuerung | Befehle aller Werkzeuge im main; eigener Abschnitt in der `.mottul` | L |
 | **G5** | **Teleprompter** | Lauftext auf dem Referentenmonitor | Ausgabefenster und Fernsteuerung des Stage-Timers | M |
 | **G6** | **Art-Net/sACN-Tester** | DMX übers Netz senden, Geräte finden | UDP wie OSC; DMX-Dip-Schalter | M–L |
@@ -1861,6 +1910,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
+| Seit G3: Show-Check | ⏳ | Netzteil ziehen, „Nicht stören“, Monitor abziehen, Knöpfe „Einstellungen …“ |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2069,6 +2119,20 @@ mit schwarzem Rand?
 - ⏳ **Helles Design und am echten Bildschirm:** Sind die sechs Farben der Kategorie-Titel und
   einer getönten Favoriten-Kategorie gut zu unterscheiden, auch auf einem Beamer oder einem
   matten Monitor? Der Kontrast ist im Test gerechnet, nicht gesehen.
+
+⏳ **Seit G3, Show-Check** (10. Dezember 2026; das E2E spielt den Akku nur vor):
+
+- ⏳ **Netzteil ziehen,** während der Stage-Timer ausgibt: Die Kopfzeile von Startbildschirm,
+  Werkzeug und kleinem Fenster färbt sich gelb mit dem Akkustand, nicht die Ausgabe; Netzteil
+  wieder an – sie wird normal. Die Zeile „Stromversorgung“ im offenen Show-Check folgt.
+- ⏳ **„Nicht stören“ unter Windows 11** ein- und ausschalten, dann „Erneut prüfen“: Die Zeile
+  „Benachrichtigungen“ folgt. Gelesen ist nur der Wert in der Registry, nicht an beiden
+  Stellungen geprüft – stimmt er nicht, zeigt sie immer „An“.
+- ⏳ **Ausgabe-Monitor des Players abziehen:** Die Zeile „Monitore“ wird rot; wieder anstecken –
+  grün.
+- ⏳ **Die Knöpfe „Einstellungen …“** öffnen unter Windows die passende Seite (Energie,
+  Benachrichtigungen, Anzeige, Sound); am Mac die Systemeinstellungen (Batterie, Fokus,
+  Displays, Ton – ältere macOS öffnen nur die Systemeinstellungen).
 
 ⏳ **Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
 Extreme, NovaPro UHD Jr, Midas M32, Sennheiser ew 300 G3 und „ew digital“ (Entscheidung 16) –
@@ -2324,6 +2388,14 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Show-Check (G3, 10. Dezember): kleines Werkzeug im eigenen Fenster, nur in
+  der App (neue Kennung `nurApp` in `SMALL_TOOLS`, die W4 mitnutzt), Gesamtampel und sieben
+  Zeilen, nur lesend; Akku-Warnung als getönte Kopfzeile aller Bedienfenster, solange etwas läuft
+  (im Takt des Wachhaltens). Entschieden am 10. Dezember an der Skizze
+  (`docs/bilder/show-check.svg`): eigenes Fenster statt Hauptfenster, Kopfzeile statt Leiste,
+  keine Haken zum Abhaken, Windows voll und macOS Grundstock. Abweichung von der Skizze: Nur der
+  Player merkt sich seinen Ausgabe-Monitor – die Zeile „Monitore“ kann nur bei ihm sagen, dass er
+  fehlt. Die Hover-Hilfe im selben freien Platz kommt mit B34.
 - **Dezember 2026:** Startbildschirm, neue Kachel und Kategorie-Titel (B26 und B31 zusammen,
   8. Dezember). Kachel: Symbol im Rahmen der Akzentfarbe, oben rechts daran der Punkt (grün,
   rot nur mit einer Ausgabe – `output` in `useToolActivity.ts`), unten rechts das Funk-Zeichen
