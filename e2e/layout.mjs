@@ -486,6 +486,10 @@ try {
       'ⓘ zeigt die Erklärung statt eines Absatzes; ein Klick daneben schließt sie',
       async () => {
         await tool('video-player')
+        // „Import“ steht seit B35 zugeklappt unter „Erweitert“
+        const importBereich = drawer().locator('section > button[data-info-name="Import"]')
+        if ((await importBereich.getAttribute('aria-expanded')) !== 'true')
+          await importBereich.click()
         const info = page.getByRole('button', { name: 'Erklärung zu „Gleichzeitige Importe“' })
         const tip = page.getByRole('tooltip').filter({ hasText: 'Während der Show lieber 1' })
         await info.click()

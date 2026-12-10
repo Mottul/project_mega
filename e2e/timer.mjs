@@ -220,8 +220,12 @@ try {
       'Werkzeug zeigt die Adresse …/anzeige',
       async () => {
         await openRoute(w, '/tool/stage-timer')
-        await w.getByText('Anzeige im Browser').first().waitFor({ timeout: 15_000 })
-        await w.getByRole('button', { name: /Anzeige im Browser/ }).click()
+        // seit B35 im Bereich „Handy & Browser“ (Steuerseite und Bühnenanzeige, ein Server)
+        const bereich = w
+          .getByTestId('settings-drawer')
+          .locator('section > button[data-info-name="Handy & Browser"]')
+        await bereich.waitFor({ timeout: 15_000 })
+        if ((await bereich.getAttribute('aria-expanded')) !== 'true') await bereich.click()
         assert.ok(
           await waitFor(() =>
             w.evaluate(() =>

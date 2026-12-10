@@ -138,6 +138,12 @@ try {
         )
         await reopenPlayer()
         await w.getByText('Show A').first().waitFor({ timeout: 15_000 })
+        // „Import“ steht seit B35 zugeklappt unter „Erweitert“
+        const importBereich = w
+          .getByTestId('settings-drawer')
+          .locator('section > button[data-info-name="Import"]')
+        if ((await importBereich.getAttribute('aria-expanded')) !== 'true')
+          await importBereich.click()
         assert.equal(await w.getByText('Gleichzeitige Importe', { exact: true }).count(), 1)
         assert.equal((await settings()).player.importConcurrency, 2, 'Standard: 2 parallel')
         await stubConfirmSequence(app, [1, 0])
