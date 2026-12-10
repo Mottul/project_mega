@@ -193,7 +193,15 @@ try {
     [
       'Kontakt aus dem Firmenprofil – die Prüfung meldet ihn nicht mehr',
       async () => {
-        const fehlt = () => drawer().getByText(/Kein Kontakt gewählt/)
+        // „Vor dem Export“ steht seit B35 über der Vorschau, ab Werk zugeklappt
+        const pruefung = page
+          .getByTestId('prueflisten')
+          .getByRole('button', { name: /^Vor dem Export/ })
+        if ((await pruefung.getAttribute('aria-expanded')) !== 'true') await pruefung.click()
+        const fehlt = () =>
+          page
+            .getByRole('list', { name: 'Prüfung vor dem Export' })
+            .getByText(/Kein Kontakt gewählt/)
         assert.ok(await waitFor(async () => (await fehlt().count()) === 1, 5000))
         await kapitel('kontakt')
         await page

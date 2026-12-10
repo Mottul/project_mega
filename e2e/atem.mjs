@@ -94,13 +94,21 @@ async function schublade() {
   return drawer
 }
 
+/** Bereich „Verbindung“ der Schublade aufklappen – seit B35 ab Werk zu, unter „Erweitert“ */
+async function verbindung() {
+  const lade = await schublade()
+  const kopf = lade.locator('section > button[data-info-name="Verbindung"]')
+  if ((await kopf.getAttribute('aria-expanded')) !== 'true') await kopf.click()
+  return lade
+}
+
 /** Ein Modell des Probebetriebs starten, eine laufende Verbindung vorher trennen */
 async function probebetrieb(modell) {
   if (await aufTrennen().count()) {
     await aufTrennen().click()
     await bar().getByRole('button', { name: 'Probebetrieb' }).waitFor()
   }
-  await (await schublade()).locator('select').selectOption(modell)
+  await (await verbindung()).locator('select').selectOption(modell)
   await bar().getByRole('button', { name: 'Probebetrieb' }).click()
   await knopf('programm', 1).waitFor()
 }
@@ -1026,11 +1034,7 @@ try {
     [
       'Beim Start verbinden: letzte Adresse ist gemerkt',
       async () => {
-        // „Verbindung“ steht seit B35 zugeklappt unter „Erweitert“
-        const verbindung = (await schublade()).locator(
-          'section > button[data-info-name="Verbindung"]'
-        )
-        if ((await verbindung.getAttribute('aria-expanded')) !== 'true') await verbindung.click()
+        await verbindung()
         await page.getByRole('checkbox', { name: 'Beim Start verbinden' }).check()
         assert.ok(
           await waitFor(
