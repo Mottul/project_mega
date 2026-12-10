@@ -1,6 +1,6 @@
 # Werkzeuge
 
-Alle 28 Werkzeuge im Detail, gegliedert wie auf dem Startbildschirm. Die Handy-Fernsteuerung hat
+Alle 30 Werkzeuge im Detail, gegliedert wie auf dem Startbildschirm. Die Handy-Fernsteuerung hat
 eine eigene Seite: [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 
 - [Startbildschirm & Bedienung](#startbildschirm--bedienung)
@@ -377,6 +377,40 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   oder Stream) aktiv ist.
 - **Ablauf bleibt erhalten:** Abschnitte, Schwellen, Ende-Verhalten und Anzeige merkt sich die App
   über Neustarts – auch wenn der Timer nur vom Handy aus bedient wurde.
+
+### Show-Check
+
+Ist der Rechner bereit für die Show? Kleines Werkzeug im eigenen Fenster (nur in der App, nicht in
+der Handy-PWA – es liest den Rechner selbst aus). Oben die **Gesamtampel** („Bereit für die
+Show“, „2 Hinweise · kein Problem“, „1 Problem“) mit der Zeit der Prüfung und **„Erneut
+prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – einem Knopf
+**„Einstellungen …“**, der die passende Seite der Systemeinstellungen öffnet:
+
+| Zeile | Befund | Gelb | Rot |
+| ----- | ------ | ---- | --- |
+| Stromversorgung | am Netz oder auf Akku mit Stand | auf Akku | auf Akku unter 20 % |
+| Energiesparen | Energieplan, Wartezeit bis Standby und bis „Bildschirm aus“ (Netz und Akku) | eine Wartezeit unter 60 min; Plan „Energiesparmodus“ | – |
+| Benachrichtigungen | an oder „Nicht stören“ | an | – |
+| Monitore | je Monitor echte Pixel, Skalierung, Hz, primär, gemerkte Ausgabe des Players | – | der gemerkte Monitor der Player-Ausgabe fehlt |
+| Freier Speicher | Systemlaufwerk und die Zielordner von Konverter, Video-Generator und YouTube-Downloader, je Laufwerk einmal | unter 10 GB | unter 2 GB |
+| Ton | Standard-Ausgabe und die gemerkten Geräte von Jingle-Player und Testtongenerator | ein gemerktes Gerät fehlt | – |
+| GPU-Encoder | Hardware-Encoder aus dem Probelauf, Version von ffmpeg | ffmpeg fehlt | – |
+
+- **Nur lesend:** Der Show-Check ändert nichts am System. Unter Windows liest er Energieplan und
+  Benachrichtigungen über PowerShell mit Zeitlimit (powercfg, Registry); scheitert ein Teil, steht
+  die Zeile grau auf **„Selbst prüfen“**, die übrigen kommen trotzdem.
+- **Am Mac und unter Linux** stehen Energiesparen und Benachrichtigungen grau auf „Selbst prüfen“
+  (am Mac mit Knopf zu den Systemeinstellungen); Strom, Monitore, Speicher, Ton und Encoder liest
+  er wie unter Windows.
+- **Live:** Netzteil, Monitore und Tongeräte führt er nach, während das Fenster offen ist; der
+  Rest beim Öffnen und mit „Erneut prüfen“. Kein Encoder ist nur ein Befund („Nur CPU“), keine
+  Warnung; die Skalierung auch – Testbild und Player rechnen mit echten Pixeln.
+- **Akku-Warnung während der Show:** Läuft etwas (dieselbe Liste wie bei „Wirklich beenden?“:
+  Ausgabe, Ton, Fernsteuerung, Auftrag) und der Rechner auf Akku, tönt sich die **Kopfzeile jedes
+  Bedienfensters** gelb – Startbildschirm, Werkzeuge, kleine Fenster, nie Ausgaben – und zeigt im
+  freien Platz „Läuft auf Akku – 64 %“ mit dem, was läuft; unter 20 % rot „Akku 18 % … Jetzt
+  Netzteil anschließen“. Nichts rückt dabei nach unten; keine Systemmeldung (die poppte über einer
+  Ausgabe auf). Mit Netzstrom oder wenn nichts mehr läuft, ist die Kopfzeile wieder normal.
 
 ### Testbildgenerator
 
@@ -1353,7 +1387,8 @@ Testsignale fürs Einmessen, Kanäle prüfen und Proben – im eigenen kleinen F
 
 Alle dreizehn kleinen Werkzeuge – Kreis, Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen,
 DMX-Dip-Schalter, Stromlast, Audio-Delay, RTA, Testtongenerator, Rigging-Last, Timecode,
-Curving-Rechner und Betrachtungsabstand – gibt es zusätzlich als
+Curving-Rechner und Betrachtungsabstand – gibt es zusätzlich (nicht den Show-Check, der den Rechner
+selbst ausliest) als
 eigenständige Web-App „MottulBox“ ohne die übrige Mottulbox: https://mottul.github.io/project_mega/ im
 Browser öffnen, über „Installieren“ bzw.
 „Zum Home-Bildschirm“ als App ablegen, danach läuft sie **offline**. Dieselben Rechner wie am

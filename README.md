@@ -1,6 +1,6 @@
 # Mottulbox
 
-Desktop-App für Veranstaltungstechnik (Windows, macOS, Linux): 28 AV-Werkzeuge unter einem Dach –
+Desktop-App für Veranstaltungstechnik (Windows, macOS, Linux): 30 AV-Werkzeuge unter einem Dach –
 vom Video-Player für LED-Wände über Jingles, Stage-Timer und OSC-Pult bis zu Rechnern für Strom,
 Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Downloader.
 
@@ -28,6 +28,9 @@ Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Down
 - **Testbildgenerator** – statische, bewegte und Mapping-Testbilder, pixelgenaue Vollbild-Ausgabe,
   PNG-/Video-Export; Testtöne (Sinus, Sweep, Rauschen, Metronom, Kanal-Kennung, Polarität) und
   AV-Sync-Messung (Blitz + Piep).
+- **Show-Check** – Ampel vor der Show: Netzteil und Akku, Energiesparen, Benachrichtigungen,
+  Monitore, freier Speicher, Tongeräte und GPU-Encoder; während der Show warnt die Kopfzeile,
+  wenn der Rechner auf Akku läuft.
 
 **🎛️ Steuerung**
 
@@ -82,7 +85,7 @@ Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Down
   Feedback-Finder.
 - **Testtongenerator** – Sinus, Sweep, rosa und weißes Rauschen, Metronom (mit „Tippen“),
   Kanal-Kennung, Polaritätspuls und Gegenphase; Pegel gedeckelt, am Handy auch im Stumm-Modus.
-- **Fürs Handy:** Alle dreizehn kleinen Werkzeuge (auch RTA, Testtongenerator, Curving-Rechner und
+- **Fürs Handy:** Alle dreizehn Rechner und kleinen Werkzeuge (auch RTA, Testtongenerator, Curving-Rechner und
   Betrachtungsabstand) gibt es zusätzlich
   als eigenständige, offline-fähige Web-App (PWA) – ohne den Rest der Mottulbox:
   https://mottul.github.io/project_mega/

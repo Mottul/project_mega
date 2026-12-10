@@ -1,0 +1,50 @@
+import { lazy } from 'react'
+import { ShieldCheck } from 'lucide-react'
+import type { ToolModule } from '../types'
+
+export const showCheckTool: ToolModule = {
+  id: 'show-check',
+  name: 'Show-Check',
+  description: 'Rechner vor der Show prüfen: Strom, Monitore, Ton',
+  icon: ShieldCheck,
+  category: 'playback',
+  keywords: [
+    'show check',
+    'showcheck',
+    'check',
+    'prüfen',
+    'checkliste',
+    'vor der show',
+    'bereit',
+    'ampel',
+    'akku',
+    'batterie',
+    'netzteil',
+    'strom',
+    'energieplan',
+    'energiesparen',
+    'standby',
+    'ruhezustand',
+    'bildschirm aus',
+    'benachrichtigungen',
+    'nicht stören',
+    'fokus',
+    'do not disturb',
+    'monitore',
+    'skalierung',
+    'hz',
+    'speicher',
+    'festplatte',
+    'freier platz',
+    'audio',
+    'tongerät',
+    'gpu',
+    'encoder',
+    'nvenc',
+    'quick sync',
+    'ffmpeg',
+    'preflight',
+    'system'
+  ],
+  component: lazy(() => import('./ShowCheck').then((m) => ({ default: m.ShowCheck })))
+}

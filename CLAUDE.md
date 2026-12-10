@@ -64,9 +64,10 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   `main/services/windows/appWindows.ts` (`createWindow`), `smallToolWindows.ts` (kleine
   Werkzeuge), Hauptfenster in `main/index.ts`.
 - **Rechner-PWA** (`src/pwa/`, `vite.pwa.config.ts`): die kleinen Werkzeuge zusätzlich als
-  Web-App fürs Handy, gleiche Module ohne Electron (Liste `src/pwa/tools.ts` = `SMALL_TOOLS`).
-  Rechner dürfen daher weder `api` noch Einstellungen noch Toasts nutzen – der PWA-Build bricht
-  sonst ab; Meldungen als `Alert` in der Seite. Ihr CSS nimmt Tailwind-Klassen nur aus
+  Web-App fürs Handy, gleiche Module ohne Electron (Liste `src/pwa/tools.ts` = `SMALL_TOOLS`
+  ohne `nurApp`, `pwaToolIds`). Rechner dürfen daher weder `api` noch Einstellungen noch Toasts
+  nutzen – der PWA-Build bricht sonst ab; ein kleines Werkzeug, das den main braucht (Show-Check),
+  trägt `nurApp: true` und fehlt in der PWA; Meldungen als `Alert` in der Seite. Ihr CSS nimmt Tailwind-Klassen nur aus
   `src/pwa/build/sources.ts` (neue Abhängigkeit dort eintragen, der Build meldet sie). Was man
   am Handy sieht, bekommt einen Eintrag in „Was ist neu“ (`src/pwa/neuigkeiten.ts`). Handy
   (Ton, Tastaturen, Abnahme am Gerät): Skill `rechner-pwa`.

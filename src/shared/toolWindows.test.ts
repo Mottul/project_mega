@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   fitHeight,
   isSmallTool,
+  pwaToolIds,
   runsInBackground,
   restoreBounds,
   toolWindowSize,
@@ -24,6 +25,12 @@ describe('toolWindowSize', () => {
     expect(toolWindowSize('video-player')).toEqual(TOOL_WINDOW)
     expect(isSmallTool('video-player')).toBe(false)
     expect(isSmallTool('toString')).toBe(false)
+  })
+
+  it('der Show-Check ist ein kleines Werkzeug, aber nur in der App (nicht in der PWA)', () => {
+    expect(isSmallTool('show-check')).toBe(true)
+    expect(pwaToolIds()).not.toContain('show-check')
+    expect(pwaToolIds()).toContain('timecode')
   })
 
   it('nur RTA und Testtongenerator laufen im Hintergrund ungedrosselt', () => {

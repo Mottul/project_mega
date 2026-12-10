@@ -16,7 +16,10 @@ Leitbild und Teil K.
 ## Was ein kleines Werkzeug nicht darf
 
 - **Kein `api`, keine Einstellungen** (`lib/api`, `lib/settings`, `electron`): Der PWA-Build bricht
-  ab (`src/pwa/build/plugin.ts`). Die Eingaben eines Rechners merkt `useCalcFields` (siehe
+  ab (`src/pwa/build/plugin.ts`). Ausnahme: Ein kleines Werkzeug mit `nurApp: true` in
+  `SMALL_TOOLS` (Show-Check, später NovaStar) läuft nur im Fenster der App und fehlt in der PWA
+  (`pwaToolIds`, Test `src/pwa/tools.test.ts`) – es darf `api` nutzen, wird aber nicht in
+  `src/pwa/tools.ts` und nicht in `src/pwa/build/sources.ts` eingetragen. Die Eingaben eines Rechners merkt `useCalcFields` (siehe
   „Rechnen“); einen größeren Stand ein eigener zustand-Store (`debouncedStorage`, `version`,
   `syncAcrossWindows`; Muster `tools/tone-generator/store.ts`) – beides beim Laden prüfen wie
   fremde Eingabe.

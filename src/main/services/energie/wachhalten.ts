@@ -12,6 +12,7 @@ import { powerSaveBlocker } from 'electron'
 import { laufendStand } from '../beenden/laufend'
 import { laufendesAus } from '../beenden/laufendText'
 import { logLine } from '../log'
+import { akkuAbgleich } from '../showcheck/akku'
 import { wachBedarf, type WachBedarf } from './wachBedarf'
 
 const TAKT_MS = 3000
@@ -28,6 +29,8 @@ let fehlerGemeldet = false
 function abgleichen(): void {
   try {
     const stand = laufendStand()
+    // Akku-Warnung im selben Takt und aus derselben Liste (Show-Check, G3)
+    akkuAbgleich(laufendesAus(stand))
     const bedarf = wachBedarf(stand)
     if (bedarf === (sperre?.bedarf ?? null)) return
     // erst die neue Sperre, dann die alte lösen: beim Wechsel der Art nie einen Moment ohne

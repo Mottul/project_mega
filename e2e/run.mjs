@@ -11,6 +11,7 @@ const all = [
   'testpattern',
   'testton',
   'tone-generator',
+  'show-check',
   'timer',
   'player',
   'player-layout',

@@ -1,4 +1,5 @@
-// Die Werkzeuge der Rechner-PWA: genau die kleinen Werkzeuge der App (SMALL_TOOLS), dieselben
+// Die Werkzeuge der Rechner-PWA: genau die kleinen Werkzeuge der App (SMALL_TOOLS ohne „nur App“,
+// pwaToolIds), dieselben
 // Module wie im Desktop-Launcher. Bewusst eine eigene Liste statt tools/registry: Die Registry
 // zieht jedes Werkzeug samt seiner Chunks in den Build – die großen brauchen Electron und hätten
 // im Browser nichts verloren. Dass beide Listen übereinstimmen, prüft tools.test.ts; dass kein

@@ -276,7 +276,7 @@ alles andere lässt sich vorziehen.
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
-| **2 – Muster übertragen** | G3 · W2 → W3 → W4 → W5 | Zuerst der Show-Check (G3) als nächstes neues Werkzeug (Entscheidung 13). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
+| **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B7, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B34 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
@@ -371,10 +371,9 @@ Ziel-Helligkeit) und der Roh-Befehl (Feld, Prüfsumme, „Senden“). Die Verbin
 main, das Fenster läuft verdeckt weiter (`background: true`).
 
 **Nicht in der Handy-PWA:** Die Steuerung braucht den main-Prozess (TCP 5200) und damit `api`.
-`SMALL_TOOLS` (`shared/toolWindows.ts`) bekommt dafür eine Kennung „nur App“ (baut G3, der
-Show-Check, als Erster – dann hier nur nutzen); die Liste der PWA
-(`src/pwa/tools.ts`) und ihr Test nehmen nur die übrigen. Die Regel „kleine Werkzeuge ohne `api`“
-(Skill `rechner-pwa`, CLAUDE.md) gilt dann für alle außer denen mit „nur App“ – beide nachziehen.
+Dafür gibt es seit G3 (Show-Check) die Kennung `nurApp` in `SMALL_TOOLS`
+(`shared/toolWindows.ts`): Eintrag mit `nurApp: true`, dann fehlt das Werkzeug in der PWA
+(`pwaToolIds`), und es darf `api` nutzen.
 
 **Abnahme:** `e2e/layout.mjs`: Das Fenster öffnet klein, die Höhe folgt dem Inhalt, Verbinden
 (Schein-Prozessor auf 127.0.0.1), Helligkeit, Blackout und ein Preset ohne Scrollen; der
@@ -1472,16 +1471,15 @@ suchen.
 
 ## G – Neue Werkzeuge
 
-Steckbriefe, keine Aufträge – außer G3, das als Paket mit Skizze ausgearbeitet ist (unter der
-Tabelle). Jedes andere Werkzeug bekommt vor der Umsetzung einen eigenen Entwurf
-(`docs/PLAN-<NAME>.md`) und folgt dem Skill `neues-werkzeug`. Geordnet nach Nutzen je Aufwand.
+Steckbriefe, keine Aufträge. Jedes Werkzeug bekommt vor der Umsetzung einen eigenen Entwurf
+(`docs/PLAN-<NAME>.md`) oder wird hier als Paket mit Skizze ausgearbeitet (wie G14 und G3) und
+folgt dem Skill `neues-werkzeug`. Geordnet nach Nutzen je Aufwand.
 Neue Werkzeuge entstehen gleich nach dem [Leitbild](#leitbild-zwei-muster): kleine nach Muster 2
 und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 
 | Nr. | Werkzeug | Wozu | Baut auf | Größe |
 | --- | -------- | ---- | -------- | ----- |
 | **G2** | **IP- und Subnetz-Rechner** | Netz, Maske, Bereich für Dante, NDI, AV-over-IP | Rechner-Bausteine; passt zum Netzwerk-Scanner | S–M |
-| **G3** | **Show-Check für den Rechner** | Ampel vor der Show und Akku-Warnung während der Show – als Paket ausgearbeitet, siehe unten | Ampel-Muster der Medien-Info, Encoder-Erkennung, Wachhalten | M |
 | **G4** | **Cue-Liste** | Ein „Go“ löst nacheinander aus: Clip im Player, Jingle, OSC-Befehl, ATEM-Makro, Timer-Start – macht aus der Werkzeugkiste eine Show-Steuerung | Befehle aller Werkzeuge im main; eigener Abschnitt in der `.mottul` | L |
 | **G5** | **Teleprompter** | Lauftext auf dem Referentenmonitor | Ausgabefenster und Fernsteuerung des Stage-Timers | M |
 | **G6** | **Art-Net/sACN-Tester** | DMX übers Netz senden, Geräte finden | UDP wie OSC; DMX-Dip-Schalter | M–L |
@@ -1492,119 +1490,6 @@ und auch in der PWA, große mit mehreren Bereichen nach Muster 1.
 | **G11** | **Weitere Rechner** | Spannungsabfall und Kabelquerschnitt (an die Stromlast angedockt), Edge-Blend (Beamer-Softedge), Video-Datenrate und Dateigröße, Gel-/Farbfilter (Lee ↔ Rosco ↔ RGB), Funkfrequenz-Planer, Sonnenstand und Dämmerung für Open-Air | Rechner-Bausteine; auch in der PWA | je S–M |
 | **G12** | **DMX-Universum-Planer** | Automatische Adressvergabe, Kollisions-Check | DMX-Dip-Schalter; zusammen mit G6 | M |
 | **G13** | **Manuals am Tablet oder Handy** | Handbücher als eigene App (z. B. Capacitor); Konverter und Testbilder bleiben am Desktop | Manuals-Bibliothek | L, Idee |
-
-### G3 – Show-Check für den Rechner
-
-![Show-Check im eigenen Fenster, 880 px breit: Gesamtampel, sieben Prüfungen; darunter die Akku-Warnung in der Kopfzeile eines Werkzeugs und eines kleinen Fensters und eine Zeile „selbst prüfen“ am Mac](bilder/show-check.svg)
-
-**Wunsch** (Steckbrief, Entscheidung 13 vom 6. Dezember 2026: das erste Paket in Etappe 2; dazu
-aus dem Review vom 4. Dezember die Akku-Warnung): vor der Show auf einen Blick sehen, ob der
-Rechner bereit ist – und während der Show gewarnt werden, wenn er auf Akku läuft.
-
-**Heute:** Jede dieser Fragen klärt man in den Systemeinstellungen selbst, und die meisten fallen
-erst auf, wenn es zu spät ist: eine Windows-Meldung über dem Testbild, der Bühnenmonitor, der vor
-dem Start nach zehn Minuten abschaltet, ein Netzteil, das sich gelöst hat. In der App gibt es die
-Teile schon verstreut: Monitore mit Auflösung und Skalierung (`listDisplays` in
-`services/pattern/patternWindow.ts`), die Probe der Encoder (`detectEncoders` in
-`services/convert/encoders.ts`), freien Speicher (`statfs` im Cache des Video-Generators), die
-gemerkten Tongeräte im Jingle-Player (`outputDeviceId`) und im Testton (`deviceId` in
-`shared/testton.ts`), die Liste, was läuft (`laufendStand()` in `services/beenden/`), und das
-Wachhalten im Takt von drei Sekunden (`services/energie/wachhalten.ts`). `powerMonitor` meldet
-heute nur das Herunterfahren (`beenden/rueckfrage.ts`).
-
-**So** (Skizze oben): ein neues kleines Werkzeug „Show-Check“ im eigenen Fenster (Wunsch von
-Matthias, 10. Dezember 2026) – es steht neben dem Hauptfenster, während man einrichtet. Es braucht
-`api` und läuft daher nicht in der PWA: Es bekommt in `SMALL_TOOLS` die Kennung „nur App“, die W4
-für die NovaStar-Steuerung ohnehin vorsieht (G3 baut sie, W4 nutzt sie; Liste der PWA, ihr Test,
-Skill `rechner-pwa` und CLAUDE.md nachziehen). Dazu färbt sich während der Show die Kopfzeile
-jedes Bedienfensters, wenn der Rechner auf Akku läuft.
-
-- **Gesamtampel oben, fest:** groß „Bereit für die Show“ (grün), „2 Hinweise · kein Problem“
-  (gelb) oder „1 Problem“ (rot), darunter die Zeit der Prüfung; rechts „Erneut prüfen“.
-- **Darunter eine Karte mit sieben Zeilen,** je Zeile Symbol und Farbe aus `STATUS`, der Name, der
-  Befund in einer Zeile (Monitore eine je Monitor) und das ⓘ mit dem Wie und Warum; wo es hilft,
-  rechts „Einstellungen …“ zur passenden Systemseite (unter Windows `ms-settings:`, über einen
-  neuen Kanal mit fester Liste der Ziele, nie eine Adresse aus dem Renderer):
-
-  | Zeile | Befund | Gelb | Rot |
-  | ----- | ------ | ---- | --- |
-  | Stromversorgung | Netz oder Akku mit Stand; Rechner ohne Akku: „Netzstrom“ | auf Akku | auf Akku unter 20 % |
-  | Energiesparen | Energieplan, Wartezeit bis Standby und bis „Bildschirm aus“, am Netz und auf Akku | eine Wartezeit unter 60 min (die App hält erst wach, wenn etwas läuft – beim Aufbau nicht); Plan „Energiesparmodus“ | – |
-  | Benachrichtigungen | an oder „Nicht stören“ | an | – |
-  | Monitore | je Monitor Auflösung, Skalierung, Hz, primär; welche Ausgabe dort gemerkt ist | – | ein gemerkter Ausgabe-Monitor ist nicht angeschlossen |
-  | Freier Speicher | Systemlaufwerk und die Ordner, die die App beschreibt (Player-Bibliothek, Konverter-Ziel, Cache des Video-Generators), je Laufwerk einmal | unter 10 GB | unter 2 GB |
-  | Ton | Standard-Ausgabe und die gemerkten Geräte von Jingle-Player und Testton | ein gemerktes Gerät fehlt (es spielt dann über das Standardgerät) | – |
-  | GPU-Encoder | was die Probe findet, Version von ffmpeg | ffmpeg fehlt | – |
-
-  Kein Encoder ist kein Hinweis, nur ein Befund („nur CPU – Importe dauern länger“): Daran lässt
-  sich vor der Show nichts ändern. Skalierung ist ebenfalls nur Befund – Testbild und Player
-  rechnen mit echten Pixeln (`scaleFactor`).
-- **Live, was sich in der Show ändert:** Strom (`powerMonitor` `on-ac`/`on-battery`,
-  `navigator.getBattery()` für den Stand), Monitore (`screen` `display-added`/`-removed`/
-  `metrics-changed`) und Ton (`devicechange`). Der Rest beim Öffnen und mit „Erneut prüfen“.
-- **Fenster 880 px breit** (`TWO_COLUMNS`), die Höhe folgt dem Inhalt (gezeichnet rund 510 px);
-  eine Karte aus `tools/_calc/ui` wie die Rechner. Schmaler als etwa 600 px steht der Befund
-  unter dem Namen. Keine Schublade, keine Leiste: Das Werkzeug stellt nichts ein.
-- **Windows voll, macOS Grundstock:** Am Mac Strom, Monitore, Speicher, Ton und Encoder;
-  Energiesparen und Benachrichtigungen grau „Selbst prüfen“ mit Knopf zu den
-  Systemeinstellungen. Ebenso unter Linux (nur E2E in der CI).
-- **Wie gelesen wird (Windows):** nur lesend und asynchron mit Zeitlimit (`execFile`, nie
-  `spawnSync`): powercfg mit festen Aliasen (`/getactivescheme`, `/query SCHEME_CURRENT
-  SUB_SLEEP STANDBYIDLE` und `SUB_VIDEO VIDEOIDLE`; die Ausgabe ist übersetzt, also nur die
-  beiden Hex-Werte lesen, nicht die Wörter), Benachrichtigungen über `reg query` auf
-  `NOC_GLOBAL_SETTING_TOASTS_ENABLED` unter `HKCU\…\Notifications\Settings` (fehlt der Wert,
-  sind sie an). Ordner auf Netzlaufwerken erst über `isDirReachable()`. Am 10. Dezember 2026 auf
-  dem Laptop von Matthias gelesen: Plan „Höchstleistung“ (eigene GUID, also den Namen nicht an
-  der GUID erkennen), beide Wartezeiten 0 = nie, Akku 72 %, der Wert für Benachrichtigungen fehlt.
-- **Bewertet wird rein:** Die Befunde gehen als Daten in ein reines Modul (Zeile, Stufe, Text),
-  das auch die Gesamtampel bildet – mit Test, wie `media-info/hints.ts`. Lesen im main, je
-  Prüfung ein Teil mit eigenem Zeitlimit: Scheitert einer, steht die Zeile auf „Selbst prüfen“,
-  die anderen kommen trotzdem.
-- **Akku-Warnung in der Kopfzeile während der Show** (Wunsch von Matthias, 10. Dezember 2026:
-  die Kopfzeile selbst statt einer Leiste darüber – so rückt nichts nach unten): nur wenn etwas
-  läuft (dieselbe Liste wie das Wachhalten: `laufendStand()`) und der Rechner auf Akku ist. Der
-  main prüft es im selben Takt wie `services/energie/` und meldet nur Wechsel an alle Fenster;
-  die Fenster lesen den Stand selbst (`navigator.getBattery()`). Die Kopfzeile tönt sich gelb und
-  zeigt im freien Platz zwischen links und rechts „Läuft auf Akku – 64 %“ mit dem, was läuft;
-  unter 20 % rot getönt „Akku 18 % … Jetzt Netzteil anschließen“. Wird es eng, kürzt sich der
-  Text bis auf Symbol und Stand. Gilt für die Kopfzeile des Startbildschirms, der Werkzeuge
-  (`launcher/ToolHost.tsx`) und der kleinen Fenster, nie für Ausgaben; sie wird wieder normal,
-  sobald Netzstrom da ist oder nichts mehr läuft. Keine Systemmeldung (die poppte über einer
-  Ausgabe auf). Den freien Platz will auch die Hover-Hilfe B34: Fährt die Maus über ein Element,
-  steht dort dessen Name, die Tönung bleibt – die Warnung verschwindet so nie ganz.
-- **Neues Werkzeug** (Skill `neues-werkzeug`): Kennung show-check, Kategorie „Wiedergabe & Show“;
-  Einträge in `tools/registry.ts` und `SMALL_TOOLS` (nur App), IPC nach Skill `ipc-kanal`,
-  WERKZEUGE und README.
-
-Geplante Dateien (Namen beim Bau prüfen):
-
-```text
-src/main/services/showcheck/       Lesen je Prüfung (powercfg, reg, statfs, Monitore, Encoder)
-src/shared/showCheck.ts            Bewertung und Gesamtampel, rein, mit Test
-src/renderer/src/tools/show-check/ Werkzeug
-src/renderer/src/lib/useAkkuWarnung.ts  Stand für die Kopfzeilen
-```
-
-**Entschieden am 10. Dezember 2026:** eigenes Fenster (kleines Werkzeug, nur App);
-Akku-Warnung in der Kopfzeile der Bedienfenster, nur wenn etwas läuft; keine Punkte zum Abhaken (was die App nicht lesen kann, steht grau „Selbst prüfen“
-da – Eigenes gehört in die Packliste); Windows voll, macOS Grundstock. **Offen:** Freigabe der
-Skizze.
-
-**Abnahme:**
-
-- Unit-Tests der Bewertung: jede Zeile in jeder Stufe, Gesamtampel (ein Rot schlägt jedes Gelb),
-  ein gescheiterter Teil wird „Selbst prüfen“, Speicher je Laufwerk nur einmal; Lesen der
-  powercfg-Ausgabe auf Deutsch und Englisch (Hex-Werte, nicht die Wörter), `reg query` mit und
-  ohne Wert; Akku-Warnung nur bei „auf Akku“ und „etwas läuft“, Wechsel nur einmal gemeldet.
-- E2E: in `e2e/layout.mjs` unter `SMALL` (Höhe, 320 px ohne Querscrollen); ein neues Skript
-  show-check im Ordner `e2e/`: Fenster öffnen, sieben Zeilen mit Status, „Erneut prüfen“ läuft
-  durch; die Akku-Warnung über einen Testschalter im main (wie die anderen Schein-Geräte) –
-  Kopfzeile getönt im Hauptfenster und in einem kleinen Fenster, gleich hoch wie ohne Warnung,
-  nichts in einer Ausgabe. `src/pwa/tools.test.ts`: Show-Check fehlt in der PWA.
-- Am Gerät (Matthias): Laptop vom Netzteil ziehen, während der Timer ausgibt – die Kopfzeile färbt
-  sich und wird wieder normal; „Nicht stören“ unter Windows 11 ein- und ausschalten und „Erneut prüfen“ –
-  der Befund folgt (der Registry-Wert ist nur gelesen, nicht an beiden Stellungen geprüft);
-  Ausgabe-Monitor abziehen – die Zeile wird rot.
 
 ## S – Sicherheit und Auslieferung
 
@@ -2025,6 +1910,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
+| Seit G3: Show-Check | ⏳ | Netzteil ziehen, „Nicht stören“, Monitor abziehen, Knöpfe „Einstellungen …“ |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2233,6 +2119,20 @@ mit schwarzem Rand?
 - ⏳ **Helles Design und am echten Bildschirm:** Sind die sechs Farben der Kategorie-Titel und
   einer getönten Favoriten-Kategorie gut zu unterscheiden, auch auf einem Beamer oder einem
   matten Monitor? Der Kontrast ist im Test gerechnet, nicht gesehen.
+
+⏳ **Seit G3, Show-Check** (10. Dezember 2026; das E2E spielt den Akku nur vor):
+
+- ⏳ **Netzteil ziehen,** während der Stage-Timer ausgibt: Die Kopfzeile von Startbildschirm,
+  Werkzeug und kleinem Fenster färbt sich gelb mit dem Akkustand, nicht die Ausgabe; Netzteil
+  wieder an – sie wird normal. Die Zeile „Stromversorgung“ im offenen Show-Check folgt.
+- ⏳ **„Nicht stören“ unter Windows 11** ein- und ausschalten, dann „Erneut prüfen“: Die Zeile
+  „Benachrichtigungen“ folgt. Gelesen ist nur der Wert in der Registry, nicht an beiden
+  Stellungen geprüft – stimmt er nicht, zeigt sie immer „An“.
+- ⏳ **Ausgabe-Monitor des Players abziehen:** Die Zeile „Monitore“ wird rot; wieder anstecken –
+  grün.
+- ⏳ **Die Knöpfe „Einstellungen …“** öffnen unter Windows die passende Seite (Energie,
+  Benachrichtigungen, Anzeige, Sound); am Mac die Systemeinstellungen (Batterie, Fokus,
+  Displays, Ton – ältere macOS öffnen nur die Systemeinstellungen).
 
 ⏳ **Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
 Extreme, NovaPro UHD Jr, Midas M32, Sennheiser ew 300 G3 und „ew digital“ (Entscheidung 16) –
@@ -2488,6 +2388,14 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Show-Check (G3, 10. Dezember): kleines Werkzeug im eigenen Fenster, nur in
+  der App (neue Kennung `nurApp` in `SMALL_TOOLS`, die W4 mitnutzt), Gesamtampel und sieben
+  Zeilen, nur lesend; Akku-Warnung als getönte Kopfzeile aller Bedienfenster, solange etwas läuft
+  (im Takt des Wachhaltens). Entschieden am 10. Dezember an der Skizze
+  (`docs/bilder/show-check.svg`): eigenes Fenster statt Hauptfenster, Kopfzeile statt Leiste,
+  keine Haken zum Abhaken, Windows voll und macOS Grundstock. Abweichung von der Skizze: Nur der
+  Player merkt sich seinen Ausgabe-Monitor – die Zeile „Monitore“ kann nur bei ihm sagen, dass er
+  fehlt. Die Hover-Hilfe im selben freien Platz kommt mit B34.
 - **Dezember 2026:** Startbildschirm, neue Kachel und Kategorie-Titel (B26 und B31 zusammen,
   8. Dezember). Kachel: Symbol im Rahmen der Akzentfarbe, oben rechts daran der Punkt (grün,
   rot nur mit einer Ausgabe – `output` in `useToolActivity.ts`), unten rechts das Funk-Zeichen

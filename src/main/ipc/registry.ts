@@ -29,6 +29,7 @@ import { registerOscHandlers } from './osc.handlers'
 import { registerPatternHandlers } from './pattern.handlers'
 import { registerPlayerHandlers } from './player.handlers'
 import { registerProjectsHandlers } from './projects.handlers'
+import { registerShowCheckHandlers } from './showCheck.handlers'
 import { registerTimerHandlers } from './timer.handlers'
 import { registerUtilHandlers } from './util.handlers'
 import { registerVideoGenHandlers } from './videoGen.handlers'
@@ -174,6 +175,7 @@ export function registerIpcHandlers(): void {
   registerHtmlHandlers()
   registerBausteineHandlers()
   registerTimerHandlers()
+  registerShowCheckHandlers()
   registerUtilHandlers()
   registerJingleHandlers()
   registerYoutubeHandlers()

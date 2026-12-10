@@ -17,6 +17,7 @@ import { miniManualTool } from './mini-manual'
 import { powerLoadTool } from './power-load'
 import { projectorLumenTool } from './projector-lumen'
 import { riggingTool } from './rigging'
+import { showCheckTool } from './show-check'
 import { stageTimerTool } from './stage-timer'
 import { testPatternsTool } from './test-patterns'
 import { throwRatioTool } from './throw-ratio'
@@ -44,6 +45,7 @@ export const tools: ToolModule[] = [
   netscanTool,
   youtubeDlTool,
   stageTimerTool,
+  showCheckTool,
   ledWallTool,
   curvingCalcTool,
   viewingDistanceTool,

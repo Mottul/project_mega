@@ -98,7 +98,8 @@ const SMALL = [
   'rta',
   'tone-generator',
   'curving-calc',
-  'viewing-distance'
+  'viewing-distance',
+  'show-check'
 ]
 const TWO_COLUMNS = ['power-load', 'camera-lens', 'rigging', 'rta', 'viewing-distance']
 /** Die Rechner, die sich ihre Eingaben merken (K4) – alle kleinen Werkzeuge außer RTA und
@@ -153,6 +154,9 @@ async function openSmall(
   // Inhalt geladen (lazy): eine Kartenüberschrift oder – der Testtongenerator hat keine, seine
   // Felder tragen die Beschriftung – ein Knopf
   await w.getByTestId('tool-content').locator('h2, button').first().waitFor({ timeout: 10_000 })
+  // Der Show-Check liest erst den Rechner (erster Probelauf der Encoder: einige Sekunden) – seine
+  // Höhe steht erst mit den Zeilen
+  if (id === 'show-check') await w.getByTestId('check-encoder').waitFor({ timeout: 45_000 })
   assert.ok(
     await waitFor(async () => (await winInfo(id))?.visible === true, 5_000),
     `${id} erscheint nicht`

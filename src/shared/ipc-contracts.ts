@@ -93,6 +93,7 @@ import type {
   YtToolStatus
 } from './types'
 import type { AtemStatus, AtemView } from './atem'
+import type { AkkuWarnung, ShowCheckSystem, SystemSeite } from './showCheck'
 
 /** Signatur eines Kanals; nur für die Typen, zur Laufzeit gibt es sie nicht. */
 export type KanalFn = (...args: never[]) => unknown
@@ -260,6 +261,19 @@ export const Channels = {
 
   screen: {
     list: anfrage<() => DisplayInfo[]>('screen:list')
+  },
+
+  showCheck: {
+    /** Rechner auslesen (nur lesend; bewertet wird im Fenster, shared/showCheck.ts) */
+    pruefen: anfrage<() => ShowCheckSystem>('showCheck:pruefen'),
+    /** Systemseite öffnen – nur aus fester Liste, der Renderer nennt keine Adresse */
+    seite: anfrage<(seite: SystemSeite) => void>('showCheck:seite'),
+    /** Akku-Warnung beim Öffnen eines Fensters; danach kommen nur Wechsel */
+    akku: anfrage<() => AkkuWarnung>('showCheck:akku'),
+    /** Auf Akku, während etwas läuft – oder wieder nicht (färbt die Kopfzeilen) */
+    onAkku: ereignis<(w: AkkuWarnung) => void>('showCheck:onAkku'),
+    /** Netzteil, Monitore: etwas, das der Show-Check live nachführt, hat sich geändert */
+    onGeaendert: ereignis<() => void>('showCheck:geaendert')
   },
 
   patterns: {
