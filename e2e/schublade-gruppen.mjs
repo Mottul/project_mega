@@ -15,17 +15,28 @@ const { page } = ctx
 const schublade = () => page.getByTestId('settings-drawer')
 const leiste = () => page.getByTestId('tool-bar')
 
+/** Namen im Kopf: Erst wenn er dasteht, ist das neue Werkzeug geladen */
+const NAMEN = {
+  '/tool/video-player': 'Video-Player',
+  '/tool/stage-timer': 'Stage-Timer & Uhr',
+  '/tool/test-patterns': 'Testbildgenerator',
+  '/tool/video-generator': 'Video-Generator'
+}
+
 /** Werkzeug bei 1366 × 768 öffnen, Schublade auf (angeheftet ab Werk) */
 async function oeffnen(route) {
   await page.setViewportSize({ width: 1366, height: 768 })
   await openRoute(page, route)
-  await page.getByTestId('tool-main').waitFor()
-  if (
-    !(await schublade()
-      .isVisible()
-      .catch(() => false))
-  )
-    await page.locator('header').getByRole('button', { name: 'Einstellungen', exact: true }).click()
+  // openRoute setzt nur die Adresse: Bis der Kopf das neue Werkzeug nennt, stehen „tool-main“ und
+  // Schublade des vorigen noch da. Danach den Zustand am Knopf lesen, nicht an der Schublade – in
+  // der macOS-CI kam sie nach dem Nachsehen, der Klick schloss sie wieder (PR 318).
+  await page
+    .locator('header')
+    .getByRole('heading', { level: 1, name: NAMEN[route], exact: true })
+    .waitFor()
+  const knopf = page.locator('header').getByRole('button', { name: 'Einstellungen', exact: true })
+  await knopf.waitFor()
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click()
   await schublade().waitFor()
 }
 

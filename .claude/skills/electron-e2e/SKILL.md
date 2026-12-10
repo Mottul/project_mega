@@ -70,7 +70,12 @@ Helfer in `e2e/harness.mjs`: `launchApp`, `openRoute`, `waitFor` (statt `sleep`)
 `openRoute` setzt nur den Hash und wartet nicht aufs Rendern. Beim Wechsel zwischen Werkzeugen
 deshalb erst warten, bis die alte Leiste weg ist (`getByTestId('tool-bar').waitFor({ state:
 'detached' })` nach `openRoute(page, '/')`, Muster `tool()` in `e2e/layout.mjs`) – sonst liest
-der nächste Schritt auf dem macOS-Runner noch Attribute des vorigen Werkzeugs.
+der nächste Schritt auf dem macOS-Runner noch Attribute des vorigen Werkzeugs. Oder direkt auf
+den Namen des neuen Werkzeugs im Kopf warten (`header`, `getByRole('heading', { level: 1, name,
+exact: true })`) und erst dann lesen, Muster `oeffnen()` in `e2e/schublade-gruppen.mjs`. Ob die
+Schublade offen ist, steht am Knopf „Einstellungen“ (`aria-expanded`) – nicht an der
+Sichtbarkeit der Schublade: Die kam in der macOS-CI erst nach dem Nachsehen, der Klick schloss sie
+wieder (PR 318).
 
 **Ein neues Skript zuerst gegen den unveränderten Build laufen lassen** (Skript schreiben, `node
 e2e/<name>.mjs` vor der Änderung am Code): Es muss dort rot sein, und zwar aus dem Grund, den der
