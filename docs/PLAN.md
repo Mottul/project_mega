@@ -923,18 +923,11 @@ steht „Testbild-Ausgabe schließen“.
 Auswahl oder eine Anzeige, steht im freien Platz der Kopfzeile eine kurze Beschreibung oder
 wenigstens der Name – wie die Info-Ansicht unten links in MadMapper oder Ableton.
 
-**Heute:** Der Mechanismus steht (10. Dezember 2026, s. „Erledigt“): Die Info-Zeile zeigt fett
-den Namen und den ersten Satz der Erklärung des Elements unter der Maus oder im Tab-Fokus
-(`components/InfoZeile.tsx`, Suche in `lib/infoZeile.ts`). Den Namen hat fast alles; eine
-Erklärung nur, wo es schon einen `hint` (ⓘ), einen `title` oder eine Beschreibung gibt –
-viele Knöpfe und Felder haben keine.
-
-**Entschieden** (10. Dezember 2026, an der Vergleichsseite mit fünf Varianten): kein Rahmen um
-die Info-Zeile – über die ganze Breite sähe sie aus wie ein Suchfeld, eng um den Text wie ein
-Knopf –, sondern eine feine Linie davor wie hinter „Mottulbox“, immer sichtbar. Zwei Zeilen
-gehen bei gleicher Schrift (14 px, Zeilen zu 18 px = 36 px, die Kopfzeile bleibt 53 px hoch,
-gemessen); am meisten bringt es „fließend“ (Name, dann der Satz über beide Zeilen) – bei 1366 px
-steht dann der ganze erste Satz da. Ob zwei Zeilen kommen, entscheidet Matthias.
+**Heute:** Der Mechanismus steht (10. Dezember 2026, s. „Erledigt“, auch Linie und zwei Zeilen):
+Die Info-Zeile zeigt fett den Namen und den ersten Satz der Erklärung des Elements unter der Maus
+oder im Tab-Fokus (`components/InfoZeile.tsx`, Suche in `lib/infoZeile.ts`), fließend über
+höchstens zwei Zeilen. Den Namen hat fast alles; eine Erklärung nur, wo es schon einen `hint`
+(ⓘ), einen `title` oder eine Beschreibung gibt – viele Knöpfe und Felder haben keine.
 
 **So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung, beginnend mit
 Video-Player und Stage-Timer: an Feldern als `hint` (dann auch hinter dem ⓘ), an Knöpfen und
@@ -2179,7 +2172,7 @@ Entschieden – damit nichts neu gefragt wird:
   Vergleichsseite „Schubladen vorher und nachher“ mit echten Aufnahmen): B35 alle neun Vorschläge
   angenommen, Skizzen freigegeben, dazu der Schalter „Überschriften | Linien“ und das Modul des
   LED-Wall-Konfigurators als Knopfgruppe in der Arbeitsfläche (siehe B35); B34 ohne Rahmen, mit
-  feiner Linie davor (siehe B34).
+  feiner Linie davor, und auf Nachfrage zwei Zeilen in gleicher Schrift (siehe „Erledigt“).
 - **Design-Runde vom 6. Dezember 2026** (an Skizzen im Chat):
   1. Schublade: „A + ziehbare Breite mal repräsentativ probieren an einem Tool“ – Pilot an der
      LED-Wall, vorher messen, welche Werkzeuge viel Inhalt in der Schublade haben, auch mit
@@ -2396,6 +2389,13 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   ihr Text weicht der Zeile, bei ruhender Maus aber nur 3 s – im Test fiel auf, dass die Maus nach
   einem Klick auf dem Knopf liegen bleibt und die Warnung sonst dauerhaft verdeckt wäre (in der
   Show: GO). Kurze Erklärungen je Werkzeug bleiben in B34.
+- **Dezember 2026:** Info-Zeile mit Linie und zwei Zeilen (B34, 10. Dezember, an der
+  Vergleichsseite mit fünf Varianten entschieden, dann „Ja, zwei Zeilen“): kein Rahmen – über die
+  ganze Breite sähe sie aus wie ein Suchfeld, eng um den Text wie ein Knopf –, sondern eine feine
+  Linie davor wie hinter „Mottulbox“, immer sichtbar. Name und Satz fließen in gleicher Schrift
+  (14 px) über höchstens zwei Zeilen zu 18 px; bei 1366 px steht so meist der ganze erste Satz
+  da. Die Zeile liegt `absolute` über dem freien Platz: Der Kopf eines kleinen Fensters ist innen
+  nur 24 px hoch, im Fluss wüchse er bei einem langen Satz um 12 px und mit ihm das Fenster.
 - **Dezember 2026:** Startbildschirm, neue Kachel und Kategorie-Titel (B26 und B31 zusammen,
   8. Dezember). Kachel: Symbol im Rahmen der Akzentfarbe, oben rechts daran der Punkt (grün,
   rot nur mit einer Ausgabe – `output` in `useToolActivity.ts`), unten rechts das Funk-Zeichen

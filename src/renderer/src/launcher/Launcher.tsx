@@ -202,8 +202,12 @@ export function Launcher(): JSX.Element {
             <StartVersion update={update} onOpen={() => setNeuOffen(true)} />
           </div>
           {/* freier Platz: Name und Erklärung unter der Maus (B34), sonst während der Show die
-              Akku-Warnung */}
-          <div className="flex min-w-0 flex-1 justify-center" data-info-aus="">
+              Akku-Warnung; die Linie davor wie in der Kopfzeile der Werkzeuge */}
+          <span className="h-6 w-px shrink-0 bg-border" aria-hidden="true" />
+          <div
+            className="relative flex min-w-0 flex-1 items-center justify-center self-stretch"
+            data-info-aus=""
+          >
             <KopfzeileFrei akku={akku} />
           </div>
           <div className="flex shrink-0 items-center gap-1">

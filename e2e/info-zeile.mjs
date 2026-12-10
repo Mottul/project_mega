@@ -1,7 +1,8 @@
 // Info-Zeile in der Kopfzeile (B34) in der echten App: Startbildschirm, Werkzeug, kleines Fenster;
-// Maus und Tab, nichts hinter einem modalen Dialog, keine in Ausgaben, Kopfzeile gleich hoch, und mit der
-// Akku-Warnung: Tönung bleibt, ihr Text weicht nur, solange die Zeile etwas zeigt. Woher der Text
-// kommt, prüft lib/infoZeile.test.ts. Still: kein Ausgabefenster, kein Ton
+// Maus und Tab, nichts hinter einem modalen Dialog, keine in Ausgaben, Kopfzeile gleich hoch – auch
+// wenn ein langer Satz auf zwei Zeilen umbricht (im kleinen Fenster wüchse sonst das Fenster) –,
+// und mit der Akku-Warnung: Tönung bleibt, ihr Text weicht nur, solange die Zeile etwas zeigt.
+// Woher der Text kommt, prüft lib/infoZeile.test.ts. Still: kein Ausgabefenster, kein Ton
 // (MOTTULBOX_TEST_AKKU=1 spielt den Akku, „etwas läuft“ meldet api.setAktiv wie in show-check).
 
 import assert from 'node:assert/strict'
@@ -14,6 +15,8 @@ let klein = null
 const zeile = (p) => p.getByTestId('info-zeile')
 /** Name und Text der Zeile – sie stehen nur als CSS-Inhalt im Bild, nicht als Text im DOM */
 const inhalt = (p) => zeile(p).evaluate((el) => `${el.dataset.name} ${el.dataset.text}`.trim())
+/** Zeilen der Info-Zeile (je 18 px hoch) */
+const zeilen = (p) => zeile(p).evaluate((el) => Math.round(el.getBoundingClientRect().height / 18))
 const kopfHoehe = (p) =>
   p.evaluate(() => Math.round(document.querySelector('header').getBoundingClientRect().height))
 /** Maus auf den freien Platz der Kopfzeile: dort gibt es nichts zu beschreiben */
@@ -57,6 +60,7 @@ await runSteps('Info-Zeile (B34)', [
       const text = await inhalt(page)
       assert.match(text, /^Tiefenanalyse\s+Liest die ersten Bilder/, text)
       assert.ok(!/Netzlaufwerken/.test(text), 'mehr als der erste Satz')
+      assert.ok((await zeilen(page)) <= 2, 'mehr als zwei Zeilen')
       // nur im Bild, nicht als Text: Suchen nach Text finden den Namen weiter nur einmal
       assert.equal(await zeile(page).evaluate((el) => el.textContent), '')
       await feld.getByRole('button', { name: /Erklärung zu „Tiefenanalyse“/ }).hover()
@@ -123,6 +127,19 @@ await runSteps('Info-Zeile (B34)', [
       assert.match(await inhalt(klein), /^Spannung U/)
       await klein.waitForTimeout(300)
       assert.equal(await kopfHoehe(klein), kopf, 'Kopfzeile wächst')
+      assert.equal(await klein.evaluate(() => window.innerHeight), hoch, 'Fenster wächst')
+      // Ein Satz, der umbricht: Der Kopf des kleinen Fensters ist niedriger als zwei Zeilen – die
+      // Zeile liegt darüber, Kopf und Fenster bleiben gleich hoch
+      await feld.evaluate((el) => {
+        el.dataset.info =
+          'Ein langer Satz, der im kleinen Fenster sicher auf zwei Zeilen umbricht, weil er viel länger ist als der freie Platz in der Kopfzeile.'
+      })
+      await wegfahren(klein)
+      await feld.locator('input').hover()
+      assert.ok(await waitFor(async () => /langer Satz/.test(await inhalt(klein)), 5_000), 'Satz')
+      assert.equal(await zeilen(klein), 2, 'zwei Zeilen')
+      await klein.waitForTimeout(300)
+      assert.equal(await kopfHoehe(klein), kopf, 'Kopfzeile wächst mit zwei Zeilen')
       assert.equal(await klein.evaluate(() => window.innerHeight), hoch, 'Fenster wächst')
     }
   ],

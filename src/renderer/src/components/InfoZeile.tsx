@@ -13,7 +13,6 @@
 import { useEffect, useState } from 'react'
 import { AkkuHinweis, type AkkuKopf } from '@renderer/components/AkkuHinweis'
 import { beschreibe, gleicheInfo, type Info } from '@renderer/lib/infoZeile'
-import { cn } from '@renderer/lib/utils'
 
 /** So lange ohne Mausbewegung verdeckt die Zeile eine Akku-Warnung höchstens */
 const AKKU_VORRANG_MS = 3000
@@ -85,10 +84,17 @@ export function useInfoZeile(): Info | null {
 }
 
 /**
- * Der Text: eine Zeile, links bündig, damit er beim Wechsel nicht hin und her springt. Er steht nur
- * als CSS-Inhalt (`content: attr(…)`) im Bild, nicht als Text im DOM: Sonst stünde der Name des
- * Knopfs unter der Maus zweimal auf der Seite – Suchen nach Text (Tests mit `getByText`,
- * Textauswahl) fänden ihn doppelt. Für Tests liegen Name und Text in `data-name`/`data-text`.
+ * Der Text: Name fett, dahinter der Satz, fließend über höchstens zwei Zeilen und links bündig,
+ * damit er beim Wechsel nicht hin und her springt. Zwei Zeilen zu 18 px sind 36 px, so hoch wie die
+ * Knöpfe der Kopfzeile (entschieden am 10. Dezember: gleiche Schrift, kein Rahmen, der sähe aus wie
+ * ein Suchfeld oder ein Knopf; die feine Linie davor setzt der Kopf). Die Zeile liegt über dem
+ * freien Platz statt in ihm (`absolute`, senkrecht mittig; der Platz ist `relative` und so hoch
+ * wie die Kopfzeile): Der Kopf eines kleinen Fensters ist innen nur 24 px hoch – im Fluss wüchse
+ * er um 12 px und mit ihm das Fenster, sobald ein Satz umbricht. So reicht sie in seinen Rand.
+ * Er steht nur als CSS-Inhalt (`content: attr(…)`) im Bild, nicht als Text im DOM: Sonst stünde
+ * der Name des Knopfs unter der Maus zweimal auf der Seite – Suchen nach Text (Tests mit
+ * `getByText`, Textauswahl) fänden ihn doppelt. Für Tests liegen Name und Text in
+ * `data-name`/`data-text`.
  */
 export function InfoZeile({ info }: { info: Info }): JSX.Element {
   return (
@@ -97,19 +103,16 @@ export function InfoZeile({ info }: { info: Info }): JSX.Element {
       data-name={info.name}
       data-text={info.text ?? ''}
       aria-hidden="true"
-      className="flex min-w-0 flex-1 items-baseline gap-2 whitespace-nowrap text-sm leading-5"
+      className="absolute inset-x-0 top-1/2 line-clamp-2 -translate-y-1/2 break-words text-sm leading-[18px]"
     >
       <span
         data-inhalt={info.name}
-        className={cn(
-          'truncate font-semibold text-foreground before:content-[attr(data-inhalt)]',
-          info.text && 'max-w-[75%] shrink-0'
-        )}
+        className="font-semibold text-foreground before:content-[attr(data-inhalt)]"
       />
       {info.text && (
         <span
           data-inhalt={info.text}
-          className="min-w-0 truncate text-muted-foreground before:content-[attr(data-inhalt)]"
+          className="ml-2 text-muted-foreground before:content-[attr(data-inhalt)]"
         />
       )}
     </div>

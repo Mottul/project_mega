@@ -49,7 +49,8 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Info-Zeile** im freien Platz der Kopfzeile (Startbildschirm, Werkzeuge, kleine Fenster, nie
   Ausgaben): Fährt die Maus über einen Knopf, ein Feld, eine Anzeige oder eine Kachel, steht dort
   fett der Name und daneben der erste Satz der Erklärung – ohne Warten und ohne Klick, wie die
-  Info-Ansicht in MadMapper. Die ganze Erklärung bleibt hinter dem ⓘ. Mit Tab schreibt auch der
+  Info-Ansicht in MadMapper. Ein langer Satz läuft in gleicher Schrift auf eine zweite Zeile, die
+  Kopfzeile wächst dabei nicht; eine feine Linie trennt die Zeile vom Titel davor. Die ganze Erklärung bleibt hinter dem ⓘ. Mit Tab schreibt auch der
   Fokus hinein; auf leerer Fläche und hinter einem offenen Dialog bleibt sie leer. Auf dem
   Startbildschirm zeigt sie die Beschreibung jeder Kachel, auch der kleinen. Abschalten lässt sie
   sich nicht – sie belegt nur Platz, der sonst leer wäre.
