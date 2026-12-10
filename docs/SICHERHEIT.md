@@ -93,6 +93,12 @@ Hauptversionen einzeln; die großen Umstiege aus dem [Gesamtplan](PLAN.md#u--upg
 Vite, TypeScript …) bleiben eigene Vorhaben und kommen nicht als PR. Auch die GitHub Actions der
 CI hält Dependabot aktuell. Gemergt wird erst nach grüner CI, von Hand.
 
+**Neustart von Jobs ohne Rechner** (`.github/workflows/ci-neustart.yml`): der einzige Ablauf mit
+Schreibrecht an Actions (`actions: write`, dazu `checks: read`). Er läuft über `workflow_run`
+immer in der Fassung von `main`, holt nur `scripts/ci-neustart.mjs` von dort und führt keinen
+Code aus dem Pull Request aus; er startet nur Jobs neu, deren Meldung „not acquired by Runner“
+lautet.
+
 **Electron-Hauptversionen:** Electron pflegt nur die drei neuesten (etwa alle 8 Wochen eine neue).
 Vor dem Umstieg die [Breaking Changes](https://www.electronjs.org/docs/latest/breaking-changes)
 durchgehen – beim Schritt 42 → 44 z. B. starten Datei-Dialoge ohne Startpfad im Downloads-Ordner

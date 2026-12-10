@@ -94,6 +94,10 @@ nachsehen, ob er läuft, und den Release prüfen, wenn der Nutzer sich meldet.
   Protokoll lesen, per Pull Request beheben, dann den Tag löschen und auf den neuen Stand von main
   setzen: `git push origin :refs/tags/v0.2.0` und `git tag -d v0.2.0`, danach wie oben.
 - Ein zweiter Lauf zum selben Tag (Re-run) ersetzt nur die Dateien; Text und Status bleiben.
+- **macOS ohne Rechner:** Bricht der macOS-Job nach etwa 15 Minuten mit 0 Schritten ab („The job
+  was not acquired by Runner“), hatte GitHub keinen Mac frei – kein Fehler im Paket. Anders als
+  die CI startet hier nichts selbst neu (`ci-neustart.yml` gilt nur für „CI“): „Re-run failed
+  jobs“ von Hand, der Tag bleibt stehen.
 - Die echten Installer entstehen sonst nur, wenn jemand „Installer bauen“ von Hand startet oder
   ein Pull Request die Paketierung ändert (`electron-builder.yml`, den Ablauf, `e2e/paket.mjs`).
   Vor `v0.1.0` lag der letzte Lauf über drei Wochen zurück, Electron 45 kam erst danach. Ein

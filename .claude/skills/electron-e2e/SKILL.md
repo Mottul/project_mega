@@ -557,6 +557,11 @@ Schritt, der schon vorher grün ist, prüft nichts.
 
 ## Grenzen
 
+- **macOS-Job ohne Rechner:** Steht an einem abgebrochenen Job mit 0 Schritten „The job was not
+  acquired by Runner“, hatte GitHub keinen Mac frei (seit dem 10. Dezember 2026 häufig) – kein
+  Testfehler. Der Ablauf „Nicht zugeteilte Jobs neu starten“ (`ci-neustart.yml`) startet solche
+  Jobs bis zu zweimal selbst neu; erst danach bleibt der Lauf rot. Nachsehen:
+  `gh api repos/Mottul/project_mega/check-runs/<job-id>/annotations`.
 - **Alle Skripte laufen in einem Prozess nacheinander** (`run.mjs` importiert sie): Hängt eines,
   steht der ganze Lauf bis zum Abbruch der CI (45 min). Deshalb beendet `ctx.close()` die App mit
   Zeitlimit (20 s) und danach hart – in der macOS-CI hing `app.close()` nach `player.mjs` mit
