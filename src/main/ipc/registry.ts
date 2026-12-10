@@ -30,6 +30,7 @@ import { registerPatternHandlers } from './pattern.handlers'
 import { registerPlayerHandlers } from './player.handlers'
 import { registerProjectsHandlers } from './projects.handlers'
 import { registerShowCheckHandlers } from './showCheck.handlers'
+import { registerUeberHandlers } from './ueber.handlers'
 import { registerTimerHandlers } from './timer.handlers'
 import { registerUtilHandlers } from './util.handlers'
 import { registerVideoGenHandlers } from './videoGen.handlers'
@@ -176,6 +177,7 @@ export function registerIpcHandlers(): void {
   registerBausteineHandlers()
   registerTimerHandlers()
   registerShowCheckHandlers()
+  registerUeberHandlers()
   registerUtilHandlers()
   registerJingleHandlers()
   registerYoutubeHandlers()

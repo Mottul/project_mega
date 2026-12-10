@@ -149,7 +149,7 @@ export function SectionCard({
 }): JSX.Element {
   return (
     <Card className="p-4 sm:p-5">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" data-info-name={title} data-info={hint}>
         <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">{title}</h2>
         {hint && <InfoTip text={hint} label={`Erklärung zu „${title}“`} />}
       </div>
@@ -298,7 +298,7 @@ export function FieldRow({
   children: ReactNode
 }): JSX.Element {
   return (
-    <div className={rowClass}>
+    <div className={rowClass} data-info-name={label} data-info={hint}>
       <RowLabel htmlFor={htmlFor} label={label} hint={hint} />
       <div className={cn(fieldBox, fit && 'min-w-fit')}>{children}</div>
     </div>
@@ -324,7 +324,7 @@ export function FieldBlock({
   children: ReactNode
 }): JSX.Element {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1" data-info-name={label} data-info={hint}>
       <div className="flex min-h-5 items-center justify-between gap-3">
         <RowLabel htmlFor={htmlFor} label={label} hint={hint} className="min-w-0" />
         {value != null && (
@@ -804,6 +804,8 @@ export function Readout({
         tile ? 'flex flex-col gap-0.5' : 'flex flex-wrap items-baseline justify-between gap-x-3',
         accent ? 'border-primary/35 bg-primary/[0.09]' : 'border-border bg-muted/20'
       )}
+      data-info-name={label}
+      data-info={hint}
     >
       <span
         className={cn(

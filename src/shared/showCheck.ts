@@ -69,13 +69,24 @@ export interface EncoderBefund {
   gpu: string[]
 }
 
+/**
+ * Benachrichtigungen unter Windows: der Hauptschalter (Einstellungen → System →
+ * Benachrichtigungen) und „Nicht stören“ mit seinem Profil. Windows 11 lässt bei „Nur Priorität“
+ * Anrufe, Wecker und ausgewählte Apps weiter durch.
+ */
+export interface BenachrichtigungBefund {
+  /** Hauptschalter: false = keine Benachrichtigungen */
+  an: boolean
+  /** „Nicht stören“: null = aus */
+  nichtStoeren: null | 'prioritaet' | 'wecker'
+}
+
 /** Was der main liest (api.showCheck.pruefen) */
 export interface ShowCheckSystem {
   plattform: Plattform
   aufAkku: boolean
   energie: EnergieBefund | null
-  /** true = Benachrichtigungen an, false = „Nicht stören“ */
-  benachrichtigungen: boolean | null
+  benachrichtigungen: BenachrichtigungBefund | null
   monitore: MonitoreBefund | null
   speicher: SpeicherOrt[] | null
   encoder: EncoderBefund | null
@@ -269,24 +280,40 @@ function benachrichtigungen(sys: ShowCheckSystem): CheckZeile {
       'benachrichtigungen'
     )
   }
-  return sys.benachrichtigungen
-    ? {
-        id: 'benachrichtigungen',
-        titel,
-        stufe: 'hinweis',
-        zeilen: ['An'],
-        zusatz: 'können über einer Ausgabe aufpoppen – „Nicht stören“ einschalten',
-        seite: 'benachrichtigungen',
-        hint
-      }
-    : {
-        id: 'benachrichtigungen',
-        titel,
-        stufe: 'ok',
-        zeilen: ['„Nicht stören“ ist an'],
-        seite: 'benachrichtigungen',
-        hint
-      }
+  const b = sys.benachrichtigungen
+  if (!b.an) {
+    return {
+      id: 'benachrichtigungen',
+      titel,
+      stufe: 'ok',
+      zeilen: ['Aus'],
+      seite: 'benachrichtigungen',
+      hint
+    }
+  }
+  if (b.nichtStoeren) {
+    return {
+      id: 'benachrichtigungen',
+      titel,
+      stufe: 'ok',
+      zeilen: ['„Nicht stören“ ist an'],
+      zusatz:
+        b.nichtStoeren === 'wecker'
+          ? 'nur Wecker kommen durch'
+          : 'Anrufe, Wecker und ausgewählte Apps kommen weiter durch',
+      seite: 'benachrichtigungen',
+      hint
+    }
+  }
+  return {
+    id: 'benachrichtigungen',
+    titel,
+    stufe: 'hinweis',
+    zeilen: ['An'],
+    zusatz: 'können über einer Ausgabe aufpoppen – „Nicht stören“ einschalten',
+    seite: 'benachrichtigungen',
+    hint
+  }
 }
 
 /** Unter Linux gibt es keine feste Systemseite – dort kein Knopf */

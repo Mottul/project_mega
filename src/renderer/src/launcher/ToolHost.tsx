@@ -3,8 +3,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, Loader2, Lock } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { ErrorBoundary } from '@renderer/components/ErrorBoundary'
-import { AkkuHinweis, akkuTon } from '@renderer/components/AkkuHinweis'
+import { akkuTon } from '@renderer/components/AkkuHinweis'
 import { AppMenu } from '@renderer/components/app/AppMenu'
+import { KopfzeileFrei } from '@renderer/components/InfoZeile'
 import { ToolChromeContext } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
 import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
@@ -119,9 +120,10 @@ export function ToolHost(): JSX.Element {
             Kundenansicht · Strg+Shift+K zum Verlassen
           </span>
         )}
-        {/* freier Platz: hier steht während der Show die Akku-Warnung */}
-        <div className="flex min-w-0 flex-1 justify-center px-2">
-          <AkkuHinweis kopf={akku} />
+        {/* freier Platz: Name und Erklärung unter der Maus (B34), sonst während der Show die
+            Akku-Warnung – deren Tönung bleibt, ihr Text weicht nur kurz */}
+        <div className="flex min-w-0 flex-1 justify-center px-2" data-info-aus="">
+          <KopfzeileFrei akku={akku} />
         </div>
         {!kiosk && !compact && (
           <>

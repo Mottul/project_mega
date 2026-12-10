@@ -12,6 +12,7 @@ const all = [
   'testton',
   'tone-generator',
   'show-check',
+  'info-zeile',
   'timer',
   'player',
   'player-layout',

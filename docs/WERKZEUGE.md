@@ -26,17 +26,33 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Kopfleiste:** links das Menü **„Mottulbox ▾“** mit allem, was die ganze App betrifft, dann
   „Start“, das Werkzeug und sein Knopf **„Einstellungen“**; rechts nur Aktionen des Werkzeugs:
   „Eigenes Fenster“, „Kundenansicht“. „Mottulbox ▾“ (auf dem Startbildschirm „App-Einstellungen“)
-  öffnet einen Dialog: oben fest Version, neue Version und „Was ist neu“, darunter drei Reiter –
-  **Darstellung** (Design, Akzentfarbe, Anzeige), **Ordner und Profil** (Projektordner,
-  Firmenprofil, Online-Ablage) und **Programme** (ffmpeg, yt-dlp). Er passt auch bei 1024 × 600
-  ganz ins Fenster, merkt sich den zuletzt offenen Reiter und schließt mit Esc oder einem Klick
-  daneben; Design, Akzent und Anzeige wirken sofort.
+  öffnet einen Dialog mit vier Bereichen links und Kästen nebeneinander rechts:
+  **Darstellung** (Design, Anzeige, Akzentfarbe), **Ordner und Profil** (Projektordner,
+  Online-Ablage, Firmenprofil), **Programme** (ffmpeg, yt-dlp) und **Über**. Kein Bereich scrollt,
+  auch nicht bei 1024 × 600; Überschriften und der gewählte Bereich tragen die Akzentfarbe. Er
+  merkt sich den zuletzt offenen Bereich und schließt mit Esc oder einem Klick daneben; Design,
+  Akzent und Anzeige wirken sofort.
+- **Über:** links Version, neue Version (dann trägt „Über“ einen Punkt), „Was ist neu“ und die
+  Prüfung beim Start; rechts **System und Diagnose** – Versionen von Mottulbox, Electron,
+  Chromium, Node, ffmpeg und yt-dlp und das Betriebssystem. **„Angaben kopieren“** legt sie als
+  Text in die Zwischenablage (für eine Fehlermeldung), **„Protokoll zeigen“** markiert die
+  Protokolldatei im Explorer bzw. Finder, **„Datenordner öffnen“** öffnet den Benutzerordner der
+  App. **„Diagnosepaket speichern …“** schreibt ein ZIP mit den Angaben, den Einstellungen ohne
+  Pfade, Adressen, Geheimnisse und Firmenprofil und den letzten 2 MB des Protokolls, darin der
+  Benutzerordner durch „~“ ersetzt – gespeichert, wohin man zeigt, nirgends hingeschickt.
 - **Ausgabe-Leiste** direkt darunter, in jedem Werkzeug am selben Platz: Monitor, Vollbild, NDI,
   Handy und rechts, was gerade läuft. Solange etwas live ist, ist sie **rot umrandet** und trägt
   „Live“ – Rot ist dafür reserviert (es gibt auch keine rote Akzentfarbe). Werkzeuge ohne
   Live-Ausgabe zeigen dort ihren Auftrag (Video-Konverter: Ziel, Ordner, „Konvertieren“;
   Video-Generator: „Video erzeugen“; Handbücher: Import) – **bernsteinfarben** mit „Läuft“,
   solange er läuft.
+- **Info-Zeile** im freien Platz der Kopfzeile (Startbildschirm, Werkzeuge, kleine Fenster, nie
+  Ausgaben): Fährt die Maus über einen Knopf, ein Feld, eine Anzeige oder eine Kachel, steht dort
+  fett der Name und daneben der erste Satz der Erklärung – ohne Warten und ohne Klick, wie die
+  Info-Ansicht in MadMapper. Die ganze Erklärung bleibt hinter dem ⓘ. Mit Tab schreibt auch der
+  Fokus hinein; auf leerer Fläche und hinter einem offenen Dialog bleibt sie leer. Auf dem
+  Startbildschirm zeigt sie die Beschreibung jeder Kachel, auch der kleinen. Abschalten lässt sie
+  sich nicht – sie belegt nur Platz, der sonst leer wäre.
 - **Ausgaben** (Testbild, Video-Player, Stage-Timer) verhalten sich gleich: In der Auswahl stehen
   die Monitore und **„Als Fenster“** – dann öffnet sich statt des Vollbilds ein normales Fenster
   auf dem Bildschirm der App, halb so groß wie der Monitor (zum Testen an einem Bildschirm oder
@@ -395,15 +411,16 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
 | ----- | ------ | ---- | --- |
 | Stromversorgung | am Netz oder auf Akku mit Stand | auf Akku | auf Akku unter 20 % |
 | Energiesparen | Energieplan, Wartezeit bis Standby und bis „Bildschirm aus“ (Netz und Akku) | eine Wartezeit unter 60 min; Plan „Energiesparmodus“ | – |
-| Benachrichtigungen | an oder „Nicht stören“ | an | – |
+| Benachrichtigungen | an, „Nicht stören“ (mit Profil) oder ganz aus | an, ohne „Nicht stören“ | – |
 | Monitore | je Monitor echte Pixel, Skalierung, Hz, primär, gemerkte Ausgabe des Players | – | der gemerkte Monitor der Player-Ausgabe fehlt |
 | Freier Speicher | Systemlaufwerk und die Zielordner von Konverter, Video-Generator und YouTube-Downloader, je Laufwerk einmal | unter 10 GB | unter 2 GB |
 | Ton | Standard-Ausgabe und die gemerkten Geräte von Jingle-Player und Testtongenerator | ein gemerktes Gerät fehlt | – |
 | GPU-Encoder | Hardware-Encoder aus dem Probelauf, Version von ffmpeg | ffmpeg fehlt | – |
 
 - **Nur lesend:** Der Show-Check ändert nichts am System. Unter Windows liest er Energieplan und
-  Benachrichtigungen über PowerShell mit Zeitlimit (powercfg, Registry); scheitert ein Teil, steht
-  die Zeile grau auf **„Selbst prüfen“**, die übrigen kommen trotzdem.
+  Benachrichtigungen über PowerShell mit Zeitlimit (powercfg; Registry: Hauptschalter und das
+  Profil von „Nicht stören“, wie Windows 11 es ablegt); scheitert ein Teil, steht die Zeile grau
+  auf **„Selbst prüfen“**, die übrigen kommen trotzdem.
 - **Am Mac und unter Linux** stehen Energiesparen und Benachrichtigungen grau auf „Selbst prüfen“
   (am Mac mit Knopf zu den Systemeinstellungen); Strom, Monitore, Speicher, Ton und Encoder liest
   er wie unter Windows.
@@ -416,6 +433,8 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
   freien Platz „Läuft auf Akku – 64 %“ mit dem, was läuft; unter 20 % rot „Akku 18 % … Jetzt
   Netzteil anschließen“. Nichts rückt dabei nach unten; keine Systemmeldung (die poppte über einer
   Ausgabe auf). Mit Netzstrom oder wenn nichts mehr läuft, ist die Kopfzeile wieder normal.
+  Zeigt die Info-Zeile gerade etwas, bleibt die Tönung und der Text der Warnung weicht – ruht die
+  Maus (etwa auf GO), steht nach 3 s wieder die Warnung.
 
 ### Testbildgenerator
 

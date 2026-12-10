@@ -224,6 +224,7 @@ export function PanelSection({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
+        data-info-name={title}
         className="flex w-full items-center gap-3 rounded-lg bg-muted/40 px-3 py-2.5 text-left transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:outline-none"
       >
         {Icon && (

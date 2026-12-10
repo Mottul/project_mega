@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -468,7 +468,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B2** | Strg+K: Werkzeug wechseln von überall | M | – |
 | **B3** | Netzwerk-Scanner: sinnvoller Adapter vorgewählt | S | – |
 | **B4** | Stopp-Symbole gefüllt | S | – |
-| **B9** | „Über und Diagnose“: Version, Protokoll, Datenordner | M | – |
 | **B10** | Mini-Manual: Schritt-Texte ganz sichtbar | S | – |
 | **B11** | Kundenansicht ohne Aufblitzen des Startbildschirms | S | – |
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
@@ -489,7 +488,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
-| **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, eine offene Frage |
+| **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Antworten auf acht Fragen, Freigabe der Skizze (Entwurf PLAN-EINSTELLUNGEN) |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
@@ -531,26 +530,6 @@ Stage-Timer steht es direkt über der echten Checkbox „blinkend“.
 
 **So:** `fill-current` an den drei `Square`-Symbolen: `StageTimer.tsx` („Stopp“) und
 `JinglePlayer.tsx` („Stopp (Esc)“ in der Leiste und das kleine am Pad). Sonst nichts.
-
-### B9 – „Über und Diagnose“: Version, Protokoll, Datenordner
-
-**Heute:** Die Version der App steht seit S5 (28. November 2026) neben dem Namen auf dem
-Startbildschirm und im App-Menü, daneben „Was ist neu“ mit den mitgelieferten Neuigkeiten jeder
-Version (das war der Wunsch vom 27. November 2026). Die Versionen von Electron, Chromium und
-Node stehen nirgends; das Protokoll (`avtoolbox-debug.log`) erreicht man nur über einen Knopf in
-der Manuals-Bibliothek.
-
-**So:** Vierter Reiter **Über** im Einstellungs-Dialog (B7, `components/app/EinstellungenDialog.tsx`): Version der App, von Electron, Chromium und
-Node, ffmpeg und yt-dlp (beides gibt es schon), Betriebssystem. Knöpfe „Protokoll zeigen“
-(`api.getLogPath` und `api.showItemInFolder` gibt es), „Datenordner öffnen“, „Angaben
-kopieren“ (alles als Text, für eine Fehlermeldung). Neuer Kanal für die Versionsangaben nach
-Skill `ipc-kanal`. Der Abschnitt „Mottulbox“ des App-Menüs (Version, neue Version, „Was ist neu“)
-zieht mit in den Reiter. Erweiterung aus dem Review vom 4. Dezember: „Diagnosepaket speichern …“ –
-Protokoll, Angaben und Einstellungen ohne Pfade und Adressen als ZIP über den Speichern-Dialog
-(`fileDialogs.ts`), für Rückfragen nach einer Show.
-
-**Abnahme:** E2E: Reiter öffnen, die Version gleicht `package.json`; „Angaben kopieren“ füllt
-die Zwischenablage (über die Brücke lesen).
 
 ### B10 – Mini-Manual: Schritt-Texte ganz sichtbar
 
@@ -938,53 +917,26 @@ eines Befehls. Neue Befehle kommen in die Kürzel-Übersicht (B20), wenn sie ein
 Strg+K, „testbild ausgabe“, Enter – das Ausgabefenster ist offen; noch einmal Strg+K – oben
 steht „Testbild-Ausgabe schließen“.
 
-### B34 – Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus
+### B34 – Info-Zeile: kurze Erklärungen je Werkzeug
 
 **Wunsch** (Matthias, 10. Dezember 2026): Fährt die Maus über einen Knopf, eine Einstellung, eine
 Auswahl oder eine Anzeige, steht im freien Platz der Kopfzeile eine kurze Beschreibung oder
 wenigstens der Name – wie die Info-Ansicht unten links in MadMapper oder Ableton.
 
-**Heute:** Erklärungen stecken an drei Orten, und keiner erscheint ohne Warten oder Klick: 387
-`title` (Tooltip des Systems nach etwa einer Sekunde), 318 `aria-label` (nur für Screenreader)
-und 167 `hint` (das ⓘ, erst beim Darüberfahren oder Tippen auf das kleine Symbol;
-`components/ui/info-tip.tsx`). Viele Felder haben gar nichts außer ihrer Beschriftung. In der
-Kopfzeile (`launcher/ToolHost.tsx`) steht zwischen Werkzeugname und den Knöpfen rechts ein freier
-Platz (`flex-1`).
+**Heute:** Der Mechanismus steht (10. Dezember 2026, s. „Erledigt“): Die Info-Zeile zeigt fett
+den Namen und den ersten Satz der Erklärung des Elements unter der Maus oder im Tab-Fokus
+(`components/InfoZeile.tsx`, Suche in `lib/infoZeile.ts`). Den Namen hat fast alles; eine
+Erklärung nur, wo es schon einen `hint` (ⓘ), einen `title` oder eine Beschreibung gibt –
+viele Knöpfe und Felder haben keine.
 
-**So (Richtung):**
+**So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung, beginnend mit
+Video-Player und Stage-Timer: an Feldern als `hint` (dann auch hinter dem ⓘ), an Knöpfen und
+Anzeigen als `data-info` (nur die Info-Zeile). Ein Satz, der sagt, was passiert, nicht was das
+Element ist („Blendet über die eingestellte Zeit zum nächsten Clip“). Danach entscheidet
+Matthias am Gerät, ob die verzögerten Tooltips (`title`) wegfallen.
 
-- **Eine Info-Zeile im freien Platz der Kopfzeile,** in jedem Bedienfenster (Startbildschirm,
-  Werkzeug, kleines Fenster), nie in Ausgaben und nicht in der PWA (Handys haben keine Maus). Fährt
-  die Maus über ein Element, steht dort fett der Name, daneben in einer Zeile die Erklärung; ohne
-  Element bleibt sie leer. Sie springt nicht: Wechsel ohne Verzögerung, beim Verlassen kurz
-  stehen lassen, damit sie nicht flackert, wenn die Maus über Lücken fährt.
-- **Eine Quelle für den Text,** nichts doppelt pflegen: Ein Listener am Fenster sucht vom
-  Element unter der Maus aufwärts das nächste mit Beschreibung – zuerst ein neues Attribut für
-  die Info-Zeile, sonst der `hint` des Felds, sonst `title` bzw. `aria-label`, sonst die
-  sichtbare Beschriftung. So hat ab dem ersten Tag fast alles mindestens den Namen; die Bausteine
-  (`Field`, `FieldRow`, `Checkbox`, `BarToggle`, `Button` mit `title` …) reichen ihren Text
-  einmal zentral weiter, nicht jedes Werkzeug.
-- **Mit der Akku-Warnung (G3):** Beide wollen den Platz. Die Tönung der Warnung bleibt, der Text
-  der Info-Zeile steht nur, solange die Maus über einem Element ist.
-- **Tastatur:** Auch der Fokus (Tab) schreibt in die Info-Zeile – dann hilft sie auch ohne Maus.
-
-**Entschieden am 10. Dezember 2026:**
-
-1. Die verzögerten Tooltips des Systems (`title`) bleiben vorerst neben der Info-Zeile; ob sie
-   wegfallen, entscheidet Matthias später am Gerät.
-2. Erst der Mechanismus (Name überall, Erklärung, wo es sie schon gibt); kurze Erklärungen für
-   alle Bedienelemente kommen danach je Werkzeug als eigene Pakete, beginnend mit Video-Player
-   und Stage-Timer.
-3. Das ⓘ bleibt für lange Erklärungen und für Touch; die Info-Zeile zeigt seinen ersten Satz.
-
-**Offen:** ein Schalter im App-Menü zum Abschalten (Vorschlag: nein – sie stört nicht, solange
-sie leer ist). Danach die Skizze. Gebaut wird nach dem Merge von G3 (PR 309, dieselbe
-Kopfzeile).
-
-**Abnahme:** Unit-Test der Suche nach dem Text (Attribut, `hint`, `title`, `aria-label`,
-Beschriftung; das nächste Element gewinnt); E2E: über einen Knopf mit `title` und ein Feld mit
-`hint` fahren – die Info-Zeile zeigt Name und Text; mit Tab auf ein Feld – ebenso; im kleinen
-Fenster ebenso; in einer Ausgabe keine Info-Zeile; die Kopfzeile wird dabei nicht höher.
+**Abnahme:** im jeweiligen Werkzeug jedes Bedienelement anfahren – die Zeile zeigt einen Satz;
+`e2e/info-zeile.mjs` um je einen Schritt ergänzen.
 
 ### B35 – Einstellungen der Werkzeuge aufräumen
 
@@ -1917,7 +1869,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
-| Seit G3: Show-Check | ⏳ | Netzteil ziehen, „Nicht stören“, Monitor abziehen, Knöpfe „Einstellungen …“ |
+| Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2127,19 +2079,21 @@ mit schwarzem Rand?
   einer getönten Favoriten-Kategorie gut zu unterscheiden, auch auf einem Beamer oder einem
   matten Monitor? Der Kontrast ist im Test gerechnet, nicht gesehen.
 
-⏳ **Seit G3, Show-Check** (10. Dezember 2026; das E2E spielt den Akku nur vor):
+🟡 **Seit G3, Show-Check** (10. Dezember 2026; das E2E spielt den Akku nur vor):
 
-- ⏳ **Netzteil ziehen,** während der Stage-Timer ausgibt: Die Kopfzeile von Startbildschirm,
-  Werkzeug und kleinem Fenster färbt sich gelb mit dem Akkustand, nicht die Ausgabe; Netzteil
-  wieder an – sie wird normal. Die Zeile „Stromversorgung“ im offenen Show-Check folgt.
-- ⏳ **„Nicht stören“ unter Windows 11** ein- und ausschalten, dann „Erneut prüfen“: Die Zeile
-  „Benachrichtigungen“ folgt. Gelesen ist nur der Wert in der Registry, nicht an beiden
-  Stellungen geprüft – stimmt er nicht, zeigt sie immer „An“.
+- ✅ **Netzteil ziehen,** während der Stage-Timer ausgibt: Die Kopfzeile wird gelb und meldet den
+  Akku (Matthias, Windows-Laptop, 10. Dezember 2026).
+- ❌ → behoben, ⏳ gegenprüfen: **„Nicht stören“ und der Hauptschalter der Benachrichtigungen**
+  wurden auch nach „Erneut prüfen“ falsch angezeigt (Matthias, 10. Dezember). Ursache: Der
+  gelesene Registry-Wert gehört zu Windows 10, Windows 11 setzt ihn nicht mehr. Seitdem liest der
+  Show-Check den Hauptschalter (`ToastEnabled`) und das Profil von „Nicht stören“ im CloudStore –
+  am selben Tag an diesem Laptop in allen drei Stellungen nachgemessen. Gegenprobe: beide Schalter
+  umlegen, „Erneut prüfen“ – „An“ (gelb), „„Nicht stören“ ist an“ und „Aus“ (beide grün).
 - ⏳ **Ausgabe-Monitor des Players abziehen:** Die Zeile „Monitore“ wird rot; wieder anstecken –
   grün.
-- ⏳ **Die Knöpfe „Einstellungen …“** öffnen unter Windows die passende Seite (Energie,
-  Benachrichtigungen, Anzeige, Sound); am Mac die Systemeinstellungen (Batterie, Fokus,
-  Displays, Ton – ältere macOS öffnen nur die Systemeinstellungen).
+- 🟡 **Die Knöpfe „Einstellungen …“** öffnen unter Windows die passende Seite (✅ Matthias,
+  10. Dezember 2026); offen: am Mac die Systemeinstellungen (Batterie, Fokus, Displays, Ton –
+  ältere macOS öffnen nur die Systemeinstellungen).
 
 ⏳ **Netzwerk-Scanner** (nach F21, nie während eines Einsatzes): Greifbar sind ATEM Mini, ATEM Mini
 Extreme, NovaPro UHD Jr, Midas M32, Sennheiser ew 300 G3 und „ew digital“ (Entscheidung 16) –
@@ -2395,11 +2349,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Einstellungs-Dialog neu und „Über“ (B9, 10. Dezember). Nach dem ersten
+  Stand von B7 am selben Tag gewünscht: Platz besser nutzen, kein Scrollen, mehr Breite, Elemente
+  nebeneinander, die Akzentfarbe einbeziehen – und wie „Über“ aussieht (Entwurf im Chat
+  freigegeben). Jetzt Bereiche links als senkrechte `Reiter`, Kästen in zwei Spalten
+  (`components/app/Kasten.tsx`, Überschrift in der Akzentfarbe), lange Erklärungen hinter ⓘ;
+  `e2e/layout.mjs` prüft, dass bei 1024 × 600 kein Bereich scrollt. „Über“: Versionen
+  (`api.ueber`, rein in `shared/ueber.ts`), Angaben kopieren, Protokoll, Datenordner und das
+  Diagnosepaket aus dem Review vom 4. Dezember (ZIP über den eigenen ZIP-Schreiber der
+  Projektdatei, Einstellungen geschwärzt).
 - **Dezember 2026:** App-Einstellungen als Dialog mit Reitern (B7, 10. Dezember): Das 340 px
   schmale Klappfeld des App-Menüs lief bei 768 px Fensterhöhe aus dem Bild; jetzt ein Dialog
-  (`components/app/EinstellungenDialog.tsx`, fest 38rem hoch, damit er beim Wechsel nicht springt)
-  mit Darstellung, Ordner und Profil, Programme. Entschieden am 10. Dezember: B9 („Über“) kommt
-  danach als eigener PR, bis dahin steht der Abschnitt „Mottulbox“ fest über den Reitern.
+  (`components/app/EinstellungenDialog.tsx`, feste Höhe, damit er beim Wechsel nicht springt)
+  mit Darstellung, Ordner und Profil, Programme; noch am selben Tag mit B9 umgebaut (s. o.).
 - **Dezember 2026:** Show-Check (G3, 10. Dezember): kleines Werkzeug im eigenen Fenster, nur in
   der App (neue Kennung `nurApp` in `SMALL_TOOLS`, die W4 mitnutzt), Gesamtampel und sieben
   Zeilen, nur lesend; Akku-Warnung als getönte Kopfzeile aller Bedienfenster, solange etwas läuft
@@ -2407,7 +2369,18 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   (`docs/bilder/show-check.svg`): eigenes Fenster statt Hauptfenster, Kopfzeile statt Leiste,
   keine Haken zum Abhaken, Windows voll und macOS Grundstock. Abweichung von der Skizze: Nur der
   Player merkt sich seinen Ausgabe-Monitor – die Zeile „Monitore“ kann nur bei ihm sagen, dass er
-  fehlt. Die Hover-Hilfe im selben freien Platz kommt mit B34.
+  fehlt. Die Hover-Hilfe im selben freien Platz kam am selben Tag mit B34 (nächster Eintrag).
+- **Dezember 2026:** Info-Zeile in der Kopfzeile (B34, Mechanismus, 10. Dezember): Name fett und
+  erster Satz der Erklärung des Elements unter der Maus oder im Tab-Fokus, auf dem
+  Startbildschirm (dort auch die Beschreibung jeder Kachel), in Werkzeugen und kleinen Fenstern,
+  nie in Ausgaben. Eine Quelle für den Text (`lib/infoZeile.ts`, rein getestet): vom Element
+  aufwärts `data-info-name`/`data-info` der Bausteine (`Field`, `Checkbox`, `FieldRow`,
+  `FieldBlock`, `Readout`, `SectionCard`, das ⓘ), sonst `aria-label`, sichtbarer Text,
+  `title`; hinter modalen Dialogen nichts. Entschieden am 10. Dezember: kein Schalter zum
+  Abschalten (sie belegt nur Platz, der sonst leer wäre). Die Akku-Warnung behält ihre Tönung,
+  ihr Text weicht der Zeile, bei ruhender Maus aber nur 3 s – im Test fiel auf, dass die Maus nach
+  einem Klick auf dem Knopf liegen bleibt und die Warnung sonst dauerhaft verdeckt wäre (in der
+  Show: GO). Kurze Erklärungen je Werkzeug bleiben in B34.
 - **Dezember 2026:** Startbildschirm, neue Kachel und Kategorie-Titel (B26 und B31 zusammen,
   8. Dezember). Kachel: Symbol im Rahmen der Akzentfarbe, oben rechts daran der Punkt (grün,
   rot nur mit einer Ausgabe – `output` in `useToolActivity.ts`), unten rechts das Funk-Zeichen
