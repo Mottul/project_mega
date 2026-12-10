@@ -8,7 +8,7 @@
 // „Herunterladen“ nur die Adresse).
 
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import http from 'node:http'
 import { join } from 'node:path'
 import { launchApp, openRoute, root, runSteps, sleep, waitFor } from './harness.mjs'
@@ -111,6 +111,9 @@ try {
       async () => {
         const { page } = ctx
         await page.getByRole('button', { name: /App-Einstellungen/ }).click()
+        // Version und Prüfung stehen seit B9 unter „Über“ (der Dialog merkt sich den Bereich);
+        // eine neue Version markiert den Eintrag mit einem Punkt
+        await page.getByRole('tab', { name: 'Über (neu)' }).click()
         const teil = page.getByTestId('app-update-settings')
         await teil.waitFor()
         assert.match(await teil.innerText(), new RegExp(`Version ${VERSION.replace(/\./g, '\\.')}`))
@@ -124,6 +127,39 @@ try {
         assert.ok(await waitFor(() => abfragen > vorher), 'keine Abfrage')
         await teil.getByRole('button', { name: 'Was ist neu' }).click()
         await dialog(page).waitFor()
+        await page.keyboard.press('Escape')
+      }
+    ],
+    [
+      'Über (B9): Versionen, „Angaben kopieren“, Diagnosepaket als ZIP',
+      async () => {
+        const { page, app } = ctx
+        await page.getByRole('button', { name: /App-Einstellungen/ }).click()
+        await page.getByRole('tab', { name: /^Über/ }).click()
+        const angaben = page.getByTestId('ueber-angaben')
+        await angaben.getByText('Electron').waitFor({ timeout: 20_000 })
+        const text = await angaben.innerText()
+        assert.match(text, new RegExp(`Mottulbox\\s+${VERSION.replace(/\./g, '\\.')}`))
+        await page.getByRole('button', { name: 'Angaben kopieren' }).click()
+        await page.getByRole('button', { name: 'Kopiert' }).waitFor()
+        const kopiert = await app.evaluate(({ clipboard }) => clipboard.readText())
+        assert.match(kopiert, /^Mottulbox – Angaben vom /)
+        assert.match(kopiert, /Electron\s+\d+\./)
+        // Diagnosepaket: Speichern-Dialog umgebogen, die Datei muss ein ZIP mit drei Teilen sein
+        const ziel = join(ctx.userData, 'diagnose-test.zip')
+        await app.evaluate(({ dialog }, p) => {
+          dialog.showSaveDialog = async () => ({ canceled: false, filePath: p })
+        }, ziel)
+        await page.getByRole('button', { name: /Diagnosepaket/ }).click()
+        await page.getByRole('status').getByText('Gespeichert: diagnose-test.zip').waitFor({
+          timeout: 20_000
+        })
+        assert.ok(existsSync(ziel), 'kein Paket')
+        const zip = readFileSync(ziel)
+        assert.equal(zip.subarray(0, 2).toString('latin1'), 'PK')
+        for (const name of ['angaben.txt', 'einstellungen.json', 'protokoll.log']) {
+          assert.ok(zip.includes(Buffer.from(name)), name)
+        }
         await page.keyboard.press('Escape')
       }
     ],
@@ -198,6 +234,7 @@ try {
         assert.equal(s.supported, false)
         assert.match(s.unsupportedReason ?? '', /Entwicklung/)
         await ctx.page.getByRole('button', { name: /App-Einstellungen/ }).click()
+        await ctx.page.getByRole('tab', { name: /^Über/ }).click()
         assert.match(
           await ctx.page.getByTestId('app-update-settings').innerText(),
           /In der Entwicklung/

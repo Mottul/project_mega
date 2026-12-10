@@ -26,11 +26,20 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Kopfleiste:** links das Menü **„Mottulbox ▾“** mit allem, was die ganze App betrifft, dann
   „Start“, das Werkzeug und sein Knopf **„Einstellungen“**; rechts nur Aktionen des Werkzeugs:
   „Eigenes Fenster“, „Kundenansicht“. „Mottulbox ▾“ (auf dem Startbildschirm „App-Einstellungen“)
-  öffnet einen Dialog: oben fest Version, neue Version und „Was ist neu“, darunter drei Reiter –
-  **Darstellung** (Design, Akzentfarbe, Anzeige), **Ordner und Profil** (Projektordner,
-  Firmenprofil, Online-Ablage) und **Programme** (ffmpeg, yt-dlp). Er passt auch bei 1024 × 600
-  ganz ins Fenster, merkt sich den zuletzt offenen Reiter und schließt mit Esc oder einem Klick
-  daneben; Design, Akzent und Anzeige wirken sofort.
+  öffnet einen Dialog mit vier Bereichen links und Kästen nebeneinander rechts:
+  **Darstellung** (Design, Anzeige, Akzentfarbe), **Ordner und Profil** (Projektordner,
+  Online-Ablage, Firmenprofil), **Programme** (ffmpeg, yt-dlp) und **Über**. Kein Bereich scrollt,
+  auch nicht bei 1024 × 600; Überschriften und der gewählte Bereich tragen die Akzentfarbe. Er
+  merkt sich den zuletzt offenen Bereich und schließt mit Esc oder einem Klick daneben; Design,
+  Akzent und Anzeige wirken sofort.
+- **Über:** links Version, neue Version (dann trägt „Über“ einen Punkt), „Was ist neu“ und die
+  Prüfung beim Start; rechts **System und Diagnose** – Versionen von Mottulbox, Electron,
+  Chromium, Node, ffmpeg und yt-dlp und das Betriebssystem. **„Angaben kopieren“** legt sie als
+  Text in die Zwischenablage (für eine Fehlermeldung), **„Protokoll zeigen“** markiert die
+  Protokolldatei im Explorer bzw. Finder, **„Datenordner öffnen“** öffnet den Benutzerordner der
+  App. **„Diagnosepaket speichern …“** schreibt ein ZIP mit den Angaben, den Einstellungen ohne
+  Pfade, Adressen, Geheimnisse und Firmenprofil und den letzten 2 MB des Protokolls, darin der
+  Benutzerordner durch „~“ ersetzt – gespeichert, wohin man zeigt, nirgends hingeschickt.
 - **Ausgabe-Leiste** direkt darunter, in jedem Werkzeug am selben Platz: Monitor, Vollbild, NDI,
   Handy und rechts, was gerade läuft. Solange etwas live ist, ist sie **rot umrandet** und trägt
   „Live“ – Rot ist dafür reserviert (es gibt auch keine rote Akzentfarbe). Werkzeuge ohne

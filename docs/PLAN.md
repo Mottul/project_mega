@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B9 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -468,7 +468,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B2** | Strg+K: Werkzeug wechseln von überall | M | – |
 | **B3** | Netzwerk-Scanner: sinnvoller Adapter vorgewählt | S | – |
 | **B4** | Stopp-Symbole gefüllt | S | – |
-| **B9** | „Über und Diagnose“: Version, Protokoll, Datenordner | M | – |
 | **B10** | Mini-Manual: Schritt-Texte ganz sichtbar | S | – |
 | **B11** | Kundenansicht ohne Aufblitzen des Startbildschirms | S | – |
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
@@ -531,26 +530,6 @@ Stage-Timer steht es direkt über der echten Checkbox „blinkend“.
 
 **So:** `fill-current` an den drei `Square`-Symbolen: `StageTimer.tsx` („Stopp“) und
 `JinglePlayer.tsx` („Stopp (Esc)“ in der Leiste und das kleine am Pad). Sonst nichts.
-
-### B9 – „Über und Diagnose“: Version, Protokoll, Datenordner
-
-**Heute:** Die Version der App steht seit S5 (28. November 2026) neben dem Namen auf dem
-Startbildschirm und im App-Menü, daneben „Was ist neu“ mit den mitgelieferten Neuigkeiten jeder
-Version (das war der Wunsch vom 27. November 2026). Die Versionen von Electron, Chromium und
-Node stehen nirgends; das Protokoll (`avtoolbox-debug.log`) erreicht man nur über einen Knopf in
-der Manuals-Bibliothek.
-
-**So:** Vierter Reiter **Über** im Einstellungs-Dialog (B7, `components/app/EinstellungenDialog.tsx`): Version der App, von Electron, Chromium und
-Node, ffmpeg und yt-dlp (beides gibt es schon), Betriebssystem. Knöpfe „Protokoll zeigen“
-(`api.getLogPath` und `api.showItemInFolder` gibt es), „Datenordner öffnen“, „Angaben
-kopieren“ (alles als Text, für eine Fehlermeldung). Neuer Kanal für die Versionsangaben nach
-Skill `ipc-kanal`. Der Abschnitt „Mottulbox“ des App-Menüs (Version, neue Version, „Was ist neu“)
-zieht mit in den Reiter. Erweiterung aus dem Review vom 4. Dezember: „Diagnosepaket speichern …“ –
-Protokoll, Angaben und Einstellungen ohne Pfade und Adressen als ZIP über den Speichern-Dialog
-(`fileDialogs.ts`), für Rückfragen nach einer Show.
-
-**Abnahme:** E2E: Reiter öffnen, die Version gleicht `package.json`; „Angaben kopieren“ füllt
-die Zwischenablage (über die Brücke lesen).
 
 ### B10 – Mini-Manual: Schritt-Texte ganz sichtbar
 
@@ -2393,11 +2372,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Einstellungs-Dialog neu und „Über“ (B9, 10. Dezember). Nach dem ersten
+  Stand von B7 am selben Tag gewünscht: Platz besser nutzen, kein Scrollen, mehr Breite, Elemente
+  nebeneinander, die Akzentfarbe einbeziehen – und wie „Über“ aussieht (Entwurf im Chat
+  freigegeben). Jetzt Bereiche links als senkrechte `Reiter`, Kästen in zwei Spalten
+  (`components/app/Kasten.tsx`, Überschrift in der Akzentfarbe), lange Erklärungen hinter ⓘ;
+  `e2e/layout.mjs` prüft, dass bei 1024 × 600 kein Bereich scrollt. „Über“: Versionen
+  (`api.ueber`, rein in `shared/ueber.ts`), Angaben kopieren, Protokoll, Datenordner und das
+  Diagnosepaket aus dem Review vom 4. Dezember (ZIP über den eigenen ZIP-Schreiber der
+  Projektdatei, Einstellungen geschwärzt).
 - **Dezember 2026:** App-Einstellungen als Dialog mit Reitern (B7, 10. Dezember): Das 340 px
   schmale Klappfeld des App-Menüs lief bei 768 px Fensterhöhe aus dem Bild; jetzt ein Dialog
-  (`components/app/EinstellungenDialog.tsx`, fest 38rem hoch, damit er beim Wechsel nicht springt)
-  mit Darstellung, Ordner und Profil, Programme. Entschieden am 10. Dezember: B9 („Über“) kommt
-  danach als eigener PR, bis dahin steht der Abschnitt „Mottulbox“ fest über den Reitern.
+  (`components/app/EinstellungenDialog.tsx`, feste Höhe, damit er beim Wechsel nicht springt)
+  mit Darstellung, Ordner und Profil, Programme; noch am selben Tag mit B9 umgebaut (s. o.).
 - **Dezember 2026:** Show-Check (G3, 10. Dezember): kleines Werkzeug im eigenen Fenster, nur in
   der App (neue Kennung `nurApp` in `SMALL_TOOLS`, die W4 mitnutzt), Gesamtampel und sieben
   Zeilen, nur lesend; Akku-Warnung als getönte Kopfzeile aller Bedienfenster, solange etwas läuft

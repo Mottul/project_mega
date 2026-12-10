@@ -288,7 +288,7 @@ try {
       }
     ],
     [
-      'Einstellungs-Dialog (B7): bei 1024 × 600 ganz im Fenster, jeder Reiter, Fokus bleibt drin',
+      'Einstellungs-Dialog (B7, B9): bei 1024 × 600 ganz im Fenster, kein Bereich scrollt, Fokus bleibt drin',
       async () => {
         const vorher = page.viewportSize()
         await page.setViewportSize({ width: 1024, height: 600 })
@@ -297,9 +297,20 @@ try {
           await knopf.click()
           const dlg = page.getByRole('dialog', { name: 'Einstellungen der ganzen App' })
           await dlg.waitFor()
-          for (const name of ['Darstellung', 'Ordner und Profil', 'Programme']) {
+          for (const name of ['Darstellung', 'Ordner und Profil', 'Programme', 'Über']) {
             await dlg.getByRole('tab', { name }).click()
-            await dlg.getByRole('tabpanel', { name }).waitFor()
+            const panel = dlg.getByRole('tabpanel', { name })
+            await panel.waitFor()
+            // Inhalte, die nachladen (Versionen, Status), erst abwarten – sonst misst der Test leer
+            if (name === 'Programme') await dlg.getByTestId('ytdlp-settings').waitFor()
+            if (name === 'Über') {
+              await dlg.getByTestId('ueber-angaben').getByText('Electron').waitFor()
+            }
+            const [hoch, sichtbar] = await panel.evaluate((el) => [
+              el.scrollHeight,
+              el.clientHeight
+            ])
+            assert.ok(hoch <= sichtbar + 1, `${name} scrollt: ${hoch} > ${sichtbar}`)
             const box = await dlg.boundingBox()
             assert.ok(
               box && box.y >= 0 && box.y + box.height <= 600,
