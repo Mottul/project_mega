@@ -13,12 +13,14 @@ import { createPortal } from 'react-dom'
 import {
   Building2,
   FolderCog,
+  Heading,
   Info,
   Monitor,
   Moon,
   Palette,
   Rows2,
   Rows4,
+  SeparatorHorizontal,
   Sun,
   Wrench,
   X
@@ -28,10 +30,10 @@ import { Card } from '@renderer/components/ui/card'
 import { Reiter } from '@renderer/components/ui/reiter'
 import { Segmented } from '@renderer/components/ui/segmented'
 import { ACCENTS, accentSwatch } from '@renderer/lib/accent'
-import { useSettings } from '@renderer/lib/settings'
+import { updateSettings, useSettings } from '@renderer/lib/settings'
 import { usePersistentState, type Codec } from '@renderer/lib/usePersistentState'
 import { cn } from '@renderer/lib/utils'
-import type { ThemeMode, UiDensity } from '@shared/types'
+import type { SchubladeGruppen, ThemeMode, UiDensity } from '@shared/types'
 import { FfmpegSettings } from './FfmpegSettings'
 import { Kasten } from './Kasten'
 import { OnlineSettings } from './OnlineSettings'
@@ -49,6 +51,10 @@ const THEMES: { value: ThemeMode; label: string; Icon: typeof Moon }[] = [
 const DENSITIES: { value: UiDensity; label: string; Icon: typeof Rows2 }[] = [
   { value: 'normal', label: 'Normal', Icon: Rows2 },
   { value: 'compact', label: 'Kompakt', Icon: Rows4 }
+]
+const GRUPPEN: { value: SchubladeGruppen; label: string; Icon: typeof Rows2 }[] = [
+  { value: 'ueberschriften', label: 'Überschriften', Icon: Heading },
+  { value: 'linien', label: 'Linien', Icon: SeparatorHorizontal }
 ]
 
 export type EinstellungenReiter = 'darstellung' | 'ordner' | 'programme' | 'ueber'
@@ -88,6 +94,7 @@ export function EinstellungenDialog({
 }): JSX.Element {
   const look = useAppearance()
   const profil = useSettings((s) => s.firmenprofil)
+  const gruppen = useSettings((s) => s.schubladeGruppen) ?? 'ueberschriften'
   const [reiter, setReiter] = usePersistentState<EinstellungenReiter>(
     'app:einstellungen-reiter',
     'darstellung',
@@ -196,6 +203,17 @@ export function EinstellungenDialog({
                     value={look.density}
                     onChange={look.setDensity}
                     options={DENSITIES}
+                  />
+                </Kasten>
+                <Kasten
+                  titel="Gruppen in der Schublade"
+                  hint="Die Schublade eines Werkzeugs ordnet seine Einstellungen in Inhalt, Ablauf, Ausgaben und Erweitert. Linien statt Überschriften sparen Platz – der Stage-Timer passt dann ohne Scrollen."
+                >
+                  <Segmented
+                    label="Gruppen in der Schublade"
+                    value={gruppen}
+                    onChange={(v) => updateSettings({ schubladeGruppen: v })}
+                    options={GRUPPEN}
                   />
                 </Kasten>
                 <Kasten titel="Akzentfarbe" breit rechts={akzent?.label}>

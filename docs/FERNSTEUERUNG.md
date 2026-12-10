@@ -7,7 +7,7 @@ selben Netz steuern – im Browser, ohne App-Installation.
 
 - Im jeweiligen Werkzeug mit **„Handy“** in der Ausgabe-Leiste einschalten. Standardmäßig ist sie
   aus; sie ist im lokalen Netz erreichbar und hat kein Passwort. Den Port stellt der Bereich
-  „Fernsteuerung“ der Einstellungs-Schublade ein.
+  „Handy“ der Einstellungs-Schublade ein (Gruppe „Ausgaben“; beim Stage-Timer „Handy & Browser“).
 - Der **QR-Code** im Werkzeug – oder hinter dem Handy-Knopf auf dem Startbildschirm – führt direkt
   zur Fernsteuer-App.
 - Eingeschaltete Fernsteuerungen starten beim nächsten App-Start samt Port wieder. Kacheln von
@@ -59,7 +59,7 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
 
 Für Geräte ohne NDI – Fernseher mit Browser, Tablet als Referentenmonitor, zweiter Rechner:
 **`http://<IP-des-Rechners>:8092/anzeige`** (bzw. `…:8090/timer/anzeige`; QR-Code im Stage-Timer
-unter „Anzeige im Browser“, Link „Bühnen-Anzeige“ auf der Startseite der Fernsteuer-App). Sie
+in der Schublade unter „Handy & Browser“, Link „Bühnen-Anzeige“ auf der Startseite der Fernsteuer-App). Sie
 läuft, solange die Fernsteuerung des Stage-Timers eingeschaltet ist.
 
 - Reine Anzeige, keine Knöpfe – sieht aus wie das Ausgabefenster: Restzeit in Warnfarbe,

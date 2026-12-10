@@ -263,6 +263,7 @@ export function ImportSection({
       id="import"
       title="Import"
       icon={Gauge}
+      defaultOpen={false}
       summary={`${encoderSummary} · ${importConcurrency === 1 ? 'nacheinander' : `${importConcurrency} parallel`} · Lautheit ${loudnorm ? 'an' : 'aus'}`}
     >
       <Field
@@ -428,7 +429,7 @@ export function IdleSection({ pstate }: { pstate: PlayerState }): JSX.Element {
       if (r) await cmd({ type: 'setIdleMedia', url: r.url, kind: r.kind })
     } catch (e) {
       void api.notify({
-        message: 'Idle-Medium konnte nicht aufbereitet werden.',
+        message: 'Eigenes Bild oder Video konnte nicht aufbereitet werden.',
         detail: e instanceof Error ? e.message : undefined,
         kind: 'error'
       })
@@ -438,7 +439,7 @@ export function IdleSection({ pstate }: { pstate: PlayerState }): JSX.Element {
   return (
     <PanelSection
       id="idle"
-      title="Idle-Bild"
+      title="Wenn nichts läuft"
       icon={Clock}
       defaultOpen={false}
       summary={
@@ -450,8 +451,8 @@ export function IdleSection({ pstate }: { pstate: PlayerState }): JSX.Element {
       }
     >
       <Field
-        label="Wenn nichts läuft"
-        hint="Testbild oder eigenes Medium als Fallback auf der Ausgabe."
+        label="Bild"
+        hint="Was die Ausgabe zeigt, solange nichts läuft: schwarz, ein Testbild oder ein eigenes Bild oder Video."
       >
         <Select
           value={pstate.idlePattern}

@@ -1741,6 +1741,10 @@ export type AccentId =
  *  Maße (Höhen, Abstände, Text) schrumpfen proportional -> mehr passt aufs Bild. */
 export type UiDensity = 'normal' | 'compact'
 
+/** Gruppen in der Schublade eines Werkzeugs (B35): Überschriften („INHALT“, „ABLAUF“ …) oder nur
+ *  feine Linien dazwischen – Linien kosten keinen Platz, der Stage-Timer scrollt dann nicht. */
+export type SchubladeGruppen = 'ueberschriften' | 'linien'
+
 /** Farbreihe des Startbildschirms (Werte in renderer/src/assets/kategorien.css, Klassen und
  *  Namen in launcher/farben.ts): Kategorie-Titel und Favoriten-Kategorien. */
 export type KategorieFarbe = 'tuerkis' | 'blau' | 'violett' | 'magenta' | 'pink' | 'grau'
@@ -1983,6 +1987,8 @@ export interface AppSettings {
   launcherTileLayout: LauncherTileLayout
   /** UI-Dichte (Normal/Kompakt) der Bedienoberfläche. */
   uiDensity: UiDensity
+  /** Gruppen in der Schublade der Werkzeuge: mit Überschrift oder als feine Linie */
+  schubladeGruppen: SchubladeGruppen
   /** yt-dlp beim Start prüfen und bei Bedarf aktualisieren. */
   ytdlpAutoUpdate: boolean
   /** ffmpeg in der fertigen App aktuell halten (Windows/Linux; gilt ab dem nächsten Start). */
@@ -2048,6 +2054,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   launcherTileSize: 'medium',
   launcherTileLayout: 'oben',
   uiDensity: 'normal',
+  schubladeGruppen: 'ueberschriften',
   ytdlpAutoUpdate: true,
   ffmpegAutoUpdate: true,
   appUpdateCheck: true,

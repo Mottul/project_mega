@@ -13,7 +13,11 @@
 // Offen/angeheftet merkt sich jedes Werkzeug selbst. Der Knopf „Einstellungen“ sitzt in der
 // Kopfleiste neben dem Werkzeugnamen – ToolHost stellt dafür einen Platz bereit
 // (ToolChromeContext), ToolShell hängt den Knopf per Portal dort ein.
+//
+// Inhalt der Schublade (B35): Abschnitte (PanelSection) in Gruppen (PanelGroup) in fester
+// Reihenfolge – Inhalt, Ablauf, Ausgaben, Erweitert –, in jedem Werkzeug gleich.
 import {
+  Children,
   createContext,
   useContext,
   useRef,
@@ -25,6 +29,7 @@ import { createPortal } from 'react-dom'
 import { ChevronDown, Pin, PinOff, SlidersHorizontal, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { useSettings } from '@renderer/lib/settings'
 import { cn } from '@renderer/lib/utils'
 import { flag, readStored, usePersistentState } from '@renderer/lib/usePersistentState'
 
@@ -189,6 +194,60 @@ export function ToolShell({
           settingsSlot
         )}
     </ShellCtx.Provider>
+  )
+}
+
+/**
+ * Die Gruppen der Schublade (B35), in jedem Werkzeug in dieser Reihenfolge; was ein Werkzeug nicht
+ * hat, fällt weg:
+ * - Inhalt: was das Werkzeug zeigt oder bearbeitet (Wand, Anzeige). Offen.
+ * - Ablauf: wie es läuft (Wiedergabe, Ablauf und Farben). Offen.
+ * - Ausgaben: NDI, Stream fürs Heimnetz, Handy – Namen wie die Schalter der Leiste, zugeklappt; Ein
+ *   und Aus nur in der Leiste, die Schublade stellt nur ein.
+ * - Erweitert: was man einmal einstellt (Import, Verbindung). Zugeklappt.
+ */
+export const SCHUBLADEN_GRUPPEN = ['Inhalt', 'Ablauf', 'Ausgaben', 'Erweitert'] as const
+export type SchubladenGruppe = (typeof SCHUBLADEN_GRUPPEN)[number]
+
+/**
+ * Eine Gruppe von Abschnitten. Wie sie sich abhebt, wählt man im Einstellungs-Dialog unter
+ * „Darstellung“: mit Überschrift in der Akzentfarbe (wie die Kästen dort; kostet 25 px je Gruppe)
+ * oder als feine Linie im Abstand davor (kostet nichts, über der ersten Gruppe keine). Eine Gruppe
+ * ohne Abschnitte (z. B. Ablauf des Stage-Timers als Uhr) fällt ganz weg.
+ */
+export function PanelGroup({
+  name,
+  children
+}: {
+  name: SchubladenGruppe
+  children: ReactNode
+}): JSX.Element | null {
+  const art = useSettings((s) => s.schubladeGruppen) ?? 'ueberschriften'
+  if (Children.toArray(children).length === 0) return null
+  return (
+    <div
+      role="group"
+      aria-label={name}
+      data-gruppe={name}
+      className={cn(
+        'relative space-y-3',
+        // Linie als ::before im Abstand zur Gruppe davor: kein Kind, sonst bekäme der erste
+        // Abschnitt den Abstand von space-y; über der ersten Gruppe keine
+        art === 'linien' &&
+          'before:absolute before:inset-x-2 before:-top-[7px] before:h-px before:bg-border first:before:hidden'
+      )}
+    >
+      {art === 'ueberschriften' && (
+        // weniger Abstand darunter: Sie gehört zu dem, was folgt
+        <div
+          aria-hidden="true"
+          className="-mb-1 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-primary"
+        >
+          {name}
+        </div>
+      )}
+      {children}
+    </div>
   )
 }
 

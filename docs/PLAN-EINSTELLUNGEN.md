@@ -192,9 +192,11 @@ so breit wie sie.
 
 Nach den Antworten, je Schritt ein PR:
 
-1. Baustein für die Gruppen mit dem Schalter Überschriften oder Linien (Frage 1), Reihenfolge und
+1. ~~Baustein für die Gruppen mit dem Schalter Überschriften oder Linien (Frage 1), Reihenfolge und
    Namen in Video-Player und Stage-Timer nach der Skizze; Timer oder Uhr in die Arbeitsfläche;
-   „Handy & Browser“ in einem.
+   „Handy & Browser“ in einem.~~ Erledigt am 10. Dezember 2026 (`PanelGroup`,
+   `e2e/schublade-gruppen.mjs`; Stage-Timer 674 px mit Überschriften, 600 mit Linien, Video-Player
+   1195 bzw. 1097).
 2. Gemeinsame Bausteine: Ausgaben (NDI in Player und Timer gleich eingebaut), Auflösung (Player,
    Testbild, Video-Generator).
 3. Aktionen aus den Schubladen (Medien-Info, OSC-Monitor, Menü „Vorlagen ▾“) und App-weites in den

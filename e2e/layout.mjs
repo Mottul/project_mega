@@ -486,6 +486,10 @@ try {
       'ⓘ zeigt die Erklärung statt eines Absatzes; ein Klick daneben schließt sie',
       async () => {
         await tool('video-player')
+        // „Import“ steht seit B35 zugeklappt unter „Erweitert“
+        const importBereich = drawer().locator('section > button[data-info-name="Import"]')
+        if ((await importBereich.getAttribute('aria-expanded')) !== 'true')
+          await importBereich.click()
         const info = page.getByRole('button', { name: 'Erklärung zu „Gleichzeitige Importe“' })
         const tip = page.getByRole('tooltip').filter({ hasText: 'Während der Show lieber 1' })
         await info.click()
@@ -846,7 +850,7 @@ try {
       }
     ],
     [
-      'Fernsteuerung überall gleich: „Handy“ in der Leiste, Port und QR-Code in der Schublade',
+      'Fernsteuerung überall gleich: Schalter in der Leiste und Bereich der Schublade heißen gleich',
       async () => {
         const toggles = {
           'video-player': 'Handy',
@@ -864,16 +868,17 @@ try {
             `${id}: „${name}“ in der Leiste ${await toggle.count()}×`
           )
           await drawer().waitFor({ timeout: 5_000 })
-          const section = drawer().getByRole('button', { name: /^Fernsteuerung/ })
+          // Kopf des Bereichs mit genau diesem Titel (B35: wie der Schalter in der Leiste)
+          const section = drawer().locator(`section > button[data-info-name="${name}"]`)
           assert.ok(
             await waitFor(async () => (await section.count()) === 1, 5_000),
-            `${id}: Bereich „Fernsteuerung“ ${await section.count()}× in der Schublade`
+            `${id}: Bereich „${name}“ ${await section.count()}× in der Schublade`
           )
         }
         // Jingle-Player wirklich ein- und ausschalten – auf eigenem Port, damit eine laufende
         // Mottulbox nicht stört
         await tool('jingle-player')
-        const section = drawer().getByRole('button', { name: /^Fernsteuerung/ })
+        const section = drawer().locator('section > button[data-info-name="Handy"]')
         if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
         const port = drawer().getByLabel('Port', { exact: true })
         await port.fill('18089')

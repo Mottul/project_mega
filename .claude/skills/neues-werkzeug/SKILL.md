@@ -90,7 +90,12 @@ Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fe
      Esc-Handler im Renderer, kein dauerhaft sichtbarer Knopf. Das Ziel per `ausgabeZiel()`
      (`shared/ausgabe.ts`) im Handler prüfen.
    - **`aside`** = Schublade links: `PanelSection`s mit Symbol und `summary` (die wichtigsten Werte,
-     auch zugeklappt sichtbar). Felder als `Field`/`Checkbox` mit `hint` – Erklärungen hinter
+     auch zugeklappt sichtbar), in `PanelGroup`s in fester Reihenfolge (B35, Vorbild Video-Player
+     und Stage-Timer): `Inhalt` (was es zeigt, offen) · `Ablauf` (wie es läuft, offen) ·
+     `Ausgaben` (NDI, `StreamSection`, `RemoteSection` – Namen wie die Schalter der Leiste,
+     zugeklappt) · `Erweitert` (was man einmal einstellt, zugeklappt). Leere Gruppen fallen weg;
+     ob Überschrift oder Linie, wählt der Nutzer im Dialog – nie im Werkzeug nachbauen. Die
+     Grundwahl eines Werkzeugs (Timer oder Uhr) gehört als Knopfgruppe oben in die Arbeitsfläche. Felder als `Field`/`Checkbox` mit `hint` – Erklärungen hinter
      dem ⓘ (`InfoTip`), keine Absätze unter jeder Option. Beschriftung und erster Satz des `hint`
      zeigt die Info-Zeile der Kopfzeile von selbst (B34, `lib/infoZeile.ts`); der erste Satz
      sagt also schon das Wichtigste und passt mit dem Namen in zwei Zeilen (bei 1366 px Breite
