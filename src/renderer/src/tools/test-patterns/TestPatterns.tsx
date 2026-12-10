@@ -9,8 +9,15 @@ import { Select } from '@renderer/components/ui/select'
 import { OutputControls, useOutputTarget } from '@renderer/components/OutputControl'
 import { AufloesungFeld } from '@renderer/components/AufloesungFeld'
 import { VorlagenMenu } from '@renderer/components/VorlagenMenu'
-import { BarDivider, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
-import { InfoTip } from '@renderer/components/ui/info-tip'
+import {
+  BarDivider,
+  PanelGroup,
+  PanelSection,
+  ToolBar,
+  ToolShell
+} from '@renderer/components/ToolShell'
+import { Checkbox } from '@renderer/components/ui/checkbox'
+import { Field } from '@renderer/components/ui/field'
 import { api } from '@renderer/lib/api'
 import {
   DEFAULT_PATTERN_CONFIG,
@@ -266,146 +273,144 @@ export function TestPatterns(): JSX.Element {
       }
       aside={
         <>
-          <PanelSection
-            id="pattern"
-            title="Testbild"
-            icon={LayoutGrid}
-            summary={`${PATTERN_OPTIONS.find((o) => o.value === config.pattern)?.label ?? ''}${showScale ? ` · ${fmtCells(gridCells.x)} × ${fmtCells(gridCells.y)} Module` : ''}`}
-          >
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Testbild</span>
-              <Select
-                value={config.pattern}
-                onChange={(e) => {
-                  const pattern = e.target.value as PatternConfig['pattern']
-                  patch({ pattern })
-                  // Blitz ohne Piep misst nichts: den passenden Testton gleich mitwählen
-                  if (pattern === 'avsync') tone.patch({ signal: 'avsync' })
-                }}
+          <PanelGroup name="Inhalt">
+            <PanelSection
+              id="pattern"
+              title="Testbild"
+              icon={LayoutGrid}
+              summary={`${PATTERN_OPTIONS.find((o) => o.value === config.pattern)?.label ?? ''}${showScale ? ` · ${fmtCells(gridCells.x)} × ${fmtCells(gridCells.y)} Module` : ''}`}
+            >
+              <Field
+                label="Testbild"
+                hint="„Mapping“ zum Einrichten von Beamern, Mappings und LED-Wänden; bewegte Muster (Pixelcheck, Scroll, Timecode, AV-Sync) prüfen Ausgabe und Bildweg."
               >
-                {PATTERN_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            </label>
-
-            {isMapping && <MappingSettings config={config} patch={patch} />}
-
-            {isSolid && (
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Farbe</span>
                 <Select
-                  value={config.solid}
-                  onChange={(e) => patch({ solid: e.target.value as PatternConfig['solid'] })}
+                  value={config.pattern}
+                  onChange={(e) => {
+                    const pattern = e.target.value as PatternConfig['pattern']
+                    patch({ pattern })
+                    // Blitz ohne Piep misst nichts: den passenden Testton gleich mitwählen
+                    if (pattern === 'avsync') tone.patch({ signal: 'avsync' })
+                  }}
                 >
-                  {SOLID_OPTIONS.map((o) => (
+                  {PATTERN_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
                   ))}
                 </Select>
-              </label>
-            )}
+              </Field>
 
-            {config.pattern === 'checkerboard' && (
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Zellgröße (px)</span>
-                <NumberField
-                  value={config.gridSpacing}
-                  min={2}
-                  onCommit={(v) => patch({ gridSpacing: v })}
-                />
-              </label>
-            )}
-            {showScale && (
-              <div className="flex flex-col gap-1.5">
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  Modul-Unterteilung
-                  <InfoTip
-                    label="Erklärung zur Modul-Unterteilung"
-                    text={`Zellanzahl aus dem Seitenverhältnis (${mc.x}:${mc.y}); der ×-Faktor verdoppelt sie.`}
-                  />
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="size-8"
-                    onClick={() => patch({ gridScale: Math.max(0.25, config.gridScale / 2) })}
-                    disabled={config.gridScale <= 0.25}
-                  >
-                    −
-                  </Button>
-                  <span className="min-w-8 text-center text-sm tabular-nums">
-                    ×{config.gridScale}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="size-8"
-                    onClick={() => patch({ gridScale: Math.min(16, config.gridScale * 2) })}
-                    disabled={config.gridScale >= 16}
-                  >
-                    +
-                  </Button>
-                  <span className="text-xs text-muted-foreground">
-                    {fmtCells(gridCells.x)} × {fmtCells(gridCells.y)} Module
-                  </span>
-                </div>
-              </div>
-            )}
+              {isMapping && <MappingSettings config={config} patch={patch} />}
 
-            {isCycle && (
-              <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Farben (Reihenfolge)</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {LOOP_COLOR_OPTIONS.map((o) => {
-                    const on = config.cycleColors.includes(o.hex)
-                    return (
-                      <button
-                        key={o.hex}
-                        type="button"
-                        onClick={() => toggleCycleColor(o.hex)}
-                        className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors ${
-                          on
-                            ? 'border-primary text-foreground'
-                            : 'border-border text-muted-foreground'
-                        }`}
-                      >
-                        <span
-                          className="size-3 rounded-sm border border-white/25"
-                          style={{ background: o.hex }}
-                        />
+              {isSolid && (
+                <Field label="Farbe">
+                  <Select
+                    value={config.solid}
+                    onChange={(e) => patch({ solid: e.target.value as PatternConfig['solid'] })}
+                  >
+                    {SOLID_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
                         {o.label}
-                      </button>
-                    )
-                  })}
-                </div>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium">Sek./Farbe</span>
-                  <NumberField
-                    value={config.cycleSeconds}
-                    min={1}
-                    max={600}
-                    className="w-24"
-                    onCommit={(v) => patch({ cycleSeconds: v })}
-                  />
-                </label>
-              </div>
-            )}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
 
-            {isScroll && (
-              <label className="flex flex-col gap-1.5">
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  Scroll-Geschwindigkeit
-                  <InfoTip
-                    label="Erklärung zur Scroll-Geschwindigkeit"
-                    text="Höher = schnellere Balken – Tearing und Judder werden deutlicher."
+              {config.pattern === 'checkerboard' && (
+                <Field label="Zellgröße" aside="px">
+                  <NumberField
+                    value={config.gridSpacing}
+                    min={2}
+                    onCommit={(v) => patch({ gridSpacing: v })}
                   />
-                </span>
-                <div className="flex items-center gap-3">
+                </Field>
+              )}
+              {showScale && (
+                <Field
+                  group
+                  label="Modul-Unterteilung"
+                  hint={`Zellanzahl aus dem Seitenverhältnis (${mc.x}:${mc.y}); der ×-Faktor verdoppelt sie.`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="size-8"
+                      onClick={() => patch({ gridScale: Math.max(0.25, config.gridScale / 2) })}
+                      disabled={config.gridScale <= 0.25}
+                    >
+                      −
+                    </Button>
+                    <span className="min-w-8 text-center text-sm tabular-nums">
+                      ×{config.gridScale}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="size-8"
+                      onClick={() => patch({ gridScale: Math.min(16, config.gridScale * 2) })}
+                      disabled={config.gridScale >= 16}
+                    >
+                      +
+                    </Button>
+                    <span className="text-xs text-muted-foreground">
+                      {fmtCells(gridCells.x)} × {fmtCells(gridCells.y)} Module
+                    </span>
+                  </div>
+                </Field>
+              )}
+
+              {isCycle && (
+                <>
+                  <Field
+                    group
+                    label="Farben"
+                    hint="Der Loop zeigt die gewählten Farben in dieser Reihenfolge, jede so lange wie unten eingestellt – tote oder hängende Pixel fallen auf einer Fläche auf."
+                  >
+                    <div className="flex flex-wrap gap-1.5">
+                      {LOOP_COLOR_OPTIONS.map((o) => {
+                        const on = config.cycleColors.includes(o.hex)
+                        return (
+                          <button
+                            key={o.hex}
+                            type="button"
+                            onClick={() => toggleCycleColor(o.hex)}
+                            className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors ${
+                              on
+                                ? 'border-primary text-foreground'
+                                : 'border-border text-muted-foreground'
+                            }`}
+                          >
+                            <span
+                              className="size-3 rounded-sm border border-white/25"
+                              style={{ background: o.hex }}
+                            />
+                            {o.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </Field>
+                  <Field label="Sekunden je Farbe">
+                    <NumberField
+                      value={config.cycleSeconds}
+                      min={1}
+                      max={600}
+                      className="w-24"
+                      onCommit={(v) => patch({ cycleSeconds: v })}
+                    />
+                  </Field>
+                </>
+              )}
+
+              {isScroll && (
+                <Field
+                  label="Scroll-Geschwindigkeit"
+                  aside={`×${config.scrollSpeed.toFixed(1)}`}
+                  hint="Höher = schnellere Balken – Tearing und Judder werden deutlicher."
+                >
                   <input
                     type="range"
                     min={0.1}
@@ -413,61 +418,60 @@ export function TestPatterns(): JSX.Element {
                     step={0.1}
                     value={config.scrollSpeed}
                     onChange={(e) => patch({ scrollSpeed: Number(e.target.value) })}
-                    className="w-48"
+                    className="w-full"
                   />
-                  <span className="min-w-12 text-sm tabular-nums">
-                    ×{config.scrollSpeed.toFixed(1)}
-                  </span>
-                </div>
-              </label>
-            )}
-          </PanelSection>
+                </Field>
+              )}
+            </PanelSection>
 
-          <ToneSection
-            tone={tone}
-            onSignalChange={(signal) => {
-              if (signal === 'avsync') patch({ pattern: 'avsync' })
-            }}
-          />
+            <PanelSection
+              id="res"
+              title="Auflösung & Anzeige"
+              icon={Ratio}
+              summary={`${config.width} × ${config.height}${!isMapping && config.showInfo ? (config.label ? ` · „${config.label}“` : ' · Auflösung eingeblendet') : ''}`}
+            >
+              <AufloesungFeld
+                hint="Das Testbild entsteht pixelgenau in dieser Größe – für die Ausgabe und den Export. „Vom Monitor“ übernimmt die Auflösung des Ausgabe-Monitors, „Aus LED-Wall“ die der im Konfigurator gewählten Wand."
+                breite={config.width}
+                hoehe={config.height}
+                onChange={setRes}
+                monitor={out.display}
+                ledWand
+              />
 
-          <PanelSection
-            id="res"
-            title="Auflösung & Anzeige"
-            icon={Ratio}
-            summary={`${config.width} × ${config.height}${!isMapping && config.showInfo ? (config.label ? ` · „${config.label}“` : ' · Auflösung eingeblendet') : ''}`}
-          >
-            <AufloesungFeld
-              hint="Das Testbild entsteht pixelgenau in dieser Größe – für die Ausgabe und den Export. „Vom Monitor“ übernimmt die Auflösung des Ausgabe-Monitors, „Aus LED-Wall“ die der im Konfigurator gewählten Wand."
-              breite={config.width}
-              hoehe={config.height}
-              onChange={setRes}
-              monitor={out.display}
-              ledWand
-            />
-
-            {/* Mapping-Testbild zeigt Auflösung + Text selbst (Einstellung oben). */}
-            {!isMapping && (
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+              {/* Mapping-Testbild zeigt Auflösung + Text selbst (Einstellung oben). */}
+              {!isMapping && (
+                <Checkbox
+                  label="Auflösung und Label einblenden"
+                  hint="Schreibt die Auflösung (und das Label) groß ins Testbild – auch im Export."
                   checked={config.showInfo}
-                  onChange={(e) => patch({ showInfo: e.target.checked })}
-                  className="size-4 accent-[hsl(var(--primary))]"
+                  onChange={(showInfo) => patch({ showInfo })}
                 />
-                Auflösung/Label einblenden
-              </label>
-            )}
-            {!isMapping && config.showInfo && (
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Label (optional)</span>
-                <Input
-                  value={config.label}
-                  placeholder="z.B. Bühne links"
-                  onChange={(e) => patch({ label: e.target.value })}
-                />
-              </label>
-            )}
-          </PanelSection>
+              )}
+              {!isMapping && config.showInfo && (
+                <Field
+                  label="Label"
+                  hint="Optional, z. B. „Bühne links“ – steht unter der Auflösung."
+                >
+                  <Input
+                    value={config.label}
+                    placeholder="z. B. Bühne links"
+                    onChange={(e) => patch({ label: e.target.value })}
+                  />
+                </Field>
+              )}
+            </PanelSection>
+          </PanelGroup>
+
+          {/* „Ton“ heißt wie der Schalter der Leiste (B35: Ausgaben so benannt wie ihr Schalter) */}
+          <PanelGroup name="Ausgaben">
+            <ToneSection
+              tone={tone}
+              onSignalChange={(signal) => {
+                if (signal === 'avsync') patch({ pattern: 'avsync' })
+              }}
+            />
+          </PanelGroup>
         </>
       }
       main={

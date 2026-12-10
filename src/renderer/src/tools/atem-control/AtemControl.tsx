@@ -29,6 +29,7 @@ import {
 import {
   BarDivider,
   BarToggle,
+  PanelGroup,
   PanelSection,
   ToolBar,
   ToolShell
@@ -259,47 +260,50 @@ export function AtemControl(): JSX.Element {
       }
       aside={
         <>
-          <PanelSection
-            id="verbindung"
-            title="Verbindung"
-            icon={Link2}
-            summary={einstellungen?.autoConnect ? 'Verbindet beim Start' : 'Von Hand'}
-          >
-            <Checkbox
-              label="Beim Start verbinden"
-              hint="Verbindet mit der letzten Adresse, sobald die App startet. Die Verbindung bleibt bestehen, wenn dieses Werkzeug geschlossen wird."
-              checked={einstellungen?.autoConnect ?? false}
-              onChange={(autoConnect) => updateSettings({ atem: { autoConnect } })}
-            />
-            <Field
-              label="Modell im Probebetrieb"
-              hint="Der Probebetrieb bildet einen Mischer ohne Gerät nach: zum Üben und um die Oberfläche für andere Mischer-Größen zu sehen."
+          <PanelGroup name="Erweitert">
+            <PanelSection
+              id="verbindung"
+              title="Verbindung"
+              icon={Link2}
+              defaultOpen={false}
+              summary={einstellungen?.autoConnect ? 'Verbindet beim Start' : 'Von Hand'}
             >
-              <Select
-                className="w-full"
-                value={einstellungen?.simModell ?? 'mini-extreme'}
-                onChange={(e) =>
-                  updateSettings({ atem: { simModell: e.target.value as AtemSimModell } })
-                }
+              <Checkbox
+                label="Beim Start verbinden"
+                hint="Verbindet mit der letzten Adresse, sobald die App startet. Die Verbindung bleibt bestehen, wenn dieses Werkzeug geschlossen wird."
+                checked={einstellungen?.autoConnect ?? false}
+                onChange={(autoConnect) => updateSettings({ atem: { autoConnect } })}
+              />
+              <Field
+                label="Modell im Probebetrieb"
+                hint="Der Probebetrieb bildet einen Mischer ohne Gerät nach: zum Üben und um die Oberfläche für andere Mischer-Größen zu sehen."
               >
-                {ATEM_SIM_MODELLE.map((m) => (
-                  <option key={m} value={m}>
-                    {ATEM_SIM_NAMEN[m]}
-                  </option>
+                <Select
+                  className="w-full"
+                  value={einstellungen?.simModell ?? 'mini-extreme'}
+                  onChange={(e) =>
+                    updateSettings({ atem: { simModell: e.target.value as AtemSimModell } })
+                  }
+                >
+                  {ATEM_SIM_MODELLE.map((m) => (
+                    <option key={m} value={m}>
+                      {ATEM_SIM_NAMEN[m]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </PanelSection>
+            <PanelSection id="tastatur" title="Tastatur" icon={Keyboard} defaultOpen={false}>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                {TASTEN.map(([taste, wirkung]) => (
+                  <div key={taste} className="contents">
+                    <dt className="font-mono text-xs leading-5 text-muted-foreground">{taste}</dt>
+                    <dd>{wirkung}</dd>
+                  </div>
                 ))}
-              </Select>
-            </Field>
-          </PanelSection>
-          <PanelSection id="tastatur" title="Tastatur" icon={Keyboard} defaultOpen={false}>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-              {TASTEN.map(([taste, wirkung]) => (
-                <div key={taste} className="contents">
-                  <dt className="font-mono text-xs leading-5 text-muted-foreground">{taste}</dt>
-                  <dd>{wirkung}</dd>
-                </div>
-              ))}
-            </dl>
-          </PanelSection>
+              </dl>
+            </PanelSection>
+          </PanelGroup>
         </>
       }
       main={

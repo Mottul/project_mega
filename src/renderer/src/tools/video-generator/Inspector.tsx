@@ -3,8 +3,6 @@
 
 import {
   ArrowDown,
-  ArrowLeft,
-  ArrowRight,
   ArrowUp,
   Frame,
   Monitor,
@@ -19,6 +17,7 @@ import { AufloesungFeld } from '@renderer/components/AufloesungFeld'
 import { Button } from '@renderer/components/ui/button'
 import { Checkbox } from '@renderer/components/ui/checkbox'
 import { DecimalField } from '@renderer/components/ui/decimal-field'
+import { Field } from '@renderer/components/ui/field'
 import { Select } from '@renderer/components/ui/select'
 import { PanelSection } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
@@ -61,7 +60,6 @@ import type { Meta } from './meta'
 import { FORMAT_OPTIONS, QUALITY_OPTIONS, VGEN_GROESSEN, basename, fmtDuration } from './presets'
 import { useVideoGen } from './store'
 
-const label = 'block text-xs font-medium text-muted-foreground'
 const fitLabel = (f: VgenFit): string => VGEN_FITS.find((x) => x.id === f)?.label ?? f
 const kbLabel = (m: VgenKenBurnsMode): string =>
   VGEN_KEN_BURNS_MODES.find((x) => x.id === m)?.label ?? m
@@ -105,8 +103,7 @@ export function OutputPanel({ caps }: { caps: ConvertCapabilities | null }): JSX
         ledWand
       />
       <div className="grid grid-cols-2 gap-2">
-        <label className="space-y-1">
-          <span className={label}>Bildrate</span>
+        <Field label="Bildrate">
           <Select
             className="w-full"
             value={fpsValue}
@@ -118,9 +115,8 @@ export function OutputPanel({ caps }: { caps: ConvertCapabilities | null }): JSX
               </option>
             ))}
           </Select>
-        </label>
-        <label className="space-y-1">
-          <span className={label}>Format</span>
+        </Field>
+        <Field label="Format">
           <Select
             className="w-full"
             value={output.format}
@@ -138,11 +134,10 @@ export function OutputPanel({ caps }: { caps: ConvertCapabilities | null }): JSX
               </option>
             ))}
           </Select>
-        </label>
+        </Field>
       </div>
       {longGop && (
-        <label className="block space-y-1">
-          <span className={label}>Qualität</span>
+        <Field label="Qualität">
           <Select
             className="w-full"
             value={output.quality}
@@ -156,7 +151,7 @@ export function OutputPanel({ caps }: { caps: ConvertCapabilities | null }): JSX
               </option>
             ))}
           </Select>
-        </label>
+        </Field>
       )}
       {caps && family && !caps.formats[output.format] && (
         <p className="text-xs text-danger">
@@ -301,8 +296,7 @@ export function DefaultsPanel(): JSX.Element {
       <p className="text-xs text-muted-foreground">
         Gelten für alle Elemente, die nichts Eigenes eingestellt haben.
       </p>
-      <label className="block space-y-1">
-        <span className={label}>Standzeit der Bilder</span>
+      <Field label="Standzeit der Bilder">
         <DecimalField
           value={d.imageSec}
           min={0.1}
@@ -310,20 +304,17 @@ export function DefaultsPanel(): JSX.Element {
           suffix="s"
           onCommit={(v) => v !== null && setDefaults({ imageSec: v })}
         />
-      </label>
-      <div className="space-y-1">
-        <span className={label}>Übergang</span>
+      </Field>
+      <Field group label="Übergang">
         <TransitionFields
           value={d.transition}
           onChange={(transition) => setDefaults({ transition })}
         />
-      </div>
-      <div className="space-y-1">
-        <span className={label}>Ken Burns (Bilder)</span>
+      </Field>
+      <Field group label="Ken Burns (Bilder)">
         <KenBurnsFields value={d.kenBurns} onChange={(kenBurns) => setDefaults({ kenBurns })} />
-      </div>
-      <label className="block space-y-1">
-        <span className={label}>Einpassen</span>
+      </Field>
+      <Field label="Einpassen">
         <Select
           className="w-full"
           value={d.fit}
@@ -335,7 +326,7 @@ export function DefaultsPanel(): JSX.Element {
             </option>
           ))}
         </Select>
-      </label>
+      </Field>
     </PanelSection>
   )
 }
@@ -412,8 +403,7 @@ export function AudioPanel({
       <p className="text-xs text-muted-foreground">
         Originalton je Video in der Auswahl; in Übergängen wird er weich verblendet.
       </p>
-      <div className="space-y-1">
-        <span className={label}>Musik</span>
+      <Field group label="Musik">
         {music ? (
           <div className="space-y-2">
             <ol className="space-y-1" aria-label="Musiktitel">
@@ -486,8 +476,7 @@ export function AudioPanel({
               )}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-1">
-                <span className={label}>Pegel</span>
+              <Field label="Pegel">
                 <DecimalField
                   value={music.gainDb}
                   min={-40}
@@ -496,9 +485,8 @@ export function AudioPanel({
                   suffix="dB"
                   onCommit={(v) => v !== null && setMusic({ gainDb: v })}
                 />
-              </label>
-              <label className="space-y-1">
-                <span className={label}>Überblendung</span>
+              </Field>
+              <Field label="Überblendung">
                 <DecimalField
                   value={music.crossfadeSec}
                   min={0}
@@ -507,9 +495,8 @@ export function AudioPanel({
                   suffix="s"
                   onCommit={(v) => v !== null && setMusic({ crossfadeSec: v })}
                 />
-              </label>
-              <label className="space-y-1">
-                <span className={label}>Einblenden</span>
+              </Field>
+              <Field label="Einblenden">
                 <DecimalField
                   value={music.fadeInSec}
                   min={0}
@@ -518,9 +505,8 @@ export function AudioPanel({
                   suffix="s"
                   onCommit={(v) => v !== null && setMusic({ fadeInSec: v })}
                 />
-              </label>
-              <label className="space-y-1">
-                <span className={label}>Ausblenden</span>
+              </Field>
+              <Field label="Ausblenden">
                 <DecimalField
                   value={music.fadeOutSec}
                   min={0}
@@ -529,15 +515,14 @@ export function AudioPanel({
                   suffix="s"
                   onCommit={(v) => v !== null && setMusic({ fadeOutSec: v })}
                 />
-              </label>
+              </Field>
             </div>
             {loop && (
               <p className="text-xs text-muted-foreground">
                 Mit Schleife blendet das Musikende in den Anfang (statt Ein-/Ausblenden).
               </p>
             )}
-            <label className="block space-y-1">
-              <span className={label}>Unter Originalton absenken</span>
+            <Field label="Unter Originalton absenken">
               <Select
                 className="w-full"
                 value={String(music.duckDb)}
@@ -552,7 +537,7 @@ export function AudioPanel({
                   </option>
                 ))}
               </Select>
-            </label>
+            </Field>
             <Button
               variant="outline"
               size="sm"
@@ -567,9 +552,11 @@ export function AudioPanel({
             <Music className="size-4" /> Musik wählen …
           </Button>
         )}
-      </div>
-      <label className="block space-y-1">
-        <span className={label}>Lautheit (EBU R128, am fertigen Mix)</span>
+      </Field>
+      <Field
+        label="Lautheit"
+        hint="Nach EBU R128, gemessen am fertigen Mix: erst messen, dann gleichmäßig angleichen – die Dynamik bleibt."
+      >
         <Select
           className="w-full"
           value={loudnorm ? String(loudnorm.i) : ''}
@@ -586,7 +573,7 @@ export function AudioPanel({
             </option>
           ))}
         </Select>
-      </label>
+      </Field>
     </PanelSection>
   )
 }
@@ -595,13 +582,11 @@ export function AudioPanel({
 
 export function SelectionPanel({
   infoText,
-  plan,
-  onNudge
+  plan
 }: {
   infoText: string | null
   plan: VgenPlan
-  onNudge: (dir: -1 | 1) => void
-}): JSX.Element {
+}): JSX.Element | null {
   const elements = useVideoGen((s) => s.project.elements)
   const selectedIds = useVideoGen((s) => s.selected)
   const defaults = useVideoGen((s) => s.project.defaults)
@@ -609,7 +594,6 @@ export function SelectionPanel({
   const update = useVideoGen((s) => s.updateElements)
   const updateEach = useVideoGen((s) => s.updateEach)
   const setPreviewMode = useVideoGen((s) => s.setPreviewMode)
-  const remove = useVideoGen((s) => s.remove)
   const sel = elements.filter((e) => selectedIds.includes(e.id))
   const ids = sel.map((e) => e.id)
   const images = sel.filter((e) => e.kind === 'image')
@@ -617,16 +601,8 @@ export function SelectionPanel({
   const timed = sel.filter((e) => e.kind !== 'video')
   const lastSelected = sel.some((e) => e.id === elements[elements.length - 1]?.id)
 
-  if (!sel.length) {
-    return (
-      <PanelSection id="selection" title="Auswahl" icon={Wand2}>
-        <p className="text-sm text-muted-foreground">
-          Ein Element im Storyboard anklicken (Strg/Umschalt für mehrere), um Standzeit, Ausschnitt,
-          Ken Burns, Einpassen und den Übergang danach einzustellen.
-        </p>
-      </PanelSection>
-    )
-  }
+  // ohne Auswahl fällt die Gruppe „Auswahl“ weg (B35, Frage 3); der Hinweis steht im Storyboard
+  if (!sel.length) return null
 
   const fit = common(sel, (e) => e.fit)
   const tr = common(sel, (e) => e.transition)
@@ -651,10 +627,7 @@ export function SelectionPanel({
       </div>
 
       {timed.length > 0 && (
-        <label className="block space-y-1">
-          <span className={label}>
-            Standzeit{timed.length < sel.length ? ' (Bilder/GIFs)' : ''}
-          </span>
+        <Field label={timed.length < sel.length ? 'Standzeit (Bilder/GIFs)' : 'Standzeit'}>
           <DecimalField
             value={dur === undefined ? null : dur}
             allowEmpty
@@ -669,14 +642,13 @@ export function SelectionPanel({
               )
             }
           />
-        </label>
+        </Field>
       )}
 
       {videos.length > 0 && (
         <div className="space-y-2">
           <div className="grid grid-cols-2 gap-2">
-            <label className="space-y-1">
-              <span className={label}>Start</span>
+            <Field label="Start">
               <DecimalField
                 value={videos.length === 1 ? videos[0].inSec : null}
                 allowEmpty
@@ -691,9 +663,8 @@ export function SelectionPanel({
                   )
                 }
               />
-            </label>
-            <label className="space-y-1">
-              <span className={label}>Ende</span>
+            </Field>
+            <Field label="Ende">
               <DecimalField
                 value={videos.length === 1 ? videos[0].outSec : null}
                 allowEmpty
@@ -708,7 +679,7 @@ export function SelectionPanel({
                   )
                 }
               />
-            </label>
+            </Field>
           </div>
           <Checkbox
             checked={audio ?? true}
@@ -723,8 +694,7 @@ export function SelectionPanel({
         </div>
       )}
 
-      <label className="block space-y-1">
-        <span className={label}>Einpassen</span>
+      <Field label="Einpassen">
         <Select
           className="w-full"
           value={fit === undefined ? 'mixed' : (fit ?? '')}
@@ -740,11 +710,10 @@ export function SelectionPanel({
             </option>
           ))}
         </Select>
-      </label>
+      </Field>
 
       {images.length > 0 && (
-        <div className="space-y-1">
-          <span className={label}>Ken Burns</span>
+        <Field group label="Ken Burns">
           <Select
             aria-label="Ken-Burns-Einstellung"
             className="w-full"
@@ -792,11 +761,10 @@ export function SelectionPanel({
               <Frame className="size-4" /> Rahmen auf dem Bild ziehen
             </Button>
           )}
-        </div>
+        </Field>
       )}
 
-      <div className="space-y-1">
-        <span className={label}>Übergang danach</span>
+      <Field group label="Übergang danach">
         <Select
           className="w-full"
           value={tr === undefined ? 'mixed' : tr ? 'own' : ''}
@@ -819,32 +787,7 @@ export function SelectionPanel({
             Nach dem letzten Element gibt es nur mit nahtloser Schleife einen Übergang.
           </p>
         )}
-      </div>
-
-      <div className="flex items-center gap-2 pt-1">
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Nach vorn"
-          title="Nach vorn (Alt+←)"
-          onClick={() => onNudge(-1)}
-        >
-          <ArrowLeft className="size-4" />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Nach hinten"
-          title="Nach hinten (Alt+→)"
-          onClick={() => onNudge(1)}
-        >
-          <ArrowRight className="size-4" />
-        </Button>
-        <div className="flex-1" />
-        <Button variant="outline" size="sm" onClick={() => remove(ids)}>
-          <Trash2 className="size-4" /> Entfernen
-        </Button>
-      </div>
+      </Field>
     </PanelSection>
   )
 }

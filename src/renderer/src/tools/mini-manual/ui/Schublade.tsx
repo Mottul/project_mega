@@ -1,28 +1,17 @@
-// Schublade des Mini-Manuals: was noch fehlt (Fortschritt), Projekt (Deckblatt), Kapitel an/ab und
-// sortieren, Ausgabe (Passwörter) und die Prüfung vor dem Export. Keine Aktionen hier (CLAUDE.md) – Exporte und
-// Datei-Menü stehen in der Leiste, Inhalte bearbeitet man auf der Arbeitsfläche.
+// Schublade des Mini-Manuals: Inhalt – Projekt (Deckblatt), Kapitel an/ab und sortieren;
+// Ausgaben – „Handy“ (die Online-Fassung, wie das Menü der Leiste). Die Prüflisten „Was fehlt noch“
+// und „Vor dem Export“ stehen seit B35 in der Arbeitsfläche über der Vorschau (Prueflisten.tsx).
+// Keine Aktionen hier (CLAUDE.md) – Exporte und Datei-Menü stehen in der Leiste, Inhalte bearbeitet
+// man auf der Arbeitsfläche.
 
-import { useMemo } from 'react'
-import {
-  BookOpen,
-  Circle,
-  CircleCheck,
-  ClipboardCheck,
-  FileCog,
-  ListChecks,
-  ListTodo
-} from 'lucide-react'
-import { PanelSection } from '@renderer/components/ToolShell'
-import { Badge } from '@renderer/components/ui/badge'
+import { BookOpen, FileCog, ListChecks } from 'lucide-react'
+import { PanelGroup, PanelSection } from '@renderer/components/ToolShell'
 import { Field } from '@renderer/components/ui/field'
-import { STATUS } from '@renderer/components/ui/status'
 import { LiveInput } from '@renderer/components/ui/textarea'
 import { cn } from '@renderer/lib/utils'
 import { Griff, useSortable } from '@renderer/components/ui/sortable'
 import { eintraege, kapitel as patchKapitel, verschiebe, zieheNach } from '../aktionen'
-import { fortschritt } from '../fortschritt'
 import { kapitelDef } from '../model'
-import type { PruefPunkt } from '../pruefung'
 import { useMiniManual } from '../store'
 import type { Auswahl } from './KapitelEditor'
 import { StufeBalken, ZeilenKnoepfe } from './teile'
@@ -157,12 +146,14 @@ function KapitelPanel({
   )
 }
 
-function AusgabePanel(): JSX.Element {
+/** Die Online-Fassung fürs Handy – heißt wie das Menü „Handy“ der Leiste (B35: Ausgaben so benannt
+ *  wie ihr Schalter); die id bleibt, damit auf/zu gemerkt bleibt */
+function HandyPanel(): JSX.Element {
   const online = useMiniManual((s) => s.anleitung.ausgabe.online)
   return (
     <PanelSection
       id="ausgabe"
-      title="Ausgabe"
+      title="Handy"
       icon={FileCog}
       summary={online ? 'online' : 'noch nicht online'}
       defaultOpen={false}
@@ -189,133 +180,22 @@ function AusgabePanel(): JSX.Element {
   )
 }
 
-/** „Was fehlt noch“: wenige Meilensteine mit Fortschritt; ein Klick führt an die Stelle */
-function FortschrittPanel({
-  punkte,
-  waehle
-}: {
-  punkte: PruefPunkt[]
-  waehle: (a: Auswahl) => void
-}): JSX.Element {
-  const a = useMiniManual((s) => s.anleitung)
-  const liste = useMemo(() => fortschritt(a, punkte), [a, punkte])
-  const fertig = liste.filter((m) => m.erledigt).length
-  return (
-    <PanelSection
-      id="fortschritt"
-      title="Was fehlt noch"
-      icon={ListTodo}
-      summary={
-        fertig === liste.length ? 'alles erledigt' : `${fertig} von ${liste.length} erledigt`
-      }
-    >
-      <div className="flex items-center gap-2" aria-hidden="true">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-[width]"
-            style={{ width: `${Math.round((fertig / Math.max(1, liste.length)) * 100)}%` }}
-          />
-        </div>
-        <span className="text-xs text-muted-foreground">
-          {fertig} von {liste.length}
-        </span>
-      </div>
-      <ul className="space-y-1" aria-label="Was fehlt noch">
-        {liste.map((m) => (
-          <li key={m.id}>
-            {m.erledigt ? (
-              <span className="flex items-start gap-2 px-1 py-0.5 text-sm text-muted-foreground">
-                <CircleCheck className="mt-0.5 size-4 shrink-0 text-success" />
-                {m.text}
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => waehle(m.ziel)}
-                className="flex w-full items-start gap-2 rounded px-1 py-0.5 text-left text-sm hover:bg-muted/60"
-              >
-                <Circle className="mt-0.5 size-4 shrink-0 text-warning" />
-                <span>
-                  {m.text} <span className="text-primary">→</span>
-                </span>
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </PanelSection>
-  )
-}
-
-function PruefPanel({
-  punkte,
-  waehle
-}: {
-  punkte: PruefPunkt[]
-  waehle: (a: Auswahl) => void
-}): JSX.Element {
-  const ernst = punkte.filter((p) => p.schwere !== 'info').length
-  return (
-    <PanelSection
-      id="pruefung"
-      title="Vor dem Export"
-      icon={ClipboardCheck}
-      summary={ernst ? `${ernst} Hinweis(e)` : 'alles bereit'}
-      right={
-        ernst ? (
-          <Badge tone={punkte.some((p) => p.schwere === 'fehler') ? 'danger' : 'warning'}>
-            {ernst}
-          </Badge>
-        ) : undefined
-      }
-    >
-      {punkte.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nichts zu beanstanden.</p>
-      ) : (
-        <ul className="space-y-1.5" aria-label="Prüfung vor dem Export">
-          {punkte.map((p, i) => {
-            const st =
-              STATUS[
-                p.schwere === 'fehler' ? 'danger' : p.schwere === 'warnung' ? 'warning' : 'info'
-              ]
-            return (
-              <li key={i}>
-                <button
-                  type="button"
-                  onClick={() => waehle(p.kapitel)}
-                  className={cn(
-                    'flex w-full items-start gap-2 rounded px-1 py-0.5 text-left text-sm hover:bg-muted/60',
-                    st.className
-                  )}
-                >
-                  <st.icon className="mt-0.5 size-4 shrink-0" />
-                  <span>{p.text}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </PanelSection>
-  )
-}
-
 export function Schublade({
   auswahl,
-  waehle,
-  punkte
+  waehle
 }: {
   auswahl: Auswahl
   waehle: (a: Auswahl) => void
-  punkte: PruefPunkt[]
 }): JSX.Element {
   return (
     <>
-      <FortschrittPanel punkte={punkte} waehle={waehle} />
-      <ProjektPanel />
-      <KapitelPanel auswahl={auswahl} waehle={waehle} />
-      <AusgabePanel />
-      <PruefPanel punkte={punkte} waehle={waehle} />
+      <PanelGroup name="Inhalt">
+        <ProjektPanel />
+        <KapitelPanel auswahl={auswahl} waehle={waehle} />
+      </PanelGroup>
+      <PanelGroup name="Ausgaben">
+        <HandyPanel />
+      </PanelGroup>
     </>
   )
 }

@@ -91,7 +91,12 @@ Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fe
      (`shared/ausgabe.ts`) im Handler prüfen.
    - **`aside`** = Schublade links: `PanelSection`s mit Symbol und `summary` (die wichtigsten Werte,
      auch zugeklappt sichtbar), in `PanelGroup`s in fester Reihenfolge (B35, Vorbild Video-Player
-     und Stage-Timer): `Inhalt` (was es zeigt, offen) · `Ablauf` (wie es läuft, offen) ·
+     und Stage-Timer; Liste `SCHUBLADEN_GRUPPEN`): `Auswahl` (Eigenschaften des gewählten Pads,
+     Widgets oder Elements – nur solange etwas gewählt ist, ganz oben, offen; die Bedingung an
+     den Aufruf schreiben, `{gewählt && <PanelSection …/>}`: Eine Komponente, die `null` gibt,
+     zählt für `PanelGroup` als Kind, die Gruppe bliebe als leere Überschrift; Muster
+     `JinglePlayer.tsx`, `OscControl.tsx`, `VideoGenerator.tsx`; Aktionen an der Auswahl wie
+     Verschieben oder Entfernen ins „⋯“ des Felds) · `Inhalt` (was es zeigt, offen) · `Ablauf` (wie es läuft, offen) ·
      `Ausgaben` (`NdiSection` aus `components/NdiAusgabe.tsx`, `StreamSection`, `RemoteSection` –
      Namen wie die Schalter der Leiste, zugeklappt; Zustand für Leiste und Schublade per `useNdi`
      bzw. `useStream`, was je Werkzeug anders ist – Auflösungen, Ton – als Werte hinein) ·
@@ -99,8 +104,14 @@ Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fe
      Vorgaben, „Vom Monitor“, „Aus LED-Wall“) immer als `AufloesungFeld`
      (`components/AufloesungFeld.tsx`; Grenzen, `gerade`, eigene Vorgaben als Werte), nie eigens
      gebaut. Leere Gruppen fallen weg;
-     ob Überschrift oder Linie, wählt der Nutzer im Dialog – nie im Werkzeug nachbauen. Die
-     Grundwahl eines Werkzeugs (Timer oder Uhr) gehört als Knopfgruppe oben in die Arbeitsfläche. Felder als `Field`/`Checkbox` mit `hint` – Erklärungen hinter
+     ob Überschrift oder Linie, wählt der Nutzer im Dialog – nie im Werkzeug nachbauen (eine
+     Überschrift kostet 25 px). Die
+     Grundwahl eines Werkzeugs (Timer oder Uhr, Modul der LED-Wand) gehört als Knopfgruppe
+     (`Segmented` mit `label`, ab fünf Möglichkeiten `Select` an derselben Stelle) oben in die
+     Arbeitsfläche, über die Kennzahlen bzw. die Vorschau – Muster `ModulWahl` in
+     `led-wall/LedWall.tsx`. Prüflisten („Was fehlt noch“) sind keine Einstellungen: zuklappbare
+     `PanelSection`s in der Arbeitsfläche, ab Werk zu, die Liste mit `max-h` in sich scrollend
+     (`mini-manual/ui/Prueflisten.tsx`). Felder als `Field`/`Checkbox` mit `hint` – Erklärungen hinter
      dem ⓘ (`InfoTip`), keine Absätze unter jeder Option. Beschriftung und erster Satz des `hint`
      zeigt die Info-Zeile der Kopfzeile von selbst (B34, `lib/infoZeile.ts`); der erste Satz
      sagt also schon das Wichtigste und passt mit dem Namen in zwei Zeilen (bei 1366 px Breite
@@ -115,9 +126,13 @@ Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fe
      ganzen Breite, angeheftet erst ab 1100 px mit 360 px weniger. Nichts davon im Werkzeug
      nachbauen.
    - Reihenfolge der Abschnitte in der Schublade: Gruppen per `PanelGroup` (B35, Entwurf
-     `docs/PLAN-EINSTELLUNGEN.md`) – Inhalt, Ablauf, Ausgaben, Erweitert; die Ausgaben mit den
-     gemeinsamen Bausteinen (`NdiAusgabe`, `AufloesungFeld`) und dem Namen des Schalters in der
-     Leiste.
+     `docs/PLAN-EINSTELLUNGEN.md`) – Auswahl, Inhalt, Ablauf, Ausgaben, Erweitert; die Ausgaben
+     mit den gemeinsamen Bausteinen (`NdiAusgabe`, `AufloesungFeld`) und dem Namen des Schalters
+     in der Leiste (der Ton des Testbilds heißt „Ton“ wie sein Schalter). Kein Abschnitt steht
+     außerhalb einer Gruppe. Neues Werkzeug mit Schublade: Eintrag in `SCHUBLADEN` von
+     `e2e/schublade-gruppen.mjs` (Gruppen und Abschnitte ab Werk) und seinen Namen in `NAMEN`.
+     Eine Verbindung (IP, Port) gehört nach „Erweitert“, zugeklappt – nur wenn ohne sie nichts
+     geht (NovaStar), offen, und das steht als Kommentar daneben.
    - **Gespeicherte Stände** (Vorlagen, Presets, Jobs) nie als Abschnitt mit Knöpfen in der
      Schublade, sondern als Menü „Vorlagen ▾“ in der Leiste: `VorlagenMenu` aus
      `components/VorlagenMenu.tsx` mit `vorlagen` (`id`, `name`, `info`, `title`), `onLaden`,

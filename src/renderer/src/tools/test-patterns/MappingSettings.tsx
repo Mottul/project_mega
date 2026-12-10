@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { Button } from '@renderer/components/ui/button'
+import { Field } from '@renderer/components/ui/field'
 import { Input } from '@renderer/components/ui/input'
 import { NumberField } from '@renderer/components/ui/number-field'
 import { Select } from '@renderer/components/ui/select'
@@ -203,26 +204,30 @@ export function MappingSettings({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Titel (neben dem Logo)</span>
+        <Field label="Titel" hint="Steht in der Mittelscheibe neben dem Logo; leer = nur das Logo.">
           <Input
             value={config.mappingTitle ?? DEFAULT_PATTERN_CONFIG.mappingTitle}
             placeholder="leer = nur Logo"
             onChange={(e) => patch({ mappingTitle: e.target.value })}
           />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Bezeichnung (unter der Mitte)</span>
+        </Field>
+        <Field
+          label="Bezeichnung"
+          hint="Steht unter der Mitte, z. B. „Beamer links“ – so weiß man an der Wand, welcher Ausgang das ist."
+        >
           <Input
             value={config.label}
-            placeholder="z.B. Beamer links"
+            placeholder="z. B. Beamer links"
             onChange={(e) => patch({ label: e.target.value })}
           />
-        </label>
+        </Field>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium">Raster</span>
+      <Field
+        group
+        label="Raster"
+        hint="Zellen ab Pixel 0,0 mit Namen (A1, B2 …), um Warp-Punkte anzusagen. Automatisch: kürzere Kante ÷ 9; eigene Größe z. B. ein Cabinet."
+      >
         <Select
           value={custom ? 'custom' : 'auto'}
           aria-label="Rastergröße"
@@ -272,7 +277,7 @@ export function MappingSettings({
           label="Raster in Akzentfarbe"
           hint="Beim Überblenden mehrerer Beamer hat jeder sein eigenes, unterscheidbares Raster"
         />
-      </div>
+      </Field>
 
       <div className="flex flex-col gap-1.5">
         <span className="flex items-center gap-2 text-sm font-medium">

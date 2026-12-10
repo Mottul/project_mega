@@ -16,7 +16,9 @@ const { page } = ctx
 const installTap = () => installToneTap(page)
 const tap = (fn, ...args) => toneTap(page, fn, ...args)
 const toneButton = () => page.getByRole('button', { name: 'Ton', exact: true })
-const toneSection = () => page.getByRole('button', { name: /^Testton/ })
+// Abschnitt „Ton“ der Schublade (heißt seit B35 wie der Schalter der Leiste, Gruppe „Ausgaben“)
+const toneSection = () =>
+  page.getByTestId('settings-drawer').locator('section > button[data-info-name="Ton"]')
 const signalSelect = () =>
   page
     .getByTestId('settings-drawer')

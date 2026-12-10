@@ -10,7 +10,13 @@ import { Activity, Radio, Settings2, Tv } from 'lucide-react'
 import type { OscSettings, OscStatus } from '@shared/types'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
-import { BarDivider, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import {
+  BarDivider,
+  PanelGroup,
+  PanelSection,
+  ToolBar,
+  ToolShell
+} from '@renderer/components/ToolShell'
 import { RemoteSection, RemoteToggle, useRemoteControl } from '@renderer/components/RemoteControl'
 import { api } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/utils'
@@ -235,6 +241,13 @@ export function OscControl(): JSX.Element {
                 onNova={runNova}
                 onPlacePick={placePick}
               />
+              {/* immer im Edit-Modus, nicht nur ohne Auswahl – sonst spränge die Fläche beim Wählen */}
+              {!live && widgets.length > 0 && (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Edit-Modus: Kachel anklicken, um Beschriftung, Farbe und OSC-Adresse in der
+                  Schublade zu ändern; Größe per Eckgriff ziehen.
+                </p>
+              )}
             </>
           )}
         </div>
@@ -267,73 +280,77 @@ export function OscControl(): JSX.Element {
     </VideoCtx.Provider>
   )
 
+  // Gruppen nach B35: das gewählte Widget zuerst (nur solange eines gewählt ist – wie man wählt,
+  // steht unter der Fläche), dann die Ausgabe ans Handy, zuletzt was man einmal einstellt
   const aside = (
     <>
-      <PanelSection
-        id="widget"
-        title="Widget"
-        icon={Settings2}
-        summary={selected ? selected.label || selected.address || 'ohne Namen' : 'keins gewählt'}
-      >
-        {selected ? (
-          <WidgetEditor
-            key={selected.id}
-            w={selected}
-            columns={columns}
-            learning={learnId === selected.id}
-            canLearn={!!status?.listening}
-            onToggleLearn={() => setLearnId((id) => (id === selected.id ? null : selected.id))}
-            onDuplicate={() => {
-              const id = useOscSurface.getState().duplicateWidget(selected.id)
-              if (id) setSelectedId(id)
-            }}
-            onRemove={() => {
-              useOscSurface.getState().removeWidget(selected.id)
-              setSelectedId(null)
-            }}
-          />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Im Modus <span className="text-foreground">Edit</span> eine Kachel anklicken, um
-            Beschriftung, Farbe und OSC-Adresse zu ändern. Größe per Eckgriff ziehen.
-          </p>
+      <PanelGroup name="Auswahl">
+        {selected && (
+          <PanelSection
+            id="widget"
+            title="Widget"
+            icon={Settings2}
+            summary={selected.label || selected.address || 'ohne Namen'}
+          >
+            <WidgetEditor
+              key={selected.id}
+              w={selected}
+              columns={columns}
+              learning={learnId === selected.id}
+              canLearn={!!status?.listening}
+              onToggleLearn={() => setLearnId((id) => (id === selected.id ? null : selected.id))}
+              onDuplicate={() => {
+                const id = useOscSurface.getState().duplicateWidget(selected.id)
+                if (id) setSelectedId(id)
+              }}
+              onRemove={() => {
+                useOscSurface.getState().removeWidget(selected.id)
+                setSelectedId(null)
+              }}
+            />
+          </PanelSection>
         )}
-      </PanelSection>
+      </PanelGroup>
 
-      <PanelSection
-        id="connection"
-        title="Verbindung"
-        icon={Radio}
-        summary={
-          status
-            ? `${status.host}:${status.outPort}${status.listening ? ` · Feedback ${status.inPort}` : ''}`
-            : undefined
-        }
-        right={<span className={cn('size-2.5 rounded-full', statusDot)} />}
-      >
-        <ConnectionPanel
-          config={config}
-          status={status}
-          onApplied={(st) => setStatus(st)}
-          onSend={send}
+      <PanelGroup name="Ausgaben">
+        <RemoteSection
+          rc={rc}
+          id="osc-remote"
+          hint="Das Handy bedient diese Oberfläche. Dieses Fenster muss dafür offen bleiben. Ein/Aus mit „Handy“ in der Ausgabe-Leiste."
         />
-      </PanelSection>
+      </PanelGroup>
 
-      <RemoteSection
-        rc={rc}
-        id="osc-remote"
-        hint="Das Handy bedient diese Oberfläche. Dieses Fenster muss dafür offen bleiben. Ein/Aus mit „Handy“ in der Ausgabe-Leiste."
-      />
+      <PanelGroup name="Erweitert">
+        <PanelSection
+          id="connection"
+          title="Verbindung"
+          icon={Radio}
+          defaultOpen={false}
+          summary={
+            status
+              ? `${status.host}:${status.outPort}${status.listening ? ` · Feedback ${status.inPort}` : ''}`
+              : undefined
+          }
+          right={<span className={cn('size-2.5 rounded-full', statusDot)} />}
+        >
+          <ConnectionPanel
+            config={config}
+            status={status}
+            onApplied={(st) => setStatus(st)}
+            onSend={send}
+          />
+        </PanelSection>
 
-      <PanelSection
-        id="novastar"
-        title="NovaStar (LED)"
-        icon={Tv}
-        defaultOpen={false}
-        right={<NovaStarDot />}
-      >
-        <NovaStarPanel />
-      </PanelSection>
+        <PanelSection
+          id="novastar"
+          title="NovaStar (LED)"
+          icon={Tv}
+          defaultOpen={false}
+          right={<NovaStarDot />}
+        >
+          <NovaStarPanel />
+        </PanelSection>
+      </PanelGroup>
     </>
   )
 

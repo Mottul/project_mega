@@ -34,7 +34,7 @@ import { Card } from '@renderer/components/ui/card'
 import { Progress } from '@renderer/components/ui/progress'
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@renderer/components/ui/menu'
 import { Select } from '@renderer/components/ui/select'
-import { PanelSection, ToolShell } from '@renderer/components/ToolShell'
+import { PanelGroup, PanelSection, ToolShell } from '@renderer/components/ToolShell'
 import { Checkbox } from '@renderer/components/ui/checkbox'
 import { api } from '@renderer/lib/api'
 import { useKiosk } from '@renderer/launcher/kiosk'
@@ -317,71 +317,75 @@ export function MediaInfo(): JSX.Element {
       id="media-info"
       aside={
         <>
-          <PanelSection
-            id="profile"
-            title="Prüfprofil"
-            icon={SlidersHorizontal}
-            summary={profileSummary}
-          >
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Zielsystem</span>
-              <Select
-                value={profile.target}
-                onChange={(e) =>
-                  useMediaInfoPrefs
-                    .getState()
-                    .setProfile({ target: e.target.value as TargetSystem })
-                }
-              >
-                {TARGET_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Show-Raster</span>
-              <Select
-                value={profile.raster}
-                onChange={(e) =>
-                  useMediaInfoPrefs.getState().setProfile({ raster: e.target.value as ShowRaster })
-                }
-              >
-                {RASTER_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Datenträger</span>
-              <Select
-                value={profile.medium}
-                onChange={(e) =>
-                  useMediaInfoPrefs
-                    .getState()
-                    .setProfile({ medium: e.target.value as StorageMedium })
-                }
-              >
-                {MEDIUM_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <span className="text-xs text-muted-foreground">
-              Die Hinweise (Ampel) richten sich nach dem Profil – ein Wechsel bewertet sofort neu.
-            </span>
-            <Checkbox
-              checked={deep}
-              onChange={onDeepChange}
-              label="Tiefenanalyse"
-              hint="Liest die ersten Bilder: Keyframe-Abstand (GOP), Nachweis variabler Bildrate, Scan-Typ und HDR10-Werte. Etwas langsamer, auf Netzlaufwerken spürbar."
-            />
-          </PanelSection>
+          <PanelGroup name="Inhalt">
+            <PanelSection
+              id="profile"
+              title="Prüfprofil"
+              icon={SlidersHorizontal}
+              summary={profileSummary}
+            >
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">Zielsystem</span>
+                <Select
+                  value={profile.target}
+                  onChange={(e) =>
+                    useMediaInfoPrefs
+                      .getState()
+                      .setProfile({ target: e.target.value as TargetSystem })
+                  }
+                >
+                  {TARGET_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">Show-Raster</span>
+                <Select
+                  value={profile.raster}
+                  onChange={(e) =>
+                    useMediaInfoPrefs
+                      .getState()
+                      .setProfile({ raster: e.target.value as ShowRaster })
+                  }
+                >
+                  {RASTER_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">Datenträger</span>
+                <Select
+                  value={profile.medium}
+                  onChange={(e) =>
+                    useMediaInfoPrefs
+                      .getState()
+                      .setProfile({ medium: e.target.value as StorageMedium })
+                  }
+                >
+                  {MEDIUM_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <span className="text-xs text-muted-foreground">
+                Die Hinweise (Ampel) richten sich nach dem Profil – ein Wechsel bewertet sofort neu.
+              </span>
+              <Checkbox
+                checked={deep}
+                onChange={onDeepChange}
+                label="Tiefenanalyse"
+                hint="Liest die ersten Bilder: Keyframe-Abstand (GOP), Nachweis variabler Bildrate, Scan-Typ und HDR10-Werte. Etwas langsamer, auf Netzlaufwerken spürbar."
+              />
+            </PanelSection>
+          </PanelGroup>
         </>
       }
       main={

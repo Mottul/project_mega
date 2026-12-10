@@ -681,8 +681,9 @@ try {
           .fill('6')
         await figures.getByText('12 × 5').waitFor({ timeout: 5_000 })
         // Curving-Modul: Draufsicht erscheint und zeigt die Kennzahlen der Form
-        await drawer()
-          .getByRole('radio', { name: /^uS2\+/ })
+        await page
+          .getByTestId('modul-wahl')
+          .getByRole('button', { name: 'uS2+', exact: true })
           .click()
         await tab('Draufsicht').click()
         await page.getByRole('tabpanel').getByText('Radius').waitFor({ timeout: 5_000 })
@@ -699,8 +700,9 @@ try {
         )
         // zurück zum flachen Modul: aus der Draufsicht wird wieder die Ansicht
         await tab('Draufsicht').click()
-        await drawer()
-          .getByRole('radio', { name: /^496-2,0/ })
+        await page
+          .getByTestId('modul-wahl')
+          .getByRole('button', { name: '496-2,0', exact: true })
           .click()
         await expectCount(tab('Draufsicht'), 0, 'Reiter „Draufsicht“ beim flachen Modul')
         await expectAttr(tab('Ansicht'), 'aria-selected', 'true', 'Reiter „Ansicht“')
@@ -713,8 +715,9 @@ try {
         await drawer().waitFor({ timeout: 10_000 })
         const tab = (name) => page.getByRole('tab', { name, exact: true })
         const kachel = (label) => readout(page.getByRole('tabpanel'), label)
-        await drawer()
-          .getByRole('radio', { name: /^uS2\+/ })
+        await page
+          .getByTestId('modul-wahl')
+          .getByRole('button', { name: 'uS2+', exact: true })
           .click()
         const curving = drawer().getByRole('button', { name: /^Curving/ })
         if ((await curving.getAttribute('aria-expanded')) !== 'true') await curving.click()
@@ -786,8 +789,9 @@ try {
         // zurück: Vorgabe Sehne und flaches Modul wie am Anfang des Schritts
         await drawer().getByRole('button', { name: 'Sehne', exact: true }).click()
         await expectCount(liste, 0, 'Liste bei der Vorgabe Sehne')
-        await drawer()
-          .getByRole('radio', { name: /^496-2,0/ })
+        await page
+          .getByTestId('modul-wahl')
+          .getByRole('button', { name: '496-2,0', exact: true })
           .click()
       }
     ],

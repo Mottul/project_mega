@@ -30,7 +30,13 @@ import { Checkbox } from '@renderer/components/ui/checkbox'
 import { NumberField } from '@renderer/components/ui/number-field'
 import { Progress } from '@renderer/components/ui/progress'
 import { Select } from '@renderer/components/ui/select'
-import { BarDivider, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import {
+  BarDivider,
+  PanelGroup,
+  PanelSection,
+  ToolBar,
+  ToolShell
+} from '@renderer/components/ToolShell'
 import { Field } from '@renderer/components/ui/field'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { Alert } from '@renderer/components/ui/alert'
@@ -437,293 +443,300 @@ export function VideoConverter(): JSX.Element {
       }
       aside={
         <>
-          <PanelSection id="format" title="Format & Qualität" icon={Film} summary={formatSummary}>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Format</span>
-              <Select
-                value={options.format}
-                onChange={(e) => setOpt({ format: e.target.value as ConvertFormat }, true)}
-              >
-                {FORMAT_GROUPS.map((g) => (
-                  <optgroup key={g.label} label={g.label}>
-                    {g.options.map((o) => (
-                      <option key={o.value} value={o.value} disabled={!available(o.value)}>
-                        {o.label}
-                        {available(o.value) ? '' : ' – nicht verfügbar'}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </Select>
-            </label>
-            {(fi.family === 'h264' || fi.family === 'hevc') && (
+          <PanelGroup name="Inhalt">
+            <PanelSection id="format" title="Format & Qualität" icon={Film} summary={formatSummary}>
               <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Qualität</span>
+                <span className="text-sm font-medium">Format</span>
                 <Select
-                  value={options.quality}
-                  onChange={(e) => setOpt({ quality: e.target.value as ConvertQuality }, true)}
+                  value={options.format}
+                  onChange={(e) => setOpt({ format: e.target.value as ConvertFormat }, true)}
                 >
-                  {QUALITY_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
+                  {FORMAT_GROUPS.map((g) => (
+                    <optgroup key={g.label} label={g.label}>
+                      {g.options.map((o) => (
+                        <option key={o.value} value={o.value} disabled={!available(o.value)}>
+                          {o.label}
+                          {available(o.value) ? '' : ' – nicht verfügbar'}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </Select>
               </label>
-            )}
-            {fi.family === 'h264' && (
-              <Checkbox
-                checked={options.compat}
-                onChange={(v) => setOpt({ compat: v }, true)}
-                label="Für Player-Boxen und TVs"
-                hint="Festes H.264-Level (4.2 bis 1080p60) und Bitraten-Deckel – sonst lehnen manche Player die Datei ab oder ruckeln."
-              />
-            )}
-            {(fi.family === 'hap' || fi.family === 'prores') && (
-              <Checkbox
-                checked={options.keepAlpha}
-                onChange={(v) => setOpt({ keepAlpha: v }, true)}
-                label="Transparenz erhalten"
-                hint="Clips mit Alpha-Kanal werden automatisch HAP Alpha bzw. ProRes 4444."
-              />
-            )}
-            {fi.family === 'hap' && (
-              <>
+              {(fi.family === 'h264' || fi.family === 'hevc') && (
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium">Kompressor</span>
+                  <span className="text-sm font-medium">Qualität</span>
                   <Select
-                    value={options.hapCompressor}
-                    onChange={(e) => setOpt({ hapCompressor: e.target.value as HapCompressor })}
+                    value={options.quality}
+                    onChange={(e) => setOpt({ quality: e.target.value as ConvertQuality }, true)}
                   >
-                    <option value="snappy">Snappy (kleinere Dateien, Standard)</option>
-                    <option value="none">Keiner (schneller, größere Dateien)</option>
-                  </Select>
-                </label>
-                <div className="flex flex-col gap-1.5">
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    Chunks
-                    <InfoTip
-                      label="Erklärung zu Chunks"
-                      text="HAP wird immer auf der CPU kodiert (einen GPU-Encoder gibt es nicht) – dafür dekodiert beim Abspielen die Grafikkarte. Mehr Chunks dekodieren paralleler."
-                    />
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={options.hapChunks.kind === 'auto'}
-                        onChange={(e) =>
-                          setOpt({
-                            hapChunks: e.target.checked
-                              ? { kind: 'auto' }
-                              : { kind: 'manual', value: 4 }
-                          })
-                        }
-                        className="size-4 accent-[hsl(var(--primary))]"
-                      />
-                      Automatisch
-                    </label>
-                    {options.hapChunks.kind === 'manual' && (
-                      <NumberField
-                        value={options.hapChunks.value}
-                        min={1}
-                        max={64}
-                        className="w-24"
-                        aria-label="Chunks"
-                        onCommit={(v) => setOpt({ hapChunks: { kind: 'manual', value: v } })}
-                      />
-                    )}
-                  </div>
-                </div>
-              </>
-            )}
-          </PanelSection>
-
-          <PanelSection
-            id="picture"
-            title={videoFormat ? 'Bild & Ton' : 'Ton'}
-            icon={SlidersHorizontal}
-            summary={pictureSummary}
-          >
-            {videoFormat && (
-              <>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium">Auflösung</span>
-                  <Select
-                    value={sizeChoice(size)}
-                    onChange={(e) => setOpt({ size: sizeFromChoice(e.target.value, size) }, true)}
-                  >
-                    {SIZE_CHOICES.map((o) => (
+                    {QUALITY_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
                     ))}
                   </Select>
                 </label>
-                {size.mode === 'exact' && (
-                  <>
-                    <div className="flex items-center gap-2">
-                      <NumberField
-                        value={size.width}
-                        min={16}
-                        max={16384}
-                        className="w-24"
-                        aria-label="Breite"
-                        onCommit={(v) => setOpt({ size: { ...size, width: v } }, true)}
-                      />
-                      <span className="text-muted-foreground">×</span>
-                      <NumberField
-                        value={size.height}
-                        min={16}
-                        max={16384}
-                        className="w-24"
-                        aria-label="Höhe"
-                        onCommit={(v) => setOpt({ size: { ...size, height: v } }, true)}
-                      />
-                      <span className="text-xs text-muted-foreground">px</span>
-                    </div>
+              )}
+              {fi.family === 'h264' && (
+                <Checkbox
+                  checked={options.compat}
+                  onChange={(v) => setOpt({ compat: v }, true)}
+                  label="Für Player-Boxen und TVs"
+                  hint="Festes H.264-Level (4.2 bis 1080p60) und Bitraten-Deckel – sonst lehnen manche Player die Datei ab oder ruckeln."
+                />
+              )}
+              {(fi.family === 'hap' || fi.family === 'prores') && (
+                <Checkbox
+                  checked={options.keepAlpha}
+                  onChange={(v) => setOpt({ keepAlpha: v }, true)}
+                  label="Transparenz erhalten"
+                  hint="Clips mit Alpha-Kanal werden automatisch HAP Alpha bzw. ProRes 4444."
+                />
+              )}
+              {fi.family === 'hap' && (
+                <>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-sm font-medium">Kompressor</span>
                     <Select
-                      className="w-full"
-                      value={size.fit}
-                      aria-label="Einpassen"
-                      onChange={(e) =>
-                        setOpt({ size: { ...size, fit: e.target.value as ConvertFit } }, true)
-                      }
+                      value={options.hapCompressor}
+                      onChange={(e) => setOpt({ hapCompressor: e.target.value as HapCompressor })}
                     >
-                      {FIT_CHOICES.map((o) => (
+                      <option value="snappy">Snappy (kleinere Dateien, Standard)</option>
+                      <option value="none">Keiner (schneller, größere Dateien)</option>
+                    </Select>
+                  </label>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="flex items-center gap-2 text-sm font-medium">
+                      Chunks
+                      <InfoTip
+                        label="Erklärung zu Chunks"
+                        text="HAP wird immer auf der CPU kodiert (einen GPU-Encoder gibt es nicht) – dafür dekodiert beim Abspielen die Grafikkarte. Mehr Chunks dekodieren paralleler."
+                      />
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={options.hapChunks.kind === 'auto'}
+                          onChange={(e) =>
+                            setOpt({
+                              hapChunks: e.target.checked
+                                ? { kind: 'auto' }
+                                : { kind: 'manual', value: 4 }
+                            })
+                          }
+                          className="size-4 accent-[hsl(var(--primary))]"
+                        />
+                        Automatisch
+                      </label>
+                      {options.hapChunks.kind === 'manual' && (
+                        <NumberField
+                          value={options.hapChunks.value}
+                          min={1}
+                          max={64}
+                          className="w-24"
+                          aria-label="Chunks"
+                          onCommit={(v) => setOpt({ hapChunks: { kind: 'manual', value: v } })}
+                        />
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </PanelSection>
+
+            <PanelSection
+              id="picture"
+              title={videoFormat ? 'Bild & Ton' : 'Ton'}
+              icon={SlidersHorizontal}
+              summary={pictureSummary}
+            >
+              {videoFormat && (
+                <>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-sm font-medium">Auflösung</span>
+                    <Select
+                      value={sizeChoice(size)}
+                      onChange={(e) => setOpt({ size: sizeFromChoice(e.target.value, size) }, true)}
+                    >
+                      {SIZE_CHOICES.map((o) => (
                         <option key={o.value} value={o.value}>
                           {o.label}
                         </option>
                       ))}
                     </Select>
-                  </>
-                )}
-                <Field
-                  label="Bildrate"
-                  hint="Show-Raster: Clips mit passender Rate bleiben, andere werden angepasst – 29,97 ↔ 30 und 23,976 ↔ 24 per minimaler Tempo-Änderung statt Bildsprung."
-                >
-                  <Select
-                    value={fpsChoice(options.fps)}
-                    onChange={(e) => setOpt({ fps: fpsFromChoice(e.target.value) })}
-                  >
-                    {FPS_CHOICES.map((g) => (
-                      <optgroup key={g.group} label={g.group}>
-                        {g.options.map((o) => (
+                  </label>
+                  {size.mode === 'exact' && (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <NumberField
+                          value={size.width}
+                          min={16}
+                          max={16384}
+                          className="w-24"
+                          aria-label="Breite"
+                          onCommit={(v) => setOpt({ size: { ...size, width: v } }, true)}
+                        />
+                        <span className="text-muted-foreground">×</span>
+                        <NumberField
+                          value={size.height}
+                          min={16}
+                          max={16384}
+                          className="w-24"
+                          aria-label="Höhe"
+                          onCommit={(v) => setOpt({ size: { ...size, height: v } }, true)}
+                        />
+                        <span className="text-xs text-muted-foreground">px</span>
+                      </div>
+                      <Select
+                        className="w-full"
+                        value={size.fit}
+                        aria-label="Einpassen"
+                        onChange={(e) =>
+                          setOpt({ size: { ...size, fit: e.target.value as ConvertFit } }, true)
+                        }
+                      >
+                        {FIT_CHOICES.map((o) => (
                           <option key={o.value} value={o.value}>
                             {o.label}
                           </option>
                         ))}
-                      </optgroup>
-                    ))}
-                  </Select>
-                </Field>
-                <Checkbox
-                  checked={options.deinterlace}
-                  onChange={(v) => setOpt({ deinterlace: v })}
-                  label="Interlaced in Vollbilder wandeln"
-                  hint="Erkannte Halbbilder werden zu doppelter Bildrate (25i → 50p) – ohne Kammeffekte auf LED-Wand und Beamer."
-                />
-                <Checkbox
-                  checked={options.toSdr && caps?.tonemap !== false}
-                  disabled={caps?.tonemap === false}
-                  onChange={(v) => setOpt({ toSdr: v })}
-                  label="HDR in SDR umrechnen"
-                  hint={
-                    caps?.tonemap === false
-                      ? 'Das gebündelte ffmpeg kann kein HDR → SDR (zscale/tonemap fehlen).'
-                      : 'HDR-Clips (z.B. vom iPhone) wirken auf SDR-Ausgaben sonst flau.'
-                  }
-                />
-              </>
-            )}
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Ton</span>
-              <Select
-                value={options.audio}
-                onChange={(e) => setOpt({ audio: e.target.value as ConvertOptions['audio'] }, true)}
-              >
-                <option value="auto">
-                  {fi.family === 'h264' || fi.family === 'hevc'
-                    ? 'AAC 48 kHz (Kanäle wie Quelle)'
-                    : 'PCM 48 kHz (Kanäle wie Quelle)'}
-                </option>
-                <option value="stereo">Stereo (Downmix) 48 kHz</option>
-                {videoFormat && <option value="none">Ohne Ton</option>}
-              </Select>
-            </label>
-            {options.audio !== 'none' && (
-              <>
-                <Checkbox
-                  checked={Boolean(options.loudnorm)}
-                  onChange={(v) => setOpt({ loudnorm: v ? DEFAULT_LOUDNESS : null })}
-                  label="Lautheit angleichen (EBU R128)"
-                  hint="Erst messen, dann gleichmäßig verstärken – die Dynamik bleibt erhalten, nur übersteuernde Spitzen werden begrenzt."
-                />
-                {options.loudnorm && (
-                  <label className="flex items-center justify-between gap-2 pl-6">
-                    <span className="text-xs text-muted-foreground">Ziel-Lautheit</span>
+                      </Select>
+                    </>
+                  )}
+                  <Field
+                    label="Bildrate"
+                    hint="Show-Raster: Clips mit passender Rate bleiben, andere werden angepasst – 29,97 ↔ 30 und 23,976 ↔ 24 per minimaler Tempo-Änderung statt Bildsprung."
+                  >
                     <Select
-                      size="sm"
-                      className="w-auto"
-                      value={options.loudnorm.i}
-                      onChange={(e) =>
-                        setOpt({
-                          loudnorm: {
-                            ...(options.loudnorm ?? DEFAULT_LOUDNESS),
-                            i: Number(e.target.value)
-                          }
-                        })
-                      }
+                      value={fpsChoice(options.fps)}
+                      onChange={(e) => setOpt({ fps: fpsFromChoice(e.target.value) })}
                     >
-                      {LOUDNESS_CHOICES.map((c) => (
-                        <option key={c.i} value={c.i}>
-                          {c.label}
-                        </option>
+                      {FPS_CHOICES.map((g) => (
+                        <optgroup key={g.group} label={g.group}>
+                          {g.options.map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
                     </Select>
-                  </label>
-                )}
-              </>
-            )}
-          </PanelSection>
-
-          <PanelSection
-            id="proc"
-            title="Verarbeitung"
-            icon={Cpu}
-            summary={`${concurrency === 1 ? 'nacheinander' : `${concurrency} parallel`}${encoderFamily && encoder ? ` · Encoder ${encoderMode === 'cpu' ? 'CPU' : 'automatisch'}` : ''}`}
-            right={
-              encoder?.encoder?.hardware ? (
-                <Badge tone="success">{encoderFamily === 'prores' ? 'Hardware' : 'GPU'}</Badge>
-              ) : undefined
-            }
-          >
-            {/* Rechner-Einstellung: in der Kundenansicht verborgen (wie beim Video-Player) */}
-            {encoderFamily && encoder && !locked && (
-              <EinstellungenVerweis
-                label="Encoder"
-                hint={`${encoder.hint} Gewählt wird in den Einstellungen der ganzen App (Programme): ${encoderMode === 'cpu' ? 'Nur CPU' : 'Automatisch'} – gilt auch für Player-Import und Video-Generator.`}
-                wert={encoder.encoder?.label ?? 'wird geprüft …'}
-              />
-            )}
-            <Field
-              label="Gleichzeitige Konvertierungen"
-              hint={`Mehr parallel lohnt vor allem bei HAP (bis ${CORES} Kerne). Player-Importe haben eine eigene Spur und warten nie auf diese Liste.`}
-            >
-              <Select
-                value={concurrency}
-                onChange={(e) =>
-                  useConverterPrefs.getState().setConcurrency(Number(e.target.value))
-                }
-              >
-                {CONCURRENCY_OPTIONS.map((n) => (
-                  <option key={n} value={n}>
-                    {n === 1 ? '1 (nacheinander)' : `${n} parallel`}
+                  </Field>
+                  <Checkbox
+                    checked={options.deinterlace}
+                    onChange={(v) => setOpt({ deinterlace: v })}
+                    label="Interlaced in Vollbilder wandeln"
+                    hint="Erkannte Halbbilder werden zu doppelter Bildrate (25i → 50p) – ohne Kammeffekte auf LED-Wand und Beamer."
+                  />
+                  <Checkbox
+                    checked={options.toSdr && caps?.tonemap !== false}
+                    disabled={caps?.tonemap === false}
+                    onChange={(v) => setOpt({ toSdr: v })}
+                    label="HDR in SDR umrechnen"
+                    hint={
+                      caps?.tonemap === false
+                        ? 'Das gebündelte ffmpeg kann kein HDR → SDR (zscale/tonemap fehlen).'
+                        : 'HDR-Clips (z.B. vom iPhone) wirken auf SDR-Ausgaben sonst flau.'
+                    }
+                  />
+                </>
+              )}
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">Ton</span>
+                <Select
+                  value={options.audio}
+                  onChange={(e) =>
+                    setOpt({ audio: e.target.value as ConvertOptions['audio'] }, true)
+                  }
+                >
+                  <option value="auto">
+                    {fi.family === 'h264' || fi.family === 'hevc'
+                      ? 'AAC 48 kHz (Kanäle wie Quelle)'
+                      : 'PCM 48 kHz (Kanäle wie Quelle)'}
                   </option>
-                ))}
-              </Select>
-            </Field>
-          </PanelSection>
+                  <option value="stereo">Stereo (Downmix) 48 kHz</option>
+                  {videoFormat && <option value="none">Ohne Ton</option>}
+                </Select>
+              </label>
+              {options.audio !== 'none' && (
+                <>
+                  <Checkbox
+                    checked={Boolean(options.loudnorm)}
+                    onChange={(v) => setOpt({ loudnorm: v ? DEFAULT_LOUDNESS : null })}
+                    label="Lautheit angleichen (EBU R128)"
+                    hint="Erst messen, dann gleichmäßig verstärken – die Dynamik bleibt erhalten, nur übersteuernde Spitzen werden begrenzt."
+                  />
+                  {options.loudnorm && (
+                    <label className="flex items-center justify-between gap-2 pl-6">
+                      <span className="text-xs text-muted-foreground">Ziel-Lautheit</span>
+                      <Select
+                        size="sm"
+                        className="w-auto"
+                        value={options.loudnorm.i}
+                        onChange={(e) =>
+                          setOpt({
+                            loudnorm: {
+                              ...(options.loudnorm ?? DEFAULT_LOUDNESS),
+                              i: Number(e.target.value)
+                            }
+                          })
+                        }
+                      >
+                        {LOUDNESS_CHOICES.map((c) => (
+                          <option key={c.i} value={c.i}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </label>
+                  )}
+                </>
+              )}
+            </PanelSection>
+          </PanelGroup>
+
+          <PanelGroup name="Erweitert">
+            <PanelSection
+              id="proc"
+              title="Verarbeitung"
+              icon={Cpu}
+              defaultOpen={false}
+              summary={`${concurrency === 1 ? 'nacheinander' : `${concurrency} parallel`}${encoderFamily && encoder ? ` · Encoder ${encoderMode === 'cpu' ? 'CPU' : 'automatisch'}` : ''}`}
+              right={
+                encoder?.encoder?.hardware ? (
+                  <Badge tone="success">{encoderFamily === 'prores' ? 'Hardware' : 'GPU'}</Badge>
+                ) : undefined
+              }
+            >
+              {/* Rechner-Einstellung: in der Kundenansicht verborgen (wie beim Video-Player) */}
+              {encoderFamily && encoder && !locked && (
+                <EinstellungenVerweis
+                  label="Encoder"
+                  hint={`${encoder.hint} Gewählt wird in den Einstellungen der ganzen App (Programme): ${encoderMode === 'cpu' ? 'Nur CPU' : 'Automatisch'} – gilt auch für Player-Import und Video-Generator.`}
+                  wert={encoder.encoder?.label ?? 'wird geprüft …'}
+                />
+              )}
+              <Field
+                label="Gleichzeitige Konvertierungen"
+                hint={`Mehr parallel lohnt vor allem bei HAP (bis ${CORES} Kerne). Player-Importe haben eine eigene Spur und warten nie auf diese Liste.`}
+              >
+                <Select
+                  value={concurrency}
+                  onChange={(e) =>
+                    useConverterPrefs.getState().setConcurrency(Number(e.target.value))
+                  }
+                >
+                  {CONCURRENCY_OPTIONS.map((n) => (
+                    <option key={n} value={n}>
+                      {n === 1 ? '1 (nacheinander)' : `${n} parallel`}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </PanelSection>
+          </PanelGroup>
         </>
       }
       main={

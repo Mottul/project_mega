@@ -106,13 +106,21 @@ try {
       }
     ],
     [
-      'Was fehlt noch: Fortschritt in der Schublade, ein offener Punkt führt an seine Stelle',
+      'Was fehlt noch: Fortschritt über der Vorschau (zugeklappt), ein offener Punkt führt an seine Stelle',
       async () => {
-        const kopf = drawer().getByRole('button', { name: /^Was fehlt noch/ })
+        // seit B35 in der Arbeitsfläche, nicht mehr in der Schublade
+        assert.equal(
+          await drawer().locator('section > button[data-info-name="Was fehlt noch"]').count(),
+          0
+        )
+        const listen = page.getByTestId('prueflisten')
+        const kopf = listen.getByRole('button', { name: /^Was fehlt noch/ })
         await kopf.waitFor({ timeout: 5000 })
         assert.match((await kopf.textContent()) ?? '', /\d von \d+ erledigt/)
-        if ((await kopf.getAttribute('aria-expanded')) !== 'true') await kopf.click()
-        const liste = drawer().getByRole('list', { name: 'Was fehlt noch' })
+        assert.equal(await kopf.getAttribute('aria-expanded'), 'false', 'ab Werk zugeklappt')
+        await listen.getByRole('button', { name: /^Vor dem Export/ }).waitFor()
+        await kopf.click()
+        const liste = listen.getByRole('list', { name: 'Was fehlt noch' })
         await liste.getByRole('button', { name: /Kontakt wählen/ }).click()
         assert.ok(
           await waitFor(
@@ -185,7 +193,15 @@ try {
     [
       'Kontakt aus dem Firmenprofil – die Prüfung meldet ihn nicht mehr',
       async () => {
-        const fehlt = () => drawer().getByText(/Kein Kontakt gewählt/)
+        // „Vor dem Export“ steht seit B35 über der Vorschau, ab Werk zugeklappt
+        const pruefung = page
+          .getByTestId('prueflisten')
+          .getByRole('button', { name: /^Vor dem Export/ })
+        if ((await pruefung.getAttribute('aria-expanded')) !== 'true') await pruefung.click()
+        const fehlt = () =>
+          page
+            .getByRole('list', { name: 'Prüfung vor dem Export' })
+            .getByText(/Kein Kontakt gewählt/)
         assert.ok(await waitFor(async () => (await fehlt().count()) === 1, 5000))
         await kapitel('kontakt')
         await page
@@ -632,7 +648,8 @@ try {
         await page.keyboard.press('Escape')
         await handy('Online stellen')
         const link = page.getByTestId('online-adresse')
-        const ausgabe = drawer().getByRole('button', { name: /^Ausgabe/ })
+        // „Handy“ wie das Menü der Leiste (B35; vorher „Ausgabe“)
+        const ausgabe = drawer().locator('section > button[data-info-name="Handy"]')
         if ((await ausgabe.getAttribute('aria-expanded')) !== 'true') await ausgabe.click()
         await link.waitFor({ timeout: 10_000 })
         const url = await link.textContent()

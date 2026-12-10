@@ -75,13 +75,16 @@ Jedes Werkzeug ist gleich aufgebaut:
   Ausgaben und Timer laufen weiter.
 - **Schublade links** mit den Einstellungen: Bereiche mit Symbol, Titel und einer Zusammenfassung
   der Werte, einzeln auf- und zuklappbar; längere Erklärungen hinter dem **ⓘ**. Die Bereiche
-  stehen in Gruppen, in jedem Werkzeug in derselben Reihenfolge: **Inhalt** (was das Werkzeug
-  zeigt), **Ablauf** (wie es läuft), **Ausgaben** (NDI, Stream fürs Heimnetz und Handy – so
-  benannt wie die Schalter in der Leiste, zugeklappt; ein und aus nur in der Leiste) und
-  **Erweitert** (was man einmal einstellt, zugeklappt). Im Einstellungs-Dialog unter
-  „Darstellung“ wählt man, ob die Gruppen eine Überschrift tragen oder nur eine feine Linie sie
-  trennt (spart Platz: Der Stage-Timer passt dann ohne Scrollen). Bisher so geordnet: Video-Player
-  und Stage-Timer. Was in mehreren Werkzeugen vorkommt, ist überall derselbe Baustein: **NDI**
+  stehen in Gruppen, in jedem Werkzeug in derselben Reihenfolge: **Auswahl** (die Eigenschaften
+  des gewählten Pads oder Widgets – nur solange etwas gewählt ist, ganz oben), **Inhalt** (was das
+  Werkzeug zeigt), **Ablauf** (wie es läuft), **Ausgaben** (Ton, NDI, Stream fürs Heimnetz und
+  Handy – so benannt wie die Schalter in der Leiste, zugeklappt; ein und aus nur in der Leiste)
+  und **Erweitert** (was man einmal einstellt wie Verbindung, Projekt oder Zielordner,
+  zugeklappt). Gruppen ohne Bereich fallen weg. Im Einstellungs-Dialog unter „Darstellung“ wählt
+  man, ob die Gruppen eine Überschrift tragen oder nur eine feine Linie sie trennt (spart 25 px je
+  Gruppe: Der Stage-Timer passt dann ohne Scrollen). Prüflisten sind keine Einstellungen und
+  stehen in der Arbeitsfläche (Mini-Manual), ebenso was man in der Show umschaltet (Modul der
+  LED-Wand, Timer oder Uhr). Was in mehreren Werkzeugen vorkommt, ist überall derselbe Baustein: **NDI**
   (Quellenname, Auflösung, Bildrate, im Video-Player dazu Ton; im Kopf Name, Auflösung und
   Bildrate) und die **Auflösung** (Breite × Höhe, Vorgaben von 1280 × 720 bis 3840 × 2160 – die
   gewählte ist markiert –, „Vom Monitor“, „Aus LED-Wall“; darunter steht, woher übernommene Maße
@@ -366,7 +369,8 @@ Hervorgegangen aus dem „LED Wall Player V4“ (Python/mpv).
 Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
 
 - **Edit- und Live-Modus:** Live spielt ein Klick oder Hotkey (1–9, q …) ab; im Edit-Modus wählt
-  der Klick ein Pad, seine Einstellungen erscheinen in der Schublade. Audio-Ausgabe, Handy und
+  der Klick ein Pad, seine Einstellungen erscheinen oben in der Schublade (Gruppe „Auswahl“, nur
+  solange ein Pad gewählt ist). Darunter der Name des Sets und „Handy“. Audio-Ausgabe, Handy und
   „Stopp (Esc)“ stehen in der Ausgabe-Leiste.
 - **Je Pad:** Farbe, Lautstärke, Loop, Modus (One-Shot oder Toggle), Fade-Out und ein Start-/
   Stopp-Ausschnitt.
@@ -494,7 +498,8 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
     passen sich dem Hintergrund an (hell auf dunkel, dunkel auf hell).
 - **Bewegte Muster:** Pixelcheck-Loop, Scroll, Timecode, AV-Sync (siehe Testton).
 - **Vollbild-Ausgabe** auf wählbarem Monitor, pixelgenau und live (oder als Fenster).
-- **Testton** – „Ton“ in der Ausgabe-Leiste, eingestellt im Bereich „Testton“ der Schublade,
+- **Testton** – „Ton“ in der Ausgabe-Leiste, eingestellt im Bereich „Ton“ der Schublade (Gruppe
+  „Ausgaben“; Testbild und Auflösung stehen unter „Inhalt“),
   gespielt auf dem gewählten Ausgabegerät. Dieselben Signale (ohne AV-Sync) gibt es als eigenes
   kleines Werkzeug, auch am Handy: [Testtongenerator](#testtongenerator).
   - Sinus mit freier Frequenz (Schnellwahl 50 Hz, 100 Hz, 440 Hz, 1 kHz, 10 kHz), Sweep 20 Hz –
@@ -541,8 +546,9 @@ Frei belegbares Steuerpult, das OSC an MadMapper & Co. sendet.
 - **Projekte und Sets:** Ein Projekt bündelt mehrere Sets (je eine Bedienfläche, als Tabs). Der
   Projekt-Titel ist das erste Adresssegment neuer Kacheln (z. B. `/mottl/fader`); ein Projekt
   lässt sich als Vorlage für neue speichern („Default“). Edit-/Live-Umschalter und „Widget“ in der
-  Set-Zeile, Ziel (Host:Port), Handy und OSC-Monitor in der Ausgabe-Leiste, Einstellungen in der
-  Schublade.
+  Set-Zeile, Ziel (Host:Port), Handy und OSC-Monitor in der Ausgabe-Leiste. In der Schublade oben
+  das gewählte Widget (nur solange eines gewählt ist), dann „Handy“, unter „Erweitert“
+  zugeklappt Verbindung und NovaStar.
 - **Bedienung:** Fader, XY-Pad und Farbregler ziehen relativ (kein Sprung zum Klickpunkt).
 - **Senden** per UDP aus dem Hauptprozess mit eigenem OSC-Codec; Host und Ports einstellbar
   (Vorgabe wie MadMapper 6: senden an 8010, empfangen auf 9000).
@@ -556,8 +562,9 @@ Frei belegbares Steuerpult, das OSC an MadMapper & Co. sendet.
 Steuert NovaStar-LED-Prozessoren (NovaPro UHD Jr & Co.) über TCP 5200 – Vorabversion.
 
 - **Leiste „Prozessor“:** Verbinden/Trennen, Blackout, Einfrieren und Fade to Black. Sie ist rot,
-  solange eine Verbindung besteht – dann wirkt jeder Klick sofort auf der Wand. IP und Port stehen
-  in der Schublade, ebenso Dauer und Ziel-Helligkeit des Ausblendens.
+  solange eine Verbindung besteht – dann wirkt jeder Klick sofort auf der Wand. In der Schublade
+  Dauer und Ziel-Helligkeit des Ausblendens (Ablauf), darunter IP und Port (Erweitert, ab Werk
+  offen: ohne IP lässt sich nicht verbinden).
 - Helligkeit, Fade-to-Black (weiche Rampe, als Umschalter mit Ziel-Helligkeit), Blackout und
   Freeze (ein gemeinsamer Anzeigemodus) sowie Preset-/Szenen-Abruf.
 - Eigener, abhängigkeitsfreier Paket-Codec (Header 0x55AA + Prüfsumme); die Befehlsbytes sind
@@ -579,8 +586,9 @@ Der Mischer braucht Ethernet, USB allein genügt nicht.
   erst beim nächsten Übergang: Stil, Dauer, „Mit Übergang“. Gelb bleibt Gelb, auch wenn die
   Akzentfarbe der App eine andere ist.
 - **Leiste „Mischer“:** Adresse, Verbinden/Trennen, Probebetrieb und Sperre, rechts Modell und
-  Status. „Beim Start verbinden“ und das Modell des Probebetriebs stehen in der Schublade, die hier
-  anfangs zu ist: Das Bedienfeld braucht den Platz.
+  Status. „Beim Start verbinden“ und das Modell des Probebetriebs stehen in der Schublade unter
+  „Erweitert“ (zugeklappt, wie die Tastatur); die Schublade ist hier anfangs zu: Das Bedienfeld
+  braucht den Platz.
 - **Eine Verbindung im Hintergrund:** Sie läuft weiter, wenn das Werkzeug zugeht, und belegt immer
   genau einen Platz am Mischer. Bricht sie ab, zeigt das Werkzeug das rot, sperrt die Knöpfe und
   verbindet sich von selbst neu; bis dahin bleibt der letzte Stand ausgegraut stehen.
@@ -711,10 +719,13 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
   und die Projektdatei für alle.
 - **Vorlagen** (Menü „Vorlagen ▾“ in der Leiste): eine Wand unter dem Projektnamen speichern;
   laden ersetzt die gewählte Wand, die übrigen Wände und die Verbindung zur Datei bleiben.
-- **Schublade:** Projekt und Kunde, Modul
-  (Bestand: 496-2,0 / uS2+ / rX3ioBF), Wand (Name, Breite, Höhe – gerundet auf ganze Module –,
-  Ground-Stack oder fliegend), beim uS2+ die Curving-Form, Prozessor und **Strom** (Netzspannung,
-  Absicherung je Kreis).
+- **Modul** als Knopfgruppe oben in der Arbeitsfläche, über den Kennzahlen (Bestand: 496-2,0 /
+  uS2+ / rX3ioBF; ab fünf Modulen eine Auswahlliste an derselben Stelle); daneben Typ, Pixelabstand,
+  Auflösung und Maß des Moduls. Die Knöpfe zeigen das Modul der gewählten Wand.
+- **Schublade:** Wand (Name, Breite, Höhe – gerundet auf ganze Module –, Ground-Stack oder
+  fliegend), beim uS2+ die Curving-Form, Prozessor und **Strom** (Netzspannung, Absicherung je
+  Kreis); unter „Erweitert“ zugeklappt Projekt und Kunde. Ab Werk scrollt sie bei 1366 × 768
+  nicht (582 px, mit Linien 533; vorher 820).
 - **Kennzahlen:** Auflösung mit Seitenverhältnis, Module (Spalten × Reihen), Größe (mit Fläche
   bzw. abgewickeltem Bogen), Gewicht, maximale Leistung (Strom bei der eingestellten
   Netzspannung, ab Werk 230 V), Ballast bzw. Last an der Traverse.
@@ -922,8 +933,9 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
 - Die Encoder-Wahl ist eine Rechner-Einstellung für die ganze App (Menü „Mottulbox“ → Programme
   → Encoder: „Automatisch“ oder „Nur CPU“; gilt für Video-Konverter, Video-Generator und den Import
   des Video-Players), keine Vorgabe des Zielsystems: „Nur CPU“ bei H.264/H.265 und „Normgerecht“
-  bei ProRes sind dieselbe Stellung. Die Schublade zeigt den Encoder nur an, „Ändern …“ öffnet den
-  Dialog. Darunter steht im Dialog, welcher H.264-Encoder auf diesem Rechner läuft.
+  bei ProRes sind dieselbe Stellung. Die Schublade zeigt den Encoder unter „Erweitert“ →
+  „Verarbeitung“ (zugeklappt, dort auch „gleichzeitig“) nur an, „Ändern …“ öffnet den Dialog.
+  Darunter steht im Dialog, welcher H.264-Encoder auf diesem Rechner läuft.
 - **Lautheit angleichen** (EBU R128, −23/−16/−14 LUFS) für alle Formate mit Ton: erst messen,
   dann gleichmäßig verstärken – die Dynamik bleibt erhalten, nur wo Spitzen sonst über
   −1,5 dBTP gingen, wird begrenzt. Stille Spuren bleiben unverändert, gemessen wird nach dem
@@ -969,7 +981,8 @@ LED-Wand.
   1920 × 1080. Das Storyboard scrollt in sich, das gewählte Element bleibt darin sichtbar, auch
   wenn die Schublade aufgeht oder es über das Zeitlineal gewählt wird. Im Kopf des Storyboards
   Anzahl und Gesamtdauer („12 · 48 s“), „Hinzufügen“ (Bilder & Videos, Ordner), Kacheln oder
-  Liste und „⋯“ (Sortieren, Mischen, „Alle entfernen …“ mit Rückfrage); im Fuß das Zeitlineal und
+  Liste und „⋯“ (für die Auswahl „Nach vorn“, „Nach hinten“, „Entfernen“; Sortieren, Mischen,
+  „Alle entfernen …“ mit Rückfrage); im Fuß das Zeitlineal und
   die Hinweise, die beim Scrollen stehen bleiben. Dateien lassen sich ins ganze Feld ziehen
   (gestrichelter Rahmen), über einer Kachel losgelassen an diese Stelle. In schmalen Fenstern
   (unter 760 px Breite) stehen Vorschau, Storyboard und Aufträge untereinander.
@@ -982,7 +995,8 @@ LED-Wand.
   Zeitlineal; bei vielen Fotos als Liste. Reihenfolge per Ziehen (auch mehrere zugleich), Pfeilen
   oder Alt+←/→; sortieren nach Name (natürlich: „2“ vor „10“), Aufnahmedatum oder Typ; „Mischen“
   würfelt die Liste einmal sichtbar um – gerendert wird genau, was man sieht.
-- **Je Element** (auch für mehrere zugleich, leer = Vorgabe): Standzeit, bei Videos **Start und
+- **Je Element** (oben in der Schublade unter „Auswahl“, solange etwas gewählt ist; auch für
+  mehrere zugleich, leer = Vorgabe): Standzeit, bei Videos **Start und
   Ende** (ein Ausschnitt; soll ein Clip zweimal vorkommen, einfach zweimal hinzufügen), Originalton,
   Einpassen (Füllen, Ränder in Hintergrundfarbe, Blur-Rand), Ken Burns und der Übergang danach.
 - **Übergänge:** Schnitt, Überblenden, über Schwarz/Weiß, Auflösen, Wischen, Schieben, Kreis,
@@ -1066,7 +1080,7 @@ Geräte-Handbücher (PDF) offline durchsuchen.
 ### YouTube-Downloader
 
 Wrapper um yt-dlp. Adresse und „Laden“ stehen in der Leiste „Download“ (bernstein, solange
-Downloads laufen oder warten), Format und Zielordner in der Schublade, die Anmeldung im Menü
+Downloads laufen oder warten), Format und Zielordner (unter „Erweitert“, zugeklappt) in der Schublade, die Anmeldung im Menü
 „Mottulbox“ unter Programme.
 
 - Video (MP4) oder Audio (MP3/M4A) mit Auflösungsdeckel; Warteschlange mit Fortschritt, Tempo und
@@ -1148,7 +1162,7 @@ sonst kommt ein Hinweis), dazu die **Handy-Fassung** (eine HTML-Datei).
   in einen eigenen Ordner mit nicht erratbarem Namen („messe-dornbirn-k7f3q2x9/index.html“);
   beim Aktualisieren bleibt die Adresse gleich, „Unter neuer Adresse“ legt einen neuen Ordner an.
   Online **nie Zugangsdaten** und höchstens Stufe Betreuung. Die Adresse steht in der Schublade
-  unter „Ausgabe“ (Link), „Adresse kopieren“ im Menü, und die **Kurzkarte** druckt sie als
+  unter „Handy“ (Link), „Adresse kopieren“ im Menü, und die **Kurzkarte** druckt sie als
   QR-Code („Am Handy: die ganze Anleitung“).
 
 - **Stufen:** In der Leiste wählst du, für wen die Ausgabe ist – **Bedienung** (Kunde,
@@ -1189,7 +1203,7 @@ sonst kommt ein Hinweis), dazu die **Handy-Fassung** (eine HTML-Datei).
   vom Kollegen importiert) –, steht im Kapitel bzw. am Fall „Neuere Fassung von „…“: Version
   1 → 2“ mit **Aktualisieren**. Nach einer Rückfrage ersetzt die neue Fassung die Kopie an ihrer
   Stelle (eigene Änderungen daran gehen verloren); ein Fall behält seine Kennung, Verweise anderer
-  Fälle bleiben. Die Prüfung in der Schublade nennt neuere Fassungen der Bibliothek als Hinweis.
+  Fälle bleiben. „Vor dem Export“ über der Vorschau nennt neuere Fassungen der Bibliothek als Hinweis.
 - **Vorschläge nach Stichworten:** Jeder mitgelieferte Baustein trägt Stichworte (Software, Gerät,
   Prozessor, Modul). Was das Projekt nennt – Name, Modell und Notiz der Geräte, die LED-Wand mit
   Modul und Prozessor-Hersteller –, ergibt die Vorschläge: Der Knopf „Baustein einfügen …“ zeigt,
@@ -1255,7 +1269,8 @@ sonst kommt ein Hinweis), dazu die **Handy-Fassung** (eine HTML-Datei).
   vollständig ist.
 - **Zugangsdaten** stehen im Klartext in der Projektdatei; im PDF ab Werk „wird separat
   übergeben“, wahlweise geschwärzt oder gedruckt (Einstellung in der Druckvorschau). Die Stufe Bedienung zeigt sie nie.
-- **Vor dem Export** (Schublade, Zahl in der Leiste; bei Fehlern fragt auch das Drucken nach): leere Platzhalter, fehlender Kontakt,
+- **Vor dem Export** (über der Vorschau, zugeklappt mit der Zahl im Kopf; die Zahl auch in der
+  Leiste; bei Fehlern fragt auch das Drucken nach): leere Platzhalter, fehlender Kontakt,
   gedruckte Passwörter, fehlende oder veraltete LED-Wall-Planung, Probleme der Fehlerfälle,
   leere Kapitel, Fehler der Verkabelung laut Planung (Port oder Kreis überlastet, zu viele Ports). Bei Fehlern fragt der Export nach.
 - **Fotos** stehen zentriert, die Bildunterschrift mittig darunter; mehrere Foto-Blöcke
@@ -1266,7 +1281,8 @@ sonst kommt ein Hinweis), dazu die **Handy-Fassung** (eine HTML-Datei).
   Planung, Stufe aus dem Modul; Gerät: IP, Hinweis, Signalweg). Was dort gesetzt ist, zeigt
   zugeklappt eine kleine Marke („Hinweis“, „bespielt 2 Wände“). Die Stufe je Schritt und Block
   ist ein kleiner Knopf mit drei Balken – ein Klick schaltet Bedienung → Betreuung → Technik.
-- **Was fehlt noch** (oben in der Schublade): Fortschritt über wenige Meilensteine – Projekt,
+- **Was fehlt noch** (über der Vorschau, zugeklappt mit „x von y erledigt“ im Kopf; die Liste
+  scrollt in sich, damit die Vorschau im Bild bleibt): Fortschritt über wenige Meilensteine – Projekt,
   LED-Wall, Geräte, Ein-/Ausschalten, Fehlerfälle, Kontakt, leere Platzhalter, Fehler der
   Prüfung; abgewählte Kapitel zählen nicht. Ein offener Punkt führt mit einem Klick an seine Stelle.
 - **Geführter Einstieg:** Solange die Anleitung frisch ist (kein Projekt, kein Kunde, keine Geräte,

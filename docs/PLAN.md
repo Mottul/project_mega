@@ -489,7 +489,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
-| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 3 erledigt, offen Schritt 4 | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -961,11 +961,13 @@ das Modul des LED-Wall-Konfigurators als Knopfgruppe oben in der Arbeitsfläche 
 Uhr“ (die Schublade scrollt dann bei 1366 × 768 nicht mehr). Einzelheiten im Entwurf unter
 „Entschieden“.
 
-**Stand:** Schritte 1 bis 3 erledigt (10. Dezember 2026, s. „Erledigt“): Baustein `PanelGroup` mit
-dem Schalter, Video-Player und Stage-Timer geordnet; NDI und Auflösung als gemeinsame Bausteine;
-Aktionen aus den Schubladen (Menü „Vorlagen ▾“), Encoder und Anmeldung für yt-dlp im Dialog.
-Offen ist Schritt 4 der Reihenfolge im Entwurf (die übrigen Werkzeuge, im LED-Wall-Konfigurator
-mit dem Modul in der Arbeitsfläche).
+**Stand:** Alle vier Schritte erledigt (10. Dezember 2026, s. „Erledigt“): Baustein `PanelGroup`
+mit dem Schalter, Video-Player und Stage-Timer geordnet; NDI und Auflösung als gemeinsame
+Bausteine; Aktionen aus den Schubladen (Menü „Vorlagen ▾“), Encoder und Anmeldung für yt-dlp im
+Dialog; die übrigen zwölf Werkzeuge in der Ordnung, mit der Gruppe „Auswahl“, dem Modul der
+LED-Wand in der Arbeitsfläche und den Prüflisten des Mini-Manuals über der Vorschau. Offen ist
+die [Abnahme am Gerät](#abnahmen-am-gerät); danach den Entwurf in `docs/WERKZEUGE.md` überführen
+(dort steht schon alles bis auf die Messwerte und die Fragen) und löschen.
 
 **Abnahme:** je Schritt ein E2E-Schritt (Gruppen in fester Reihenfolge, drei Ausgaben mit denselben
 Namen in jedem Werkzeug), die Messwerte aus dem Entwurf vorher und nachher, Abnahme am Gerät.
@@ -1879,6 +1881,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
 | Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
+| Seit B35: Schubladen in Gruppen | ⏳ | alle fünf Punkte |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2116,6 +2119,26 @@ PJLink-Suche, ArtPoll und „Find“ von Allen & Heath mitschneiden (Filter `udp
 udp.port == 6454 || udp.port == 51320`), dazu Bonjour (`udp.port == 5353`) für die Punkte „An
 Mitschnitten prüfen“ in F22; Namen und Seriennummern unkenntlich machen und die Datei
 weitergeben – daraus werden die Antworten der Tests.
+
+⏳ **Seit B35, Schubladen in Gruppen** (10. Dezember 2026, alle vier Schritte; die E2E prüfen
+Reihenfolge, Namen und Höhen, nicht, ob man es findet):
+
+- ⏳ **Finden:** Je Werkzeug eine Einstellung suchen, die man selten braucht (OSC: Feedback-Port,
+  ATEM: „Beim Start verbinden“, Konverter: „gleichzeitig“, YouTube: Zielordner) – findet man sie
+  unter „Erweitert“, ohne zu suchen?
+- ⏳ **Überschriften oder Linien:** einmal je Stellung durch die Werkzeuge gehen – stört die
+  Überschrift bei Werkzeugen mit nur einer Gruppe (Packliste, Medien-Info: „INHALT“ über allem)?
+  Wenn ja, wird daraus ein kleines Paket (eine einzelne Gruppe ohne Überschrift).
+- ⏳ **Auswahl:** Im Jingle-Player ein Pad, in der OSC-Steuerung ein Widget, im Video-Generator ein
+  Element anklicken – die Gruppe „Auswahl“ erscheint oben, ohne Auswahl ist sie weg. Springt die
+  Schublade dabei störend?
+- ⏳ **LED-Wall:** Modul über den Kennzahlen umschalten, mit zwei Wänden auch die Wand wechseln –
+  zeigen die Knöpfe das Modul der gewählten Wand? Mit der Maus am Laptop (1366 × 768) scrollt die
+  Schublade ab Werk nicht mehr.
+- ⏳ **Mini-Manual:** „Was fehlt noch“ und „Vor dem Export“ über der Vorschau – reicht der Kopf
+  zugeklappt, und stört die Höhe die Vorschau beim Schreiben (die Spalte bleibt beim Scrollen
+  stehen)? Im Video-Generator „Nach vorn“, „Nach hinten“ und „Entfernen“ im „⋯“ des Storyboards
+  finden (Alt+←/→ und Entf gehen weiter).
 
 ## Entscheidungen
 
@@ -2434,6 +2457,31 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   820, YouTube 416 → 346, OSC 668 → 602, Video-Konverter, Jingle und Video-Player gleich
   (Player „Import“ offen 251 → 243); der Dialog „Programme“ passt bei 1024 × 600 weiter ohne
   Scrollen (485 von 485 px, auch mit cookies.txt). Test `e2e/schublade-gruppen.mjs`.
+- **Dezember 2026:** Die übrigen Werkzeuge in der Ordnung, Schritt 4 (B35, 10. Dezember): eine
+  fünfte Gruppe **Auswahl** ganz oben, nur solange etwas gewählt ist (Frage 3: Pad im
+  Jingle-Player, Widget in der OSC-Steuerung, Elemente im Video-Generator – der Hinweis „nichts
+  gewählt“ fällt weg, er steht unter der Fläche bzw. im Storyboard). LED-Wall: das Modul als
+  Knopfgruppe über den Kennzahlen (ab fünf Modulen eine Liste, daneben Typ, Pitch, Pixel, Maß),
+  in der Schublade Wand, Curving, Prozessor, Strom · Projekt (Erweitert, zu). Testbild: Testbild,
+  Auflösung · „Ton“ (vorher „Testton“, jetzt wie der Schalter der Leiste). Jingle: Pad · Set ·
+  Handy. OSC: Widget · Handy · Verbindung und NovaStar (Erweitert, zu). Video-Generator: Auswahl ·
+  Ausgabe, Vorgaben, Ton & Musik; „Nach vorn“, „Nach hinten“ und „Entfernen“ stehen im „⋯“ des
+  Storyboards (Aktionen nicht in die Schublade). Video-Konverter: Format, Bild & Ton ·
+  Verarbeitung (zu). Medien-Info, Packliste: Inhalt. YouTube: Format · Zielordner (zu). ATEM:
+  Verbindung (jetzt zu), Tastatur unter Erweitert. NovaStar: Ausblenden (Ablauf) · Verbindung
+  (Erweitert, aber offen – ohne IP lässt sich nicht verbinden). Mini-Manual: „Was fehlt noch“ und
+  „Vor dem Export“ als zuklappbare Felder über der Vorschau (Frage 6, ab Werk zu, Listen scrollen
+  in sich), in der Schublade Projekt, Kapitel · „Handy“ (vorher „Ausgabe“, wie das Menü der
+  Leiste). Eigene Beschriftungen auf `Field`/`Checkbox` (Testbild, Raster des Mappings,
+  Video-Generator, Pads). Gemessen ab Werk bei 1366 × 768 (sichtbar 613 px), vorher → nachher mit
+  Überschriften (mit Linien): LED-Wall 820 → 582 (533) – scrollt nicht mehr, mit uS2+ 1255 → 1017
+  (968); Mini-Manual 1926 → 1133 (1084); OSC 602 → 243 (194); ATEM 243 → 149 (124); Jingle 239 →
+  177 (128); Video-Generator 1368 → 1270 (1245); Video-Konverter 867 → 829 (780); YouTube 346 →
+  338 (289). Länger wird nur, wo vorher keine Gruppe stand, um 25 px je Überschrift: Testbild 624
+  → 673 (624; scrollt weiter), NovaStar 450 → 499 (450), Medien-Info 373 → 398 (373), Packliste
+  145 → 170 (145). Test `e2e/schublade-gruppen.mjs` (alle Werkzeuge: Gruppen und Abschnitte in
+  fester Reihenfolge, Ausgaben mit Knopf gleichen Namens in der Leiste, Erweitert zu, Auswahl,
+  Modul, Prüflisten).
 - **Dezember 2026:** Info-Zeile mit Linie und zwei Zeilen (B34, 10. Dezember, an der
   Vergleichsseite mit fünf Varianten entschieden, dann „Ja, zwei Zeilen“): kein Rahmen – über die
   ganze Breite sähe sie aus wie ein Suchfeld, eng um den Text wie ein Knopf –, sondern eine feine

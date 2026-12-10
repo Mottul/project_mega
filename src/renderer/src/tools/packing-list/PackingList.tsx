@@ -21,7 +21,13 @@ import {
   Upload,
   X
 } from 'lucide-react'
-import { BarDivider, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import {
+  BarDivider,
+  PanelGroup,
+  PanelSection,
+  ToolBar,
+  ToolShell
+} from '@renderer/components/ToolShell'
 import { VorlagenMenu } from '@renderer/components/VorlagenMenu'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
@@ -206,23 +212,25 @@ export function PackingList(): JSX.Element {
       }
       aside={
         <>
-          <PanelSection
-            id="project"
-            title="Projekt"
-            icon={Briefcase}
-            summary={name || 'ohne Namen'}
-          >
-            <Field
-              label="Projektname"
-              hint="Steht auf der PDF und ist der Vorschlag für den Namen einer Vorlage."
+          <PanelGroup name="Inhalt">
+            <PanelSection
+              id="project"
+              title="Projekt"
+              icon={Briefcase}
+              summary={name || 'ohne Namen'}
             >
-              <Input
-                placeholder="Projektname"
-                value={s.projectName}
-                onChange={(e) => s.set({ projectName: e.target.value })}
-              />
-            </Field>
-          </PanelSection>
+              <Field
+                label="Projektname"
+                hint="Steht auf der PDF und ist der Vorschlag für den Namen einer Vorlage."
+              >
+                <Input
+                  placeholder="Projektname"
+                  value={s.projectName}
+                  onChange={(e) => s.set({ projectName: e.target.value })}
+                />
+              </Field>
+            </PanelSection>
+          </PanelGroup>
         </>
       }
       main={

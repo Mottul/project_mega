@@ -204,9 +204,13 @@ Nach den Antworten, je Schritt ein PR:
    Dialog (Fragen 2 und 7).~~ Erledigt am 10. Dezember 2026 (`components/VorlagenMenu.tsx`,
    Encoder und Anmeldung im Dialog; Medien-Info 708 → 373 px, Packliste 272 → 145, die übrigen
    bis 70 px kürzer).
-4. Die übrigen Werkzeuge in die Ordnung – im LED-Wall-Konfigurator mit dem Modul als Knopfgruppe
+4. ~~Die übrigen Werkzeuge in die Ordnung – im LED-Wall-Konfigurator mit dem Modul als Knopfgruppe
    in der Arbeitsfläche –, eigene Beschriftungen auf `Field`, Prüflisten des Mini-Manuals
-   (Frage 6).
+   (Frage 6).~~ Erledigt am 10. Dezember 2026 (Gruppe „Auswahl“ ganz oben, nur mit Auswahl;
+   LED-Wall 820 → 582 px, scrollt nicht mehr – im Vorschlag 606; Mini-Manual 1926 → 1133, OSC
+   602 → 243; Werkzeuge ohne Gruppen vorher werden mit Überschriften 25 px je Gruppe länger,
+   mit Linien gleich). Offen: Abnahme am Gerät, danach diesen Entwurf nach WERKZEUGE überführen
+   und löschen.
 
 **Abnahme je Schritt:** ein E2E-Schritt prüft in jedem Werkzeug die Gruppen in fester Reihenfolge
 und die drei Ausgaben mit denselben Namen; Messwerte wie oben vorher und nachher; Abnahme am Gerät

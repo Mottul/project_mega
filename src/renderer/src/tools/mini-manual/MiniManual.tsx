@@ -2,8 +2,9 @@
 //   Leiste „Anleitung“  Datei-Menü (Projektdatei, Abschnitt „anleitung“), Stufe der Ausgabe,
 //                       Kurzkarte (A5, eine Seite) und Handbuch (A4) als PDF, Handy-Fassung
 //                       (eine HTML-Datei, auch in die Online-Ablage)
-//   Schublade           Projekt, Kapitel an/ab, Ausgabe, Prüfung vor dem Export
-//   Arbeitsfläche       gewähltes Kapitel | Vorschau (dieselbe Seite wie im PDF)
+//   Schublade           Projekt, Kapitel an/ab, Handy (Online-Fassung)
+//   Arbeitsfläche       gewähltes Kapitel | Prüflisten „Was fehlt noch“ und „Vor dem Export“
+//                       (zuklappbar, B35) über der Vorschau (dieselbe Seite wie im PDF)
 
 import { useMemo, useState } from 'react'
 import type { OnlinePublish, PdfExportResult } from '@shared/types'
@@ -42,6 +43,7 @@ import { Einstieg } from './ui/Einstieg'
 import { HandyMenu } from './ui/HandyMenu'
 import { KapitelEditor, type Auswahl } from './ui/KapitelEditor'
 import { PasswortFeld } from './ui/PasswortFeld'
+import { Prueflisten } from './ui/Prueflisten'
 import { Schublade } from './ui/Schublade'
 import { Seitenansicht } from './ui/Seitenansicht'
 import { Vorschau } from './ui/Vorschau'
@@ -321,7 +323,7 @@ export function MiniManual(): JSX.Element {
           {bausteine && <BausteineDialog onClose={() => setBausteine(false)} />}
         </ToolBar>
       }
-      aside={<Schublade auswahl={auswahl} waehle={setAuswahl} punkte={punkte} />}
+      aside={<Schublade auswahl={auswahl} waehle={setAuswahl} />}
       main={
         <div ref={measure} className="space-y-4 p-4">
           {istFrisch(a) && !einstiegWeg && (
@@ -397,6 +399,7 @@ export function MiniManual(): JSX.Element {
               <KapitelEditor id={auswahl} q={q} />
             </div>
             <div className={breit ? 'sticky top-0 space-y-2' : 'space-y-2'}>
+              <Prueflisten punkte={punkte} waehle={setAuswahl} />
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span>Vorschau · {lern ? 'Lernausgabe' : `Stufe ${stufeLabel(stufe)}`}</span>
                 <Segmented
