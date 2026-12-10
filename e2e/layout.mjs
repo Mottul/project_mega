@@ -262,6 +262,8 @@ try {
       'App-Menü: 13 Akzentfarben, Auswahl wirkt sofort und wird gespeichert',
       async () => {
         await page.getByRole('button', { name: 'Mottulbox', exact: true }).click()
+        // der zuletzt offene Reiter gilt wieder – im Test immer ausdrücklich wählen
+        await page.getByRole('tab', { name: 'Darstellung' }).click()
         const swatches = page.getByRole('group', { name: 'Akzentfarbe' }).getByRole('button')
         assert.equal(await swatches.count(), 13)
         const before = await page.evaluate(() =>
@@ -283,6 +285,44 @@ try {
           state: 'detached',
           timeout: 5_000
         })
+      }
+    ],
+    [
+      'Einstellungs-Dialog (B7): bei 1024 × 600 ganz im Fenster, jeder Reiter, Fokus bleibt drin',
+      async () => {
+        const vorher = page.viewportSize()
+        await page.setViewportSize({ width: 1024, height: 600 })
+        try {
+          const knopf = page.getByRole('button', { name: 'Mottulbox', exact: true })
+          await knopf.click()
+          const dlg = page.getByRole('dialog', { name: 'Einstellungen der ganzen App' })
+          await dlg.waitFor()
+          for (const name of ['Darstellung', 'Ordner und Profil', 'Programme']) {
+            await dlg.getByRole('tab', { name }).click()
+            await dlg.getByRole('tabpanel', { name }).waitFor()
+            const box = await dlg.boundingBox()
+            assert.ok(
+              box && box.y >= 0 && box.y + box.height <= 600,
+              `${name}: ${JSON.stringify(box)}`
+            )
+            assert.ok(box.x >= 0 && box.x + box.width <= 1024, name)
+          }
+          // Tab läuft im Kreis: nach vielen Tabs steht der Fokus noch im Dialog
+          for (let i = 0; i < 30; i++) await page.keyboard.press('Tab')
+          assert.ok(
+            await dlg.evaluate((el) => el.contains(document.activeElement)),
+            'Fokus hat den Dialog verlassen'
+          )
+          // Klick daneben schließt, der Fokus kehrt zum Knopf zurück
+          await page.mouse.click(5, 595)
+          await dlg.waitFor({ state: 'detached', timeout: 5_000 })
+          assert.ok(
+            await knopf.evaluate((el) => el === document.activeElement),
+            'Fokus nicht zurück'
+          )
+        } finally {
+          if (vorher) await page.setViewportSize(vorher)
+        }
       }
     ],
     [
@@ -766,6 +806,7 @@ try {
         }
         // yt-dlp (Version, Prüfen) steht jetzt wie ffmpeg im App-Menü
         await page.getByRole('button', { name: 'Mottulbox', exact: true }).click()
+        await page.getByRole('tab', { name: 'Programme' }).click()
         await page.getByTestId('ytdlp-settings').waitFor({ timeout: 10_000 })
         await page.keyboard.press('Escape')
       }

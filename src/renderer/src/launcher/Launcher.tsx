@@ -205,7 +205,7 @@ export function Launcher(): JSX.Element {
           <div className="flex shrink-0 items-center gap-1">
             <UpdateKnopf update={update} onOpen={() => setNeuOffen(true)} />
             <RemoteAppButton status={remoteApp} />
-            <AppMenu variant="plain" align="right" />
+            <AppMenu variant="plain" />
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
