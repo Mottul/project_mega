@@ -23,6 +23,14 @@ Zeitlimit (`app.exit`). Am 28. November 2026 scheiterte ein zweites `loadFile` i
 (ERR_FAILED), `offscreen: true` mit „UnknownVizError“ – der kam auch sonst vereinzelt, dann neu
 starten.
 
+Umbau einer Oberfläche, die es schon gibt (Schubladen in B35): Statt zu zeichnen, den Vorschlag im
+Fenster der gebauten App nachstellen – ein Wegwerf-Skript mit `launchApp` stellt im DOM um
+(Abschnitte umhängen, umbenennen, Überschriften mit den Klassen der App einfügen; Klicks vorher,
+solange React noch zuständig ist) und nimmt per `page.screenshot({ clip })` auf, hell und dunkel
+über die Klasse `light` am `<html>`. Höhen sind dann gemessen, nicht geschätzt; eine hohe
+Schublade ganz aufnehmen mit `setViewportSize` höher als ihr Inhalt (die Inhaltshöhe aus der
+Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fenster).
+
 1. **id und Kategorie:** id in kebab-case; Kategorie aus `ToolCategoryId` (`playback`, `control`,
    `visual`, `media`, `rigging`, `calc` – Beschriftung in `tools/types.ts`).
 2. **`index.ts`** mit `ToolModule`: `id`, `name`, `description`, `icon` (lucide-react), `category`,
