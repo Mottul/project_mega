@@ -28,7 +28,7 @@ Jedes Werkzeug ist gleich aufgebaut:
   „Eigenes Fenster“, „Kundenansicht“. „Mottulbox ▾“ (auf dem Startbildschirm „App-Einstellungen“)
   öffnet einen Dialog mit vier Bereichen links und Kästen nebeneinander rechts:
   **Darstellung** (Design, Anzeige, Gruppen in der Schublade, Akzentfarbe), **Ordner und Profil** (Projektordner,
-  Online-Ablage, Firmenprofil), **Programme** (ffmpeg, yt-dlp) und **Über**. Kein Bereich scrollt,
+  Online-Ablage, Firmenprofil), **Programme** (ffmpeg, yt-dlp, Encoder, Anmeldung für yt-dlp) und **Über**. Kein Bereich scrollt,
   auch nicht bei 1024 × 600; Überschriften und der gewählte Bereich tragen die Akzentfarbe. Er
   merkt sich den zuletzt offenen Bereich und schließt mit Esc oder einem Klick daneben; Design,
   Akzent und Anzeige wirken sofort.
@@ -91,7 +91,13 @@ Jedes Werkzeug ist gleich aufgebaut:
   angefangenes Feld der Schublade gilt dann trotzdem). In Fenstern unter 1100 px Breite schwebt
   sie immer, damit die Arbeitsfläche den Platz behält – die Nadel ist dort ausgegraut,
   „angeheftet“ bleibt gemerkt und gilt wieder, sobald das Fenster breiter ist. Offen/angeheftet
-  merkt sich jedes Werkzeug.
+  merkt sich jedes Werkzeug. In der Schublade stehen nur Einstellungen, keine Aktionen:
+  Gespeicherte Stände (Testbildgenerator, LED-Wall-Konfigurator, Packliste) liegen im Menü
+  **„Vorlagen ▾“** der Leiste – laden, löschen (mit Rückfrage) und „… speichern …“, das nach dem
+  Namen fragt (Vorschlag aus Projekt bzw. Testbild; einen vorhandenen Namen überschreibt es erst
+  nach Hinweis im Dialog). Was für die ganze App gilt (Encoder, Anmeldung für yt-dlp), stellt man
+  im Dialog ein; eine Schublade zeigt es nur an, **„Ändern …“** öffnet den Dialog im Bereich
+  „Programme“.
 
 - **Suche** über Name, Beschreibung und Stichworte; mehrere Begriffe grenzen weiter ein. Die
   Stichworte enthalten auch, was in der kurzen Beschreibung keinen Platz hat (etwa „ProRes“,
@@ -315,8 +321,9 @@ Playlist-Player für LED-Wände und Beamer.
   Playlist.
 - **In-App-Vorschau**, die auch ohne Ausgabefenster abspielt – praktisch ohne zweiten Bildschirm.
 - **Wenn nichts läuft:** schwarz, ein Testbild oder ein eigenes Bild oder Video als Ausweichbild
-  auf der Ausgabe (Schublade, Gruppe „Ablauf“). Den Import (Encoder, gleichzeitige Importe,
-  Lautheit) stellt man einmal ein – er steht zugeklappt unter „Erweitert“.
+  auf der Ausgabe (Schublade, Gruppe „Ablauf“). Den Import (gleichzeitige Importe, Lautheit)
+  stellt man einmal ein – er steht zugeklappt unter „Erweitert“; der Encoder steht dort nur zur
+  Ansicht, er gilt für die ganze App („Ändern …“).
 - **NDI-Ausgabe** (optional, mit Ton): [NDI.md](NDI.md).
 - **Stream fürs Heimnetz** („Stream“ in der Ausgabe-Leiste): die Wiedergabe **mit Ton** als
   H.264 und AAC unter `http://<Rechner>:8094/live.ts` – für Geräte ohne NDI (Heimkino-Box, VLC am
@@ -366,7 +373,9 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
 - **Waveform-Editor:** zoombar, Marker millisekundengenau ziehbar, Vorschau mit Abspielkopf,
   „Stille trimmen“ schneidet Pausen am Anfang und Ende weg.
 - **Audio-Ausgabegerät wählbar** (Interface oder Pult statt Laptop-Lautsprecher), Solo-Modus,
-  großer Stopp mit Fade für alle (Esc), mehrere Sets/Bänke.
+  großer Stopp mit Fade für alle (Esc), mehrere Sets/Bänke. Ein Set löscht der Papierkorb neben
+  „+“ (nur im Edit-Modus und solange es mehr als eins gibt; die Rückfrage nennt die belegten
+  Pads).
 - Die Dateien werden in die App-Ablage kopiert; die Belegung bleibt über Neustarts erhalten.
 - **Handy-Fernsteuerung:** Pad-Raster der aktuellen Bank mit Live-Status. Antwortet die
   Mottulbox nicht mehr (WLAN weg, App beendet), meldet die Seite das oben, statt still nichts zu
@@ -510,7 +519,8 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
   - Der Ton endet beim Verlassen des Werkzeugs.
 - **Export** als PNG oder Video: H.264 mit festgelegter Rec.-709-Farbmatrix (farbtreu auf
   HD-Playern) oder HAP Q.
-- **Presets** für wiederkehrende Einstellungen.
+- **Vorlagen** (Menü „Vorlagen ▾“ in der Ausgabe-Leiste): Testbild, Auflösung und Anzeige unter
+  einem Namen speichern, laden und löschen.
 
 ## Steuerung
 
@@ -537,7 +547,8 @@ Frei belegbares Steuerpult, das OSC an MadMapper & Co. sendet.
 - **Senden** per UDP aus dem Hauptprozess mit eigenem OSC-Codec; Host und Ports einstellbar
   (Vorgabe wie MadMapper 6: senden an 8010, empfangen auf 9000).
 - **Feedback** (optional): eingehende Werte stellen passende Kacheln nach; dazu ein OSC-Monitor im
-  eigenen Fenster und ein Learn-Modus (die nächste eingehende Adresse geht ins gewählte Widget).
+  eigenen Fenster (Knopf in der Ausgabe-Leiste; es zeigt beim Öffnen gleich die letzten
+  Nachrichten) und ein Learn-Modus (die nächste eingehende Adresse geht ins gewählte Widget).
 - **Handy-Fernsteuerung** mit derselben Oberfläche; Sets lassen sich auch dort umschalten.
 
 ### NovaStar-Steuerung
@@ -698,8 +709,9 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
   gewählte. Jede Wand hat eigenen Namen, Modul, Maße, Aufbau, Curving und Verkabelung; Projekt
   und Kunde gelten für alle. PDF-Doku und Vorlagen gelten für die gewählte Wand, die Packliste
   und die Projektdatei für alle.
-- **Schublade:** Vorlagen (eine Wand unter dem Projektnamen speichern; laden ersetzt die gewählte
-  Wand, die übrigen Wände und die Verbindung zur Datei bleiben), Projekt und Kunde, Modul
+- **Vorlagen** (Menü „Vorlagen ▾“ in der Leiste): eine Wand unter dem Projektnamen speichern;
+  laden ersetzt die gewählte Wand, die übrigen Wände und die Verbindung zur Datei bleiben.
+- **Schublade:** Projekt und Kunde, Modul
   (Bestand: 496-2,0 / uS2+ / rX3ioBF), Wand (Name, Breite, Höhe – gerundet auf ganze Module –,
   Ground-Stack oder fliegend), beim uS2+ die Curving-Form, Prozessor und **Strom** (Netzspannung,
   Absicherung je Kreis).
@@ -902,13 +914,16 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
   Dezember 2026: jede Konvertierung lief). NVENC braucht mit dem mitgelieferten ffmpeg einen
   NVIDIA-Treiber ab Version 610; mit älteren Treibern meldet der Probelauf „nicht nutzbar“, und
   die App nimmt Quick Sync oder die CPU. AMF und VideoToolbox sind am Gerät noch nicht geprüft.
-- **ProRes schnell oder normgerecht:** „Schnell“ nutzt auf dem Mac Apple VideoToolbox (Clips mit
-  Transparenz über die CPU), sonst prores_aw – rund 3× so schnell wie prores_ks und meist sogar
+- **ProRes schnell oder normgerecht:** „Schnell“ (Encoder „Automatisch“) nutzt auf dem Mac Apple
+  VideoToolbox (Clips mit Transparenz über die CPU), sonst prores_aw – rund 3× so schnell wie prores_ks und meist sogar
   genauer, körniges Material liegt aber deutlich über der ProRes-Datenrate (gemessen bis 3×
-  größere Dateien). „Normgerecht“ (prores_ks) hält Apples Datenraten ein. HAP gibt es nur als
+  größere Dateien). „Normgerecht“ (prores_ks, Encoder „Nur CPU“) hält Apples Datenraten ein. HAP gibt es nur als
   CPU-Encoder.
-- Die Encoder-Wahl ist eine Rechner-Einstellung (`settings.json`), keine Vorgabe des
-  Zielsystems: „Nur CPU“ bei H.264/H.265 und „Normgerecht“ bei ProRes sind dieselbe Stellung.
+- Die Encoder-Wahl ist eine Rechner-Einstellung für die ganze App (Menü „Mottulbox“ → Programme
+  → Encoder: „Automatisch“ oder „Nur CPU“; gilt für Video-Konverter, Video-Generator und den Import
+  des Video-Players), keine Vorgabe des Zielsystems: „Nur CPU“ bei H.264/H.265 und „Normgerecht“
+  bei ProRes sind dieselbe Stellung. Die Schublade zeigt den Encoder nur an, „Ändern …“ öffnet den
+  Dialog. Darunter steht im Dialog, welcher H.264-Encoder auf diesem Rechner läuft.
 - **Lautheit angleichen** (EBU R128, −23/−16/−14 LUFS) für alle Formate mit Ton: erst messen,
   dann gleichmäßig verstärken – die Dynamik bleibt erhalten, nur wo Spitzen sonst über
   −1,5 dBTP gingen, wird begrenzt. Stille Spuren bleiben unverändert, gemessen wird nach dem
@@ -1032,7 +1047,8 @@ Video- und Audio-Eckdaten per ffprobe: Auflösung, Bildrate, Codec, Bitrate, Ton
   EXIF-Drehung von Fotos (steckt nur in den Seitendaten des ersten Bildes, nicht im Stream).
 - **Show-Check:** Ampel-Hinweise je Prüfprofil (Zielsystem, Show-Raster, Datenträger).
 - **Playlist-Vergleich** mit hervorgehobenen Abweichungen.
-- **Kopieren** als Steckbrief, Kurzzeile oder Tabelle; **Export** als CSV (für Excel) oder JSON.
+- **Kopieren & Export ▾** neben „Ordner …“: Steckbrief oder Kurzzeile der gewählten Datei
+  kopieren, alle Dateien als Tabelle (für Excel) kopieren oder als CSV bzw. JSON speichern.
 - **„Konvertieren“** übergibt die Dateien samt Zielsystem und Show-Raster an den Video-Konverter,
   **„Zu einem Video zusammenfügen …“** Bilder und Videos an den Video-Generator.
 
@@ -1050,7 +1066,8 @@ Geräte-Handbücher (PDF) offline durchsuchen.
 ### YouTube-Downloader
 
 Wrapper um yt-dlp. Adresse und „Laden“ stehen in der Leiste „Download“ (bernstein, solange
-Downloads laufen oder warten), Format, Zielordner und Anmeldung in der Schublade.
+Downloads laufen oder warten), Format und Zielordner in der Schublade, die Anmeldung im Menü
+„Mottulbox“ unter Programme.
 
 - Video (MP4) oder Audio (MP3/M4A) mit Auflösungsdeckel; Warteschlange mit Fortschritt, Tempo und
   Restzeit (zwei Downloads parallel, „Alle abbrechen“); Muxing über das gebündelte ffmpeg. Ein
@@ -1070,11 +1087,12 @@ Downloads laufen oder warten), Format, Zielordner und Anmeldung in der Schublade
   oder nennt die Seite keine, kommt der Download als „Titel [Kennung]“. Endet yt-dlp ohne Datei
   (z. B. leere Playlist), steht dort ein Fehler statt „Fertig“.
 - **Anmeldung** für altersbeschränkte oder nur angemeldet sichtbare Videos („Sign in to confirm
-  your age“): Bereich „Anmeldung“ – Cookies aus Firefox, Chrome, Edge, Brave, Opera, Vivaldi,
+  your age“): Menü „Mottulbox“ → Programme → **Anmeldung** – Cookies aus Firefox, Chrome, Edge, Brave, Opera, Vivaldi,
   Chromium, Safari (Mac) oder aus einer exportierten cookies.txt (Netscape-Format). yt-dlp liest
   sie bei jedem Abruf selbst; dort bei YouTube angemeldet sein. Unter Windows sperren Chrome und
   Edge ihre Cookies für andere Programme – dort Firefox oder eine cookies.txt nutzen, den Browser
-  beim Laden am besten schließen.
+  beim Laden am besten schließen. Meldet ein Abruf, dass eine Anmeldung fehlt, führt **„Anmeldung
+  einstellen …“** unter der Meldung direkt dorthin.
 - **JavaScript-Laufzeit für YouTube:** YouTube stellt Prüfaufgaben, die yt-dlp nur in JavaScript
   löst; ohne Laufzeit scheiterten altersbeschränkte Videos trotz Cookies („age-restricted“). Die App
   gibt yt-dlp ihr eingebautes Node mit (nichts zu installieren; erst ab yt-dlp 2025.11.12, ein
@@ -1096,17 +1114,18 @@ Downloads laufen oder warten), Format, Zielordner und Anmeldung in der Schublade
 ### Packliste
 
 Material-Checkliste mit Mengen, Einheiten und Notizen – abhakbar, nach Kategorie gruppiert,
-als Jobs speicherbar. Aus der LED-Wall-Konfiguration befüllbar (Module, Standfüße, Ballast,
+als Vorlagen speicherbar. Aus der LED-Wall-Konfiguration befüllbar (Module, Standfüße, Ballast,
 Kabelmengen aus den gezeichneten Ketten); Drucken, PDF oder JSON. Drucken / PDF, JSON und „Aus
-LED-Wall übernehmen“ stehen in der Leiste „Projekt“, Projektname und gespeicherte Jobs (laden, löschen,
-aktuelle speichern) in der Schublade – wie die Vorlagen des LED-Wall-Konfigurators.
+LED-Wall übernehmen“ stehen in der Leiste „Projekt“, davor das Menü „Vorlagen ▾“ (laden ersetzt
+die aktuelle Liste, löschen fragt nach, „Aktuelle Liste speichern …“) – wie im
+LED-Wall-Konfigurator; der Projektname steht in der Schublade.
 
 - **Blöcke** (Kategorien): Der Titel nutzt die ganze Breite der Kopfzeile. Jeder Block kann eine
   **Farbe** bekommen (Tupfen links vom Titel: acht Farben oder keine) – sie färbt den Rand und den
   Kopf des Blocks und im PDF die Linie unter dem Titel. Kommen mehrere Wände aus dem
   LED-Wall-Konfigurator, bekommt jede Wand gleich beim Übernehmen eine eigene Farbe; eine
   gewählte Farbe bleibt beim nächsten Übernehmen. Farben ziehen beim Umbenennen mit und gehen in
-  gespeicherte Jobs und die JSON-Datei mit.
+  Vorlagen und die JSON-Datei mit.
 - **Drucken / PDF:** Blöcke in der Reihenfolge der Liste. **Blöcke nicht über Seiten teilen**:
   Ein Block, der nicht mehr ganz auf die Seite passt, beginnt auf der nächsten (ein Block länger
   als eine Seite bricht trotzdem um, die Kopfzeile der Tabelle wiederholt sich). Aus: alles

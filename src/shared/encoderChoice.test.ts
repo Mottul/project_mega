@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CPU_ENCODERS, PRORES_FAST, pickEncoder } from './encoderChoice'
+import { CPU_ENCODERS, PRORES_FAST, encoderAusAlterFassung, pickEncoder } from './encoderChoice'
 import type { EncoderInfo } from './types'
 
 const nvenc: EncoderInfo = { id: 'h264_nvenc', label: 'NVENC', hardware: true, compat: true }
@@ -31,5 +31,29 @@ describe('Encoder-Wahl', () => {
     const pc = [PRORES_FAST, CPU_ENCODERS.prores]
     expect(pickEncoder(pc, 'prores', 'auto')).toBe(PRORES_FAST)
     expect(pickEncoder(pc, 'prores', 'cpu')).toBe(CPU_ENCODERS.prores)
+  })
+})
+
+describe('Umzug der Encoder-Wahl (B35: eine für die ganze App)', () => {
+  it('nichts umzuziehen: schon neu, leer oder kaputt', () => {
+    expect(encoderAusAlterFassung({ encoder: 'cpu', converter: { encoder: 'auto' } })).toBeNull()
+    expect(encoderAusAlterFassung({})).toBeNull()
+    expect(encoderAusAlterFassung({ player: { wallWidth: 1920 } })).toBeNull()
+    expect(encoderAusAlterFassung(null)).toBeNull()
+    expect(encoderAusAlterFassung([])).toBeNull()
+  })
+
+  it('„Nur CPU“ in einem der beiden Werkzeuge gilt für die ganze App', () => {
+    expect(encoderAusAlterFassung({ converter: { encoder: 'cpu' } })).toBe('cpu')
+    expect(
+      encoderAusAlterFassung({ player: { encoder: 'cpu' }, converter: { encoder: 'auto' } })
+    ).toBe('cpu')
+  })
+
+  it('ein bestimmter Encoder des Players wird „Automatisch“', () => {
+    expect(encoderAusAlterFassung({ player: { encoder: 'h264_qsv' } })).toBe('auto')
+    expect(
+      encoderAusAlterFassung({ player: { encoder: 'auto' }, converter: { encoder: 'auto' } })
+    ).toBe('auto')
   })
 })

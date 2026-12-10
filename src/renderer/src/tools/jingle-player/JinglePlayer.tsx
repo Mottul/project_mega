@@ -168,6 +168,24 @@ export function JinglePlayer(): JSX.Element {
 
   const selected = selectedPadId ? (bank.pads.find((p) => p.id === selectedPadId) ?? null) : null
 
+  // Die Pads gehen mit dem Set verloren (ihre Dateien räumt der Store auf) – darum die Rückfrage,
+  // die es in der Schublade nicht gab. Gelöscht wird das Set, nach dem gefragt wurde, auch wenn
+  // inzwischen ein anderes gewählt ist (Rückfragen sperren nur dieses Fenster).
+  async function deleteBank(): Promise<void> {
+    const b = bank
+    const belegt = b.pads.filter((p) => p.storedName).length
+    const ok = await api.confirm({
+      message: `Set „${b.name}“ löschen?`,
+      detail:
+        belegt > 0
+          ? `${belegt === 1 ? 'Ein belegtes Pad geht' : `${belegt} belegte Pads gehen`} damit verloren.`
+          : 'Das Set hat keine belegten Pads.',
+      confirmLabel: 'Löschen',
+      danger: true
+    })
+    if (ok) useJingles.getState().deleteBank(b.id)
+  }
+
   const main = (
     <div className="space-y-4 p-6">
       {/* Bänke + globale Steuerung */}
@@ -190,6 +208,18 @@ export function JinglePlayer(): JSX.Element {
           <Button variant="ghost" size="icon" title="Set hinzufügen" onClick={() => s.addBank()}>
             <Plus className="size-4" />
           </Button>
+          {/* Löschen nur im Edit-Modus – in der Show soll kein Klick ein Set wegnehmen */}
+          {!live && s.banks.length > 1 && (
+            <Button
+              variant="ghost"
+              size="icon"
+              title={`Set „${bank.name}“ löschen`}
+              aria-label={`Set „${bank.name}“ löschen`}
+              onClick={() => void deleteBank()}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          )}
         </div>
         <div className="flex-1" />
         {/* Edit / Live */}
@@ -341,11 +371,6 @@ export function JinglePlayer(): JSX.Element {
           <span className="mb-1 block text-xs text-muted-foreground">Name</span>
           <Input value={bank.name} onChange={(e) => s.renameBank(bank.id, e.target.value)} />
         </label>
-        {s.banks.length > 1 && (
-          <Button variant="outline" size="sm" onClick={() => s.deleteBank(bank.id)}>
-            <Trash2 className="size-4" /> Set löschen
-          </Button>
-        )}
       </PanelSection>
     </>
   )

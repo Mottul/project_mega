@@ -52,7 +52,8 @@ und einem Abschnitt eines anderen Werkzeugs als Kopie das Mini-Manual
    für „Leere anlegen“ – geschrieben wird, bevor der Arbeitsstand geleert wird), `isEmpty`,
    `suggestedName`, `describe`.
 5. **Oberfläche:** `const file = useProjectFile(OPTIONEN)` im Werkzeug, `<ProjectFileMenu
-   file={file} />` als erstes in die Leiste (`ToolBar`) – nie in die Schublade. „Vorlage laden“
+   file={file} />` als erstes in die Leiste (`ToolBar`) – nie in die Schublade; Vorlagen daneben
+   im Menü „Vorlagen ▾“ (`components/VorlagenMenu.tsx`, Muster `led-wall/Vorlagen.tsx`). „Vorlage laden“
    ersetzt den ganzen Arbeitsstand: „Neu aus Vorlage“ (Rückfrage, wenn gebunden, dann
    `file: null`). Ersetzt sie nur einen Teil (LED-Wall: die gewählte Wand), ist sie eine
    gewöhnliche Änderung – Bindung bleibt, Datei wird „ungespeichert“, Rückfrage nur, wenn im

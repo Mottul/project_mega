@@ -37,7 +37,8 @@ import { Alert } from '@renderer/components/ui/alert'
 import { api } from '@renderer/lib/api'
 import { useKiosk } from '@renderer/launcher/kiosk'
 import { useHandoff } from '@renderer/lib/handoff'
-import { updateSettings, useSettings } from '@renderer/lib/settings'
+import { useSettings } from '@renderer/lib/settings'
+import { EinstellungenVerweis } from '@renderer/components/app/EinstellungenVerweis'
 import { cn } from '@renderer/lib/utils'
 import { inDenPlayer } from '@renderer/lib/inDenPlayer'
 import { DEFAULT_LOUDNESS, LOUDNESS_CHOICES } from '@shared/loudness'
@@ -57,6 +58,7 @@ import type {
   ConvertQuality,
   ConverterEncoderStatus,
   ConverterJob,
+  EncoderModus,
   HapCompressor,
   JobStatus
 } from '@shared/types'
@@ -77,7 +79,7 @@ import {
   type ConverterTarget
 } from './presets'
 import { useConverterInputs, useConverterPrefs, useInputMeta, type InputMeta } from './store'
-import { ENCODER_MODE_LABELS, encoderView, type EncoderMode } from './encoder'
+import { encoderView } from './encoder'
 
 // Sinnvolle Parallel-Stufen bis zur Kernzahl (ein einzelner HAP-Encode lastet die CPU
 // nicht voll aus -> mehrere gleichzeitig nutzen die Kerne besser; x264/x265 schon).
@@ -129,9 +131,8 @@ export function VideoConverter(): JSX.Element {
   const concurrency = useConverterPrefs((s) => s.concurrency)
   const [caps, setCaps] = useState<ConvertCapabilities | null>(null)
   const [encoders, setEncoders] = useState<ConverterEncoderStatus | null>(null)
-  // Maschinen-Einstellung (settings.json), kein Teil der Zielsystem-Vorgaben
-  const encoderMode: EncoderMode =
-    useSettings((s) => s.converter.encoder) === 'cpu' ? 'cpu' : 'auto'
+  // Einstellung der ganzen App (Dialog „Programme“), kein Teil der Zielsystem-Vorgaben
+  const encoderMode: EncoderModus = useSettings((s) => s.encoder) === 'cpu' ? 'cpu' : 'auto'
   const [outputDir, setOutputDir] = useState<string | null>(null)
   const [jobs, setJobs] = useState<Record<string, ConverterJob>>({})
   const [dragOver, setDragOver] = useState(false)
@@ -699,17 +700,11 @@ export function VideoConverter(): JSX.Element {
           >
             {/* Rechner-Einstellung: in der Kundenansicht verborgen (wie beim Video-Player) */}
             {encoderFamily && encoder && !locked && (
-              <Field label="Encoder" hint={encoder.hint}>
-                <Select
-                  value={encoderMode}
-                  onChange={(e) =>
-                    updateSettings({ converter: { encoder: e.target.value as EncoderMode } })
-                  }
-                >
-                  <option value="auto">{ENCODER_MODE_LABELS[encoderFamily].auto}</option>
-                  <option value="cpu">{ENCODER_MODE_LABELS[encoderFamily].cpu}</option>
-                </Select>
-              </Field>
+              <EinstellungenVerweis
+                label="Encoder"
+                hint={`${encoder.hint} Gewählt wird in den Einstellungen der ganzen App (Programme): ${encoderMode === 'cpu' ? 'Nur CPU' : 'Automatisch'} – gilt auch für Player-Import und Video-Generator.`}
+                wert={encoder.encoder?.label ?? 'wird geprüft …'}
+              />
             )}
             <Field
               label="Gleichzeitige Konvertierungen"

@@ -188,7 +188,7 @@ class VideoGenJobs extends JobList<VgenJob, VgenEnqueueRequest> {
       report('encode', STAGE_TEXT.encode)
       const format = project.output.format
       const family = encoderFamily(format)
-      const mode = getSettings().converter.encoder === 'cpu' ? 'cpu' : 'auto'
+      const mode = getSettings().encoder === 'cpu' ? 'cpu' : 'auto'
       const primary = family
         ? await resolveConverterEncoder(family, mode, { alpha: false, compat: false })
         : null

@@ -1,7 +1,7 @@
 // LED-Wall-Konfigurator im Werkzeug-Muster (ToolShell):
-//   Leiste „Projekt“  Datei-Menü (Projektdatei .mottul), Wand-Wahl (mehrere Wände je Planung),
+//   Leiste „Projekt“  Datei-Menü (Projektdatei .mottul), Vorlagen, Wand-Wahl (mehrere Wände je Planung),
 //                     PDF-Doku (Hoch/Quer) und Übergabe an die Packliste, rechts der Projektname
-//   Schublade         Vorlagen, Projekt, Modul, Wand (Größe, Aufbau), Curving-Form (Settings.tsx)
+//   Schublade         Projekt, Modul, Wand (Größe, Aufbau), Curving-Form (Settings.tsx)
 //   Arbeitsfläche     Kennzahlen; große Zeichenfläche mit Ansicht, Draufsicht (uS2+), Signal-
 //                     und Stromplan; daneben Strom, Aufbau und Moduldaten
 // Die Zeichenfläche füllt die Höhe des Fensters – auf dem Laptop passt alles auf einen Blick.
@@ -51,6 +51,7 @@ import { amps, analyzePower, circuitLabel, PHASES, type PowerAnalysis } from './
 import { analyzeProcessors, backupLabel, fiberSummary, type GroupLoad } from './processors'
 import { plannedWalls, useLedWall } from './store'
 import { topDownMarkup } from './topdown'
+import { LedWallVorlagen } from './Vorlagen'
 import { WallMenu } from './WallMenu'
 
 type View = 'front' | 'top' | 'sig' | 'pwr' | 'both'
@@ -212,6 +213,7 @@ export function LedWall(): JSX.Element {
           }
         >
           <ProjectFileMenu file={file} />
+          <LedWallVorlagen />
           <BarDivider />
           <WallMenu />
           <BarDivider />

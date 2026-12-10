@@ -1,18 +1,10 @@
-// Encoder-Wahl im Konverter: Texte der Auswahl und die Anzeige, was „Automatisch“ auf
-// DIESEM Rechner tatsächlich nutzt. Entschieden wird mit derselben Funktion wie im main
-// (pickEncoder) – die Anzeige kann also nicht von der späteren Konvertierung abweichen.
+// Anzeige im Konverter, welchen Encoder ein Auftrag auf DIESEM Rechner tatsächlich nutzt. Die Wahl
+// (Automatisch oder Nur CPU) gilt seit B35 für die ganze App und steht im Dialog „Programme“;
+// entschieden wird mit derselben Funktion wie im main (pickEncoder) – die Anzeige kann also nicht
+// von der späteren Konvertierung abweichen.
 
 import { CPU_ENCODERS, pickEncoder, type EncoderFamily } from '@shared/encoderChoice'
-import type { ConverterEncoderStatus, ConverterSettings, EncoderInfo } from '@shared/types'
-
-export type EncoderMode = ConverterSettings['encoder']
-
-/** Bei ProRes geht es um Tempo gegen planbare Datenrate – Hardware gibt es nur auf dem Mac. */
-export const ENCODER_MODE_LABELS: Record<EncoderFamily, Record<EncoderMode, string>> = {
-  h264: { auto: 'Automatisch (GPU, falls vorhanden)', cpu: 'Nur CPU (libx264)' },
-  hevc: { auto: 'Automatisch (GPU, falls vorhanden)', cpu: 'Nur CPU (libx265)' },
-  prores: { auto: 'Schnell', cpu: 'Normgerecht (prores_ks)' }
-}
+import type { ConverterEncoderStatus, EncoderInfo, EncoderModus } from '@shared/types'
 
 export interface EncoderView {
   /** genutzter Encoder; null = Erkennung läuft noch */
@@ -23,7 +15,7 @@ export interface EncoderView {
 export function encoderView(
   status: ConverterEncoderStatus | null,
   family: EncoderFamily,
-  mode: EncoderMode,
+  mode: EncoderModus,
   opts: { compat: boolean; keepAlpha: boolean }
 ): EncoderView {
   if (mode === 'cpu') {
@@ -32,7 +24,7 @@ export function encoderView(
       encoder: enc,
       hint:
         family === 'prores'
-          ? 'prores_ks: hält Apples ProRes-Datenraten ein (planbare Dateigrößen), aber rund 3× langsamer als „Schnell“.'
+          ? 'prores_ks: hält Apples ProRes-Datenraten ein (planbare Dateigrößen), aber rund 3× langsamer als prores_aw („Automatisch“).'
           : `${enc.id}: deutlich langsamer als eine GPU, dafür die effizienteste Kompression.`
     }
   }
@@ -44,7 +36,7 @@ export function encoderView(
     if (!enc.hardware) {
       return {
         encoder: enc,
-        hint: `Genutzt: ${enc.id} – rund 3× so schnell wie „Normgerecht“. Körniges Material liegt aber deutlich über der ProRes-Datenrate (größere Dateien).`
+        hint: `Genutzt: ${enc.id} – rund 3× so schnell wie prores_ks („Nur CPU“, normgerecht). Körniges Material liegt aber deutlich über der ProRes-Datenrate (größere Dateien).`
       }
     }
     // Alpha über VideoToolbox ist nicht gesichert -> 4444 mit Transparenz über die CPU

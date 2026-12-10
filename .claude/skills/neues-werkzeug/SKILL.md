@@ -114,11 +114,23 @@ Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fe
      Arbeitsfläche schließt sie – das Raster eines Werkzeugs rechnet bei 1024 px also mit der
      ganzen Breite, angeheftet erst ab 1100 px mit 360 px weniger. Nichts davon im Werkzeug
      nachbauen.
-   - Reihenfolge der Abschnitte in der Schublade: Entwurf `docs/PLAN-EINSTELLUNGEN.md` (B35, noch
-     nicht entschieden – Inhalt, Ablauf, Ausgaben, Erweitert; die Ausgaben mit den gemeinsamen
-     Bausteinen und dem Namen des Schalters in der Leiste).
-   - Was die ganze App betrifft, gehört ins App-Menü (`components/app/AppMenu.tsx`), nie ins
-     Werkzeug. Die Kopfleiste (`ToolHost`) baut das Werkzeug nicht selbst.
+   - Reihenfolge der Abschnitte in der Schublade: Gruppen per `PanelGroup` (B35, Entwurf
+     `docs/PLAN-EINSTELLUNGEN.md`) – Inhalt, Ablauf, Ausgaben, Erweitert; die Ausgaben mit den
+     gemeinsamen Bausteinen (`NdiAusgabe`, `AufloesungFeld`) und dem Namen des Schalters in der
+     Leiste.
+   - **Gespeicherte Stände** (Vorlagen, Presets, Jobs) nie als Abschnitt mit Knöpfen in der
+     Schublade, sondern als Menü „Vorlagen ▾“ in der Leiste: `VorlagenMenu` aus
+     `components/VorlagenMenu.tsx` mit `vorlagen` (`id`, `name`, `info`, `title`), `onLaden`,
+     `onLoeschen` (fragt selbst nach) und `speichern` (`label`, `vorschlag` für den Namensdialog,
+     `disabled`, `onSpeichern(name)` – ein vorhandener Name wird überschrieben, der Dialog warnt
+     vorher). Laden mit Rückfrage, wenn etwas verloren ginge (Muster `led-wall/Vorlagen.tsx`).
+     Löschen einzelner Einträge in einem Menü: `MenuItem` mit `aktion` (`components/ui/menu.tsx`).
+   - Was die ganze App betrifft, gehört ins App-Menü (`components/app/AppMenu.tsx`, Dialog
+     `EinstellungenDialog.tsx`), nie ins Werkzeug. Braucht das Werkzeug den Wert zum Verständnis
+     (Encoder im Konverter), zeigt es ihn nur an: `EinstellungenVerweis` aus
+     `components/app/EinstellungenVerweis.tsx` (Wert und „Ändern …“); von anderer Stelle öffnet
+     `oeffneEinstellungen(reiter)` (`components/app/einstellungenOeffnen.ts`) den Dialog im
+     richtigen Bereich. Die Kopfleiste (`ToolHost`) baut das Werkzeug nicht selbst.
    - **Kleines Werkzeug** (Rechner ohne Ausgabe und Schublade): in `SMALL_TOOLS`
      (`src/shared/toolWindows.ts`) eintragen – es öffnet sich dann immer im eigenen Fenster, die
      Höhe folgt dem Inhalt. Breite `ONE_COLUMN`; zwei Bereiche, die einspaltig höher als ~800 px

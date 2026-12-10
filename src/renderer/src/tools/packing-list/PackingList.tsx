@@ -1,13 +1,13 @@
 // Packliste: editierbare Positionen (Menge/Einheit/Notiz/Kategorie), abhakbar,
 // gruppiert nach frei anlegbaren Kategorien. Befüllbar aus der LED-Wall-
 // Konfiguration, Drucken und PDF. Werkzeug-Muster:
-//   Leiste „Projekt“   Drucken / PDF, JSON sichern/laden, aus der LED-Wall übernehmen
-//   Schublade          Projektname, gespeicherte Jobs
+//   Leiste „Projekt“   Vorlagen (gespeicherte Listen), Drucken / PDF, JSON sichern/laden, aus der
+//                      LED-Wall übernehmen
+//   Schublade          Projektname
 //   Arbeitsfläche      die Kategorien mit ihren Positionen
 
 import { useMemo, useState } from 'react'
 import {
-  Bookmark,
   Briefcase,
   Check,
   ChevronDown,
@@ -17,12 +17,12 @@ import {
   LayoutGrid,
   Plus,
   RotateCcw,
-  Save,
   Trash2,
   Upload,
   X
 } from 'lucide-react'
 import { BarDivider, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import { VorlagenMenu } from '@renderer/components/VorlagenMenu'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { PrintButton, PrintDialog } from '@renderer/components/PrintDialog'
@@ -35,7 +35,7 @@ import { cn } from '@renderer/lib/utils'
 import { deriveFromLedWall } from './derive'
 import { parse, serialize } from './io'
 import { packingDateiname, packingHtml } from './printHtml'
-import { BLOCK_FARBEN, usePacking, type PackItem, type SavedJob } from './store'
+import { BLOCK_FARBEN, usePacking, type PackItem } from './store'
 import { toolPageClass } from '@renderer/lib/toolPage'
 import { useDraft } from '@renderer/lib/useDraft'
 import { flag, usePersistentState } from '@renderer/lib/usePersistentState'
@@ -80,16 +80,9 @@ export function PackingList(): JSX.Element {
       danger: true
     })
   }
-  async function loadJob(job: SavedJob): Promise<void> {
-    if (await confirmReplace()) s.loadJob(job.id)
-  }
-  async function deleteJob(job: SavedJob): Promise<void> {
-    const ok = await api.confirm({
-      message: `Job „${job.name}“ löschen?`,
-      confirmLabel: 'Löschen',
-      danger: true
-    })
-    if (ok) s.deleteJob(job.id)
+  // Gespeicherte Listen heißen im Store weiter „Jobs“ (saved), in der Oberfläche Vorlagen
+  async function loadJob(id: string): Promise<void> {
+    if (await confirmReplace()) usePacking.getState().loadJob(id)
   }
   async function exportJson(): Promise<void> {
     const text = serialize({
@@ -138,6 +131,27 @@ export function PackingList(): JSX.Element {
             </span>
           }
         >
+          <VorlagenMenu
+            vorlagen={s.saved.map((j) => ({
+              id: j.id,
+              name: j.name,
+              info: `${j.items.length} Pos.`,
+              title: `gespeichert ${new Date(j.savedAt).toLocaleString('de-AT', {
+                dateStyle: 'short',
+                timeStyle: 'short'
+              })}`
+            }))}
+            onLaden={(id) => void loadJob(id)}
+            onLoeschen={(id) => usePacking.getState().deleteJob(id)}
+            ladenTitle="ersetzt die aktuelle Packliste"
+            speichern={{
+              label: 'Aktuelle Liste speichern',
+              vorschlag: name || 'Packliste',
+              disabled: s.items.length === 0,
+              onSpeichern: (n) => usePacking.getState().saveJob(n)
+            }}
+          />
+          <BarDivider />
           <PrintButton disabled={s.items.length === 0} onClick={() => setDruck(true)} />
           {druck && (
             <PrintDialog
@@ -200,7 +214,7 @@ export function PackingList(): JSX.Element {
           >
             <Field
               label="Projektname"
-              hint="Steht auf der PDF und ist der Name, unter dem der Job gespeichert wird."
+              hint="Steht auf der PDF und ist der Vorschlag für den Namen einer Vorlage."
             >
               <Input
                 placeholder="Projektname"
@@ -208,57 +222,6 @@ export function PackingList(): JSX.Element {
                 onChange={(e) => s.set({ projectName: e.target.value })}
               />
             </Field>
-          </PanelSection>
-          <PanelSection
-            id="jobs"
-            title="Gespeicherte Jobs"
-            icon={Bookmark}
-            summary={s.saved.length === 0 ? 'keine gespeichert' : `${s.saved.length} gespeichert`}
-          >
-            {s.saved.length > 0 && (
-              <ul className="space-y-1">
-                {s.saved.map((j) => (
-                  <li
-                    key={j.id}
-                    className="flex items-center gap-1 rounded-md border border-border bg-card/60"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => void loadJob(j)}
-                      title="Job laden – ersetzt die aktuelle Packliste"
-                      className="min-w-0 flex-1 px-2.5 py-1.5 text-left hover:text-primary"
-                    >
-                      <span className="block truncate text-sm font-medium">{j.name}</span>
-                      <span className="block text-[11px] text-muted-foreground">
-                        {j.items.length} Positionen ·{' '}
-                        {new Date(j.savedAt).toLocaleString('de-AT', {
-                          dateStyle: 'short',
-                          timeStyle: 'short'
-                        })}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void deleteJob(j)}
-                      aria-label={`Job „${j.name}“ löschen`}
-                      className="mr-1 rounded p-1.5 text-muted-foreground hover:text-danger"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full"
-              disabled={s.items.length === 0}
-              onClick={() => s.saveJob(s.projectName)}
-              title="Gespeichert wird unter dem Projektnamen – gleicher Name überschreibt den Job"
-            >
-              <Save className="size-4" /> Aktuelle Liste speichern
-            </Button>
           </PanelSection>
         </>
       }

@@ -73,22 +73,6 @@ export function argVal(a: OscArg): number | string | boolean {
 export function fmsg(address: string, value: number): OscMessage {
   return { address, args: [{ type: 'f', value }] }
 }
-export function fmtArgs(args: (number | string | boolean)[]): string {
-  return args
-    .map((v) =>
-      typeof v === 'number'
-        ? Number.isInteger(v)
-          ? String(v)
-          : v.toFixed(3)
-        : typeof v === 'boolean'
-          ? v
-            ? 'T'
-            : 'F'
-          : JSON.stringify(v)
-    )
-    .join('  ')
-}
-
 export const HAS_EYEDROPPER = typeof window !== 'undefined' && 'EyeDropper' in window
 export const HUE_GRADIENT =
   'linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)'

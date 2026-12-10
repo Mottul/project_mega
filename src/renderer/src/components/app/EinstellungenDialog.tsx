@@ -31,15 +31,17 @@ import { Reiter } from '@renderer/components/ui/reiter'
 import { Segmented } from '@renderer/components/ui/segmented'
 import { ACCENTS, accentSwatch } from '@renderer/lib/accent'
 import { updateSettings, useSettings } from '@renderer/lib/settings'
-import { usePersistentState, type Codec } from '@renderer/lib/usePersistentState'
+import { usePersistentState } from '@renderer/lib/usePersistentState'
 import { cn } from '@renderer/lib/utils'
 import type { SchubladeGruppen, ThemeMode, UiDensity } from '@shared/types'
+import { REITER_KEY, reiterCodec, type EinstellungenReiter } from './einstellungenOeffnen'
+import { EncoderSettings } from './EncoderSettings'
 import { FfmpegSettings } from './FfmpegSettings'
 import { Kasten } from './Kasten'
 import { OnlineSettings } from './OnlineSettings'
 import { ProjectsSettings } from './ProjectsSettings'
 import { UeberSettings } from './UeberSettings'
-import { YtdlpSettings } from './YtdlpSettings'
+import { YtdlpAnmeldung, YtdlpSettings } from './YtdlpSettings'
 import { useAppearance } from './useAppearance'
 import type { AppUpdate } from './useAppUpdate'
 
@@ -57,20 +59,12 @@ const GRUPPEN: { value: SchubladeGruppen; label: string; Icon: typeof Rows2 }[] 
   { value: 'linien', label: 'Linien', Icon: SeparatorHorizontal }
 ]
 
-export type EinstellungenReiter = 'darstellung' | 'ordner' | 'programme' | 'ueber'
-
 const REITER = [
   { id: 'darstellung', label: 'Darstellung', icon: Palette },
   { id: 'ordner', label: 'Ordner und Profil', icon: FolderCog },
   { id: 'programme', label: 'Programme', icon: Wrench },
   { id: 'ueber', label: 'Über', icon: Info }
 ] as const satisfies readonly { id: EinstellungenReiter; label: string; icon: typeof Palette }[]
-
-// Der zuletzt offene Bereich gilt beim nächsten Öffnen wieder (Bedien-Kleinigkeit)
-const reiterCodec: Codec<EinstellungenReiter> = {
-  parse: (raw) => (REITER.some((r) => r.id === raw) ? (raw as EinstellungenReiter) : null),
-  format: (v) => v
-}
 
 const ONLINE_HINT =
   'Ein Ordner, den ein Cloud-Dienst im Netz veröffentlicht – für die Handy-Fassung des ' +
@@ -96,7 +90,7 @@ export function EinstellungenDialog({
   const profil = useSettings((s) => s.firmenprofil)
   const gruppen = useSettings((s) => s.schubladeGruppen) ?? 'ueberschriften'
   const [reiter, setReiter] = usePersistentState<EinstellungenReiter>(
-    'app:einstellungen-reiter',
+    REITER_KEY,
     'darstellung',
     reiterCodec
   )
@@ -286,6 +280,18 @@ export function EinstellungenDialog({
                 </Kasten>
                 <Kasten titel="yt-dlp" hint="Lädt für den YouTube-Downloader.">
                   <YtdlpSettings />
+                </Kasten>
+                <Kasten
+                  titel="Encoder"
+                  hint="Gilt für Player-Import, Video-Konverter und Video-Generator. Automatisch nimmt den schnellsten Encoder, der hier im Probelauf funktioniert hat – meist die Grafikkarte; scheitert er mitten im Auftrag, wiederholt die App ihn einmal auf der CPU. Nur CPU ist langsamer, komprimiert aber am besten. Bei ProRes heißt Automatisch „schnell“ (prores_aw, am Mac die Hardware) und Nur CPU „normgerecht“ (prores_ks hält Apples Datenraten ein)."
+                >
+                  <EncoderSettings />
+                </Kasten>
+                <Kasten
+                  titel="Anmeldung"
+                  hint="Für altersbeschränkte oder nur angemeldet sichtbare Videos im YouTube-Downloader: yt-dlp nimmt die Anmeldung des Browsers (dort bei YouTube angemeldet sein). Die Cookies liest yt-dlp bei jedem Abruf selbst – die Mottulbox speichert sie nicht. Unter Windows sperren Chrome und Edge ihre Cookies für andere Programme: dort Firefox wählen oder eine cookies.txt nutzen. Den Browser beim Laden am besten schließen."
+                >
+                  <YtdlpAnmeldung />
                 </Kasten>
               </>
             )}

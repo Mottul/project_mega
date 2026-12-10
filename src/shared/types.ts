@@ -1571,7 +1571,6 @@ export interface PlayerSettings {
   idlePattern: PatternId | 'off' | 'custom'
   idleMediaUrl: string | null
   idleMediaKind: 'image' | 'video' | null
-  encoder: string // 'auto' | 'cpu' | konkrete Encoder-id
   /** Gleichzeitige Importe (1–4). Mehr lohnt bei vielen kurzen Clips/Bildern und mit GPU;
    *  ein einzelner langer CPU-Lauf nutzt ohnehin alle Kerne. Während der Show lieber 1. */
   importConcurrency: number
@@ -1619,7 +1618,6 @@ export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
   idlePattern: 'off',
   idleMediaUrl: null,
   idleMediaKind: null,
-  encoder: 'auto',
   importConcurrency: 2,
   blurStrength: 50,
   blurDarken: 0,
@@ -1675,14 +1673,13 @@ export const DEFAULT_YOUTUBE_SETTINGS: YoutubeSettings = {
   cookiesFile: ''
 }
 
-/** Video-Konverter: Encoder-Wahl für H.264, H.265 und ProRes. */
-export interface ConverterSettings {
-  /** auto = schnellster geprüfter Encoder (GPU bzw. schnelles ProRes),
-   *  cpu = klassische CPU-Encoder (libx264, libx265, prores_ks) */
-  encoder: 'auto' | 'cpu'
-}
-
-export const DEFAULT_CONVERTER_SETTINGS: ConverterSettings = { encoder: 'auto' }
+/**
+ * Encoder für alles, was die App mit ffmpeg kodiert (Player-Import, Video-Konverter,
+ * Video-Generator): auto = schnellster geprüfter (GPU bzw. schnelles ProRes; scheitert er, einmal
+ * die CPU), cpu = klassische CPU-Encoder (libx264, libx265, prores_ks). Seit B35 eine Einstellung
+ * der ganzen App – vorher je eine im Player (dort auch ein bestimmter Encoder) und im Konverter.
+ */
+export type EncoderModus = 'auto' | 'cpu'
 
 /** Video-Generator: Vorschlag für den Speicherort (das Projekt selbst liegt im Werkzeug-Store). */
 export interface VideoGenSettings {
@@ -1993,6 +1990,8 @@ export interface AppSettings {
   ytdlpAutoUpdate: boolean
   /** ffmpeg in der fertigen App aktuell halten (Windows/Linux; gilt ab dem nächsten Start). */
   ffmpegAutoUpdate: boolean
+  /** Encoder der ganzen App (Dialog „Programme“), siehe EncoderModus */
+  encoder: EncoderModus
   /** Beim Start (danach einmal am Tag) bei GitHub nach einer neuen Version der App fragen. */
   appUpdateCheck: boolean
   /** Zuletzt benutzte Ordner der Datei-Dialoge: Seit Electron 43 merkt sie sich das
@@ -2004,8 +2003,6 @@ export interface AppSettings {
   youtube: YoutubeSettings
   /** Stage-Timer: gemerkter Ablauf und NDI-Ausgabe */
   timer: TimerSettings
-  /** Video-Konverter: Encoder-Wahl */
-  converter: ConverterSettings
   /** Video-Generator: zuletzt gewählter Zielordner */
   videoGen: VideoGenSettings
   /** Fernsteuerungen von Jingle-Player, OSC-Steuerung und Stage-Timer (der
@@ -2057,6 +2054,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   schubladeGruppen: 'ueberschriften',
   ytdlpAutoUpdate: true,
   ffmpegAutoUpdate: true,
+  encoder: 'auto',
   appUpdateCheck: true,
   dialogDirs: {
     dateien: null,
@@ -2069,7 +2067,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   toolWindowBounds: {},
   youtube: DEFAULT_YOUTUBE_SETTINGS,
   timer: DEFAULT_TIMER_SETTINGS,
-  converter: DEFAULT_CONVERTER_SETTINGS,
   videoGen: DEFAULT_VIDEOGEN_SETTINGS,
   remoteControls: DEFAULT_REMOTE_CONTROLS,
   projects: DEFAULT_PROJECTS_SETTINGS,

@@ -6,7 +6,7 @@
 // den main-Prozess (api.osc).
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Activity, ExternalLink, Radio, Settings2, Tv } from 'lucide-react'
+import { Activity, Radio, Settings2, Tv } from 'lucide-react'
 import type { OscSettings, OscStatus } from '@shared/types'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
@@ -20,7 +20,6 @@ import { DeviceFrame, SurfaceGrid, WidgetPicker } from './Surface'
 import { WidgetEditor } from './WidgetEditor'
 import { ConnectionPanel } from './ConnectionPanel'
 import { NovaStarDot, NovaStarPanel } from './NovaStarPanel'
-import { Monitor } from './MonitorLog'
 import { ProjectSetBar } from './ProjectSetBar'
 import { useNovaRunner } from './useNovaRunner'
 import { useOscLog } from './useOscLog'
@@ -60,7 +59,7 @@ export function OscControl(): JSX.Element {
   const video = useVideoRemaining()
   const [status, setStatus] = useState<OscStatus | null>(null)
   const [config, setConfig] = useState<OscSettings | null>(null)
-  const { log, pushLog, clearLog } = useOscLog()
+  const { pushLog } = useOscLog()
   // Learn: ID des Widgets, das die nächste eingehende OSC-Adresse übernimmt.
   const [learnId, setLearnId] = useState<string | null>(null)
   const learnRef = useRef<string | null>(null)
@@ -334,19 +333,6 @@ export function OscControl(): JSX.Element {
         right={<NovaStarDot />}
       >
         <NovaStarPanel />
-      </PanelSection>
-
-      <PanelSection id="monitor" title="OSC-Monitor" icon={Activity} defaultOpen={false}>
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full"
-          title="OSC-Monitor in einem eigenen Fenster öffnen (spiegelt dieses Log)"
-          onClick={() => void api.osc.openMonitor()}
-        >
-          <ExternalLink className="size-3.5" /> Eigenes Fenster
-        </Button>
-        <Monitor log={log} onClear={clearLog} />
       </PanelSection>
     </>
   )

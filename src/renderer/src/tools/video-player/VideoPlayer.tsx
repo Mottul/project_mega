@@ -73,7 +73,6 @@ export function VideoPlayer(): JSX.Element {
   const stream = useStream(api.player, streamCfg)
   const playback = usePlayback(pstate)
   const [fit, setFit] = useState<FitMode>('blur')
-  const [encoder, setEncoder] = useState('auto')
   const [blurStrength, setBlurStrength] = useState(50)
   const [blurDarken, setBlurDarken] = useState(0)
   const [loudnorm, setLoudnorm] = useState(false)
@@ -99,7 +98,6 @@ export function VideoPlayer(): JSX.Element {
       setWallW(s.player.wallWidth)
       setWallH(s.player.wallHeight)
       setFit(s.player.defaultFit)
-      setEncoder(s.player.encoder)
       setBlurStrength(s.player.blurStrength ?? 50)
       setBlurDarken(s.player.blurDarken ?? 0)
       setLoudnorm(s.player.loudnormEnabled ?? false)
@@ -244,8 +242,6 @@ export function VideoPlayer(): JSX.Element {
             {!locked && (
               <ImportSection
                 enc={enc}
-                encoder={encoder}
-                setEncoder={setEncoder}
                 loudnorm={loudnorm}
                 setLoudnorm={setLoudnorm}
                 loudnormI={loudnormI}

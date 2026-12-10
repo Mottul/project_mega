@@ -329,6 +329,11 @@ Aus dem Video-Generator als Arbeitsfläche (W1, 25.11.2026; gemessen in der geba
   Uhr und Sekundenring mit aus), prüfen, was gespeicherte Voreinstellungen jetzt anzeigen –
   Migration oder bewusst begründete Ausnahme.
 - Neue Felder: `DEFAULT_SETTINGS`, nur geänderte Felder patchen, Stores mit `version`/`migrate`.
+- **Zieht eine Einstellung um** (aus einem Werkzeug in den Dialog, B35: Encoder aus Player und
+  Konverter in `settings.encoder`), die alten Felder beim Lesen übernehmen – rein und getestet
+  (`encoderAusAlterFassung` in `shared/encoderChoice.ts`, angewendet in `services/store.ts` nach
+  `mergeSettings`); sonst fällt eine bewusste Wahl wie „Nur CPU“ still auf die Vorgabe zurück.
+  Widersprechen sich alte Felder, gewinnt die vorsichtigere Stellung.
 - Textfelder für Einstellungen puffern (`useDraft`/`TextField`).
 - **Gemerktes auch zurücklesen.** Der Codec der M/E-Wahl las wegen eines fehlenden Backslash nie etwas
   (`/^d$/`), geschrieben wurde richtig, nichts fiel auf (ATEM, 31.10.2026, gefunden beim Lesen). Im E2E

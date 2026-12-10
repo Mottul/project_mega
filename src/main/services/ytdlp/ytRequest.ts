@@ -205,13 +205,13 @@ export function explainYtError(
     return 'Die Seite blockt automatische Abrufe (Cloudflare-Schutz) – auch mit Browser-Nachahmung. Im Browser öffnen und dort laden.'
   }
   if (/Failed to decrypt with DPAPI|app.?bound/i.test(t)) {
-    return 'Chrome und Edge verschlüsseln ihre Cookies unter Windows so, dass andere Programme sie nicht lesen können. Unter „Anmeldung“ Firefox wählen oder eine cookies.txt nutzen.'
+    return 'Chrome und Edge verschlüsseln ihre Cookies unter Windows so, dass andere Programme sie nicht lesen können. Unter „Mottulbox ▾ › Programme › Anmeldung“ Firefox wählen oder eine cookies.txt nutzen.'
   }
   if (/could not copy .*cookie database|database is locked/i.test(t)) {
     return 'Der Browser sperrt seine Cookies, solange er läuft – Browser schließen und erneut versuchen.'
   }
   if (/could not find .*(cookies? database|profile)|failed to (find|load) .*cookies/i.test(t)) {
-    return 'Im gewählten Browser wurden keine Cookies gefunden – ist er installiert und schon benutzt worden? Sonst unter „Anmeldung“ einen anderen wählen.'
+    return 'Im gewählten Browser wurden keine Cookies gefunden – ist er installiert und schon benutzt worden? Sonst unter „Mottulbox ▾ › Programme › Anmeldung“ einen anderen wählen.'
   }
   if (
     /sign in to confirm|--cookies-from-browser or --cookies|use --cookies|login required|account (is )?required/i.test(
@@ -219,7 +219,7 @@ export function explainYtError(
     )
   ) {
     return ctx.cookies === 'none'
-      ? 'Anmeldung nötig (Altersfreigabe oder Bot-Prüfung): Unter „Anmeldung“ den Browser wählen, der bei YouTube angemeldet ist.'
+      ? 'Anmeldung nötig (Altersfreigabe oder Bot-Prüfung): Unter „Mottulbox ▾ › Programme › Anmeldung“ den Browser wählen, der bei YouTube angemeldet ist.'
       : 'Die Seite verlangt trotz Cookies eine Anmeldung – im gewählten Browser anmelden (bei Altersfreigabe mit einem volljährigen Konto) und erneut versuchen.'
   }
   const last = ytErrorText(t) ?? ''
@@ -233,7 +233,7 @@ export function explainYtError(
   }
   if (/age-restricted|age-verification/i.test(last)) {
     return ctx.cookies === 'none'
-      ? 'Altersbeschränktes Video: Unter „Anmeldung“ den Browser wählen, der bei YouTube angemeldet ist.'
+      ? 'Altersbeschränktes Video: Unter „Mottulbox ▾ › Programme › Anmeldung“ den Browser wählen, der bei YouTube angemeldet ist.'
       : 'Altersbeschränktes Video, das YouTube diesem Konto nicht freigibt: Im Google-Konto das Alter bestätigen und erneut versuchen.'
   }
   if (ctx.impersonated && /HTTP Error 403/i.test(t)) {

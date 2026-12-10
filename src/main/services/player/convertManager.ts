@@ -327,7 +327,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
   ): Promise<void> {
     const copy = Boolean(p.plan.video?.copy)
     const encoder =
-      p.kind === 'image' || copy ? undefined : await resolveEncoder(getSettings().player.encoder)
+      p.kind === 'image' || copy ? undefined : await resolveEncoder(getSettings().encoder)
     // während der (ersten, langsamen) GPU-Erkennung abgebrochen -> „canceled" nicht überschreiben
     if (this.isCanceled(job)) throw new FfmpegCanceledError()
     // Lautheit vorab messen (noch Status „Analyse“) – der Lauf braucht die Messwerte
@@ -680,7 +680,9 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
     const storedName = `__idle-${Date.now()}${storedExtFor(p.kind)}`
     const output = mediaFilePath(storedName)
     const encoder =
-      kind === 'image' || p.plan.video?.copy ? undefined : await resolveEncoder(s.encoder)
+      kind === 'image' || p.plan.video?.copy
+        ? undefined
+        : await resolveEncoder(getSettings().encoder)
     const loudness = await measureLoudness(p.plan, sourcePath)
     const run = (enc: string | undefined): Promise<void> =>
       runFfmpeg(

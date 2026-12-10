@@ -222,6 +222,14 @@ export function Menu({
   )
 }
 
+/** Zweiter Knopf rechts im Eintrag (Löschen einer Vorlage): eigener Eintrag für die Pfeiltasten */
+export interface MenuAktion {
+  /** Name für Screenreader und Tooltip, z. B. „Vorlage „Bühne“ löschen“ */
+  label: string
+  icon: ReactNode
+  onSelect: () => void
+}
+
 /** Eintrag; mit `checked` eine Auswahl mit Häkchen (z. B. die Ansicht) */
 export function MenuItem({
   onSelect,
@@ -229,18 +237,21 @@ export function MenuItem({
   title,
   shortcut,
   checked,
+  aktion,
   children
 }: {
   onSelect: () => void
   disabled?: boolean
   title?: string
-  /** Tastenkürzel rechts, nur zur Anzeige */
+  /** Tastenkürzel rechts, nur zur Anzeige – oder ein kurzer Wert („12 Positionen“) */
   shortcut?: string
   checked?: boolean
+  /** zweiter Knopf rechts (Löschen); ↑/↓ erreichen ihn als eigenen Eintrag */
+  aktion?: MenuAktion
   children: ReactNode
 }): JSX.Element {
   const schliessen = useContext(SchliessenCtx)
-  return (
+  const knopf = (
     <button
       type="button"
       role={checked === undefined ? 'menuitem' : 'menuitemradio'}
@@ -251,7 +262,7 @@ export function MenuItem({
         schliessen()
         onSelect()
       }}
-      className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-left text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+      className="flex w-full min-w-0 items-center gap-2 rounded px-2.5 py-1.5 text-left text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
     >
       {checked !== undefined && (
         <Check className={cn('size-3.5 shrink-0', !checked && 'invisible')} />
@@ -259,6 +270,25 @@ export function MenuItem({
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {shortcut && <span className="shrink-0 text-xs text-muted-foreground">{shortcut}</span>}
     </button>
+  )
+  if (!aktion) return knopf
+  return (
+    <div className="flex items-center gap-0.5">
+      {knopf}
+      <button
+        type="button"
+        role="menuitem"
+        aria-label={aktion.label}
+        title={aktion.label}
+        onClick={() => {
+          schliessen()
+          aktion.onSelect()
+        }}
+        className="shrink-0 rounded p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-danger focus-visible:bg-muted/60 focus-visible:text-danger focus-visible:outline-none"
+      >
+        {aktion.icon}
+      </button>
+    </div>
   )
 }
 

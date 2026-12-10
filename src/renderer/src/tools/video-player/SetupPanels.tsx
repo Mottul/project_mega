@@ -1,5 +1,6 @@
-// Schublade des Video-Players: Wand-Auflösung (gemeinsamer Baustein AufloesungFeld), Bild einpassen (Fit, Blur), Import (Encoder,
-// Parallelität, Lautheit), Wiedergabe (Übergang, Bild-Standzeit) und Idle-Bild. Die Werte hält
+// Schublade des Video-Players: Wand-Auflösung (gemeinsamer Baustein AufloesungFeld), Bild einpassen (Fit, Blur), Import (Encoder
+// nur angezeigt – er gilt seit B35 für die ganze App –, Parallelität, Lautheit), Wiedergabe
+// (Übergang, Bild-Standzeit) und Idle-Bild. Die Werte hält
 // VideoPlayer (aus settings.json, auch von anderen Fenstern und dem Handy geändert) bzw. der
 // Wiedergabezustand im main; hier nur Anzeige und Änderungen.
 
@@ -10,6 +11,7 @@ import { Field } from '@renderer/components/ui/field'
 import { NumberField } from '@renderer/components/ui/number-field'
 import { Select } from '@renderer/components/ui/select'
 import { AufloesungFeld } from '@renderer/components/AufloesungFeld'
+import { EinstellungenVerweis } from '@renderer/components/app/EinstellungenVerweis'
 import { PanelSection } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
 import { updateSettings, useSettings } from '@renderer/lib/settings'
@@ -185,8 +187,6 @@ export function FitSection({
 
 export function ImportSection({
   enc,
-  encoder,
-  setEncoder,
   loudnorm,
   setLoudnorm,
   loudnormI,
@@ -197,8 +197,6 @@ export function ImportSection({
   wallH
 }: {
   enc: PlayerEncoderStatus | null
-  encoder: string
-  setEncoder: (v: string) => void
   loudnorm: boolean
   setLoudnorm: (v: boolean) => void
   loudnormI: number
@@ -209,10 +207,13 @@ export function ImportSection({
   wallH: number
 }): JSX.Element {
   const importConcurrency = useSettings((s) => s.player.importConcurrency) ?? 2
-  const encoderSummary =
-    encoder === 'auto'
-      ? 'Encoder automatisch'
-      : (enc?.available.find((a) => a.id === encoder)?.label ?? encoder)
+  const cpu = useSettings((s) => s.encoder) === 'cpu'
+  const encoderSummary = cpu ? 'Encoder CPU' : 'Encoder automatisch'
+  const encoderWert = cpu
+    ? 'libx264 (CPU)'
+    : enc
+      ? (enc.available.find((a) => a.id === enc.recommended)?.label ?? enc.recommended)
+      : 'wird geprüft …'
   return (
     <PanelSection
       id="import"
@@ -221,30 +222,11 @@ export function ImportSection({
       defaultOpen={false}
       summary={`${encoderSummary} · ${importConcurrency === 1 ? 'nacheinander' : `${importConcurrency} parallel`} · Lautheit ${loudnorm ? 'an' : 'aus'}`}
     >
-      <Field
+      <EinstellungenVerweis
         label="Encoder"
-        hint="Konvertierung nach H.264/MP4 – mit der Grafikkarte, falls verfügbar."
-      >
-        <Select
-          value={encoder}
-          onChange={(e) => {
-            setEncoder(e.target.value)
-            void persist({ encoder: e.target.value })
-          }}
-        >
-          <option value="auto">
-            Automatisch
-            {enc
-              ? ` (${enc.available.find((a) => a.id === enc.recommended)?.label ?? enc.recommended})`
-              : ''}
-          </option>
-          {enc?.available.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.label}
-            </option>
-          ))}
-        </Select>
-      </Field>
+        hint={`Konvertierung nach H.264/MP4 – ${cpu ? 'auf der CPU' : 'mit der Grafikkarte, falls verfügbar'}. Gewählt wird in den Einstellungen der ganzen App (Programme) – gilt auch für Video-Konverter und Video-Generator.`}
+        wert={encoderWert}
+      />
       <Field
         label="Gleichzeitige Importe"
         hint="Mehr parallel lohnt bei vielen kurzen Clips, Bildern und mit GPU – ein langer Clip nutzt auf der CPU ohnehin alle Kerne. Während der Show lieber 1, dann bleiben Reserven für die Wiedergabe."
