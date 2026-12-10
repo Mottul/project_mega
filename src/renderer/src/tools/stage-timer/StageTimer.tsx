@@ -9,7 +9,7 @@ import {
   ArrowUp,
   ChevronsLeft,
   ChevronsRight,
-  Globe,
+  Clock,
   Hourglass,
   MessageSquare,
   Pause,
@@ -20,7 +20,6 @@ import {
   Square,
   Timer as TimerIcon,
   Trash2,
-  Wifi,
   X
 } from 'lucide-react'
 import { QrCode } from '@renderer/components/QrCode'
@@ -32,6 +31,7 @@ import { TextField } from '@renderer/components/ui/text-field'
 import {
   BarDivider,
   BarToggle,
+  PanelGroup,
   PanelSection,
   ToolBar,
   ToolShell
@@ -42,6 +42,7 @@ import { StreamSection, useStream } from '@renderer/components/StreamAusgabe'
 import { Checkbox } from '@renderer/components/ui/checkbox'
 import { Field } from '@renderer/components/ui/field'
 import { InfoTip } from '@renderer/components/ui/info-tip'
+import { Segmented } from '@renderer/components/ui/segmented'
 import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
 import { migrateLocalStorage, updateSettings, useSettings } from '@renderer/lib/settings'
@@ -154,25 +155,31 @@ function SegText({
   )
 }
 
-/** Bühnen-Anzeige im Browser: läuft über den Server der Fernsteuerung (nur Anzeige). */
-function BrowserDisplayPanel({
-  remote,
-  onStart
-}: {
-  remote: RemoteStatus | null
-  onStart: () => void
-}): JSX.Element {
-  const urls = remote ? displayUrls(remote) : []
+/** Timer oder Uhr: die Grundwahl der Show, als Knopfgruppe über der Vorschau (B35) */
+const MODI: { value: StageTimerState['displayMode']; label: string; Icon: typeof Clock }[] = [
+  { value: 'timer', label: 'Timer', Icon: TimerIcon },
+  { value: 'clock', label: 'Uhr', Icon: Clock }
+]
+
+/**
+ * Bühnen-Anzeige im Browser, im Abschnitt „Handy & Browser“: läuft über denselben Server wie die
+ * Fernsteuerung (nur Anzeige). Ein und Aus nur mit dem Schalter in der Leiste – hier kein Knopf
+ * (B35: keine Aktionen in der Schublade).
+ */
+function BrowserAnzeige({ remote }: { remote: RemoteStatus | null }): JSX.Element {
+  const urls = remote?.running ? displayUrls(remote) : []
   return (
     <>
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        Für Fernseher, Tablets und Rechner ohne NDI.
+        {urls.length > 0
+          ? 'Bühnenanzeige im Browser – für Fernseher, Tablets und Rechner ohne NDI.'
+          : 'Dazu die Bühnenanzeige im Browser für Fernseher, Tablets und Rechner ohne NDI: Die Adressen stehen hier, sobald „Handy & Browser“ in der Leiste an ist.'}
         <InfoTip
-          label="Erklärung zur Anzeige im Browser"
+          label="Erklärung zur Bühnenanzeige im Browser"
           text="Dieselbe Bühnenanzeige im Browser – nur Anzeige, keine Bedienung. Antippen schaltet auf Vollbild. Läuft über den Server der Fernsteuerung (im selben Netz, ohne Passwort)."
         />
       </p>
-      {urls.length > 0 ? (
+      {urls.length > 0 && (
         <div className="flex items-start gap-3 rounded-md border border-border bg-muted/30 p-2">
           <QrCode text={urls[0]} size={96} />
           <div className="min-w-0 space-y-1 text-xs">
@@ -190,10 +197,6 @@ function BrowserDisplayPanel({
             ))}
           </div>
         </div>
-      ) : (
-        <Button size="sm" onClick={onStart}>
-          <Wifi className="size-4" /> Aktivieren
-        </Button>
       )}
     </>
   )
@@ -468,140 +471,131 @@ export function StageTimer(): JSX.Element {
           />
         </ToolBar>
       }
+      // Gruppen nach B35 (Skizze docs/bilder/schublade-player-timer.svg); Timer oder Uhr steht als
+      // Knopfgruppe über der Vorschau, die Schublade stellt nur noch ein
       aside={
         <>
-          <PanelSection
-            id="behavior"
-            title="Anzeige"
-            icon={TimerIcon}
-            summary={
-              isClock
-                ? `Uhr${state.clockShowSeconds ? ' · Sekunden' : ''}${state.clockShowDate ? ' · Datum' : ''}`
-                : `Timer (Restzeit)${state.showClockInTimer ? ' · Uhrzeit klein' : ''}`
-            }
-          >
-            <Field label="Anzeige">
-              <Select
-                className="w-full"
-                value={state.displayMode}
-                onChange={(e) =>
-                  cmd({ type: 'setDisplayMode', mode: e.target.value as 'timer' | 'clock' })
-                }
-              >
-                <option value="timer">Timer (Restzeit)</option>
-                <option value="clock">Uhr</option>
-              </Select>
-            </Field>
-            {isClock ? (
-              <>
-                <Checkbox
-                  checked={state.clockShowSeconds}
-                  onChange={(v) => cmd({ type: 'setClockOptions', showSeconds: v })}
-                  label="Sekunden anzeigen"
-                />
-                <Checkbox
-                  checked={state.clockShowDate}
-                  onChange={(v) => cmd({ type: 'setClockOptions', showDate: v })}
-                  label="Datum anzeigen"
-                />
-              </>
-            ) : (
-              <Checkbox
-                checked={state.showClockInTimer}
-                onChange={(v) => cmd({ type: 'setShowClock', show: v })}
-                label="Uhrzeit klein einblenden"
-              />
-            )}
-          </PanelSection>
-
-          {!isClock && (
+          <PanelGroup name="Inhalt">
             <PanelSection
-              id="flow"
-              title="Ablauf und Farben"
-              icon={Hourglass}
-              summary={`${END_LABEL[state.endBehavior]} · Gelb ab ${fmtTimer(state.warnSec)} · Rot ab ${fmtTimer(state.alertSec)}`}
+              id="behavior"
+              title="Anzeige"
+              icon={isClock ? Clock : TimerIcon}
+              summary={
+                isClock
+                  ? [state.clockShowSeconds && 'Sekunden', state.clockShowDate && 'Datum']
+                      .filter(Boolean)
+                      .join(' · ') || 'nur die Uhrzeit'
+                  : state.showClockInTimer
+                    ? 'Uhrzeit klein'
+                    : 'nur die Restzeit'
+              }
             >
-              <Field label="Wenn die Zeit abgelaufen ist">
-                <Select
-                  className="w-full"
-                  value={state.endBehavior}
-                  onChange={(e) =>
-                    cmd({
-                      type: 'setEndBehavior',
-                      behavior: e.target.value as StageTimerState['endBehavior']
-                    })
-                  }
-                >
-                  <option value="overtime">Überziehung zählen (rot)</option>
-                  <option value="stop">Bei 0:00 stehen bleiben</option>
-                  <option value="next">Automatisch nächster Abschnitt</option>
-                </Select>
-              </Field>
-              {state.endBehavior === 'overtime' && (
+              {isClock ? (
+                <>
+                  <Checkbox
+                    checked={state.clockShowSeconds}
+                    onChange={(v) => cmd({ type: 'setClockOptions', showSeconds: v })}
+                    label="Sekunden anzeigen"
+                  />
+                  <Checkbox
+                    checked={state.clockShowDate}
+                    onChange={(v) => cmd({ type: 'setClockOptions', showDate: v })}
+                    label="Datum anzeigen"
+                  />
+                </>
+              ) : (
                 <Checkbox
-                  checked={state.overtimeFlash}
-                  onChange={(v) => cmd({ type: 'setOvertimeFlash', flash: v })}
-                  label="Beim Überziehen rot blinken"
-                  hint="Aus: Nur die Ziffern sind rot, das Bild blinkt nicht."
+                  checked={state.showClockInTimer}
+                  onChange={(v) => cmd({ type: 'setShowClock', show: v })}
+                  label="Uhrzeit klein einblenden"
                 />
               )}
-              <div className="grid grid-cols-2 gap-2">
-                <Field label="Gelb ab Rest">
-                  <DurationInput
-                    seconds={state.warnSec}
-                    onCommit={(sec) =>
-                      cmd({ type: 'setThresholds', warnSec: sec, alertSec: state.alertSec })
-                    }
-                  />
-                </Field>
-                <Field label="Rot ab Rest">
-                  <DurationInput
-                    seconds={state.alertSec}
-                    onCommit={(sec) =>
-                      cmd({ type: 'setThresholds', warnSec: state.warnSec, alertSec: sec })
-                    }
-                  />
-                </Field>
-              </div>
             </PanelSection>
-          )}
+          </PanelGroup>
 
-          <PanelSection
-            id="browser"
-            title="Anzeige im Browser"
-            icon={Globe}
-            defaultOpen={false}
-            summary={
-              rc.remote?.running ? (displayUrls(rc.remote)[0] ?? 'an') : 'aus – „Handy & Browser“'
-            }
-            right={rc.remote?.running ? <Badge tone="success">an</Badge> : undefined}
-          >
-            <BrowserDisplayPanel remote={rc.remote} onStart={() => void rc.toggle()} />
-          </PanelSection>
+          <PanelGroup name="Ablauf">
+            {!isClock && (
+              <PanelSection
+                id="flow"
+                title="Ablauf und Farben"
+                icon={Hourglass}
+                summary={`${END_LABEL[state.endBehavior]} · Gelb ab ${fmtTimer(state.warnSec)} · Rot ab ${fmtTimer(state.alertSec)}`}
+              >
+                <Field label="Wenn die Zeit abgelaufen ist">
+                  <Select
+                    className="w-full"
+                    value={state.endBehavior}
+                    onChange={(e) =>
+                      cmd({
+                        type: 'setEndBehavior',
+                        behavior: e.target.value as StageTimerState['endBehavior']
+                      })
+                    }
+                  >
+                    <option value="overtime">Überziehung zählen (rot)</option>
+                    <option value="stop">Bei 0:00 stehen bleiben</option>
+                    <option value="next">Automatisch nächster Abschnitt</option>
+                  </Select>
+                </Field>
+                {state.endBehavior === 'overtime' && (
+                  <Checkbox
+                    checked={state.overtimeFlash}
+                    onChange={(v) => cmd({ type: 'setOvertimeFlash', flash: v })}
+                    label="Beim Überziehen rot blinken"
+                    hint="Aus: Nur die Ziffern sind rot, das Bild blinkt nicht."
+                  />
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  <Field label="Gelb ab Rest">
+                    <DurationInput
+                      seconds={state.warnSec}
+                      onCommit={(sec) =>
+                        cmd({ type: 'setThresholds', warnSec: sec, alertSec: state.alertSec })
+                      }
+                    />
+                  </Field>
+                  <Field label="Rot ab Rest">
+                    <DurationInput
+                      seconds={state.alertSec}
+                      onCommit={(sec) =>
+                        cmd({ type: 'setThresholds', warnSec: state.warnSec, alertSec: sec })
+                      }
+                    />
+                  </Field>
+                </div>
+              </PanelSection>
+            )}
+          </PanelGroup>
 
-          <PanelSection
-            id="ndi"
-            title="NDI"
-            icon={Radio}
-            defaultOpen={false}
-            summary={`„${ndiCfg.name}“ · ${ndiCfg.width} × ${ndiCfg.height} · ${ndiCfg.fps} fps`}
-            right={ndi.status?.running ? <Badge tone="success">sendet</Badge> : undefined}
-          >
-            <NdiPanel status={ndi.status} />
-          </PanelSection>
+          <PanelGroup name="Ausgaben">
+            <PanelSection
+              id="ndi"
+              title="NDI"
+              icon={Radio}
+              defaultOpen={false}
+              summary={`„${ndiCfg.name}“ · ${ndiCfg.width} × ${ndiCfg.height} · ${ndiCfg.fps} fps`}
+              right={ndi.status?.running ? <Badge tone="success">sendet</Badge> : undefined}
+            >
+              <NdiPanel status={ndi.status} />
+            </PanelSection>
 
-          <StreamSection
-            status={stream.status}
-            cfg={streamCfg}
-            patch={(p) => updateSettings({ timer: { stream: p } })}
-            raten={STREAM_RATES}
-            hinweis="Ein/Aus mit „Stream“ in der Ausgabe-Leiste. Für Geräte ohne NDI – läuft auch über WLAN."
-          />
+            <StreamSection
+              status={stream.status}
+              cfg={streamCfg}
+              patch={(p) => updateSettings({ timer: { stream: p } })}
+              raten={STREAM_RATES}
+              hinweis="Ein/Aus mit „Stream“ in der Ausgabe-Leiste. Für Geräte ohne NDI – läuft auch über WLAN."
+            />
 
-          <RemoteSection
-            rc={rc}
-            hint="Das Handy startet und pausiert den Timer, wechselt Abschnitte und schickt Nachrichten an die Bühne. Ein/Aus mit „Handy & Browser“ in der Ausgabe-Leiste."
-          />
+            {/* Steuerseite fürs Handy und Bühnenanzeige im Browser: ein Server, ein Abschnitt */}
+            <RemoteSection
+              rc={rc}
+              title="Handy & Browser"
+              hint="Das Handy startet und pausiert den Timer, wechselt Abschnitte und schickt Nachrichten an die Bühne; derselbe Server zeigt die Bühnenanzeige im Browser. Ein/Aus mit „Handy & Browser“ in der Ausgabe-Leiste."
+            >
+              <BrowserAnzeige remote={rc.remote} />
+            </RemoteSection>
+          </PanelGroup>
         </>
       }
       main={
@@ -618,8 +612,15 @@ export function StageTimer(): JSX.Element {
           // immer genug Platz für die Abschnitte.
           style={twoCol ? { gridTemplateColumns: 'minmax(0, min(38%, 34rem)) 1fr' } : undefined}
         >
-          {/* Spalte 1: Vorschau, Steuerung, Nachricht an die Bühne (≈ Vorschaubreite) */}
+          {/* Spalte 1: Timer oder Uhr, Vorschau, Steuerung, Nachricht an die Bühne (≈ Vorschaubreite) */}
           <div className="space-y-4">
+            <Segmented
+              label="Timer oder Uhr"
+              value={state.displayMode}
+              onChange={(mode) => cmd({ type: 'setDisplayMode', mode })}
+              options={MODI}
+              className="w-full"
+            />
             <Card className="overflow-hidden p-0">
               <div className="relative aspect-video w-full">
                 <TimerDisplay state={state} remainingSec={remaining} />

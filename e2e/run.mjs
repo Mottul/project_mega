@@ -13,6 +13,7 @@ const all = [
   'tone-generator',
   'show-check',
   'info-zeile',
+  'schublade-gruppen',
   'timer',
   'player',
   'player-layout',

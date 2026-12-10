@@ -27,7 +27,7 @@ Jedes Werkzeug ist gleich aufgebaut:
   „Start“, das Werkzeug und sein Knopf **„Einstellungen“**; rechts nur Aktionen des Werkzeugs:
   „Eigenes Fenster“, „Kundenansicht“. „Mottulbox ▾“ (auf dem Startbildschirm „App-Einstellungen“)
   öffnet einen Dialog mit vier Bereichen links und Kästen nebeneinander rechts:
-  **Darstellung** (Design, Anzeige, Akzentfarbe), **Ordner und Profil** (Projektordner,
+  **Darstellung** (Design, Anzeige, Gruppen in der Schublade, Akzentfarbe), **Ordner und Profil** (Projektordner,
   Online-Ablage, Firmenprofil), **Programme** (ffmpeg, yt-dlp) und **Über**. Kein Bereich scrollt,
   auch nicht bei 1024 × 600; Überschriften und der gewählte Bereich tragen die Akzentfarbe. Er
   merkt sich den zuletzt offenen Bereich und schließt mit Esc oder einem Klick daneben; Design,
@@ -74,7 +74,14 @@ Jedes Werkzeug ist gleich aufgebaut:
   umstellen muss). Solange der Druckdialog offen ist, wartet das Werkzeugfenster; laufende
   Ausgaben und Timer laufen weiter.
 - **Schublade links** mit den Einstellungen: Bereiche mit Symbol, Titel und einer Zusammenfassung
-  der Werte, einzeln auf- und zuklappbar; längere Erklärungen hinter dem **ⓘ**. Mit der **Nadel**
+  der Werte, einzeln auf- und zuklappbar; längere Erklärungen hinter dem **ⓘ**. Die Bereiche
+  stehen in Gruppen, in jedem Werkzeug in derselben Reihenfolge: **Inhalt** (was das Werkzeug
+  zeigt), **Ablauf** (wie es läuft), **Ausgaben** (NDI, Stream fürs Heimnetz und Handy – so
+  benannt wie die Schalter in der Leiste, zugeklappt; ein und aus nur in der Leiste) und
+  **Erweitert** (was man einmal einstellt, zugeklappt). Im Einstellungs-Dialog unter
+  „Darstellung“ wählt man, ob die Gruppen eine Überschrift tragen oder nur eine feine Linie sie
+  trennt (spart Platz: Der Stage-Timer passt dann ohne Scrollen). Bisher so geordnet: Video-Player
+  und Stage-Timer. Mit der **Nadel**
   angeheftet schiebt sie die Arbeitsfläche zur Seite (zum Einrichten), gelöst schwebt sie darüber
   und ist in der Show schnell wieder zu: Ein Klick in die Arbeitsfläche schließt sie (ein
   angefangenes Feld der Schublade gilt dann trotzdem). In Fenstern unter 1100 px Breite schwebt
@@ -156,7 +163,8 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Darstellung** (Menü „Mottulbox“ bzw. „App-Einstellungen“ am Startbildschirm): Design Dunkel
   (Standard), Hell oder wie das System; 13 Akzentfarben (Gold, Bernstein, Türkis, Blau, Violett,
   Pink, Grün, Limette, Cyan, Indigo, Orchidee, Rosé, Silber); eine kompakte Anzeige setzt die
-  ganze Oberfläche etwas kleiner. Ergebnisse in den Rechnern stehen in der Akzentfarbe.
+  ganze Oberfläche etwas kleiner; die Gruppen in der Schublade der Werkzeuge mit Überschrift oder
+  feiner Linie. Ergebnisse in den Rechnern stehen in der Akzentfarbe.
 - **Version und „Was ist neu“:** Neben dem Namen auf dem Startbildschirm steht klein die Version
   und **„Was ist neu“** – es öffnet, was jede Version gebracht hat (neueste zuerst; dieselben
   Punkte stehen oben im Release auf GitHub). Bringt die laufende Version Neues seit dem letzten
@@ -302,7 +310,9 @@ Playlist-Player für LED-Wände und Beamer.
   Medien, „Neu konvertieren“ rechnet sie neu. Doppelklick oder Ziehen legt ein Medium in die
   Playlist.
 - **In-App-Vorschau**, die auch ohne Ausgabefenster abspielt – praktisch ohne zweiten Bildschirm.
-- **Idle-Bild:** Testbild als Ausweichbild auf der Ausgabe.
+- **Wenn nichts läuft:** schwarz, ein Testbild oder ein eigenes Bild oder Video als Ausweichbild
+  auf der Ausgabe (Schublade, Gruppe „Ablauf“). Den Import (Encoder, gleichzeitige Importe,
+  Lautheit) stellt man einmal ein – er steht zugeklappt unter „Erweitert“.
 - **NDI-Ausgabe** (optional, mit Ton): [NDI.md](NDI.md).
 - **Stream fürs Heimnetz** („Stream“ in der Ausgabe-Leiste): die Wiedergabe **mit Ton** als
   H.264 und AAC unter `http://<Rechner>:8094/live.ts` – für Geräte ohne NDI (Heimkino-Box, VLC am
@@ -360,6 +370,10 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
 
 ### Stage-Timer & Uhr
 
+- **Timer oder Uhr** wählt die Knopfgruppe über der Vorschau; die Schublade stellt nur noch ein
+  (Inhalt: Anzeige; Ablauf: Ablauf und Farben, nur als Timer; Ausgaben: NDI, Stream fürs
+  Heimnetz und „Handy & Browser“ – Port, Steuerseite und Bühnenanzeige in einem Bereich, ein und
+  aus nur in der Leiste).
 - **Sprechzeit-Timer** mit mehreren Abschnitten, die nacheinander laufen.
 - **Farbwarnung** nach Restzeit (weiß → gelb → rot, Schwellen einstellbar).
 - **Am Ende:** stehen bleiben, überziehen oder automatisch zum nächsten Abschnitt. Beim
@@ -374,7 +388,8 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
 - **Vollbild-Anzeige** auf wählbarem Monitor (oder als Fenster), synchron zur Vorschau – der Timer läuft im
   Hauptprozess. Alternativ eine große Uhr mit Sekunden.
 - **Anzeige im Browser** für Geräte ohne NDI: Fernseher, Tablet oder zweiter Rechner im selben
-  Netz öffnen `http://<Rechner>:8092/anzeige` (QR-Code im Werkzeug, Link in der Fernsteuer-App).
+  Netz öffnen `http://<Rechner>:8092/anzeige` (QR-Code in der Schublade unter „Handy & Browser“,
+  Link in der Fernsteuer-App).
   Reine Anzeige wie das Ausgabefenster – Restzeit in Warnfarbe, Redner/Titel, Balken,
   Nachrichten, Uhr-Modus. Antippen schaltet auf Vollbild; die Uhrzeit kommt vom Rechner,
   reißt die Verbindung ab, sagt das ein roter Streifen oben (sie verbindet sich von selbst neu,

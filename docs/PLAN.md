@@ -489,7 +489,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
-| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritt 1 erledigt, offen Schritte 2 bis 4 | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -960,6 +960,12 @@ Schalter „Überschriften | Linien“ für die Gruppen im Einstellungs-Dialog u
 das Modul des LED-Wall-Konfigurators als Knopfgruppe oben in der Arbeitsfläche wie „Timer oder
 Uhr“ (die Schublade scrollt dann bei 1366 × 768 nicht mehr). Einzelheiten im Entwurf unter
 „Entschieden“.
+
+**Stand:** Schritt 1 erledigt (10. Dezember 2026, s. „Erledigt“): Baustein `PanelGroup` mit dem
+Schalter, Video-Player und Stage-Timer geordnet. Offen sind die Schritte 2 bis 4 der Reihenfolge im
+Entwurf (gemeinsame Bausteine für Ausgaben und Auflösung; Aktionen aus den Schubladen und
+App-weites in den Dialog; die übrigen Werkzeuge, im LED-Wall-Konfigurator mit dem Modul in der
+Arbeitsfläche), je ein PR.
 
 **Abnahme:** je Schritt ein E2E-Schritt (Gruppen in fester Reihenfolge, drei Ausgaben mit denselben
 Namen in jedem Werkzeug), die Messwerte aus dem Entwurf vorher und nachher, Abnahme am Gerät.
@@ -2389,6 +2395,18 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   ihr Text weicht der Zeile, bei ruhender Maus aber nur 3 s – im Test fiel auf, dass die Maus nach
   einem Klick auf dem Knopf liegen bleibt und die Warnung sonst dauerhaft verdeckt wäre (in der
   Show: GO). Kurze Erklärungen je Werkzeug bleiben in B34.
+- **Dezember 2026:** Schublade in Gruppen, Schritt 1 (B35, 10. Dezember): `PanelGroup` in
+  `components/ToolShell.tsx` ordnet die Abschnitte in Inhalt, Ablauf, Ausgaben und Erweitert, leere
+  Gruppen fallen weg; im Einstellungs-Dialog unter „Darstellung“ „Gruppen in der Schublade:
+  Überschriften | Linien“ (`schubladeGruppen` in settings.json; die Linie liegt als `::before` im
+  Abstand und kostet nichts). Video-Player: Wand, Bild einpassen · Wiedergabe, „Wenn nichts läuft“
+  (statt „Idle-Bild“) · NDI, Stream fürs Heimnetz, Handy · Import (zugeklappt). Stage-Timer: Timer
+  oder Uhr als Knopfgruppe über der Vorschau; Anzeige · Ablauf und Farben · NDI, Stream fürs
+  Heimnetz, „Handy & Browser“ (Port, Steuerseite und Bühnenanzeige in einem Bereich, ohne
+  Start-Knopf). Der Bereich der Fernsteuerung heißt überall wie der Schalter in der Leiste.
+  Gemessen bei 1366 × 768 (sichtbar 613 px): Stage-Timer 674 px mit Überschriften, 600 mit Linien
+  (scrollt nicht mehr; vorher 744), Video-Player 1195 bzw. 1097 (vorher 1290). Test
+  `e2e/schublade-gruppen.mjs`.
 - **Dezember 2026:** Info-Zeile mit Linie und zwei Zeilen (B34, 10. Dezember, an der
   Vergleichsseite mit fünf Varianten entschieden, dann „Ja, zwei Zeilen“): kein Rahmen – über die
   ganze Breite sähe sie aus wie ein Suchfeld, eng um den Text wie ein Knopf –, sondern eine feine

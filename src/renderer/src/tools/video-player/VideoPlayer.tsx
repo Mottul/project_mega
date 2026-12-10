@@ -10,7 +10,13 @@ import { useEffect, useState } from 'react'
 import { useKiosk } from '@renderer/launcher/kiosk'
 import { AlertTriangle, Pause, Play } from 'lucide-react'
 import { OutputControls, useOutputTarget } from '@renderer/components/OutputControl'
-import { BarDivider, BarToggle, ToolBar, ToolShell } from '@renderer/components/ToolShell'
+import {
+  BarDivider,
+  BarToggle,
+  PanelGroup,
+  ToolBar,
+  ToolShell
+} from '@renderer/components/ToolShell'
 import { RemoteSection, RemoteToggle, useRemoteControl } from '@renderer/components/RemoteControl'
 import { StreamSection, useStream } from '@renderer/components/StreamAusgabe'
 import { WorkArea } from '@renderer/components/WorkArea'
@@ -217,59 +223,69 @@ export function VideoPlayer(): JSX.Element {
           <RemoteToggle rc={rc} />
         </ToolBar>
       }
+      // Gruppen nach B35 (Skizze docs/bilder/schublade-player-timer.svg): Import stellt man einmal
+      // ein – zugeklappt unter „Erweitert“
       aside={
         <>
-          {!locked && (
-            <WallSection
-              wallW={wallW}
-              wallH={wallH}
-              onWall={setWall}
-              onFromMonitor={fromMonitor}
-              onFromLedWall={() => void fromLedWall()}
-              canFromMonitor={!!out.display}
-            />
-          )}
-          <FitSection
-            fit={fit}
-            setFit={setFit}
-            blurStrength={blurStrength}
-            setBlurStrength={setBlurStrength}
-            blurDarken={blurDarken}
-            setBlurDarken={setBlurDarken}
-            persist={persistPlayer}
-            library={library}
-            wallW={wallW}
-            wallH={wallH}
-          />
-          {!locked && (
-            <ImportSection
-              enc={enc}
-              encoder={encoder}
-              setEncoder={setEncoder}
-              loudnorm={loudnorm}
-              setLoudnorm={setLoudnorm}
-              loudnormI={loudnormI}
-              setLoudnormI={setLoudnormI}
+          <PanelGroup name="Inhalt">
+            {!locked && (
+              <WallSection
+                wallW={wallW}
+                wallH={wallH}
+                onWall={setWall}
+                onFromMonitor={fromMonitor}
+                onFromLedWall={() => void fromLedWall()}
+                canFromMonitor={!!out.display}
+              />
+            )}
+            <FitSection
+              fit={fit}
+              setFit={setFit}
+              blurStrength={blurStrength}
+              setBlurStrength={setBlurStrength}
+              blurDarken={blurDarken}
+              setBlurDarken={setBlurDarken}
               persist={persistPlayer}
               library={library}
               wallW={wallW}
               wallH={wallH}
             />
-          )}
-          <WiedergabeSection pstate={pstate} />
-          {!locked && <IdleSection pstate={pstate} />}
-          <NdiSection wallW={wallW} wallH={wallH} status={ndi.status} />
-          <StreamSection
-            status={stream.status}
-            cfg={streamCfg}
-            patch={(p) => updateSettings({ player: { stream: p } })}
-            raten={STREAM_RATEN}
-            hinweis="Ein/Aus mit „Stream“ in der Ausgabe-Leiste. Bild und Ton für Geräte ohne NDI – läuft auch über WLAN."
-          />
-          <RemoteSection
-            rc={rc}
-            hint="Das Handy steuert die Wiedergabe und lädt Medien hoch. Ein/Aus mit „Handy“ in der Ausgabe-Leiste."
-          />
+          </PanelGroup>
+          <PanelGroup name="Ablauf">
+            <WiedergabeSection pstate={pstate} />
+            {!locked && <IdleSection pstate={pstate} />}
+          </PanelGroup>
+          <PanelGroup name="Ausgaben">
+            <NdiSection wallW={wallW} wallH={wallH} status={ndi.status} />
+            <StreamSection
+              status={stream.status}
+              cfg={streamCfg}
+              patch={(p) => updateSettings({ player: { stream: p } })}
+              raten={STREAM_RATEN}
+              hinweis="Ein/Aus mit „Stream“ in der Ausgabe-Leiste. Bild und Ton für Geräte ohne NDI – läuft auch über WLAN."
+            />
+            <RemoteSection
+              rc={rc}
+              hint="Das Handy steuert die Wiedergabe und lädt Medien hoch. Ein/Aus mit „Handy“ in der Ausgabe-Leiste."
+            />
+          </PanelGroup>
+          <PanelGroup name="Erweitert">
+            {!locked && (
+              <ImportSection
+                enc={enc}
+                encoder={encoder}
+                setEncoder={setEncoder}
+                loudnorm={loudnorm}
+                setLoudnorm={setLoudnorm}
+                loudnormI={loudnormI}
+                setLoudnormI={setLoudnormI}
+                persist={persistPlayer}
+                library={library}
+                wallW={wallW}
+                wallH={wallH}
+              />
+            )}
+          </PanelGroup>
         </>
       }
       main={

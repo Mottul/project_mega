@@ -97,7 +97,7 @@ export function registerPlayerHandlers(): void {
   })
   handle(Channels.player.pickIdleMedia, async () => {
     const res = await showOpenDialog(null, {
-      title: 'Idle-Bild/-Video wählen',
+      title: 'Bild oder Video für „Wenn nichts läuft“ wählen',
       properties: ['openFile'],
       // Dieselbe Menge, die der Konverter tatsächlich verarbeitet (vorher fehlten
       // hier u.a. mxf/mpg/wmv/mts/tif – Drift zwischen Dialog und Import).

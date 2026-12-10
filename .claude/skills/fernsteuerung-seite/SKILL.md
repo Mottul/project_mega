@@ -14,8 +14,9 @@ ein; zusätzliche Links auf ihrer Startseite über `links` in der App-Definition
 **Im Werkzeug (Renderer)** immer die gemeinsamen Bausteine aus `components/RemoteControl.tsx`,
 nie eigene Kopien: `useRemoteControl(api.<werkzeug>, standardPort, nachDemStart?)` (Status,
 gemerkter Port, Ein/Aus mit Meldung bei belegtem Port), `RemoteToggle` als Schalter „Handy“ in
-der Ausgabe-Leiste und `RemoteSection` als Bereich „Fernsteuerung“ der Schublade (Port, QR-Code,
-Adressen). Die Preload-API der Fernsteuerung braucht dafür `remoteStatus`, `remoteStart`,
+der Ausgabe-Leiste und `RemoteSection` als Bereich „Handy“ der Schublade (Gruppe „Ausgaben“; Port,
+QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten desselben Servers als
+`children`, Muster Stage-Timer „Handy & Browser“). Die Preload-API der Fernsteuerung braucht dafür `remoteStatus`, `remoteStart`,
 `remoteStop` und `onRemoteChanged`.
 
 ## Regeln

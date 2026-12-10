@@ -2,10 +2,11 @@
 // - useRemoteControl: Status aus dem main (läuft er nicht, steht im Status der gemerkte Port),
 //   Port, Ein/Aus mit Meldung, wenn der Port belegt ist
 // - RemoteToggle: der Schalter „Handy“ in der Ausgabe-Leiste
-// - RemoteSection: der Bereich „Fernsteuerung“ der Schublade (Port, QR-Code und Adressen)
+// - RemoteSection: der Bereich „Handy“ der Schublade (Port, QR-Code und Adressen) – heißt wie der
+//   Schalter in der Leiste (B35), beim Stage-Timer „Handy & Browser“
 // Start, Stopp, Merken und Autostart erledigt der main-Prozess (ipc/remoteControls.ts).
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Smartphone } from 'lucide-react'
 import type { RemoteStatus } from '@shared/types'
 import { BarToggle, PanelSection } from '@renderer/components/ToolShell'
@@ -91,22 +92,28 @@ export function RemoteToggle({
   )
 }
 
-/** Bereich „Fernsteuerung“ in der Schublade */
+/** Bereich „Handy“ in der Schublade (Gruppe „Ausgaben“) */
 export function RemoteSection({
   rc,
   hint,
-  id = 'remote'
+  id = 'remote',
+  title = 'Handy',
+  children
 }: {
   rc: RemoteControl
   /** was das Handy hier steuern kann (Erklärung hinter dem ⓘ am Port) */
   hint: string
   /** Kennung des Bereichs – merkt, ob er auf- oder zugeklappt ist */
   id?: string
+  /** wie der Schalter in der Leiste (`RemoteToggle`, `label`) */
+  title?: string
+  /** weitere Seiten desselben Servers unter den Adressen (Timer: Bühnenanzeige im Browser) */
+  children?: ReactNode
 }): JSX.Element {
   return (
     <PanelSection
       id={id}
-      title="Fernsteuerung"
+      title={title}
       icon={Smartphone}
       defaultOpen={false}
       summary={`Port ${rc.remote?.port ?? rc.port} · ${rc.running ? 'an' : 'aus'}`}
@@ -121,6 +128,7 @@ export function RemoteSection({
         )}
       </Field>
       {rc.remote && <RemoteAccess status={rc.remote} />}
+      {children}
     </PanelSection>
   )
 }
