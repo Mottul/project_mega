@@ -395,15 +395,16 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
 | ----- | ------ | ---- | --- |
 | Stromversorgung | am Netz oder auf Akku mit Stand | auf Akku | auf Akku unter 20 % |
 | Energiesparen | Energieplan, Wartezeit bis Standby und bis „Bildschirm aus“ (Netz und Akku) | eine Wartezeit unter 60 min; Plan „Energiesparmodus“ | – |
-| Benachrichtigungen | an oder „Nicht stören“ | an | – |
+| Benachrichtigungen | an, „Nicht stören“ (mit Profil) oder ganz aus | an, ohne „Nicht stören“ | – |
 | Monitore | je Monitor echte Pixel, Skalierung, Hz, primär, gemerkte Ausgabe des Players | – | der gemerkte Monitor der Player-Ausgabe fehlt |
 | Freier Speicher | Systemlaufwerk und die Zielordner von Konverter, Video-Generator und YouTube-Downloader, je Laufwerk einmal | unter 10 GB | unter 2 GB |
 | Ton | Standard-Ausgabe und die gemerkten Geräte von Jingle-Player und Testtongenerator | ein gemerktes Gerät fehlt | – |
 | GPU-Encoder | Hardware-Encoder aus dem Probelauf, Version von ffmpeg | ffmpeg fehlt | – |
 
 - **Nur lesend:** Der Show-Check ändert nichts am System. Unter Windows liest er Energieplan und
-  Benachrichtigungen über PowerShell mit Zeitlimit (powercfg, Registry); scheitert ein Teil, steht
-  die Zeile grau auf **„Selbst prüfen“**, die übrigen kommen trotzdem.
+  Benachrichtigungen über PowerShell mit Zeitlimit (powercfg; Registry: Hauptschalter und das
+  Profil von „Nicht stören“, wie Windows 11 es ablegt); scheitert ein Teil, steht die Zeile grau
+  auf **„Selbst prüfen“**, die übrigen kommen trotzdem.
 - **Am Mac und unter Linux** stehen Energiesparen und Benachrichtigungen grau auf „Selbst prüfen“
   (am Mac mit Knopf zu den Systemeinstellungen); Strom, Monitore, Speicher, Ton und Encoder liest
   er wie unter Windows.

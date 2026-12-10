@@ -30,7 +30,7 @@ const gut = (): ShowCheckSystem => ({
     bildschirmNetz: 0,
     bildschirmAkku: 0
   },
-  benachrichtigungen: false,
+  benachrichtigungen: { an: true, nichtStoeren: 'prioritaet' },
   monitore: {
     monitore: [
       {
@@ -119,10 +119,22 @@ describe('bewerte', () => {
     expect(zeile(bewerte(spar, fenster()), 'energie').stufe).toBe('hinweis')
   })
 
-  it('Benachrichtigungen: an gelb, „Nicht stören“ grün', () => {
-    expect(
-      zeile(bewerte({ ...gut(), benachrichtigungen: true }, fenster()), 'benachrichtigungen')
-    ).toMatchObject({ stufe: 'hinweis', zeilen: ['An'], seite: 'benachrichtigungen' })
+  it('Benachrichtigungen: an gelb, „Nicht stören“ oder Hauptschalter aus grün', () => {
+    const b = (benachrichtigungen: ShowCheckSystem['benachrichtigungen']): CheckZeile =>
+      zeile(bewerte({ ...gut(), benachrichtigungen }, fenster()), 'benachrichtigungen')
+    expect(b({ an: true, nichtStoeren: null })).toMatchObject({
+      stufe: 'hinweis',
+      zeilen: ['An'],
+      seite: 'benachrichtigungen'
+    })
+    expect(b({ an: true, nichtStoeren: 'prioritaet' })).toMatchObject({
+      stufe: 'ok',
+      zeilen: ['„Nicht stören“ ist an'],
+      zusatz: 'Anrufe, Wecker und ausgewählte Apps kommen weiter durch'
+    })
+    expect(b({ an: true, nichtStoeren: 'wecker' }).zusatz).toBe('nur Wecker kommen durch')
+    // Hauptschalter aus: nichts poppt auf, egal was „Nicht stören“ sagt
+    expect(b({ an: false, nichtStoeren: null })).toMatchObject({ stufe: 'ok', zeilen: ['Aus'] })
   })
 
   it('am Mac und unter Linux: Energiesparen und Benachrichtigungen „Selbst prüfen“', () => {
@@ -225,7 +237,11 @@ describe('bewerte', () => {
 
 describe('gesamt', () => {
   it('ein Problem schlägt jeden Hinweis', () => {
-    const s = { ...gut(), aufAkku: true, benachrichtigungen: true }
+    const s: ShowCheckSystem = {
+      ...gut(),
+      aufAkku: true,
+      benachrichtigungen: { an: true, nichtStoeren: null }
+    }
     expect(gesamt(bewerte(s, fenster({ akkuStand: 0.5 })))).toEqual({
       stufe: 'hinweis',
       titel: '2 Hinweise · kein Problem'

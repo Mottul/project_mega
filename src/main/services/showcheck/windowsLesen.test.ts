@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { leseIndizes, leseSchema, werteWindowsAus } from './windowsLesen'
+import { leseIndizes, leseNichtStoeren, leseSchema, werteWindowsAus } from './windowsLesen'
+
+// Datenblock von „Nicht stören“, am 10. Dezember 2026 an Windows 11 gelesen (CloudStore,
+// default$windows.data.donotdisturb.quiethourssettings). Der Name des Profils beginnt auf einer
+// ungeraden Position.
+const KOPF =
+  '43 42 01 00 0a 02 01 00 2a 06 d5 b2 e9 d8 06 2a 2b 0e 5e 43 42 01 00 c2 0a 01 d2 14 28'
+const FUSS = 'ca 28 00 00 00 00 00'
+const block = (profil: string, versatz = ''): string =>
+  Buffer.concat([
+    Buffer.from((KOPF + versatz).replace(/ /g, ''), 'hex'),
+    Buffer.from(`Microsoft.QuietHoursProfile.${profil}`, 'utf16le'),
+    Buffer.from(FUSS.replace(/ /g, ''), 'hex')
+  ]).toString('base64')
 
 // So am 10. Dezember 2026 auf einem deutschen Windows 11 gelesen (gekürzt)
 const DE = `GUID des Energieschemas: 0ca9a07b-e2b7-4afc-8c2c-1c4176243df4  (Höchstleistung)
@@ -56,12 +69,34 @@ describe('werteWindowsAus', () => {
     expect(werteWindowsAus({ standby: DE, video: DE }).energie?.sparplan).toBe(false)
   })
 
-  it('Benachrichtigungen: Wert fehlt = an, 0 = „Nicht stören“, 1 = an, Unlesbares = null', () => {
-    expect(werteWindowsAus({ toasts: null }).benachrichtigungen).toBe(true)
-    expect(werteWindowsAus({}).benachrichtigungen).toBe(true)
-    expect(werteWindowsAus({ toasts: 0 }).benachrichtigungen).toBe(false)
-    expect(werteWindowsAus({ toasts: 1 }).benachrichtigungen).toBe(true)
-    expect(werteWindowsAus({ toasts: 'x' }).benachrichtigungen).toBeNull()
+  it('Hauptschalter: Wert fehlt = an, 0 = aus, 1 = an, Unlesbares = null', () => {
+    const b = (toasts: unknown): unknown => werteWindowsAus({ toasts }).benachrichtigungen
+    expect(b(null)).toEqual({ an: true, nichtStoeren: null })
+    expect(werteWindowsAus({}).benachrichtigungen).toEqual({ an: true, nichtStoeren: null })
+    expect(b(0)).toEqual({ an: false, nichtStoeren: null })
+    expect(b(1)).toEqual({ an: true, nichtStoeren: null })
+    expect(b('x')).toBeNull()
+  })
+
+  it('„Nicht stören“ aus dem Datenblock; mit Hauptschalter aus zählt er nicht', () => {
+    const b = (toasts: unknown, ruhe: unknown): unknown =>
+      werteWindowsAus({ toasts, ruhe }).benachrichtigungen
+    expect(b(1, block('Unrestricted'))).toEqual({ an: true, nichtStoeren: null })
+    expect(b(1, block('PriorityOnly'))).toEqual({ an: true, nichtStoeren: 'prioritaet' })
+    expect(b(1, block('AlarmsOnly'))).toEqual({ an: true, nichtStoeren: 'wecker' })
+    expect(b(0, block('PriorityOnly'))).toEqual({ an: false, nichtStoeren: null })
+    // Block da, aber ohne Profil: nicht raten
+    expect(b(1, Buffer.from('kaputt').toString('base64'))).toBeNull()
+    expect(b(1, 42)).toBeNull()
+  })
+})
+
+describe('leseNichtStoeren', () => {
+  it('findet das Profil auf ungerader und gerader Position', () => {
+    expect(leseNichtStoeren(block('PriorityOnly'))).toBe('prioritaet')
+    expect(leseNichtStoeren(block('PriorityOnly', ' 00'))).toBe('prioritaet')
+    expect(leseNichtStoeren(block('Unrestricted', ' 00'))).toBeNull()
+    expect(leseNichtStoeren('')).toBeUndefined()
   })
 
   it('ohne lesbare Wartezeiten kein Befund zum Energiesparen', () => {
