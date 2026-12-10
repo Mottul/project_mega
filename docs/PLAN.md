@@ -489,7 +489,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
-| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Antworten auf neun Fragen, Freigabe der Skizzen (Entwurf PLAN-EINSTELLUNGEN) |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -929,6 +929,13 @@ den Namen und den ersten Satz der Erklärung des Elements unter der Maus oder im
 Erklärung nur, wo es schon einen `hint` (ⓘ), einen `title` oder eine Beschreibung gibt –
 viele Knöpfe und Felder haben keine.
 
+**Entschieden** (10. Dezember 2026, an der Vergleichsseite mit fünf Varianten): kein Rahmen um
+die Info-Zeile – über die ganze Breite sähe sie aus wie ein Suchfeld, eng um den Text wie ein
+Knopf –, sondern eine feine Linie davor wie hinter „Mottulbox“, immer sichtbar. Zwei Zeilen
+gehen bei gleicher Schrift (14 px, Zeilen zu 18 px = 36 px, die Kopfzeile bleibt 53 px hoch,
+gemessen); am meisten bringt es „fließend“ (Name, dann der Satz über beide Zeilen) – bei 1366 px
+steht dann der ganze erste Satz da. Ob zwei Zeilen kommen, entscheidet Matthias.
+
 **So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung, beginnend mit
 Video-Player und Stage-Timer: an Feldern als `hint` (dann auch hinter dem ⓘ), an Knöpfen und
 Anzeigen als `data-info` (nur die Info-Zeile). Ein Satz, der sagt, was passiert, nicht was das
@@ -954,10 +961,12 @@ NDI, Stream fürs Heimnetz, Handy), Erweitert; Aktionen in Leiste oder Arbeitsfl
 von Vorlagen in ein Menü der Leiste; zuerst Video-Player und Stage-Timer nach der Skizze
 (`docs/bilder/schublade-player-timer.svg`, dazu `schublade-led-wall.svg`), danach die übrigen Werkzeuge in vier Schritten.
 
-**Offen:** neun Fragen im Entwurf (Gruppen-Überschriften, Encoder app-weit, Eigenschaften der
-Auswahl, Menü „Vorlagen“, Timer oder Uhr in der Arbeitsfläche, Prüflisten des Mini-Manuals,
-Anmeldung von yt-dlp, keine Reiter, Projekt im LED-Wall-Konfigurator) und die Freigabe der
-Skizzen.
+**Entschieden** am 10. Dezember 2026 an einer Vergleichsseite mit echten Aufnahmen: alle neun
+Vorschläge des Entwurfs angenommen, die Skizzen freigegeben. Dazu zwei Wünsche von Matthias: ein
+Schalter „Überschriften | Linien“ für die Gruppen im Einstellungs-Dialog unter „Darstellung“, und
+das Modul des LED-Wall-Konfigurators als Knopfgruppe oben in der Arbeitsfläche wie „Timer oder
+Uhr“ (die Schublade scrollt dann bei 1366 × 768 nicht mehr). Einzelheiten im Entwurf unter
+„Entschieden“.
 
 **Abnahme:** je Schritt ein E2E-Schritt (Gruppen in fester Reihenfolge, drei Ausgaben mit denselben
 Namen in jedem Werkzeug), die Messwerte aus dem Entwurf vorher und nachher, Abnahme am Gerät.
@@ -2166,6 +2175,11 @@ stimmen:
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **Einstellungen der Werkzeuge und Rahmen der Info-Zeile** (10. Dezember 2026, an der
+  Vergleichsseite „Schubladen vorher und nachher“ mit echten Aufnahmen): B35 alle neun Vorschläge
+  angenommen, Skizzen freigegeben, dazu der Schalter „Überschriften | Linien“ und das Modul des
+  LED-Wall-Konfigurators als Knopfgruppe in der Arbeitsfläche (siehe B35); B34 ohne Rahmen, mit
+  feiner Linie davor (siehe B34).
 - **Design-Runde vom 6. Dezember 2026** (an Skizzen im Chat):
   1. Schublade: „A + ziehbare Breite mal repräsentativ probieren an einem Tool“ – Pilot an der
      LED-Wall, vorher messen, welche Werkzeuge viel Inhalt in der Schublade haben, auch mit
