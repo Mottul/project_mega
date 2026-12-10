@@ -489,7 +489,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
-| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritt 1 erledigt, offen Schritte 2 bis 4 | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 und 2 erledigt, offen Schritte 3 und 4 | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -961,9 +961,9 @@ das Modul des LED-Wall-Konfigurators als Knopfgruppe oben in der Arbeitsfläche 
 Uhr“ (die Schublade scrollt dann bei 1366 × 768 nicht mehr). Einzelheiten im Entwurf unter
 „Entschieden“.
 
-**Stand:** Schritt 1 erledigt (10. Dezember 2026, s. „Erledigt“): Baustein `PanelGroup` mit dem
-Schalter, Video-Player und Stage-Timer geordnet. Offen sind die Schritte 2 bis 4 der Reihenfolge im
-Entwurf (gemeinsame Bausteine für Ausgaben und Auflösung; Aktionen aus den Schubladen und
+**Stand:** Schritte 1 und 2 erledigt (10. Dezember 2026, s. „Erledigt“): Baustein `PanelGroup` mit
+dem Schalter, Video-Player und Stage-Timer geordnet; NDI und Auflösung als gemeinsame Bausteine.
+Offen sind die Schritte 3 und 4 der Reihenfolge im Entwurf (Aktionen aus den Schubladen und
 App-weites in den Dialog; die übrigen Werkzeuge, im LED-Wall-Konfigurator mit dem Modul in der
 Arbeitsfläche), je ein PR.
 
@@ -2407,6 +2407,16 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   Gemessen bei 1366 × 768 (sichtbar 613 px): Stage-Timer 674 px mit Überschriften, 600 mit Linien
   (scrollt nicht mehr; vorher 744), Video-Player 1195 bzw. 1097 (vorher 1290). Test
   `e2e/schublade-gruppen.mjs`.
+- **Dezember 2026:** Gemeinsame Bausteine, Schritt 2 (B35, 10. Dezember): NDI in Video-Player und
+  Stage-Timer derselbe Abschnitt (`components/NdiAusgabe.tsx`: `useNdi` und `NdiSection` wie
+  beim Stream; Kopf „Name · Auflösung · Bildrate“ in beiden, „Ton mitsenden“ nur im Player, die
+  Player-Auflösungen heißen „Wand“ und „Halbe Wand“). Die Auflösung in Video-Player, Testbild und
+  Video-Generator derselbe Baustein (`components/AufloesungFeld.tsx`, Vorgaben und Rechnung rein in
+  `lib/aufloesung.ts`): Breite × Höhe, vier Vorgaben (die gewählte markiert), „Vom Monitor“, „Aus
+  LED-Wall“ (neu auch im Testbild) und im Video-Generator „Wie Player-Wand“ und Hochkant; woher
+  übernommene Maße stammen, steht darunter statt als Meldung. Gemessen offen bei 1366 × 768:
+  Player „Wand“ 227 → 221 px, Testbild „Auflösung & Anzeige“ 331 → 327, Video-Generator „Ausgabe“
+  551 → 539, NDI im Player 283 → 279, im Timer 247 → 247. Test `e2e/schublade-gruppen.mjs`.
 - **Dezember 2026:** Info-Zeile mit Linie und zwei Zeilen (B34, 10. Dezember, an der
   Vergleichsseite mit fünf Varianten entschieden, dann „Ja, zwei Zeilen“): kein Rahmen – über die
   ganze Breite sähe sie aus wie ein Suchfeld, eng um den Text wie ein Knopf –, sondern eine feine

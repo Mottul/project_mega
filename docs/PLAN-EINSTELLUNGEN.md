@@ -49,9 +49,9 @@ Modul (uS2+) kommt „Curving“ offen dazu (423 px), die Schublade hat dann 134
 
 Reihenfolge wie in der Schublade; „(zu)“ = ab Werk zugeklappt. Die drei gemeinsamen Bausteine
 stehen in `components/`: **Fernsteuerung** (`RemoteSection`, Port und Adressen; Player, Jingle, OSC,
-Timer), **Stream fürs Heimnetz** (`StreamSection`; Player, Timer) und NDI (Player:
-`video-player/NdiPanel.tsx` mit eigener `NdiSection`, Timer: dasselbe Panel in einer eigenen
-`PanelSection` in `StageTimer.tsx`).
+Timer), **Stream fürs Heimnetz** (`StreamSection`; Player, Timer) und NDI (bei der
+Bestandsaufnahme im Player eine eigene `NdiSection`, im Timer ein zweites Panel; seit Schritt 2
+`components/NdiAusgabe.tsx` für beide).
 
 | Werkzeug | Abschnitte heute | Befund |
 |---|---|---|
@@ -197,8 +197,9 @@ Nach den Antworten, je Schritt ein PR:
    „Handy & Browser“ in einem.~~ Erledigt am 10. Dezember 2026 (`PanelGroup`,
    `e2e/schublade-gruppen.mjs`; Stage-Timer 674 px mit Überschriften, 600 mit Linien, Video-Player
    1195 bzw. 1097).
-2. Gemeinsame Bausteine: Ausgaben (NDI in Player und Timer gleich eingebaut), Auflösung (Player,
-   Testbild, Video-Generator).
+2. ~~Gemeinsame Bausteine: Ausgaben (NDI in Player und Timer gleich eingebaut), Auflösung (Player,
+   Testbild, Video-Generator).~~ Erledigt am 10. Dezember 2026 (`components/NdiAusgabe.tsx`,
+   `components/AufloesungFeld.tsx`; jeder Abschnitt gleich hoch oder bis 12 px kürzer).
 3. Aktionen aus den Schubladen (Medien-Info, OSC-Monitor, Menü „Vorlagen ▾“) und App-weites in den
    Dialog (Fragen 2 und 7).
 4. Die übrigen Werkzeuge in die Ordnung – im LED-Wall-Konfigurator mit dem Modul als Knopfgruppe

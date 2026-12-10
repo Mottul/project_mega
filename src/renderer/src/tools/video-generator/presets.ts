@@ -1,21 +1,17 @@
 // Auswahllisten und Anzeige-Helfer des Video-Generators (deutsche Namen; erlaubte Werte selbst
 // stehen in shared/videoGenProject, damit main dieselben prüft).
 
+import { AUFLOESUNG_VORGABEN, type AufloesungVorgabe } from '@renderer/lib/aufloesung'
 import { CONVERT_FORMATS } from '@shared/convertPlan'
 import { STILL_IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from '@shared/mediaExtensions'
 import type { ConvertFormat, ConvertQuality, VgenElementKind } from '@shared/types'
 import { VGEN_FORMATS } from '@shared/videoGenProject'
 
-export const SIZE_PRESETS: { id: string; label: string; width: number; height: number }[] = [
-  { id: 'hd', label: 'HD 1920 × 1080', width: 1920, height: 1080 },
-  { id: '4k', label: '4K 3840 × 2160', width: 3840, height: 2160 },
-  { id: 'portrait', label: 'Hochkant 1080 × 1920', width: 1080, height: 1920 },
-  { id: '720p', label: '720p 1280 × 720', width: 1280, height: 720 }
+/** Größen zur Wahl: die gemeinsamen Vorgaben und Hochkant fürs Handy */
+export const VGEN_GROESSEN: AufloesungVorgabe[] = [
+  ...AUFLOESUNG_VORGABEN,
+  { breite: 1080, hoehe: 1920, label: '1080 × 1920 hochkant' }
 ]
-
-export function sizePresetId(width: number, height: number): string {
-  return SIZE_PRESETS.find((p) => p.width === width && p.height === height)?.id ?? 'custom'
-}
 
 export const FORMAT_OPTIONS: { value: ConvertFormat; label: string }[] = VGEN_FORMATS.map((f) => ({
   value: f,

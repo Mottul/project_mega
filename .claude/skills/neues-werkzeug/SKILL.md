@@ -92,8 +92,13 @@ Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fe
    - **`aside`** = Schublade links: `PanelSection`s mit Symbol und `summary` (die wichtigsten Werte,
      auch zugeklappt sichtbar), in `PanelGroup`s in fester Reihenfolge (B35, Vorbild Video-Player
      und Stage-Timer): `Inhalt` (was es zeigt, offen) · `Ablauf` (wie es läuft, offen) ·
-     `Ausgaben` (NDI, `StreamSection`, `RemoteSection` – Namen wie die Schalter der Leiste,
-     zugeklappt) · `Erweitert` (was man einmal einstellt, zugeklappt). Leere Gruppen fallen weg;
+     `Ausgaben` (`NdiSection` aus `components/NdiAusgabe.tsx`, `StreamSection`, `RemoteSection` –
+     Namen wie die Schalter der Leiste, zugeklappt; Zustand für Leiste und Schublade per `useNdi`
+     bzw. `useStream`, was je Werkzeug anders ist – Auflösungen, Ton – als Werte hinein) ·
+     `Erweitert` (was man einmal einstellt, zugeklappt). Eine Auflösung (Breite × Höhe mit
+     Vorgaben, „Vom Monitor“, „Aus LED-Wall“) immer als `AufloesungFeld`
+     (`components/AufloesungFeld.tsx`; Grenzen, `gerade`, eigene Vorgaben als Werte), nie eigens
+     gebaut. Leere Gruppen fallen weg;
      ob Überschrift oder Linie, wählt der Nutzer im Dialog – nie im Werkzeug nachbauen. Die
      Grundwahl eines Werkzeugs (Timer oder Uhr) gehört als Knopfgruppe oben in die Arbeitsfläche. Felder als `Field`/`Checkbox` mit `hint` – Erklärungen hinter
      dem ⓘ (`InfoTip`), keine Absätze unter jeder Option. Beschriftung und erster Satz des `hint`

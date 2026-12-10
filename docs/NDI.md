@@ -8,11 +8,13 @@ verfügbar“.
 ## Bedienung
 
 Ein- und ausschalten mit **„NDI“** in der Ausgabe-Leiste des Werkzeugs (sie ist rot umrandet,
-solange etwas live ist); eingestellt wird im Bereich **„NDI“** der Einstellungs-Schublade:
+solange etwas live ist); eingestellt wird im Bereich **„NDI“** der Einstellungs-Schublade (Gruppe
+„Ausgaben“; in beiden Werkzeugen derselbe Baustein `components/NdiAusgabe.tsx`, der Kopf nennt Name,
+Auflösung und Bildrate):
 
 | Werkzeug     | Einstellungen                                                                                                      |
 | ------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Video-Player | Quellenname, Auflösung (Wand 1:1, Wand 50 %, eingebettet in 1920 × 1080 oder 1280 × 720), 25/30/50 fps, Ton mitsenden |
+| Video-Player | Quellenname, Auflösung (Wand, Halbe Wand, eingebettet in 1920 × 1080 oder 1280 × 720), 25/30/50 fps, Ton mitsenden |
 | Stage-Timer  | Quellenname, 1920 × 1080 oder 1280 × 720, 25/30/50 fps                                                             |
 
 - Gerendert wird in einem eigenen, unsichtbaren Fenster – ein Vollbild-Ausgabefenster braucht es

@@ -81,7 +81,11 @@ Jedes Werkzeug ist gleich aufgebaut:
   **Erweitert** (was man einmal einstellt, zugeklappt). Im Einstellungs-Dialog unter
   „Darstellung“ wählt man, ob die Gruppen eine Überschrift tragen oder nur eine feine Linie sie
   trennt (spart Platz: Der Stage-Timer passt dann ohne Scrollen). Bisher so geordnet: Video-Player
-  und Stage-Timer. Mit der **Nadel**
+  und Stage-Timer. Was in mehreren Werkzeugen vorkommt, ist überall derselbe Baustein: **NDI**
+  (Quellenname, Auflösung, Bildrate, im Video-Player dazu Ton; im Kopf Name, Auflösung und
+  Bildrate) und die **Auflösung** (Breite × Höhe, Vorgaben von 1280 × 720 bis 3840 × 2160 – die
+  gewählte ist markiert –, „Vom Monitor“, „Aus LED-Wall“; darunter steht, woher übernommene Maße
+  stammen, bis man sie ändert) in Video-Player, Testbildgenerator und Video-Generator. Mit der **Nadel**
   angeheftet schiebt sie die Arbeitsfläche zur Seite (zum Einrichten), gelöst schwebt sie darüber
   und ist in der Show schnell wieder zu: Ein Klick in die Arbeitsfläche schließt sie (ein
   angefangenes Feld der Schublade gilt dann trotzdem). In Fenstern unter 1100 px Breite schwebt
@@ -285,7 +289,7 @@ Playlist-Player für LED-Wände und Beamer.
 - **Ausgabe-Leiste:** Ausgabe-Monitor oder „Als Fenster“, Vollbild starten/beenden („Monitor
   wechseln“ legt die laufende Ausgabe um, siehe [Ausgaben](#startbildschirm--bedienung)), NDI und Handy-Fernsteuerung ein/aus, rechts der laufende Titel. Die
   Wand-Auflösung (Eingabe, Vorgabe, „Vom Monitor“ oder „Aus LED-Wall“ – die im Konfigurator
-  gewählte Wand) steht in der Schublade unter „Wand“.
+  gewählte Wand, mit Modulen und Pixeln darunter) steht in der Schublade unter „Wand“.
 - **Vollbild-Ausgabe** mit doppelt gepuffertem Player: nahtlose Übergänge, wahlweise Schnitt oder
   echtes Überblenden (das alte Video läuft weiter, Ton blendet mit). Shuffle ist lückenlos – das
   nächste Zufallsmedium wird vorab geladen. Übergang, Dauer der Überblendung und Bild-Standzeit
@@ -976,7 +980,8 @@ LED-Wand.
   LED-Wand nicht.
 - **Nahtlose Schleife:** Das Ende blendet in den Anfang – vom letzten zum ersten Bild der Datei
   gibt es keinen Sprung; Musik blendet dann ebenfalls vom Ende in den Anfang.
-- **Ausgabe:** Größe (HD, 4K, Hochkant, eigene, „Wie Player-Wand“, „Aus LED-Wall-Konfigurator“),
+- **Ausgabe:** Größe (Vorgaben 1280 × 720 bis 3840 × 2160 und 1080 × 1920 hochkant, eigene,
+  „Wie Player-Wand“, „Aus LED-Wall“; immer gerade Maße),
   Bildrate (auch 23,976/29,97/59,94), Format wie im Video-Konverter (H.264, H.265, ProRes, HAP,
   HAP Q) mit GPU-Encoder und CPU-Rückfall.
 - **Ton:** Originalton der Videos (in Übergängen verblendet) und **Musik aus mehreren Titeln**:

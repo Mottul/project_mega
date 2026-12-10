@@ -1,4 +1,4 @@
-// Schublade des Video-Players: Wand-Auflösung, Bild einpassen (Fit, Blur), Import (Encoder,
+// Schublade des Video-Players: Wand-Auflösung (gemeinsamer Baustein AufloesungFeld), Bild einpassen (Fit, Blur), Import (Encoder,
 // Parallelität, Lautheit), Wiedergabe (Übergang, Bild-Standzeit) und Idle-Bild. Die Werte hält
 // VideoPlayer (aus settings.json, auch von anderen Fenstern und dem Handy geändert) bzw. der
 // Wiedergabezustand im main; hier nur Anzeige und Änderungen.
@@ -9,11 +9,13 @@ import { Checkbox } from '@renderer/components/ui/checkbox'
 import { Field } from '@renderer/components/ui/field'
 import { NumberField } from '@renderer/components/ui/number-field'
 import { Select } from '@renderer/components/ui/select'
+import { AufloesungFeld } from '@renderer/components/AufloesungFeld'
 import { PanelSection } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
 import { updateSettings, useSettings } from '@renderer/lib/settings'
 import { LOUDNESS_CHOICES } from '@shared/loudness'
 import type {
+  DisplayInfo,
   FitMode,
   MediaItem,
   PatternId,
@@ -44,77 +46,30 @@ export function fitKurz(mode: FitMode): string {
   return FIT_OPTIONS.find((o) => o.value === mode)?.short ?? mode
 }
 
-const RES_PRESETS = [
-  { label: '1280 × 720', w: 1280, h: 720 },
-  { label: '1920 × 1080', w: 1920, h: 1080 },
-  { label: '2560 × 1440', w: 2560, h: 1440 },
-  { label: '3840 × 2160', w: 3840, h: 2160 }
-]
-
 export function WallSection({
   wallW,
   wallH,
   onWall,
-  onFromMonitor,
-  canFromMonitor,
-  onFromLedWall
+  monitor
 }: {
   wallW: number
   wallH: number
   onWall: (w: number, h: number) => void
-  onFromMonitor: () => void
-  canFromMonitor: boolean
-  /** Auflösung der im LED-Wall-Konfigurator gewählten Wand */
-  onFromLedWall: () => void
+  /** gewählter Ausgabe-Monitor für „Vom Monitor“ */
+  monitor: DisplayInfo | null
 }): JSX.Element {
   return (
     <PanelSection id="wall" title="Wand" icon={Ratio} summary={`${wallW} × ${wallH}`}>
-      <Field
+      <AufloesungFeld
         label="Wand-Auflösung"
         hint="Auf diese Größe werden neue Medien beim Import gebacken. „Vom Monitor“ übernimmt die Auflösung des Ausgabe-Monitors, „Aus LED-Wall“ die der im Konfigurator gewählten Wand."
-      >
-        <div className="flex items-center gap-2">
-          <NumberField
-            value={wallW}
-            min={2}
-            max={16384}
-            aria-label="Breite"
-            onCommit={(v) => onWall(v, wallH)}
-          />
-          <span className="text-muted-foreground">×</span>
-          <NumberField
-            value={wallH}
-            min={2}
-            max={16384}
-            aria-label="Höhe"
-            onCommit={(v) => onWall(wallW, v)}
-          />
-        </div>
-      </Field>
-      <div className="flex flex-wrap gap-1.5">
-        {RES_PRESETS.map((r) => (
-          <Button key={r.label} variant="outline" size="sm" onClick={() => onWall(r.w, r.h)}>
-            {r.label}
-          </Button>
-        ))}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onFromMonitor}
-          disabled={!canFromMonitor}
-          title="Auflösung des gewählten Ausgabe-Monitors übernehmen"
-        >
-          Vom Monitor
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onFromLedWall}
-          title="Auflösung der im LED-Wall-Konfigurator gewählten Wand übernehmen"
-        >
-          Aus LED-Wall
-        </Button>
-      </div>
+        breite={wallW}
+        hoehe={wallH}
+        min={2}
+        onChange={onWall}
+        monitor={monitor}
+        ledWand
+      />
     </PanelSection>
   )
 }
