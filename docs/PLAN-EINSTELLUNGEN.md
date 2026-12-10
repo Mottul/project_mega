@@ -200,8 +200,10 @@ Nach den Antworten, je Schritt ein PR:
 2. ~~Gemeinsame Bausteine: Ausgaben (NDI in Player und Timer gleich eingebaut), Auflösung (Player,
    Testbild, Video-Generator).~~ Erledigt am 10. Dezember 2026 (`components/NdiAusgabe.tsx`,
    `components/AufloesungFeld.tsx`; jeder Abschnitt gleich hoch oder bis 12 px kürzer).
-3. Aktionen aus den Schubladen (Medien-Info, OSC-Monitor, Menü „Vorlagen ▾“) und App-weites in den
-   Dialog (Fragen 2 und 7).
+3. ~~Aktionen aus den Schubladen (Medien-Info, OSC-Monitor, Menü „Vorlagen ▾“) und App-weites in den
+   Dialog (Fragen 2 und 7).~~ Erledigt am 10. Dezember 2026 (`components/VorlagenMenu.tsx`,
+   Encoder und Anmeldung im Dialog; Medien-Info 708 → 373 px, Packliste 272 → 145, die übrigen
+   bis 70 px kürzer).
 4. Die übrigen Werkzeuge in die Ordnung – im LED-Wall-Konfigurator mit dem Modul als Knopfgruppe
    in der Arbeitsfläche –, eigene Beschriftungen auf `Field`, Prüflisten des Mini-Manuals
    (Frage 6).

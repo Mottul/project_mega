@@ -1,20 +1,9 @@
-// Schublade des LED-Wall-Konfigurators: alles, was die Wand festlegt (Vorlagen, Projekt, Modul,
-// Größe und Aufbau, Curving-Form). Die Arbeitsfläche zeigt, was daraus folgt.
+// Schublade des LED-Wall-Konfigurators: alles, was die Wand festlegt (Projekt, Modul, Größe und
+// Aufbau, Curving-Form). Die Arbeitsfläche zeigt, was daraus folgt; die Vorlagen stehen als Menü
+// in der Leiste (Vorlagen.tsx).
 
 import { useLayoutEffect, useRef } from 'react'
-import {
-  Bookmark,
-  Box,
-  Briefcase,
-  Cpu,
-  Plug,
-  Plus,
-  Ruler,
-  Save,
-  Spline,
-  Trash2,
-  X
-} from 'lucide-react'
+import { Box, Briefcase, Cpu, Plug, Plus, Ruler, Spline, X } from 'lucide-react'
 import { PanelSection } from '@renderer/components/ToolShell'
 import { Alert } from '@renderer/components/ui/alert'
 import { Button } from '@renderer/components/ui/button'
@@ -24,18 +13,13 @@ import { Input } from '@renderer/components/ui/input'
 import { Segmented } from '@renderer/components/ui/segmented'
 import { Select } from '@renderer/components/ui/select'
 import { LiveInput } from '@renderer/components/ui/textarea'
-import { api } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/utils'
 import { fmt } from '../_calc/ui'
 import type { WallMetrics } from './compute'
-import { digest } from '@shared/projectFile'
-import { toast } from '@renderer/lib/toast'
 import {
   GRID_SIDE_MAX,
-  isDefaultPlanning,
   pickConfig,
   WALL_NAME_MAX,
-  wallSection,
   type FiberConfig,
   type FiberRedundancy
 } from './config'
@@ -50,13 +34,7 @@ import {
   PROCESSORS,
   resolveProcessor
 } from './processors'
-import {
-  plannedWalls,
-  useLedWall,
-  type BuildMode,
-  type CurveMode,
-  type LedWallPreset
-} from './store'
+import { plannedWalls, useLedWall, type BuildMode, type CurveMode } from './store'
 import { NumCommit, UnitInput } from './ui'
 
 export const BUILD_LABELS: Record<BuildMode, string> = {
@@ -79,7 +57,6 @@ export function LedWallSettings({ d }: { d: WallMetrics }): JSX.Element {
   const moduleKey = useLedWall((s) => s.moduleKey)
   return (
     <>
-      <PresetsPanel />
       <ProjectPanel />
       <ModulePanel />
       <WallPanel d={d} />
@@ -87,108 +64,6 @@ export function LedWallSettings({ d }: { d: WallMetrics }): JSX.Element {
       <ProcessorPanel />
       <PowerPanel />
     </>
-  )
-}
-
-function PresetsPanel(): JSX.Element {
-  const presets = useLedWall((s) => s.presets)
-  const projectName = useLedWall((s) => s.projectName)
-  const wallName = useLedWall((s) => s.walls.find((w) => w.id === s.wallId)?.name ?? '')
-  const several = useLedWall((s) => s.walls.length > 1)
-  const savePreset = useLedWall((s) => s.savePreset)
-  const loadPreset = useLedWall((s) => s.loadPreset)
-  const deletePreset = useLedWall((s) => s.deletePreset)
-
-  async function remove(p: LedWallPreset): Promise<void> {
-    const ok = await api.confirm({
-      message: `Vorlage „${p.name}“ löschen?`,
-      confirmLabel: 'Löschen',
-      danger: true
-    })
-    if (ok) deletePreset(p.id)
-  }
-
-  // Vorlage laden = die gewählte Wand ersetzen (andere Wände, Projekt und Datei-Bindung bleiben).
-  // Gefragt wird nur, wenn in der Wand schon etwas steht.
-  async function load(p: LedWallPreset): Promise<void> {
-    const st = useLedWall.getState()
-    const before = digest(wallSection(pickConfig(st)))
-    const wall = st.walls.find((w) => w.id === st.wallId)
-    if (!isDefaultPlanning({ ...pickConfig(st), projectName: '', customerName: '' })) {
-      const ok = await api.confirm({
-        message: `Vorlage „${p.name}“ in ${st.walls.length > 1 ? `„${wall?.name}“` : 'die Wand'} laden?`,
-        detail: `Die Vorlage ersetzt Maße, Modul und Verkabelung dieser Wand${st.file ? ` – „${st.file.name}“ ist danach ungespeichert` : ''}.`,
-        confirmLabel: 'Laden'
-      })
-      if (!ok) return
-      // Rückfragen sperren nur dieses Fenster: Hat ein anderes die Wand inzwischen gewechselt
-      // oder geändert, gilt die Zustimmung nicht (review-checkliste, „Zustand nach await“)
-      const now = useLedWall.getState()
-      if (now.wallId !== st.wallId || digest(wallSection(pickConfig(now))) !== before) {
-        toast.warning('Die Wand hat sich inzwischen geändert – bitte noch einmal.')
-        return
-      }
-    }
-    loadPreset(p.id)
-  }
-
-  return (
-    <PanelSection
-      id="presets"
-      title="Vorlagen"
-      icon={Bookmark}
-      defaultOpen={false}
-      summary={presets.length === 0 ? 'keine gespeichert' : `${presets.length} gespeichert`}
-    >
-      {presets.length > 0 && (
-        <ul className="space-y-1">
-          {presets.map((p) => (
-            <li
-              key={p.id}
-              className="flex items-center gap-1 rounded-md border border-border bg-card/60"
-            >
-              <button
-                type="button"
-                onClick={() => void load(p)}
-                title="Vorlage laden – ersetzt die gewählte Wand"
-                className="min-w-0 flex-1 px-2.5 py-1.5 text-left hover:text-primary"
-              >
-                <span className="block truncate text-sm font-medium">{p.name}</span>
-                <span className="block text-[11px] text-muted-foreground">
-                  {new Date(p.savedAt).toLocaleString('de-AT', {
-                    dateStyle: 'short',
-                    timeStyle: 'short'
-                  })}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void remove(p)}
-                aria-label={`Vorlage „${p.name}“ löschen`}
-                className="mr-1 rounded p-1.5 text-muted-foreground hover:text-danger"
-              >
-                <Trash2 className="size-3.5" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Button
-        variant="outline"
-        size="sm"
-        className="w-full"
-        onClick={() =>
-          savePreset(
-            [projectName.trim(), several ? wallName : ''].filter(Boolean).join(' – ') ||
-              `Vorlage ${presets.length + 1}`
-          )
-        }
-        title="Gespeichert wird unter dem Projektnamen (bei mehreren Wänden mit dem Namen der Wand) – gleicher Name überschreibt die Vorlage"
-      >
-        <Save className="size-4" />{' '}
-        {several ? 'Diese Wand speichern' : 'Aktuelle Planung speichern'}
-      </Button>
-    </PanelSection>
   )
 }
 
@@ -205,7 +80,10 @@ function ProjectPanel(): JSX.Element {
       defaultOpen={false}
       summary={summary || 'ohne Namen'}
     >
-      <Field label="Projektname" hint="Steht auf der PDF-Doku und ist der Name einer Vorlage.">
+      <Field
+        label="Projektname"
+        hint="Steht auf der PDF-Doku und ist der Vorschlag für den Namen einer Vorlage."
+      >
         <Input
           value={projectName}
           placeholder="z. B. Messe Frankfurt 2026"

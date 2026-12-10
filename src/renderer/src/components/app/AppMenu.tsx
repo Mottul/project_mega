@@ -6,13 +6,14 @@
 // die Schublade des Werkzeugs – so kann man beides nicht verwechseln. Gibt es eine neue Version,
 // trägt der Knopf in der Kopfleiste eines Werkzeugs nur einen Punkt – kein Hinweis mitten in der
 // Arbeit; den Hinweis mit Text zeigt der Startbildschirm.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronDown, Settings2 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { MottulboxLogo } from '@renderer/components/MottulboxLogo'
 import { useSettings } from '@renderer/lib/settings'
 import { DEFAULT_FIRMENPROFIL } from '@shared/types'
 import { EinstellungenDialog } from './EinstellungenDialog'
+import { useEinstellungenWunsch } from './einstellungenOeffnen'
 import { FirmenprofilDialog } from './FirmenprofilDialog'
 import { useAppUpdate } from './useAppUpdate'
 import { WasIstNeuDialog } from './WasIstNeu'
@@ -30,6 +31,16 @@ export function AppMenu({
   const update = useAppUpdate()
   // Punkt nur in der Kopfleiste eines Werkzeugs – auf dem Startbildschirm steht der Hinweis als Text
   const punkt = variant === 'brand' && update.hinweis
+  // „Ändern …“ in einer Schublade (Encoder) oder „Anmeldung einstellen …“ im Downloader öffnen den
+  // Dialog über diesen Wunsch – den Bereich hat einstellungenOeffnen.ts schon gemerkt
+  const wunsch = useEinstellungenWunsch((s) => s.wunsch)
+  useEffect(() => {
+    if (!wunsch) return
+    useEinstellungenWunsch.setState({ wunsch: false })
+    setProfilOffen(false)
+    setNeuOffen(false)
+    setOpen(true)
+  }, [wunsch])
 
   return (
     <div className="relative">

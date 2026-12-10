@@ -15,10 +15,10 @@ import { useNavigate } from 'react-router-dom'
 import {
   ArrowDown,
   ArrowUp,
+  ChevronDown,
   ClipboardCopy,
   FileCog,
   Images,
-  FileDown,
   FileSearch,
   FolderOpen,
   FolderSearch,
@@ -32,6 +32,7 @@ import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { Progress } from '@renderer/components/ui/progress'
+import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@renderer/components/ui/menu'
 import { Select } from '@renderer/components/ui/select'
 import { PanelSection, ToolShell } from '@renderer/components/ToolShell'
 import { Checkbox } from '@renderer/components/ui/checkbox'
@@ -381,75 +382,6 @@ export function MediaInfo(): JSX.Element {
               hint="Liest die ersten Bilder: Keyframe-Abstand (GOP), Nachweis variabler Bildrate, Scan-Typ und HDR10-Werte. Etwas langsamer, auf Netzlaufwerken spürbar."
             />
           </PanelSection>
-
-          <PanelSection
-            id="export"
-            title="Kopieren & Export"
-            icon={FileDown}
-            summary="Steckbrief, Tabelle, CSV, JSON"
-          >
-            <div className="flex flex-col gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="justify-start"
-                disabled={!current?.info}
-                onClick={() =>
-                  current?.info &&
-                  void copyText(factSheet(current.info, currentHints, profile), 'Steckbrief')
-                }
-              >
-                <ClipboardCopy className="size-4" /> Steckbrief (Auswahl)
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="justify-start"
-                disabled={!current?.info}
-                onClick={() => current?.info && void copyText(shortLine(current.info), 'Kurzzeile')}
-              >
-                <ClipboardCopy className="size-4" /> Kurzzeile (Auswahl)
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="justify-start"
-                disabled={!rows.length}
-                onClick={() => {
-                  warnPending()
-                  void copyText(toTsv(rows), 'Tabelle')
-                }}
-              >
-                <ListChecks className="size-4" /> Tabelle kopieren (für Excel)
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="justify-start"
-                disabled={!rows.length}
-                onClick={() =>
-                  void saveExport('CSV', toCsv(rows, true), [
-                    { name: 'CSV (Excel)', extensions: ['csv'] }
-                  ])
-                }
-              >
-                <FileDown className="size-4" /> CSV speichern …
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="justify-start"
-                disabled={!rows.length}
-                onClick={() => void saveExport('JSON', toJson(rows, profile))}
-              >
-                <FileDown className="size-4" /> JSON speichern …
-              </Button>
-            </div>
-            <span className="text-xs text-muted-foreground">
-              CSV im Excel-Format (Semikolon, Dezimalkomma); die Tabelle lässt sich auch direkt in
-              Excel/Numbers einfügen.
-            </span>
-          </PanelSection>
         </>
       }
       main={
@@ -483,6 +415,67 @@ export function MediaInfo(): JSX.Element {
               <Button variant="secondary" onClick={() => void addFolder()}>
                 <FolderOpen className="size-4" /> Ordner …
               </Button>
+              <Menu
+                label="Kopieren und Export"
+                variant="outline"
+                size="default"
+                breite="w-64"
+                title="Steckbrief oder Kurzzeile der gewählten Datei kopieren, die Tabelle aller Dateien kopieren oder als CSV bzw. JSON speichern"
+                knopf={
+                  <>
+                    <ClipboardCopy className="size-4" /> Kopieren &amp; Export
+                    <ChevronDown className="size-3.5" />
+                  </>
+                }
+              >
+                <MenuLabel>Gewählte Datei</MenuLabel>
+                <MenuItem
+                  disabled={!current?.info}
+                  onSelect={() =>
+                    current?.info &&
+                    void copyText(factSheet(current.info, currentHints, profile), 'Steckbrief')
+                  }
+                >
+                  Steckbrief kopieren
+                </MenuItem>
+                <MenuItem
+                  disabled={!current?.info}
+                  onSelect={() =>
+                    current?.info && void copyText(shortLine(current.info), 'Kurzzeile')
+                  }
+                >
+                  Kurzzeile kopieren
+                </MenuItem>
+                <MenuSeparator />
+                <MenuLabel>Alle Dateien</MenuLabel>
+                <MenuItem
+                  disabled={!rows.length}
+                  title="Tabulatoren – lässt sich direkt in Excel oder Numbers einfügen"
+                  onSelect={() => {
+                    warnPending()
+                    void copyText(toTsv(rows), 'Tabelle')
+                  }}
+                >
+                  Tabelle kopieren (für Excel)
+                </MenuItem>
+                <MenuItem
+                  disabled={!rows.length}
+                  title="Im Excel-Format: Semikolon, Dezimalkomma"
+                  onSelect={() =>
+                    void saveExport('CSV', toCsv(rows, true), [
+                      { name: 'CSV (Excel)', extensions: ['csv'] }
+                    ])
+                  }
+                >
+                  CSV speichern …
+                </MenuItem>
+                <MenuItem
+                  disabled={!rows.length}
+                  onSelect={() => void saveExport('JSON', toJson(rows, profile))}
+                >
+                  JSON speichern …
+                </MenuItem>
+              </Menu>
               {collecting && (
                 <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                   <Loader2 className="size-4 animate-spin" /> Durchsuche …

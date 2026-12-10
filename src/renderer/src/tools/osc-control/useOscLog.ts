@@ -1,7 +1,10 @@
 // Mitschnitt der OSC-Steuerung: gesendete und empfangene Nachrichten (die letzten 60, gleiche
 // Adresse in schneller Folge zusammengefasst), gedrosselt an etwaige Monitor-Fenster gespiegelt.
+// Angezeigt wird er nur dort (OscMonitorWindow, Knopf „OSC-Monitor“ in der Leiste) – seit B35
+// steht er nicht mehr in der Schublade. Darum kein React-Zustand: Jede Nachricht hätte sonst die
+// ganze Oberfläche neu gezeichnet, ohne dass hier etwas zu sehen ist.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { api } from '@renderer/lib/api'
 import type { LogEntry } from './oscShared'
 
@@ -11,8 +14,7 @@ export type PushLog = (
   args: (number | string | boolean)[]
 ) => void
 
-export function useOscLog(): { log: LogEntry[]; pushLog: PushLog; clearLog: () => void } {
-  const [log, setLog] = useState<LogEntry[]>([])
+export function useOscLog(): { pushLog: PushLog } {
   const logRef = useRef<LogEntry[]>([])
   const logSeq = useRef(0)
   // Gedrosselte Spiegelung des Logs an etwaige OSC-Monitor-Fenster.
@@ -34,7 +36,6 @@ export function useOscLog(): { log: LogEntry[]; pushLog: PushLog; clearLog: () =
           60
         )
       }
-      setLog(logRef.current)
       // gedrosselt (~150 ms) an etwaige Monitor-Fenster spiegeln
       const p = monPub.current
       const flush = (): void => {
@@ -57,10 +58,5 @@ export function useOscLog(): { log: LogEntry[]; pushLog: PushLog; clearLog: () =
     }
   }, [])
 
-  const clearLog = useCallback((): void => {
-    logRef.current = []
-    setLog([])
-  }, [])
-
-  return { log, pushLog, clearLog }
+  return { pushLog }
 }

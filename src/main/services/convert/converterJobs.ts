@@ -14,7 +14,7 @@ import { withLoudnessResult } from '@shared/loudness'
 import type {
   ConverterEnqueueRequest,
   ConverterJob,
-  ConverterSettings,
+  EncoderModus,
   ConvertOptions,
   EncoderInfo
 } from '@shared/types'
@@ -38,7 +38,7 @@ interface JobSpec {
   options: ConvertOptions
   outputDir: string | null
   /** beim Einreihen festgehalten: Umstellen gilt erst für neue Aufträge */
-  encoderMode: ConverterSettings['encoder']
+  encoderMode: EncoderModus
 }
 
 /** Encoder-Familie eines Plans (nur diese haben eine GPU- bzw. Schnell-Variante). */
@@ -92,7 +92,7 @@ class ConverterJobs extends JobList<ConverterJob, JobSpec> {
   async enqueue(req: ConverterEnqueueRequest): Promise<{ jobIds: string[] }> {
     jobQueue.setLimit('converter', req.concurrency)
     const files = await collectConvertInputs(req.inputs, req.options.format === 'wav')
-    const encoderMode = getSettings().converter.encoder === 'cpu' ? 'cpu' : 'auto'
+    const encoderMode = getSettings().encoder === 'cpu' ? 'cpu' : 'auto'
     const jobIds: string[] = []
     for (const input of files) {
       const id = randomUUID()

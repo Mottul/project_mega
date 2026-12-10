@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { existsSync, readFileSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
+import { encoderAusAlterFassung } from '@shared/encoderChoice'
 import { mergeSettings } from '@shared/settingsMerge'
 import { DEFAULT_SETTINGS, type AppSettings, type SettingsPatch } from '@shared/types'
 import { writeFileAtomic } from './fsAtomic'
@@ -35,6 +36,10 @@ export function getSettings(): AppSettings {
       // tief mit den Vorgaben zusammenfuehren: neue Felder (auch in player/osc/…)
       // bekommen ihren Standard, Bereiche mit falschem Typ fallen auf ihn zurueck
       cache = mergeSettings(DEFAULT_SETTINGS, raw)
+      // Encoder je Werkzeug (vor B35) -> einer für die App; geschrieben wird er mit der nächsten
+      // Änderung, bis dahin ergibt dieselbe Datei denselben Wert
+      const encoder = encoderAusAlterFassung(raw)
+      if (encoder) cache = { ...cache, encoder }
     } else {
       cache = { ...DEFAULT_SETTINGS }
     }

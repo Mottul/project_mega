@@ -295,12 +295,26 @@ try {
       }
     ],
     [
-      'Monitor zeigt gesendete und empfangene Adressen',
+      'Monitor: eigenes Fenster aus der Leiste zeigt das Log sofort, nicht erst die nächste Nachricht',
       async () => {
-        const drawer = page.getByTestId('settings-drawer')
-        await drawer.getByRole('button', { name: 'OSC-Monitor', exact: true }).click()
+        // seit B35 steht das Log nur im Monitor-Fenster, nicht mehr in der Schublade
+        assert.equal(
+          await page
+            .getByTestId('settings-drawer')
+            .locator('section > button[data-info-name="OSC-Monitor"]')
+            .count(),
+          0
+        )
+        const ev = ctx.app.waitForEvent('window')
+        await page
+          .getByTestId('tool-bar')
+          .getByRole('button', { name: 'OSC-Monitor', exact: true })
+          .click()
+        const mon = await ev
+        // die Feedback-Pakete des vorigen Schritts – das Fenster holt den gemerkten Stand
         const f = await widget('fader')
-        await drawer.getByText(f.address).first().waitFor()
+        await mon.getByText(f.address).first().waitFor()
+        await mon.close()
       }
     ]
   ])

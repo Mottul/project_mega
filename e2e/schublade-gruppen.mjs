@@ -5,10 +5,13 @@
 // kürzer. Timer oder Uhr steht als Knopfgruppe über der Vorschau; als Uhr fällt „Ablauf“ weg.
 // Gemeinsame Bausteine (Schritt 2): NDI in Player und Timer derselbe Abschnitt, die Auflösung in
 // Player, Testbild und Video-Generator derselbe Baustein mit Vorgaben und „Aus LED-Wall“.
+// Aktionen raus aus der Schublade (Schritt 3): Vorlagen als Menü „Vorlagen ▾“ in der Leiste,
+// Export der Medien-Info und „Set löschen“ im Jingle-Player in der Arbeitsfläche; Encoder und die
+// Anmeldung von yt-dlp im Dialog unter „Programme“, in der Schublade nur angezeigt.
 // Still: kein Ausgabefenster, kein Ton.
 
 import assert from 'node:assert/strict'
-import { launchApp, openRoute, runSteps, waitFor } from './harness.mjs'
+import { launchApp, openRoute, runSteps, stubConfirm, waitFor } from './harness.mjs'
 
 const ctx = await launchApp()
 const { page } = ctx
@@ -20,7 +23,13 @@ const NAMEN = {
   '/tool/video-player': 'Video-Player',
   '/tool/stage-timer': 'Stage-Timer & Uhr',
   '/tool/test-patterns': 'Testbildgenerator',
-  '/tool/video-generator': 'Video-Generator'
+  '/tool/video-generator': 'Video-Generator',
+  '/tool/led-wall': 'LED-Wall-Konfigurator',
+  '/tool/packing-list': 'Packliste',
+  '/tool/media-info': 'Medien-Info',
+  '/tool/osc-control': 'OSC-Steuerung',
+  '/tool/jingle-player': 'Jingle-Player',
+  '/tool/youtube-dl': 'YouTube-Downloader'
 }
 
 /** Werkzeug bei 1366 × 768 öffnen, Schublade auf (angeheftet ab Werk) */
@@ -82,6 +91,29 @@ async function gruppenArt(label, wert) {
     `Einstellung „${label}“ nicht gespeichert`
   )
   await page.keyboard.press('Escape')
+  await dlg.waitFor({ state: 'detached' })
+}
+
+/** Abschnitt der Schublade mit diesem Titel (auch zugeklappt) */
+const abschnitt = (titel) => schublade().locator(`section > button[data-info-name="${titel}"]`)
+
+const einstellungen = () => page.evaluate(() => window.api.getSettings())
+
+/** Menü „Vorlagen ▾“ der Leiste */
+const vorlagen = () => page.getByRole('menu', { name: 'Vorlagen' })
+async function vorlagenAuf() {
+  await leiste().getByRole('button', { name: 'Vorlagen', exact: true }).click()
+  await vorlagen().waitFor()
+}
+async function vorlageSpeichern(name) {
+  await vorlagenAuf()
+  await vorlagen()
+    .getByRole('menuitem', { name: / speichern …$/ })
+    .click()
+  const dlg = page.getByRole('dialog', { name: 'Vorlage speichern' })
+  await dlg.waitFor()
+  await dlg.getByRole('textbox', { name: 'Name', exact: true }).fill(name)
+  await dlg.getByRole('button', { name: 'Speichern', exact: true }).click()
   await dlg.waitFor({ state: 'detached' })
 }
 
@@ -254,6 +286,140 @@ await runSteps('Schublade in Gruppen (B35)', [
         await feld.getByText(/^Aus dem LED-Wall-Konfigurator/).waitFor()
         assert.equal(await hd.getAttribute('aria-pressed'), 'false')
       }
+    }
+  ],
+  [
+    'Vorlagen ▾ in der Leiste: Testbild, LED-Wall, Packliste – speichern, laden, löschen',
+    async () => {
+      await stubConfirm(ctx.app, true)
+      for (const [route, frueher] of [
+        ['/tool/test-patterns', 'Presets'],
+        ['/tool/led-wall', 'Vorlagen'],
+        ['/tool/packing-list', 'Gespeicherte Jobs']
+      ]) {
+        await oeffnen(route)
+        assert.equal(await abschnitt(frueher).count(), 0, `${route}: „${frueher}“ in der Schublade`)
+        // eine leere Packliste lässt sich nicht speichern – erst etwas hineinholen
+        if (route.endsWith('packing-list')) {
+          await leiste().getByRole('button', { name: 'Aus LED-Wall übernehmen' }).click()
+        }
+        const feld = schublade().locator('[data-info-name="Auflösung"]').first()
+        if (route.endsWith('test-patterns')) {
+          await feld.getByRole('button', { name: '1280 × 720', exact: true }).click()
+        }
+        await vorlageSpeichern('E2E-Vorlage')
+        await vorlagenAuf()
+        const eintrag = vorlagen().getByRole('menuitem', { name: /^E2E-Vorlage/ })
+        await eintrag.waitFor()
+
+        // Laden übernimmt den gespeicherten Stand (am Testbild an der Auflösung zu sehen)
+        if (route.endsWith('test-patterns')) {
+          await page.keyboard.press('Escape')
+          await feld.getByRole('button', { name: '1920 × 1080', exact: true }).click()
+          const breite = feld.getByRole('textbox', { name: 'Breite', exact: true })
+          assert.ok(await waitFor(async () => (await breite.inputValue()) === '1920', 5_000))
+          await vorlagenAuf()
+          await eintrag.click()
+          assert.ok(
+            await waitFor(async () => (await breite.inputValue()) === '1280', 5_000),
+            'Vorlage nicht geladen'
+          )
+          await vorlagenAuf()
+        }
+
+        // Löschen fragt (hier mit Ja beantwortet) und nimmt den Eintrag weg
+        await vorlagen()
+          .getByRole('menuitem', { name: 'Vorlage „E2E-Vorlage“ löschen', exact: true })
+          .click()
+        await vorlagen().waitFor({ state: 'detached' })
+        assert.ok(
+          await waitFor(async () => {
+            await vorlagenAuf()
+            const leer = (await vorlagen().getByText('Noch keine gespeichert.').count()) === 1
+            await page.keyboard.press('Escape')
+            await vorlagen().waitFor({ state: 'detached' })
+            return leer
+          }, 5_000),
+          `${route}: Vorlage nicht gelöscht`
+        )
+      }
+    }
+  ],
+  [
+    'Aktionen raus aus der Schublade: Medien-Info, OSC-Monitor, Jingle-Set, Anmeldung',
+    async () => {
+      await oeffnen('/tool/media-info')
+      assert.equal(await abschnitt('Kopieren & Export').count(), 0)
+      // in der Knopfreihe der Arbeitsfläche – sichtbar, sobald Dateien in der Liste stehen
+      assert.equal(
+        await page
+          .getByTestId('tool-main')
+          .locator('button[aria-haspopup="menu"]', { hasText: 'Kopieren & Export' })
+          .count(),
+        1
+      )
+
+      await oeffnen('/tool/osc-control')
+      assert.equal(await abschnitt('OSC-Monitor').count(), 0)
+      await leiste().getByRole('button', { name: 'OSC-Monitor', exact: true }).waitFor()
+
+      await oeffnen('/tool/youtube-dl')
+      assert.equal(await abschnitt('Anmeldung').count(), 0)
+
+      // Jingle: Löschen neben den Sets, mit Rückfrage (hier mit Ja beantwortet)
+      await oeffnen('/tool/jingle-player')
+      const main = page.getByTestId('tool-main')
+      const loeschen = main.getByRole('button', { name: /^Set „.+“ löschen$/ })
+      assert.equal(await loeschen.count(), 0, 'nur ein Set: nichts zu löschen')
+      await main.getByRole('button', { name: 'Set hinzufügen', exact: true }).click()
+      await main.getByRole('button', { name: 'Set „Set 2“ löschen', exact: true }).click()
+      assert.ok(
+        await waitFor(
+          async () => (await main.getByRole('button', { name: 'Set 2' }).count()) === 0,
+          5_000
+        ),
+        'Set 2 nicht gelöscht'
+      )
+      await abschnitt('Set').click()
+      assert.equal(
+        await schublade()
+          .getByRole('button', { name: /Set löschen/ })
+          .count(),
+        0
+      )
+      await abschnitt('Set').click()
+    }
+  ],
+  [
+    'Encoder und Anmeldung im Dialog unter „Programme“, im Player nur angezeigt',
+    async () => {
+      await oeffnen('/tool/video-player')
+      await abschnitt('Import').click()
+      const enc = schublade().locator('[data-info-name="Encoder"]')
+      await enc.waitFor()
+      assert.equal(await enc.locator('select').count(), 0, 'keine eigene Auswahl mehr')
+      await enc.getByRole('button', { name: 'Ändern …', exact: true }).click()
+      const dlg = page.getByRole('dialog', { name: 'Einstellungen der ganzen App' })
+      await dlg.waitFor()
+      assert.equal(
+        await dlg.getByRole('tab', { name: 'Programme' }).getAttribute('aria-selected'),
+        'true',
+        '„Ändern …“ öffnet den Bereich Programme'
+      )
+      const modus = dlg.getByRole('group', { name: 'Encoder' })
+      await modus.getByRole('button', { name: 'Nur CPU', exact: true }).click()
+      assert.ok(await waitFor(async () => (await einstellungen()).encoder === 'cpu', 5_000))
+      const cookies = dlg.getByRole('combobox', { name: 'Cookies aus' })
+      await cookies.selectOption('firefox')
+      assert.ok(
+        await waitFor(async () => (await einstellungen()).youtube.cookies === 'firefox', 5_000)
+      )
+      await cookies.selectOption('none')
+      await modus.getByRole('button', { name: 'Automatisch', exact: true }).click()
+      assert.ok(await waitFor(async () => (await einstellungen()).encoder === 'auto', 5_000))
+      await page.keyboard.press('Escape')
+      await dlg.waitFor({ state: 'detached' })
+      await abschnitt('Import').click()
     }
   ]
 ])

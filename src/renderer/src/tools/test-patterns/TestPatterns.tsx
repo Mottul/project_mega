@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Bookmark, Film, Image as ImageIcon, LayoutGrid, Ratio } from 'lucide-react'
+import { Film, Image as ImageIcon, LayoutGrid, Ratio } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { Input } from '@renderer/components/ui/input'
@@ -8,6 +8,7 @@ import { Progress } from '@renderer/components/ui/progress'
 import { Select } from '@renderer/components/ui/select'
 import { OutputControls, useOutputTarget } from '@renderer/components/OutputControl'
 import { AufloesungFeld } from '@renderer/components/AufloesungFeld'
+import { VorlagenMenu } from '@renderer/components/VorlagenMenu'
 import { BarDivider, PanelSection, ToolBar, ToolShell } from '@renderer/components/ToolShell'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { api } from '@renderer/lib/api'
@@ -62,8 +63,6 @@ export function TestPatterns(): JSX.Element {
   const [videoProgress, setVideoProgress] = useState<number | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [presets, setPresets] = useState<PatternPreset[]>([])
-  const [presetName, setPresetName] = useState('')
-  const [selectedPreset, setSelectedPreset] = useState('')
   const tone = useTestTone()
 
   // Presets laden (die Monitore lädt useOutputTarget)
@@ -106,28 +105,23 @@ export function TestPatterns(): JSX.Element {
     await api.setSettings({ patternPresets: next })
   }
 
-  function savePreset(): void {
-    const name = presetName.trim()
-    if (!name) return
+  // Vorlagen heißen in den Einstellungen weiter „patternPresets“ (kein Umzug nötig); der Name ist
+  // ihre Kennung, ein gleicher Name überschreibt
+  function savePreset(name: string): void {
     const next = [...presets.filter((p) => p.name !== name), { name, config }].sort((a, b) =>
       a.name.localeCompare(b.name)
     )
     void persistPresets(next)
-    setSelectedPreset(name)
-    setPresetName('')
   }
 
   function applyPreset(name: string): void {
-    setSelectedPreset(name)
     const p = presets.find((x) => x.name === name)
-    // Mit Standardwerten auffüllen: ältere Presets kennen neuere Felder noch nicht.
+    // Mit Standardwerten auffüllen: ältere Vorlagen kennen neuere Felder noch nicht.
     if (p) setConfig({ ...DEFAULT_PATTERN_CONFIG, ...p.config })
   }
 
-  function deletePreset(): void {
-    if (!selectedPreset) return
-    void persistPresets(presets.filter((p) => p.name !== selectedPreset))
-    setSelectedPreset('')
+  function deletePreset(name: string): void {
+    void persistPresets(presets.filter((p) => p.name !== name))
   }
 
   function setRes(w: number, h: number): void {
@@ -250,51 +244,28 @@ export function TestPatterns(): JSX.Element {
           />
           <BarDivider />
           <ToneToggle tone={tone} />
+          <BarDivider />
+          <VorlagenMenu
+            vorlagen={presets.map((p) => ({
+              id: p.name,
+              name: p.name,
+              info: `${p.config.width} × ${p.config.height}`
+            }))}
+            onLaden={applyPreset}
+            onLoeschen={deletePreset}
+            ladenTitle="Testbild, Auflösung und Anzeige übernehmen"
+            speichern={{
+              label: 'Aktuelles Testbild speichern',
+              vorschlag:
+                config.label.trim() ||
+                `${PATTERN_OPTIONS.find((o) => o.value === config.pattern)?.label ?? 'Testbild'} ${config.width} × ${config.height}`,
+              onSpeichern: savePreset
+            }}
+          />
         </ToolBar>
       }
       aside={
         <>
-          <PanelSection
-            id="presets"
-            title="Presets"
-            icon={Bookmark}
-            defaultOpen={false}
-            summary={
-              presets.length === 0
-                ? 'keine gespeichert'
-                : `${presets.length} gespeichert${selectedPreset ? ` · „${selectedPreset}“` : ''}`
-            }
-          >
-            <div className="flex items-center gap-2">
-              <Select
-                className="flex-1"
-                value={selectedPreset}
-                onChange={(e) => applyPreset(e.target.value)}
-              >
-                <option value="">Preset laden…</option>
-                {presets.map((p) => (
-                  <option key={p.name} value={p.name}>
-                    {p.name}
-                  </option>
-                ))}
-              </Select>
-              <Button variant="ghost" size="sm" onClick={deletePreset} disabled={!selectedPreset}>
-                Löschen
-              </Button>
-            </div>
-            <div className="flex items-center gap-2">
-              <Input
-                value={presetName}
-                onChange={(e) => setPresetName(e.target.value)}
-                placeholder="Aktuelle Einstellung als Preset…"
-                className="h-8 flex-1"
-              />
-              <Button size="sm" onClick={savePreset} disabled={!presetName.trim()}>
-                Speichern
-              </Button>
-            </div>
-          </PanelSection>
-
           <PanelSection
             id="pattern"
             title="Testbild"

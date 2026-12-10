@@ -11,6 +11,7 @@ import type {
   ConvertQuality,
   ConverterEncoderStatus,
   EncoderInfo,
+  EncoderModus,
   PlayerEncoderStatus
 } from '@shared/types'
 import { CPU_ENCODERS, PRORES_FAST, pickEncoder, type EncoderFamily } from '@shared/encoderChoice'
@@ -331,11 +332,11 @@ export async function detectEncoders(force = false): Promise<PlayerEncoderStatus
   }
 }
 
-/** Player-Einstellung ('auto'|'cpu'|konkret) -> tatsächlich zu nutzender, geprüfter Encoder. */
-export async function resolveEncoder(setting: string): Promise<EncoderInfo> {
+/** Encoder-Wahl der App -> tatsächlich zu nutzender, geprüfter H.264-Encoder (Player-Import,
+ *  Stream). Einen bestimmten Encoder wählt seit B35 niemand mehr: Automatisch ist der schnellste
+ *  geprüfte, und scheitert er, wiederholt encodeWithFallback auf der CPU. */
+export async function resolveEncoder(modus: EncoderModus): Promise<EncoderInfo> {
+  if (modus === 'cpu') return CPU_ENCODERS.h264
   const status = await detectEncoders()
-  if (setting === 'cpu') return CPU_ENCODERS.h264
-  const chosen =
-    setting && setting !== 'auto' ? status.available.find((e) => e.id === setting) : null
-  return chosen ?? status.available[0] ?? CPU_ENCODERS.h264
+  return status.available[0] ?? CPU_ENCODERS.h264
 }

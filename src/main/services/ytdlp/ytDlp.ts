@@ -372,8 +372,8 @@ function auth(impersonate: boolean): { args: string[]; cookies: YtCookieSource }
   if (yt.cookies === 'file' && !fileOk(yt.cookiesFile.trim())) {
     throw new Error(
       yt.cookiesFile.trim()
-        ? `cookies.txt nicht gefunden: ${yt.cookiesFile} – unter „Anmeldung“ neu wählen.`
-        : 'Keine cookies.txt gewählt – unter „Anmeldung“ eine Datei wählen.'
+        ? `cookies.txt nicht gefunden: ${yt.cookiesFile} – unter „Mottulbox ▾ › Programme › Anmeldung“ neu wählen.`
+        : 'Keine cookies.txt gewählt – unter „Mottulbox ▾ › Programme › Anmeldung“ eine Datei wählen.'
     )
   }
   return { args: authArgs(yt, { impersonate, fileOk }), cookies: yt.cookies }

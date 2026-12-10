@@ -1,7 +1,7 @@
 // Welcher Encoder für H.264, H.265 und ProRes? Rein und gemeinsam genutzt: der main-Prozess
 // wählt damit je Auftrag, der Konverter zeigt damit vorab an, was „Automatisch“ hier nutzt.
 
-import type { EncoderInfo } from './types'
+import type { EncoderInfo, EncoderModus } from './types'
 
 export type EncoderFamily = 'h264' | 'hevc' | 'prores'
 
@@ -43,4 +43,22 @@ export function pickEncoder(
         !(family === 'h264' && need.compat && !e.compat)
     ) ?? CPU_ENCODERS[family]
   )
+}
+
+const istObjekt = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/**
+ * Umzug aus der Zeit vor B35 (Dezember 2026): Damals hatten Player (`player.encoder`: 'auto',
+ * 'cpu' oder ein bestimmter Encoder) und Video-Konverter (`converter.encoder`) je eine Wahl, jetzt
+ * gilt eine für die ganze App. Wer irgendwo „Nur CPU“ gewählt hatte, hatte meist Ärger mit der
+ * Grafikkarte – darum gewinnt 'cpu'; ein bestimmter Encoder wird „Automatisch“ (der schnellste
+ * geprüfte, meist derselbe). null = nichts umzuziehen (schon neu oder nie gesetzt).
+ */
+export function encoderAusAlterFassung(raw: unknown): EncoderModus | null {
+  if (!istObjekt(raw) || 'encoder' in raw) return null
+  const konverter = istObjekt(raw.converter) ? raw.converter.encoder : undefined
+  const player = istObjekt(raw.player) ? raw.player.encoder : undefined
+  if (konverter === undefined && player === undefined) return null
+  return konverter === 'cpu' || player === 'cpu' ? 'cpu' : 'auto'
 }

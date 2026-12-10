@@ -327,7 +327,7 @@ describe('Anmeldung und Seitenschutz', () => {
     const age =
       'ERROR: [youtube] AqNFJUihSHg: Sign in to confirm your age. Use --cookies-from-browser or --cookies for the authentication.'
     expect(explainYtError(age, { cookies: 'none', impersonated: false })).toMatch(
-      /^Anmeldung nötig .*„Anmeldung“/
+      /^Anmeldung nötig .*„Mottulbox ▾ › Programme › Anmeldung“/
     )
     expect(explainYtError(age, { cookies: 'firefox', impersonated: false })).toMatch(
       /trotz Cookies/
@@ -366,7 +366,7 @@ describe('Anmeldung und Seitenschutz', () => {
 
   it('Altersbeschränkt: ohne Cookies zur Anmeldung, mit Cookies zur Altersbestätigung', () => {
     expect(explainYtError(AGE_RESTRICTED, { cookies: 'none', impersonated: false })).toMatch(
-      /^Altersbeschränktes Video: Unter „Anmeldung“/
+      /^Altersbeschränktes Video: Unter „Mottulbox ▾ › Programme › Anmeldung“/
     )
     expect(explainYtError(AGE_RESTRICTED, { cookies: 'firefox', impersonated: false })).toMatch(
       /Alter bestätigen/

@@ -247,16 +247,13 @@ describe('Erkennung mit Probelauf (simuliertes ffmpeg)', () => {
     expect(sim.probes).toEqual([])
   })
 
-  it('Player: Einstellung -> geprüfter Encoder; fehlendes ffmpeg wird später erneut gesucht', async () => {
+  it('Encoder-Wahl der App -> geprüfter H.264-Encoder; fehlendes ffmpeg wird später erneut gesucht', async () => {
     const [first] = hardwareCandidates('h264')
     sim.works.add(first.id)
     const st = await detectEncoders(true)
     expect(st.recommended).toBe(first.id)
     expect((await resolveEncoder('cpu')).id).toBe('libx264')
     expect((await resolveEncoder('auto')).id).toBe(first.id)
-    expect((await resolveEncoder('libx264')).id).toBe('libx264')
-    // gemerkter Encoder hier (nicht mehr) nutzbar -> Empfehlung statt Fehlschlag
-    expect((await resolveEncoder('h264_gibtsnicht')).id).toBe(first.id)
 
     sim.listing = null
     const missing = await detectEncoders(true)

@@ -49,10 +49,14 @@ export function registerOscHandlers(): void {
     status: getOscRemoteStatus
   })
 
-  // OSC-Monitor-Fenster: Aktivitäts-Log vom OSC-Tab an alle Fenster spiegeln.
-  handle(Channels.osc.publishMonitor, (_e, entries: OscLogEntry[]) =>
-    broadcast(Channels.osc.onMonitor, entries)
-  )
+  // OSC-Monitor-Fenster: Aktivitäts-Log vom OSC-Tab an alle Fenster spiegeln und den letzten Stand
+  // für Fenster merken, die erst danach aufgehen (das Werkzeug schickt höchstens 60 Einträge)
+  let mitschnitt: OscLogEntry[] = []
+  handle(Channels.osc.publishMonitor, (_e, entries: OscLogEntry[]) => {
+    mitschnitt = Array.isArray(entries) ? entries.slice(0, 200) : []
+    broadcast(Channels.osc.onMonitor, mitschnitt)
+  })
+  handle(Channels.osc.monitorStand, () => mitschnitt)
 
   // Feedback-Listener starten, wenn in den Settings aktiviert.
   initOsc()

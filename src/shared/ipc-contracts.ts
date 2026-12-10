@@ -531,6 +531,9 @@ export const Channels = {
     publishMonitor: anfrage<(entries: OscLogEntry[]) => void>('osc:monitorPublish'),
     /** Gespiegeltes Log empfangen (im Monitor-Fenster). Liefert Cleanup. */
     onMonitor: ereignis<(entries: OscLogEntry[]) => void>('osc:monitorLog'),
+    /** Zuletzt gespiegeltes Log: Ein neues Monitor-Fenster zeigt es sofort, statt bis zur nächsten
+     *  Nachricht leer zu bleiben (seit B35 steht das Log nur noch dort, nicht in der Schublade). */
+    monitorStand: anfrage<() => OscLogEntry[]>('osc:monitorStand'),
     /** Steuerbefehle vom Handy/Tablet. Liefert Cleanup. */
     onRemoteCommand: ereignis<(cmd: OscRemoteCommand) => void>('osc:remoteCommand'),
     /** Aktueller Status des Fernsteuer-Servers. */

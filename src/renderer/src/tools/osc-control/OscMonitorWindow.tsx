@@ -1,7 +1,8 @@
 // Eigenständiges Fenster für den OSC-Monitor (Route #/osc-monitor). Spiegelt das
 // Aktivitäts-Log des OSC-Tabs: der OSC-Tab publiziert sein Log gedrosselt über
 // den main-Prozess (osc:monitorPublish -> osc:monitorLog), dieses Fenster zeigt
-// es nur an. Der OSC-Tab muss dafür geöffnet sein.
+// es nur an. Der OSC-Tab muss dafür geöffnet sein. Beim Öffnen holt es den zuletzt gespiegelten
+// Stand (osc:monitorStand) – sonst bliebe es bis zur nächsten Nachricht leer.
 
 import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Eraser } from 'lucide-react'
@@ -31,7 +32,18 @@ export function OscMonitorWindow(): JSX.Element {
   useEffect(() => {
     document.title = windowTitle('OSC-Monitor')
   }, [])
-  useEffect(() => api.osc.onMonitor((entries) => setLog(entries)), [])
+  useEffect(() => {
+    // Kam schon ein frischer Stand, ist die Antwort auf die Anfrage älter und bleibt liegen
+    let frisch = false
+    const off = api.osc.onMonitor((entries) => {
+      frisch = true
+      setLog(entries)
+    })
+    void api.osc.monitorStand().then((entries) => {
+      if (!frisch) setLog(entries)
+    })
+    return off
+  }, [])
 
   const visible = log.filter((e) => e.at >= since)
 

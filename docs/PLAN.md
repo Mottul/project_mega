@@ -489,7 +489,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
-| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 und 2 erledigt, offen Schritte 3 und 4 | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 3 erledigt, offen Schritt 4 | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -961,11 +961,11 @@ das Modul des LED-Wall-Konfigurators als Knopfgruppe oben in der Arbeitsfläche 
 Uhr“ (die Schublade scrollt dann bei 1366 × 768 nicht mehr). Einzelheiten im Entwurf unter
 „Entschieden“.
 
-**Stand:** Schritte 1 und 2 erledigt (10. Dezember 2026, s. „Erledigt“): Baustein `PanelGroup` mit
-dem Schalter, Video-Player und Stage-Timer geordnet; NDI und Auflösung als gemeinsame Bausteine.
-Offen sind die Schritte 3 und 4 der Reihenfolge im Entwurf (Aktionen aus den Schubladen und
-App-weites in den Dialog; die übrigen Werkzeuge, im LED-Wall-Konfigurator mit dem Modul in der
-Arbeitsfläche), je ein PR.
+**Stand:** Schritte 1 bis 3 erledigt (10. Dezember 2026, s. „Erledigt“): Baustein `PanelGroup` mit
+dem Schalter, Video-Player und Stage-Timer geordnet; NDI und Auflösung als gemeinsame Bausteine;
+Aktionen aus den Schubladen (Menü „Vorlagen ▾“), Encoder und Anmeldung für yt-dlp im Dialog.
+Offen ist Schritt 4 der Reihenfolge im Entwurf (die übrigen Werkzeuge, im LED-Wall-Konfigurator
+mit dem Modul in der Arbeitsfläche).
 
 **Abnahme:** je Schritt ein E2E-Schritt (Gruppen in fester Reihenfolge, drei Ausgaben mit denselben
 Namen in jedem Werkzeug), die Messwerte aus dem Entwurf vorher und nachher, Abnahme am Gerät.
@@ -2417,6 +2417,23 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   übernommene Maße stammen, steht darunter statt als Meldung. Gemessen offen bei 1366 × 768:
   Player „Wand“ 227 → 221 px, Testbild „Auflösung & Anzeige“ 331 → 327, Video-Generator „Ausgabe“
   551 → 539, NDI im Player 283 → 279, im Timer 247 → 247. Test `e2e/schublade-gruppen.mjs`.
+- **Dezember 2026:** Aktionen raus aus der Schublade, Schritt 3 (B35, 10. Dezember): Menü
+  „Vorlagen ▾“ in der Leiste (`components/VorlagenMenu.tsx`: laden, löschen mit Rückfrage,
+  „… speichern …“ mit Namensdialog, der vor dem Überschreiben warnt) für Testbild (früher
+  „Presets“), LED-Wall (früher Abschnitt „Vorlagen“) und Packliste („Gespeicherte Jobs“).
+  Medien-Info: „Kopieren & Export ▾“ in der Knopfreihe; OSC: der Abschnitt mit dem kleinen Log
+  fällt weg, das Monitor-Fenster aus der Leiste zeigt beim Öffnen den letzten Stand
+  (`osc:monitorStand`); Jingle: „Set löschen“ als Papierkorb neben „+“ mit Rückfrage (Sets sind
+  Bänke der Arbeitsfläche, keine Vorlagen). Encoder einmal für die ganze App (Frage 2,
+  `settings.encoder` „Automatisch“ oder „Nur CPU“, übernommen aus den alten Feldern von Player und
+  Konverter – „Nur CPU“ in einem gewinnt; die Wahl eines bestimmten H.264-Encoders im Player
+  entfällt), Anmeldung von yt-dlp (Frage 7) – beide im Dialog unter „Programme“; Schubladen zeigen
+  den Encoder nur an, „Ändern …“ und „Anmeldung einstellen …“ öffnen den Dialog dort
+  (`components/app/einstellungenOeffnen.ts`). Gemessen ab Werk bei 1366 × 768 (erster bis letzter
+  Abschnitt): Medien-Info 708 → 373 px, Packliste 272 → 145, Testbild 694 → 624, LED-Wall 890 →
+  820, YouTube 416 → 346, OSC 668 → 602, Video-Konverter, Jingle und Video-Player gleich
+  (Player „Import“ offen 251 → 243); der Dialog „Programme“ passt bei 1024 × 600 weiter ohne
+  Scrollen (485 von 485 px, auch mit cookies.txt). Test `e2e/schublade-gruppen.mjs`.
 - **Dezember 2026:** Info-Zeile mit Linie und zwei Zeilen (B34, 10. Dezember, an der
   Vergleichsseite mit fünf Varianten entschieden, dann „Ja, zwei Zeilen“): kein Rahmen – über die
   ganze Breite sähe sie aus wie ein Suchfeld, eng um den Text wie ein Knopf –, sondern eine feine
