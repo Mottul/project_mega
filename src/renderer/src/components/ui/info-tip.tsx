@@ -87,6 +87,8 @@ export function InfoTip({
         // Werkzeuge, die nach Mausklicks den Fokus wegräumen (Tastenkürzel), lassen das ⓘ aus:
         // Es schlösse sonst gleich wieder
         data-infotip=""
+        // die Info-Zeile (B34) zeigt beim Darüberfahren den ersten Satz
+        data-info={text}
         // In einem <label> (Checkbox) darf der Klick die Option nicht umschalten.
         onClick={(e) => {
           e.preventDefault()

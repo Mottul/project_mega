@@ -16,7 +16,11 @@ export function Checkbox({
   disabled?: boolean
 }): JSX.Element {
   return (
-    <div className={cn('flex items-center gap-2 text-sm', disabled && 'opacity-60')}>
+    <div
+      className={cn('flex items-center gap-2 text-sm', disabled && 'opacity-60')}
+      data-info-name={label}
+      data-info={hint}
+    >
       <label className="flex min-w-0 items-center gap-2">
         <input
           type="checkbox"

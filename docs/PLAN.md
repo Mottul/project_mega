@@ -488,7 +488,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
-| **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, eine offene Frage |
+| **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Bestandsaufnahme, Skizze |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
@@ -917,53 +917,26 @@ eines Befehls. Neue Befehle kommen in die Kürzel-Übersicht (B20), wenn sie ein
 Strg+K, „testbild ausgabe“, Enter – das Ausgabefenster ist offen; noch einmal Strg+K – oben
 steht „Testbild-Ausgabe schließen“.
 
-### B34 – Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus
+### B34 – Info-Zeile: kurze Erklärungen je Werkzeug
 
 **Wunsch** (Matthias, 10. Dezember 2026): Fährt die Maus über einen Knopf, eine Einstellung, eine
 Auswahl oder eine Anzeige, steht im freien Platz der Kopfzeile eine kurze Beschreibung oder
 wenigstens der Name – wie die Info-Ansicht unten links in MadMapper oder Ableton.
 
-**Heute:** Erklärungen stecken an drei Orten, und keiner erscheint ohne Warten oder Klick: 387
-`title` (Tooltip des Systems nach etwa einer Sekunde), 318 `aria-label` (nur für Screenreader)
-und 167 `hint` (das ⓘ, erst beim Darüberfahren oder Tippen auf das kleine Symbol;
-`components/ui/info-tip.tsx`). Viele Felder haben gar nichts außer ihrer Beschriftung. In der
-Kopfzeile (`launcher/ToolHost.tsx`) steht zwischen Werkzeugname und den Knöpfen rechts ein freier
-Platz (`flex-1`).
+**Heute:** Der Mechanismus steht (10. Dezember 2026, s. „Erledigt“): Die Info-Zeile zeigt fett
+den Namen und den ersten Satz der Erklärung des Elements unter der Maus oder im Tab-Fokus
+(`components/InfoZeile.tsx`, Suche in `lib/infoZeile.ts`). Den Namen hat fast alles; eine
+Erklärung nur, wo es schon einen `hint` (ⓘ), einen `title` oder eine Beschreibung gibt –
+viele Knöpfe und Felder haben keine.
 
-**So (Richtung):**
+**So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung, beginnend mit
+Video-Player und Stage-Timer: an Feldern als `hint` (dann auch hinter dem ⓘ), an Knöpfen und
+Anzeigen als `data-info` (nur die Info-Zeile). Ein Satz, der sagt, was passiert, nicht was das
+Element ist („Blendet über die eingestellte Zeit zum nächsten Clip“). Danach entscheidet
+Matthias am Gerät, ob die verzögerten Tooltips (`title`) wegfallen.
 
-- **Eine Info-Zeile im freien Platz der Kopfzeile,** in jedem Bedienfenster (Startbildschirm,
-  Werkzeug, kleines Fenster), nie in Ausgaben und nicht in der PWA (Handys haben keine Maus). Fährt
-  die Maus über ein Element, steht dort fett der Name, daneben in einer Zeile die Erklärung; ohne
-  Element bleibt sie leer. Sie springt nicht: Wechsel ohne Verzögerung, beim Verlassen kurz
-  stehen lassen, damit sie nicht flackert, wenn die Maus über Lücken fährt.
-- **Eine Quelle für den Text,** nichts doppelt pflegen: Ein Listener am Fenster sucht vom
-  Element unter der Maus aufwärts das nächste mit Beschreibung – zuerst ein neues Attribut für
-  die Info-Zeile, sonst der `hint` des Felds, sonst `title` bzw. `aria-label`, sonst die
-  sichtbare Beschriftung. So hat ab dem ersten Tag fast alles mindestens den Namen; die Bausteine
-  (`Field`, `FieldRow`, `Checkbox`, `BarToggle`, `Button` mit `title` …) reichen ihren Text
-  einmal zentral weiter, nicht jedes Werkzeug.
-- **Mit der Akku-Warnung (G3):** Beide wollen den Platz. Die Tönung der Warnung bleibt, der Text
-  der Info-Zeile steht nur, solange die Maus über einem Element ist.
-- **Tastatur:** Auch der Fokus (Tab) schreibt in die Info-Zeile – dann hilft sie auch ohne Maus.
-
-**Entschieden am 10. Dezember 2026:**
-
-1. Die verzögerten Tooltips des Systems (`title`) bleiben vorerst neben der Info-Zeile; ob sie
-   wegfallen, entscheidet Matthias später am Gerät.
-2. Erst der Mechanismus (Name überall, Erklärung, wo es sie schon gibt); kurze Erklärungen für
-   alle Bedienelemente kommen danach je Werkzeug als eigene Pakete, beginnend mit Video-Player
-   und Stage-Timer.
-3. Das ⓘ bleibt für lange Erklärungen und für Touch; die Info-Zeile zeigt seinen ersten Satz.
-
-**Offen:** ein Schalter im App-Menü zum Abschalten (Vorschlag: nein – sie stört nicht, solange
-sie leer ist). Danach die Skizze. Gebaut wird nach dem Merge von G3 (PR 309, dieselbe
-Kopfzeile).
-
-**Abnahme:** Unit-Test der Suche nach dem Text (Attribut, `hint`, `title`, `aria-label`,
-Beschriftung; das nächste Element gewinnt); E2E: über einen Knopf mit `title` und ein Feld mit
-`hint` fahren – die Info-Zeile zeigt Name und Text; mit Tab auf ein Feld – ebenso; im kleinen
-Fenster ebenso; in einer Ausgabe keine Info-Zeile; die Kopfzeile wird dabei nicht höher.
+**Abnahme:** im jeweiligen Werkzeug jedes Bedienelement anfahren – die Zeile zeigt einen Satz;
+`e2e/info-zeile.mjs` um je einen Schritt ergänzen.
 
 ### B35 – Einstellungen der Werkzeuge aufräumen
 
@@ -2392,7 +2365,18 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   (`docs/bilder/show-check.svg`): eigenes Fenster statt Hauptfenster, Kopfzeile statt Leiste,
   keine Haken zum Abhaken, Windows voll und macOS Grundstock. Abweichung von der Skizze: Nur der
   Player merkt sich seinen Ausgabe-Monitor – die Zeile „Monitore“ kann nur bei ihm sagen, dass er
-  fehlt. Die Hover-Hilfe im selben freien Platz kommt mit B34.
+  fehlt. Die Hover-Hilfe im selben freien Platz kam am selben Tag mit B34 (nächster Eintrag).
+- **Dezember 2026:** Info-Zeile in der Kopfzeile (B34, Mechanismus, 10. Dezember): Name fett und
+  erster Satz der Erklärung des Elements unter der Maus oder im Tab-Fokus, auf dem
+  Startbildschirm (dort auch die Beschreibung jeder Kachel), in Werkzeugen und kleinen Fenstern,
+  nie in Ausgaben. Eine Quelle für den Text (`lib/infoZeile.ts`, rein getestet): vom Element
+  aufwärts `data-info-name`/`data-info` der Bausteine (`Field`, `Checkbox`, `FieldRow`,
+  `FieldBlock`, `Readout`, `SectionCard`, das ⓘ), sonst `aria-label`, sichtbarer Text,
+  `title`; hinter modalen Dialogen nichts. Entschieden am 10. Dezember: kein Schalter zum
+  Abschalten (sie belegt nur Platz, der sonst leer wäre). Die Akku-Warnung behält ihre Tönung,
+  ihr Text weicht der Zeile, bei ruhender Maus aber nur 3 s – im Test fiel auf, dass die Maus nach
+  einem Klick auf dem Knopf liegen bleibt und die Warnung sonst dauerhaft verdeckt wäre (in der
+  Show: GO). Kurze Erklärungen je Werkzeug bleiben in B34.
 - **Dezember 2026:** Startbildschirm, neue Kachel und Kategorie-Titel (B26 und B31 zusammen,
   8. Dezember). Kachel: Symbol im Rahmen der Akzentfarbe, oben rechts daran der Punkt (grün,
   rot nur mit einer Ausgabe – `output` in `useToolActivity.ts`), unten rechts das Funk-Zeichen

@@ -46,6 +46,13 @@ Jedes Werkzeug ist gleich aufgebaut:
   Live-Ausgabe zeigen dort ihren Auftrag (Video-Konverter: Ziel, Ordner, „Konvertieren“;
   Video-Generator: „Video erzeugen“; Handbücher: Import) – **bernsteinfarben** mit „Läuft“,
   solange er läuft.
+- **Info-Zeile** im freien Platz der Kopfzeile (Startbildschirm, Werkzeuge, kleine Fenster, nie
+  Ausgaben): Fährt die Maus über einen Knopf, ein Feld, eine Anzeige oder eine Kachel, steht dort
+  fett der Name und daneben der erste Satz der Erklärung – ohne Warten und ohne Klick, wie die
+  Info-Ansicht in MadMapper. Die ganze Erklärung bleibt hinter dem ⓘ. Mit Tab schreibt auch der
+  Fokus hinein; auf leerer Fläche und hinter einem offenen Dialog bleibt sie leer. Auf dem
+  Startbildschirm zeigt sie die Beschreibung jeder Kachel, auch der kleinen. Abschalten lässt sie
+  sich nicht – sie belegt nur Platz, der sonst leer wäre.
 - **Ausgaben** (Testbild, Video-Player, Stage-Timer) verhalten sich gleich: In der Auswahl stehen
   die Monitore und **„Als Fenster“** – dann öffnet sich statt des Vollbilds ein normales Fenster
   auf dem Bildschirm der App, halb so groß wie der Monitor (zum Testen an einem Bildschirm oder
@@ -426,6 +433,8 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
   freien Platz „Läuft auf Akku – 64 %“ mit dem, was läuft; unter 20 % rot „Akku 18 % … Jetzt
   Netzteil anschließen“. Nichts rückt dabei nach unten; keine Systemmeldung (die poppte über einer
   Ausgabe auf). Mit Netzstrom oder wenn nichts mehr läuft, ist die Kopfzeile wieder normal.
+  Zeigt die Info-Zeile gerade etwas, bleibt die Tönung und der Text der Warnung weicht – ruht die
+  Maus (etwa auf GO), steht nach 3 s wieder die Warnung.
 
 ### Testbildgenerator
 

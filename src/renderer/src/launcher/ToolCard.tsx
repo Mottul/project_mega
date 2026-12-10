@@ -302,6 +302,8 @@ export function ToolCard({
       aria-describedby={activity ? `${descId} ${aktId}` : descId}
       // kleine Kacheln zeigen keine Beschreibung -> als Tooltip
       title={s.desc ? undefined : tool.description}
+      // die Info-Zeile (B34) zeigt die Beschreibung bei jeder Größe
+      data-info={tool.description}
       onClick={onOpen}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return

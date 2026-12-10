@@ -1,0 +1,149 @@
+// Info-Zeile in der Kopfzeile (B34): Name fett und erster Satz der Erklärung des Elements unter
+// der Maus – oder, nach Tab, des Elements im Fokus. Steht im freien Platz der Kopfzeile von
+// Startbildschirm, Werkzeug und kleinem Fenster, nie in Ausgaben (die haben keine Kopfzeile).
+// Abschalten lässt sie sich nicht (entschieden am 10. Dezember): Sie belegt nur Platz, der sonst
+// leer wäre. Die Akku-Warnung bleibt als Tönung der Kopfzeile; ihr Text weicht, solange die Zeile
+// etwas zeigt – aber höchstens AKKU_VORRANG_MS ohne Mausbewegung: In der Show ruht die Maus oft
+// auf einem Knopf (GO), die Warnung bliebe sonst die ganze Zeit verdeckt. Woher der Text kommt:
+// lib/infoZeile.ts.
+//
+// Für Vorlesewerkzeuge versteckt: Sie lesen Name und Beschreibung am Element selbst, die Zeile
+// wiederholte bei jeder Mausbewegung nur dasselbe.
+
+import { useEffect, useState } from 'react'
+import { AkkuHinweis, type AkkuKopf } from '@renderer/components/AkkuHinweis'
+import { beschreibe, gleicheInfo, type Info } from '@renderer/lib/infoZeile'
+import { cn } from '@renderer/lib/utils'
+
+/** So lange ohne Mausbewegung verdeckt die Zeile eine Akku-Warnung höchstens */
+const AKKU_VORRANG_MS = 3000
+
+/** Nachlauf beim Verlassen: Wer von Knopf zu Knopf fährt, sieht keine flackernde Leerstelle */
+const NACHLAUF_MS = 400
+
+function tastaturFokus(el: Element): boolean {
+  try {
+    return el.matches(':focus-visible')
+  } catch {
+    return false
+  }
+}
+
+export function useInfoZeile(): Info | null {
+  const [info, setInfo] = useState<Info | null>(null)
+  useEffect(() => {
+    let hover: Info | null = null
+    let fokus: Info | null = null
+    let gezeigt: Info | null = null
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const zeigen = (): void => {
+      const neu = hover ?? fokus
+      clearTimeout(timer)
+      if (neu) {
+        if (!gleicheInfo(gezeigt, neu)) setInfo((gezeigt = neu))
+      } else if (gezeigt) {
+        timer = setTimeout(() => setInfo((gezeigt = null)), NACHLAUF_MS)
+      }
+    }
+    // Die Maus löst den Tab-Fokus ab: Wer sie bewegt, will lesen, worauf sie zeigt – auch eine
+    // leere Stelle leert die Zeile
+    const ueber = (e: PointerEvent): void => {
+      hover = e.target instanceof Element ? beschreibe(e.target) : null
+      fokus = null
+      zeigen()
+    }
+    const raus = (e: PointerEvent): void => {
+      if (e.relatedTarget) return // innerhalb des Fensters folgt gleich ein pointerover
+      hover = null
+      zeigen()
+    }
+    // Tab: der Fokus übernimmt, bis die Maus wieder ein Element betritt
+    const fokusRein = (e: FocusEvent): void => {
+      if (!(e.target instanceof Element) || !tastaturFokus(e.target)) return
+      fokus = beschreibe(e.target)
+      hover = null
+      zeigen()
+    }
+    const fokusRaus = (e: FocusEvent): void => {
+      if (e.relatedTarget) return
+      fokus = null
+      zeigen()
+    }
+    document.addEventListener('pointerover', ueber)
+    document.addEventListener('pointerout', raus)
+    document.addEventListener('focusin', fokusRein)
+    document.addEventListener('focusout', fokusRaus)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('pointerover', ueber)
+      document.removeEventListener('pointerout', raus)
+      document.removeEventListener('focusin', fokusRein)
+      document.removeEventListener('focusout', fokusRaus)
+    }
+  }, [])
+  return info
+}
+
+/**
+ * Der Text: eine Zeile, links bündig, damit er beim Wechsel nicht hin und her springt. Er steht nur
+ * als CSS-Inhalt (`content: attr(…)`) im Bild, nicht als Text im DOM: Sonst stünde der Name des
+ * Knopfs unter der Maus zweimal auf der Seite – Suchen nach Text (Tests mit `getByText`,
+ * Textauswahl) fänden ihn doppelt. Für Tests liegen Name und Text in `data-name`/`data-text`.
+ */
+export function InfoZeile({ info }: { info: Info }): JSX.Element {
+  return (
+    <div
+      data-testid="info-zeile"
+      data-name={info.name}
+      data-text={info.text ?? ''}
+      aria-hidden="true"
+      className="flex min-w-0 flex-1 items-baseline gap-2 whitespace-nowrap text-sm leading-5"
+    >
+      <span
+        data-inhalt={info.name}
+        className={cn(
+          'truncate font-semibold text-foreground before:content-[attr(data-inhalt)]',
+          info.text && 'max-w-[75%] shrink-0'
+        )}
+      />
+      {info.text && (
+        <span
+          data-inhalt={info.text}
+          className="min-w-0 truncate text-muted-foreground before:content-[attr(data-inhalt)]"
+        />
+      )}
+    </div>
+  )
+}
+
+/** true, sobald Maus und Tastatur `ms` lang ruhen; mit `null` nie (dann ohne Listener) */
+function useRuht(ms: number | null): boolean {
+  const [ruht, setRuht] = useState(false)
+  useEffect(() => {
+    setRuht(false)
+    if (ms == null) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let still = false
+    const bewegt = (): void => {
+      clearTimeout(timer)
+      if (still) setRuht((still = false))
+      timer = setTimeout(() => setRuht((still = true)), ms)
+    }
+    bewegt()
+    document.addEventListener('pointermove', bewegt, { passive: true })
+    document.addEventListener('keydown', bewegt)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('pointermove', bewegt)
+      document.removeEventListener('keydown', bewegt)
+    }
+  }, [ms])
+  return ruht
+}
+
+/** Inhalt des freien Platzes der Kopfzeile: Info-Zeile oder Akku-Warnung (s. o.) */
+export function KopfzeileFrei({ akku }: { akku: AkkuKopf }): JSX.Element | null {
+  const info = useInfoZeile()
+  const ruht = useRuht(akku ? AKKU_VORRANG_MS : null)
+  return info && !(akku && ruht) ? <InfoZeile info={info} /> : <AkkuHinweis kopf={akku} />
+}

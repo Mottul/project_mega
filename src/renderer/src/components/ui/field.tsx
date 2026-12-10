@@ -29,7 +29,12 @@ export function Field({
 }): JSX.Element {
   const Huelle = group ? 'div' : 'label'
   return (
-    <div className={cn('relative flex flex-col', className)}>
+    // Beschriftung und Erklärung auch für die Info-Zeile in der Kopfzeile (B34, lib/infoZeile.ts)
+    <div
+      className={cn('relative flex flex-col', className)}
+      data-info-name={label}
+      data-info={hint}
+    >
       <Huelle className="flex flex-col gap-1.5">
         <span className={cn('flex items-center gap-2 text-sm font-medium', hint && 'pr-6')}>
           <span className="min-w-0 flex-1">{label}</span>
