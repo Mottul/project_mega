@@ -489,7 +489,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
-| **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, offene Fragen |
+| **B34** | Hover-Hilfe in der Kopfzeile: Name und kurze Erklärung des Elements unter der Maus | M | Skizze, eine offene Frage |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -967,18 +967,18 @@ Platz (`flex-1`).
   der Info-Zeile steht nur, solange die Maus über einem Element ist.
 - **Tastatur:** Auch der Fokus (Tab) schreibt in die Info-Zeile – dann hilft sie auch ohne Maus.
 
-**Offen (vor dem Bau klären, dann Skizze):**
+**Entschieden am 10. Dezember 2026:**
 
-1. Ersetzt die Info-Zeile die verzögerten Tooltips des Systems (`title`), oder bleiben beide?
-   (Vorschlag: `title` bleibt, wo die Kopfzeile weit weg ist – Ausgaben gibt es nicht, aber
-   große Fenster; erst am Gerät entscheiden.)
-2. Ein Schalter im App-Menü zum Abschalten? (Vorschlag: nein – sie stört nicht, solange sie
-   leer ist.)
-3. Erklärungen nachtragen: nur den Mechanismus bauen (Name überall, Erklärung, wo es sie schon
-   gibt) oder je Werkzeug kurze Erklärungen für alle Bedienelemente schreiben? (Vorschlag: erst
-   der Mechanismus, die Texte danach je Werkzeug, beginnend mit Player und Stage-Timer.)
-4. Bleibt das ⓘ, oder wandert sein Text ganz in die Info-Zeile? (Vorschlag: ⓘ bleibt für lange
-   Erklärungen und für Touch, die Info-Zeile zeigt seinen ersten Satz.)
+1. Die verzögerten Tooltips des Systems (`title`) bleiben vorerst neben der Info-Zeile; ob sie
+   wegfallen, entscheidet Matthias später am Gerät.
+2. Erst der Mechanismus (Name überall, Erklärung, wo es sie schon gibt); kurze Erklärungen für
+   alle Bedienelemente kommen danach je Werkzeug als eigene Pakete, beginnend mit Video-Player
+   und Stage-Timer.
+3. Das ⓘ bleibt für lange Erklärungen und für Touch; die Info-Zeile zeigt seinen ersten Satz.
+
+**Offen:** ein Schalter im App-Menü zum Abschalten (Vorschlag: nein – sie stört nicht, solange
+sie leer ist). Danach die Skizze. Gebaut wird nach dem Merge von G3 (PR 309, dieselbe
+Kopfzeile).
 
 **Abnahme:** Unit-Test der Suche nach dem Text (Attribut, `hint`, `title`, `aria-label`,
 Beschriftung; das nächste Element gewinnt); E2E: über einen Knopf mit `title` und ein Feld mit
