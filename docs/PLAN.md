@@ -489,7 +489,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
-| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Bestandsaufnahme, Skizze |
+| **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 | M–L | Antworten auf neun Fragen, Freigabe der Skizzen (Entwurf PLAN-EINSTELLUNGEN) |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -940,22 +940,27 @@ Matthias am Gerät, ob die verzögerten Tooltips (`title`) wegfallen.
 
 ### B35 – Einstellungen der Werkzeuge aufräumen
 
-**Heute:** Die globalen Einstellungen sind seit B7 (10. Dezember 2026) ein Dialog mit drei
-Reitern. Die Einstellungen der Werkzeuge stehen weiter in ihrer Schublade, jedes Werkzeug mit
-eigener Auswahl und Reihenfolge der `PanelSection`s; manches steht doppelt oder am falschen Ort
-(Wunsch von Matthias am 10. Dezember 2026: „eigentlich dachte ich auch an die Tool-bezogenen
-Einstellungen … können aber später folgen“).
+**Heute:** Die globalen Einstellungen sind seit B7 und B9 (10. Dezember 2026) ein Dialog mit vier
+Bereichen. Die Einstellungen der Werkzeuge stehen weiter in ihrer Schublade, jedes Werkzeug mit
+eigener Auswahl, Reihenfolge und eigenen Namen (Wunsch von Matthias am 10. Dezember 2026:
+„eigentlich dachte ich auch an die Tool-bezogenen Einstellungen … können aber später folgen“).
+Die Bestandsaufnahme mit Messwerten, Befunden, Vorschlag und Skizze steht im Entwurf
+[PLAN-EINSTELLUNGEN.md](PLAN-EINSTELLUNGEN.md): 14 Werkzeuge mit Schublade, der Video-Player
+scrollt ab Werk 2,1-fach, das Mini-Manual 3,2-fach; acht Abschnitte enthalten Aktionen, drei sind
+Eigenschaften der Auswahl, manches steht doppelt.
 
-**So:** Erst eine Bestandsaufnahme – je Werkzeug alle Abschnitte der Schublade mit Inhalt, was
-selten und was oft gebraucht wird, was eigentlich app-weit ist (dann in den Dialog aus B7) und was
-eine Aktion ist (dann in Leiste oder Arbeitsfläche). Daraus eine feste Reihenfolge für alle
-Schubladen (z. B. Ausgabe, Inhalt, Darstellung, Fernsteuerung, Erweitert) und eine Skizze an zwei
-Werkzeugen (Video-Player und Stage-Timer), die Matthias freigibt; danach je Werkzeug umbauen.
+**So (Vorschlag im Entwurf):** vier Gruppen in fester Reihenfolge – Inhalt, Ablauf, Ausgaben (immer
+NDI, Stream fürs Heimnetz, Handy), Erweitert; Aktionen in Leiste oder Arbeitsfläche, Verwaltung
+von Vorlagen in ein Menü der Leiste; zuerst Video-Player und Stage-Timer nach der Skizze
+(`docs/bilder/schublade-player-timer.svg`, dazu `schublade-led-wall.svg`), danach die übrigen Werkzeuge in vier Schritten.
 
-**Offen:** ob die Schublade dafür auch Reiter bekommt oder bei aufklappbaren Abschnitten bleibt;
-welche Werkzeuge zuerst.
+**Offen:** neun Fragen im Entwurf (Gruppen-Überschriften, Encoder app-weit, Eigenschaften der
+Auswahl, Menü „Vorlagen“, Timer oder Uhr in der Arbeitsfläche, Prüflisten des Mini-Manuals,
+Anmeldung von yt-dlp, keine Reiter, Projekt im LED-Wall-Konfigurator) und die Freigabe der
+Skizzen.
 
-**Abnahme:** folgt mit der Skizze.
+**Abnahme:** je Schritt ein E2E-Schritt (Gruppen in fester Reihenfolge, drei Ausgaben mit denselben
+Namen in jedem Werkzeug), die Messwerte aus dem Entwurf vorher und nachher, Abnahme am Gerät.
 
 ## D – Rückgängig
 

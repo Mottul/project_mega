@@ -23,6 +23,14 @@ Zeitlimit (`app.exit`). Am 28. November 2026 scheiterte ein zweites `loadFile` i
 (ERR_FAILED), `offscreen: true` mit „UnknownVizError“ – der kam auch sonst vereinzelt, dann neu
 starten.
 
+Umbau einer Oberfläche, die es schon gibt (Schubladen in B35): Statt zu zeichnen, den Vorschlag im
+Fenster der gebauten App nachstellen – ein Wegwerf-Skript mit `launchApp` stellt im DOM um
+(Abschnitte umhängen, umbenennen, Überschriften mit den Klassen der App einfügen; Klicks vorher,
+solange React noch zuständig ist) und nimmt per `page.screenshot({ clip })` auf, hell und dunkel
+über die Klasse `light` am `<html>`. Höhen sind dann gemessen, nicht geschätzt; eine hohe
+Schublade ganz aufnehmen mit `setViewportSize` höher als ihr Inhalt (die Inhaltshöhe aus der
+Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fenster).
+
 1. **id und Kategorie:** id in kebab-case; Kategorie aus `ToolCategoryId` (`playback`, `control`,
    `visual`, `media`, `rigging`, `calc` – Beschriftung in `tools/types.ts`).
 2. **`index.ts`** mit `ToolModule`: `id`, `name`, `description`, `icon` (lucide-react), `category`,
@@ -95,6 +103,9 @@ starten.
      Arbeitsfläche schließt sie – das Raster eines Werkzeugs rechnet bei 1024 px also mit der
      ganzen Breite, angeheftet erst ab 1100 px mit 360 px weniger. Nichts davon im Werkzeug
      nachbauen.
+   - Reihenfolge der Abschnitte in der Schublade: Entwurf `docs/PLAN-EINSTELLUNGEN.md` (B35, noch
+     nicht entschieden – Inhalt, Ablauf, Ausgaben, Erweitert; die Ausgaben mit den gemeinsamen
+     Bausteinen und dem Namen des Schalters in der Leiste).
    - Was die ganze App betrifft, gehört ins App-Menü (`components/app/AppMenu.tsx`), nie ins
      Werkzeug. Die Kopfleiste (`ToolHost`) baut das Werkzeug nicht selbst.
    - **Kleines Werkzeug** (Rechner ohne Ausgabe und Schublade): in `SMALL_TOOLS`

@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 596 889" width="596" role="img" aria-labelledby="t d" font-family="Segoe UI, system-ui, sans-serif">
+  <title id="t">Schublade des LED-Wall-Konfigurators: heute und Vorschlag (B35)</title>
+  <desc id="d">Zwei Spalten. Heute: Vorlagen und Projekt zugeklappt oben, dann Modul und Wand offen, Curving nur mit biegbarem Modul, Prozessor und Strom zugeklappt. Vorlagen enthält Aktionen. Vorschlag: Vorlagen als Menü in der Leiste neben dem Datei-Menü; Gruppe Inhalt mit Modul, Wand, Curving, Prozessor und Strom; Gruppe Erweitert mit Projekt, zugeklappt.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .win { fill: #fafafa; stroke: #d4d4d8; }
+    .k { fill: #ffffff; stroke: #d4d4d8; }
+    .zb { fill: #f4f4f5; stroke: #e4e4e7; }
+    .sel { fill: #ffffff; stroke: #d4d4d8; }
+    .ico { fill: #fdf3d7; }
+    .icd { fill: #b7791f; }
+    .at { fill: #fdf6ea; stroke: #e5bf83; }
+    .wa-r { stroke: #d97706; stroke-width: 1.5; stroke-dasharray: 5 3; }
+    .neu-r { stroke: #b7791f; stroke-width: 1.5; }
+    .l { stroke: #e4e4e7; stroke-width: 1; }
+    .t { fill: #18181b; font-size: 11px; }
+    .b { fill: #18181b; font-size: 12px; font-weight: 600; }
+    .h { fill: #18181b; font-size: 15px; font-weight: 600; }
+    .s { fill: #52525b; font-size: 10.5px; }
+    .p { fill: #9a6a14; font-size: 10.5px; font-style: italic; }
+    .wt { fill: #b45309; font-size: 10.5px; font-style: italic; }
+    .cap { fill: #9a6a14; font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px; }
+    .cap2 { fill: #71717a; font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; }
+    .cc { fill: #52525b; }
+    .cn { fill: #ffffff; font-size: 10px; font-weight: 700; }
+    .m { fill: #71717a; font-size: 11px; font-style: italic; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #09090b; }
+      .win { fill: #18181b; stroke: #3f3f46; }
+      .k { fill: #1f1f23; stroke: #3f3f46; }
+      .zb { fill: #27272a; stroke: #3f3f46; }
+      .sel { fill: #3f3f46; stroke: #52525b; }
+      .ico { fill: #3a2c0c; }
+      .icd { fill: #f5b041; }
+      .at { fill: #2a1c08; stroke: #7c5212; }
+      .wa-r { stroke: #f59e0b; }
+      .neu-r { stroke: #f5b041; }
+      .l { stroke: #3f3f46; }
+      .t, .b, .h { fill: #fafafa; }
+      .s { fill: #d4d4d8; }
+      .p, .cap { fill: #f5b041; }
+      .wt { fill: #fbbf24; }
+      .cap2 { fill: #a1a1aa; }
+      .cc { fill: #d4d4d8; }
+      .cn { fill: #18181b; }
+      .m { fill: #a1a1aa; }
+    }
+  </style>
+  <rect class="bg" x="0" y="0" width="596" height="889" rx="10"/>
+<text class="h" x="14" y="26">LED-Wall-Konfigurator</text>
+<text class="cap2" x="14" y="52">HEUTE</text>
+<text class="cap2" x="306" y="52">VORSCHLAG</text>
+<circle class="cc" cx="24" cy="715" r="7"/><text class="cn" x="24" y="718.2" text-anchor="middle">1</text>
+<text class="t" x="37" y="719" style="font-size:11px">„Vorlagen“ wird ein Menü „Vorlagen ▾“ in der Leiste neben dem</text>
+<text class="s" x="37" y="733" style="font-size:11px">Datei-Menü (Frage 4); die Schublade stellt nur noch ein.</text>
+<circle class="cc" cx="24" cy="753" r="7"/><text class="cn" x="24" y="756.2" text-anchor="middle">2</text>
+<text class="t" x="37" y="757" style="font-size:11px">„Projekt“ (Name und Kunde für die PDF-Doku) rückt nach unten</text>
+<text class="s" x="37" y="771" style="font-size:11px">unter „Erweitert“, zugeklappt (Frage 9).</text>
+<circle class="cc" cx="24" cy="791" r="7"/><text class="cn" x="24" y="794.2" text-anchor="middle">3</text>
+<text class="t" x="37" y="795" style="font-size:11px">Der Konfigurator plant nur: Ablauf und Ausgaben fallen weg,</text>
+<text class="s" x="37" y="809" style="font-size:11px">die Reihenfolge der Planung bleibt (Modul, Wand, Curving …).</text>
+<circle class="cc" cx="24" cy="829" r="7"/><text class="cn" x="24" y="832.2" text-anchor="middle">4</text>
+<text class="t" x="37" y="833" style="font-size:11px">Mit uS2+ kommt „Curving“ offen dazu (423 px). Heute 914 px,</text>
+<text class="s" x="37" y="847" style="font-size:11px">gebogen 1349; Vorschlag 893, gebogen 1328.</text>
+<text class="m" x="14" y="875">Gestrichelt: Befund heute; in der Akzentfarbe: geändert. Felder bleiben, wie sie sind.</text>
+<rect class="win" x="14" y="70" width="276" height="600" rx="10"/>
+<text class="b" x="24" y="92">Einstellungen</text>
+<text class="s" x="24" y="108">LED-Wall-Konfigurator</text>
+<rect class="k wa-r" x="24" y="120" width="256" height="71" rx="8"/>
+<rect class="ico" x="34" y="129" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="143" r="5"/>
+<text class="b" x="70" y="141">Vorlagen</text>
+<text class="s" x="70" y="156">keine gespeichert</text>
+<text class="s" x="266" y="147" text-anchor="middle">▸</text>
+<text class="wt" x="42" y="179">Speichern, Laden, Löschen: Aktionen</text>
+<rect class="k wa-r" x="24" y="199" width="256" height="71" rx="8"/>
+<rect class="ico" x="34" y="208" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="222" r="5"/>
+<text class="b" x="70" y="220">Projekt</text>
+<text class="s" x="70" y="235">ohne Namen</text>
+<text class="s" x="266" y="226" text-anchor="middle">▸</text>
+<text class="wt" x="42" y="258">Name und Kunde: einmal je Projekt</text>
+<rect class="k" x="24" y="278" width="256" height="105" rx="8"/>
+<rect class="ico" x="34" y="287" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="301" r="5"/>
+<text class="b" x="70" y="299">Modul</text>
+<text class="s" x="70" y="314">496-2,0 · PP 2,06 mm · Indoor Fine-…</text>
+<text class="s" x="266" y="305" text-anchor="middle">▾</text>
+<rect class="zb" x="36" y="326" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="337">496-2,0 · Indoor Fine-Pitch · 240 × 2…</text>
+<rect class="zb" x="36" y="343" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="354">uS2+ · Indoor Curved · Curving</text>
+<rect class="zb" x="36" y="360" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="371">rX3ioBF · Outdoor IP65</text>
+<rect class="k" x="24" y="391" width="256" height="105" rx="8"/>
+<rect class="ico" x="34" y="400" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="414" r="5"/>
+<text class="b" x="70" y="412">Wand</text>
+<text class="s" x="70" y="427">3,97 × 2,48 m · 8 × 5 Module · Grou…</text>
+<text class="s" x="266" y="418" text-anchor="middle">▾</text>
+<rect class="zb" x="36" y="439" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="450">Name der Wand</text>
+<rect class="zb" x="36" y="456" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="467">Breite 4 m · Höhe 2,5 m (40 Module)</text>
+<rect class="zb" x="36" y="473" width="232" height="15" rx="3"/>
+<text class="t" x="42" y="484">Aufbau   Ground-Stack · Fliegend</text>
+<rect class="k" x="24" y="504" width="256" height="46" rx="8"/>
+<rect class="ico" x="34" y="513" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="527" r="5"/>
+<text class="b" x="70" y="525">Curving</text>
+<text class="s" x="70" y="540">nur mit biegbarem Modul (uS2+)</text>
+<text class="s" x="266" y="531" text-anchor="middle">▸</text>
+<rect class="k" x="24" y="558" width="256" height="46" rx="8"/>
+<rect class="ico" x="34" y="567" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="581" r="5"/>
+<text class="b" x="70" y="579">Prozessor</text>
+<text class="s" x="70" y="594">NovaPro UHD Jr · 8 bit · 60 Hz</text>
+<text class="s" x="266" y="585" text-anchor="middle">▸</text>
+<rect class="k" x="24" y="612" width="256" height="46" rx="8"/>
+<rect class="ico" x="34" y="621" width="28" height="28" rx="6"/><circle class="icd" cx="48" cy="635" r="5"/>
+<text class="b" x="70" y="633">Strom</text>
+<text class="s" x="70" y="648">230 V · 16 A je Kreis</text>
+<text class="s" x="266" y="639" text-anchor="middle">▸</text>
+<rect class="win" x="306" y="70" width="276" height="623" rx="10"/>
+<text class="b" x="316" y="92">Einstellungen</text>
+<text class="s" x="316" y="108">LED-Wall-Konfigurator</text>
+<rect class="at" x="316" y="120" width="256" height="54" rx="8" style="stroke-dasharray:4 3"/>
+<text class="s" x="328" y="138">in der Leiste, nicht in der Schublade</text>
+<rect class="sel" x="328" y="146" width="64" height="20" rx="5"/><rect class="sel neu-r" x="400" y="146" width="86" height="20" rx="5"/>
+<text class="s" x="360" y="160" text-anchor="middle">Datei ▾</text>
+<text class="b" x="443" y="160" text-anchor="middle" style="font-size:11px">Vorlagen ▾</text>
+<text class="cap" x="320" y="193">INHALT</text>
+<rect class="k" x="316" y="202" width="256" height="105" rx="8"/>
+<rect class="ico" x="326" y="211" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="225" r="5"/>
+<text class="b" x="362" y="223">Modul</text>
+<text class="s" x="362" y="238">496-2,0 · PP 2,06 mm · Indoor Fine-…</text>
+<text class="s" x="558" y="229" text-anchor="middle">▾</text>
+<rect class="zb" x="328" y="250" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="261">496-2,0 · Indoor Fine-Pitch · 240 × 2…</text>
+<rect class="zb" x="328" y="267" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="278">uS2+ · Indoor Curved · Curving</text>
+<rect class="zb" x="328" y="284" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="295">rX3ioBF · Outdoor IP65</text>
+<rect class="k" x="316" y="315" width="256" height="105" rx="8"/>
+<rect class="ico" x="326" y="324" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="338" r="5"/>
+<text class="b" x="362" y="336">Wand</text>
+<text class="s" x="362" y="351">3,97 × 2,48 m · 8 × 5 Module · Grou…</text>
+<text class="s" x="558" y="342" text-anchor="middle">▾</text>
+<rect class="zb" x="328" y="363" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="374">Name der Wand</text>
+<rect class="zb" x="328" y="380" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="391">Breite 4 m · Höhe 2,5 m (40 Module)</text>
+<rect class="zb" x="328" y="397" width="232" height="15" rx="3"/>
+<text class="t" x="334" y="408">Aufbau   Ground-Stack · Fliegend</text>
+<rect class="k" x="316" y="428" width="256" height="46" rx="8"/>
+<rect class="ico" x="326" y="437" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="451" r="5"/>
+<text class="b" x="362" y="449">Curving</text>
+<text class="s" x="362" y="464">nur mit biegbarem Modul (uS2+)</text>
+<text class="s" x="558" y="455" text-anchor="middle">▸</text>
+<rect class="k" x="316" y="482" width="256" height="46" rx="8"/>
+<rect class="ico" x="326" y="491" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="505" r="5"/>
+<text class="b" x="362" y="503">Prozessor</text>
+<text class="s" x="362" y="518">NovaPro UHD Jr · 8 bit · 60 Hz</text>
+<text class="s" x="558" y="509" text-anchor="middle">▸</text>
+<rect class="k" x="316" y="536" width="256" height="46" rx="8"/>
+<rect class="ico" x="326" y="545" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="559" r="5"/>
+<text class="b" x="362" y="557">Strom</text>
+<text class="s" x="362" y="572">230 V · 16 A je Kreis</text>
+<text class="s" x="558" y="563" text-anchor="middle">▸</text>
+<text class="cap" x="320" y="601">ERWEITERT</text>
+<rect class="k neu-r" x="316" y="610" width="256" height="71" rx="8"/>
+<rect class="ico" x="326" y="619" width="28" height="28" rx="6"/><circle class="icd" cx="340" cy="633" r="5"/>
+<text class="b" x="362" y="631">Projekt</text>
+<text class="s" x="362" y="646">ohne Namen</text>
+<text class="s" x="558" y="637" text-anchor="middle">▸</text>
+<text class="p" x="334" y="669">von Platz 2 hierher, zugeklappt</text>
+</svg>
