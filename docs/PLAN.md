@@ -482,9 +482,9 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B23** | Arbeitsfläche: kein Zwischenschritt „untereinander“ beim Schmalerziehen | S | – |
 | **B24** | Video-Player: Bühne fest 450 px breit | S | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | B24, Skizze |
-| **B27** | Schublade: Kategorie-Leiste und ziehbare Breite – Pilot an der LED-Wall | M–L | erst messen |
-| **B28** | LED-Wall: Modul als drei Knöpfe oben in der Arbeitsfläche | S | – |
-| **B29** | Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie | S–M | – |
+| **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
+| **B28** | LED-Wall: Modul-Knöpfe größer und auffälliger (die Knöpfe selbst kamen mit B35) | S | Skizze |
+| **B29** | Curving-Zeichnung: keine Beschriftung überlappt – Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie, Ränder in Pixeln (App, PDF, Curving-Rechner) | M | – |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
@@ -774,7 +774,18 @@ oder geht der Knopf nur, solange eine Ausgabe offen ist?
 **Abnahme:** E2E: Vorschau aus – nicht im Bild, die Ausgabe spielt ohne Neustart weiter; nach
 einem Neustart der App bleibt sie aus.
 
-### B27 – Schublade: Kategorie-Leiste und ziehbare Breite – Pilot an der LED-Wall
+### B27 – Schublade: ziehbare Breite, abhängige Optionen, Abweichung von der Vorgabe
+
+**Stand (17. Dezember 2026):** B35 hat einen Teil vorweggenommen – alle Schubladen stehen seit dem
+10. Dezember in Gruppen fester Reihenfolge, Selten Gebrauchtes zugeklappt unter „Erweitert“; die
+LED-Wall hat nur noch vier bis fünf Bereiche und scrollt ab Werk nicht mehr (582 px). Die
+**Kategorie-Leiste** unten („ein Bereich zur Zeit“) widerspricht B35, Frage 8: Ein Reiter
+versteckt die anderen, in der Show braucht man aber Wand und Wiedergabe oder Anzeige und Ablauf
+zugleich. **Vorschlag:** Die Leiste entfällt; B27 behält die ziehbare Breite mit zwei Spalten,
+die eingerückten abhängigen Optionen und den Punkt bei Abweichung von der Vorgabe mit „Auf
+Vorgabe zurück“. Pilot dann am Video-Player (acht Bereiche, 1195 px ab Werk) statt an der
+LED-Wall. Offen als [Entscheidung Nr. 19](#entscheidungen); der Text unten ist der Stand vom
+6. Dezember.
 
 **Heute:** Die Schublade (`ToolShell`, 360 px, Jingle 400, OSC 380) stapelt ihre Bereiche
 (`PanelSection`) in einer Spalte. Bei vielen Bereichen wird es schnell unübersichtlich: LED-Wall
@@ -809,26 +820,54 @@ Neustart; Rand auf 600 px ziehen – zwei Spalten, die Arbeitsfläche bleibt in 
 ein geänderter Wert zeigt den Punkt, „Auf Vorgabe zurück“ nimmt ihn weg. Am Gerät: Ist es
 übersichtlicher? Skizze vor dem Bau.
 
-### B28 – LED-Wall: Modul als drei Knöpfe oben in der Arbeitsfläche
+### B28 – LED-Wall: Modul-Knöpfe größer und auffälliger
 
-**Heute:** Das Modul steht im Bereich „Modul“ der Schublade als Liste mit drei großen Zeilen
-(`ModulePanel` in `led-wall/Settings.tsx`); bei geschlossener Schublade sieht man nicht, welches
-gewählt ist.
+**Heute:** Seit B35 (10. Dezember 2026) steht das Modul als Knopfgruppe oben in der Arbeitsfläche
+über den Kennzahlen (`ModulWahl` in `led-wall/LedWall.tsx`, ein `Segmented` in normaler Größe,
+ab fünf Modulen eine Auswahlliste); daneben eine Zeile mit Typ, Pixelabstand, Auflösung und Maß.
+Das war der Entscheid der Design-Runde vom 6. Dezember. Abnahme am 17. Dezember 2026: Die Knöpfe
+zeigen das Modul der gewählten Wand – aber sie sind zu klein und gehen neben den Kennzahlen unter
+(Matthias: „gerne größer bzw. prominenter“).
 
-**So (entschieden am 6. Dezember 2026):** eine Knopfgruppe 496-2,0 · uS2+ · rX3ioBF oben in der
-Arbeitsfläche, über der Ansicht – immer sichtbar, auch bei geschlossener Schublade. Pixelabstand,
-Auflösung und „Curving“ stehen im Tooltip bzw. klein darunter. Der Bereich „Modul“ in der
-Schublade entfällt.
+**So (Vorschlag, vor dem Bau als Skizze):** je Modul ein großer Knopf über zwei Zeilen – oben der
+Name groß und fett, darunter klein Pixelabstand und Art („PP 2,0 mm · Indoor“, beim uS2+
+„Curving“) –, das gewählte in der Akzentfarbe gefüllt; die Zeile daneben entfällt, ihre Angaben
+stehen dann im Knopf bzw. im Tooltip. Die drei Knöpfe zusammen so breit wie die Kennzahlen
+darunter. Ab fünf Modulen bleibt die Liste, dann ebenso groß. Die Arbeitsfläche muss bei
+1366 × 768 weiter ohne Scrollen passen (Kennzahlen, Ansicht, Pläne).
 
-**Abnahme:** E2E: Schublade zu, Modul wechseln – Ansicht und Zusammenfassung „Wand“ folgen; das
-Kreissegment verschwindet bei einem Modul ohne Curving wie heute.
+**Abnahme:** `e2e/schublade-gruppen.mjs` (Modul über den Kennzahlen, uS2+ bringt Curving) bleibt
+grün; Höhe der Knöpfe und Platz der Arbeitsfläche bei 1366 × 768 und 1024 × 600 gemessen vorher
+und nachher; am Gerät: Sieht man auf einen Blick, welches Modul gewählt ist?
 
-### B29 – Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie
+### B29 – Curving-Zeichnung: keine Beschriftung überlappt
+
+Gilt für die Draufsicht im LED-Wall-Konfigurator (Reiter „Draufsicht“ der Arbeitsfläche), im PDF
+und im Curving-Rechner (App und PWA) – es ist dieselbe Zeichnung.
 
 **Heute:** `led-wall/topdown.ts` schreibt den Winkel mitten auf jedes Modul, die Stichhöhe neben
 ihre Maßlinie im Bogen. Bei kleiner Stichhöhe überlappt „h: … m“ die Wand und ist kaum lesbar
 (Abnahme am 6. Dezember 2026). Dieselbe Zeichnung steht in der App, im PDF und im
 Curving-Rechner (PWA).
+
+Nachgestellt am 17. Dezember 2026 (Prüfbild mit dem echten `topDownMarkup` in sechs Formen und
+vier Größen – Arbeitsfläche 560 × 240, PDF 470 px breit, Curving-Rechner 400 × 180 und am Handy
+327 × 96), dazu kommen drei Befunde:
+
+- **Viele oder kleine Module:** Die Winkel stoßen aneinander und überdecken die Wand – 12 × 2,5°
+  und 40 × 1° sind in App und PDF nur noch ein Band aus Ziffern, beim Vollkreis (36 × 10°)
+  ebenso. Ob die Winkel passen (`angleLabelsIfRoom`), prüft nur der Curving-Rechner, und er lässt
+  sie dann ganz weg.
+- **Rand in Metern, Schrift in Pixeln:** Der Rand um die Zeichnung ist fest 0,3 m (unten
+  0,54 m), die Schrift 13–14 px. Bei breiten Wänden schrumpft der Rand am Bildschirm, und
+  „Sehne: … m“ wird unten abgeschnitten (40 × 1°, Sehne 19,5 m: im PDF und im Curving-Rechner).
+  Beim Vollkreis stößt „↓ Publikum“ an die Winkel der untersten Module.
+- **Curving-Rechner, kleine Zeichnung:** Dort steht „h: … m“ auch über den Winkeln (8 × 10°,
+  gerade Module mit 8 × 5° in der Mitte) – die Prüfung sieht nur die Länge eines Moduls, nicht
+  die anderen Beschriftungen. Am Handy ist die Zeichnung nur 96 px hoch.
+
+Die Gegenrichtung (konkav) gibt es nur in der freien Form, und die zeichnet weder Sehne noch
+Stichhöhe – dort zählen nur die Winkel.
 
 **So (Skizze vom 6. Dezember 2026, „So wie im Vorschlag“):**
 
@@ -841,9 +880,27 @@ Curving-Rechner (PWA).
   „↓ Publikum“ bleiben, wo sie sind. `angleLabelsIfRoom` (Curving-Rechner) prüft weiter, ob die
   Winkel nebeneinander passen.
 
-**Abnahme:** Tests in `led-wall/` für die Lage der Beschriftungen (Winkel außerhalb der
-Modulpolygone, Maßlinie neben der Wand) bei kleiner und großer Stichhöhe und beim Vollkreis;
-Bild im PDF; im Curving-Rechner bei 393 px passt die Seite weiter genau.
+**Dazu (17. Dezember 2026, Vorschlag):**
+
+- **Winkel zusammenfassen statt stapeln:** Passen die Winkel nicht nebeneinander, steht je Gruppe
+  gleicher Winkel eine Beschriftung („12 × 2,5°“) mittig an ihrer Gruppe, außerhalb der Kurve –
+  in App und PDF ebenso wie im Rechner (die Gruppen rechnet `winkelGruppen` in
+  `curving-calc/math.ts` schon für die Zeile unter der Zeichnung; dafür nach `led-wall/`
+  holen). Passt auch das nicht (Handy), fallen sie weg wie heute.
+- **Rand aus der Schrift rechnen:** Der Platz um die Wand kommt in Pixeln (Schriftgröße plus
+  Abstand, je Seite nur, wo etwas steht) und wird über den Maßstab in Meter umgerechnet – nichts
+  wird mehr abgeschnitten, auch nicht bei 20 m Breite.
+- **Eine Prüfung für alle Beschriftungen:** Winkel, „h“, „Sehne“ und „↓ Publikum“ als Kästen
+  (Breite aus der Zeichenzahl wie in `anglesFit`) – keiner überlappt einen anderen oder ein
+  Modul. Geht es nicht, entfällt zuerst „↓ Publikum“, dann die Winkel (sie stehen im Rechner in
+  der Zeile darunter, im Konfigurator und im PDF in der „Winkelverteilung“ unter der Zeichnung).
+
+**Abnahme:** Tests in `led-wall/` über eine Matrix aus Formen (12 × 2,5°, 12 × 7,5°, 8 × 10°,
+40 × 1°, gerade Module mit gebogener Mitte, Vollkreis, Bogen ohne Sehne) und Größen (560 × 240,
+PDF 470 und 620, 400 × 180, 327 × 96): Kein Kasten überlappt einen anderen oder ein Modul, alle
+liegen in der Zeichnung; Winkel außerhalb der Modulpolygone, Maßlinie neben der Wand. Prüfbild der
+Matrix vorher und nachher (still mit Electron, Skill `neues-werkzeug`); Bild im PDF; im
+Curving-Rechner bei 393 px passt die Seite weiter genau; am Handy nachsehen.
 
 ### B30 – Stream fürs Heimnetz: QR-Code der Adresse
 
@@ -2142,7 +2199,7 @@ Reihenfolge, Namen und Höhen, nicht, ob man es findet):
 
 ## Entscheidungen
 
-Offen ist seit dem 6. Dezember 2026 nur noch Nr. 12. In Klammern steht jeweils der Vorschlag; er
+Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In Klammern steht jeweils der Vorschlag; er
 gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
 stimmen:
 
@@ -2194,6 +2251,11 @@ stimmen:
     (`user-scalable=no`). Im Einsatz verhindert die Sperre, dass ein Tipp neben den Knopf die
     Seite vergrößert und die Knöpfe verschwinden; wer schlecht sieht, stellt am Handy eine größere
     Schrift ein.
+19. **Schublade nach B35: Kategorie-Leiste aus B27 streichen?** Die Design-Runde vom 6. Dezember
+    wählte eine Leiste mit einem Bereich zur Zeit; B35 hat am 10. Dezember entschieden, dass die
+    Schublade keine Reiter bekommt, weil man in der Show mehrere Bereiche zugleich braucht. (Ja,
+    streichen; B27 behält ziehbare Breite, eingerückte abhängige Optionen und den Punkt bei
+    Abweichung von der Vorgabe, Pilot am Video-Player.)
 
 Entschieden – damit nichts neu gefragt wird:
 
@@ -2206,7 +2268,8 @@ Entschieden – damit nichts neu gefragt wird:
   1. Schublade: „A + ziehbare Breite mal repräsentativ probieren an einem Tool“ – Pilot an der
      LED-Wall, vorher messen, welche Werkzeuge viel Inhalt in der Schublade haben, auch mit
      wenigen Bereichen (B27).
-  2. Modul der LED-Wall als drei Knöpfe oben in der Arbeitsfläche (B28).
+  2. Modul der LED-Wall als drei Knöpfe oben in der Arbeitsfläche (B28; umgesetzt am
+     10. Dezember 2026 mit B35, größer gewünscht am 17. Dezember – B28).
   3. Startbildschirm: Kategorie-Titel größer, mit Farbe am Titel; die Kacheln bleiben in der
      Akzentfarbe (B31, umgesetzt am 8. Dezember 2026 zusammen mit B26).
   4. NovaStar wird ein kleines Werkzeug im eigenen Fenster, nur in der App (W4).
