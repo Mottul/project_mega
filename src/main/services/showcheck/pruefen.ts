@@ -81,7 +81,10 @@ async function leseEncoder(): Promise<EncoderBefund> {
         .filter((f): f is string => f !== null)
     )
   ]
-  return { ffmpeg: s.ffmpegFound, version: s.version, gpu }
+  const treiberZuAlt = s.unusable
+    .filter((u) => u.driverTooOld && u.reason)
+    .map((u) => `${encoderFamilie(u.id) ?? u.id} – ${u.reason}`)
+  return { ffmpeg: s.ffmpegFound, version: s.version, gpu, treiberZuAlt }
 }
 
 export async function pruefeSystem(): Promise<ShowCheckSystem> {

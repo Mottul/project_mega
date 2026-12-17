@@ -67,6 +67,9 @@ export interface EncoderBefund {
   version: string | null
   /** geprüfte Hardware-Encoder als Familie, z. B. „NVENC“, „Quick Sync“ */
   gpu: string[]
+  /** Hardware da, aber der Treiber zu alt (S10), z. B. „NVENC – Treiber zu alt: braucht 610, da
+   *  ist 582.78“ */
+  treiberZuAlt?: string[]
 }
 
 /**
@@ -439,13 +442,16 @@ function ton(sys: ShowCheckSystem, t: TonBefund | null): CheckZeile {
 }
 
 /**
- * Kurzform der ersten Zeile von `ffmpeg -version`: „8.0“ bleibt, ein Nightly-Build
- * („N-129635-g8f9c584491-20261207“) wird „Build vom 07.12.2026“.
+ * Kurzform der ersten Zeile von `ffmpeg -version`: „8.0“ bleibt, ein Release-Build von BtbN
+ * („n8.1.4-42-g989534991c-20261217“, seit S10) wird „ffmpeg 8.1.4 vom 17.12.2026“, ein
+ * Nightly-Build („N-129635-g8f9c584491-20261207“) „Build vom 07.12.2026“.
  */
 export function ffmpegKurz(version: string | null): string | null {
   if (!version) return null
   const v = /version\s+(\S+)/i.exec(version)?.[1] ?? version.trim().split(/\s+/)[0]
   if (!v) return null
+  const release = /^n(\d+\.\d+(?:\.\d+)?)(?:-\d+-g[0-9a-f]+)?-(\d{4})(\d{2})(\d{2})$/.exec(v)
+  if (release) return `ffmpeg ${release[1]} vom ${release[4]}.${release[3]}.${release[2]}`
   const nightly = /^N-\d+-g[0-9a-f]+-(\d{4})(\d{2})(\d{2})$/i.exec(v)
   return nightly ? `ffmpeg-Build vom ${nightly[3]}.${nightly[2]}.${nightly[1]}` : `ffmpeg ${v}`
 }
@@ -458,6 +464,8 @@ function encoder(sys: ShowCheckSystem): CheckZeile {
   const e = sys.encoder
   if (!e) return selbst('encoder', titel, 'konnte nicht gelesen werden', hint)
   const version = ffmpegKurz(e.version) ?? undefined
+  // ein zu alter Treiber steht dabei, sonst wiche die App still auf andere Encoder aus (S10)
+  const treiber = e.treiberZuAlt?.join(' · ')
   if (!e.ffmpeg) {
     return {
       id: 'encoder',
@@ -474,7 +482,7 @@ function encoder(sys: ShowCheckSystem): CheckZeile {
       titel,
       stufe: 'info',
       zeilen: ['Nur CPU'],
-      zusatz: ['Importe dauern länger', version].filter(Boolean).join(' · '),
+      zusatz: ['Importe dauern länger', treiber, version].filter(Boolean).join(' · '),
       hint
     }
   }
@@ -483,7 +491,7 @@ function encoder(sys: ShowCheckSystem): CheckZeile {
     titel,
     stufe: 'ok',
     zeilen: [`${e.gpu.join(', ')} bereit`],
-    zusatz: ['Importe laufen auf der Grafikkarte', version].filter(Boolean).join(' · '),
+    zusatz: ['Importe laufen auf der Grafikkarte', treiber, version].filter(Boolean).join(' · '),
     hint
   }
 }

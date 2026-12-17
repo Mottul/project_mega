@@ -233,6 +233,19 @@ describe('bewerte', () => {
     cpu.encoder = { ffmpeg: false, version: null, gpu: [] }
     expect(zeile(bewerte(cpu, fenster()), 'encoder').stufe).toBe('hinweis')
   })
+
+  it('Encoder: ein zu alter NVIDIA-Treiber steht dabei (S10)', () => {
+    const s = gut()
+    const alt = 'NVENC – Treiber zu alt: braucht 610, da ist 582.78'
+    s.encoder = { ffmpeg: true, version: '8.1', gpu: [], treiberZuAlt: [alt] }
+    const z = zeile(bewerte(s, fenster()), 'encoder')
+    expect(z.stufe).toBe('info')
+    expect(z.zusatz).toBe(`Importe dauern länger · ${alt} · ffmpeg 8.1`)
+    s.encoder = { ffmpeg: true, version: null, gpu: ['Quick Sync'], treiberZuAlt: [alt] }
+    expect(zeile(bewerte(s, fenster()), 'encoder').zusatz).toBe(
+      `Importe laufen auf der Grafikkarte · ${alt}`
+    )
+  })
 })
 
 describe('gesamt', () => {
@@ -353,6 +366,13 @@ describe('ffmpegKurz', () => {
         'ffmpeg version N-129635-g8f9c584491-20261207 Copyright (c) 2000-2026 the FFmpeg developers'
       )
     ).toBe('ffmpeg-Build vom 07.12.2026')
+    // Release-Build von BtbN (S10)
+    expect(
+      ffmpegKurz('ffmpeg version n8.1.4-42-g989534991c-20261217 Copyright (c) 2000-2026')
+    ).toBe('ffmpeg 8.1.4 vom 17.12.2026')
+    expect(ffmpegKurz('ffmpeg version n8.1-54-gc04ebf51dc-20261217 Copyright')).toBe(
+      'ffmpeg 8.1 vom 17.12.2026'
+    )
     expect(ffmpegKurz(null)).toBeNull()
   })
 })

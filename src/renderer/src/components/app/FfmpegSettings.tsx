@@ -18,7 +18,7 @@ const SOURCE: Record<FfmpegToolStatus['active']['source'], string> = {
   system: 'aus dem System-PATH'
 }
 
-/** „ffmpeg version N-127252-ga25ba44c0c-20261008 Copyright …“ -> „N-127252-ga25ba44c0c-20261008“ */
+/** „ffmpeg version n8.1.4-42-g989534991c-20261217 Copyright …“ -> „n8.1.4-42-g989534991c-20261217“ */
 const shortVersion = (v: string | null): string =>
   v ? (/^ffmpeg version (\S+)/.exec(v)?.[1] ?? v) : 'nicht gefunden'
 

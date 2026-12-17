@@ -847,11 +847,23 @@ export interface ConverterEncoderStatus {
   prores: EncoderInfo[]
 }
 
+/** GPU-Encoder, der im Probelauf scheiterte (S10) – mit dem Grund, soweit ffmpeg ihn nennt. */
+export interface UnusableEncoder {
+  id: string
+  label: string
+  /** z. B. „Treiber zu alt: braucht 610, da ist 582.78“; null = ffmpeg nennt keinen */
+  reason: string | null
+  /** Hardware da, nur der Treiber zu alt: zeigt die App an (alles andere nur im Protokoll) */
+  driverTooOld: boolean
+}
+
 export interface PlayerEncoderStatus {
   ffmpegFound: boolean
   version: string | null
   available: EncoderInfo[] // geprüfte, funktionierende Encoder
   recommended: string // Encoder-id für "Automatisch"
+  /** H.264-Encoder des Builds, die auf diesem Rechner nicht laufen */
+  unusable: UnusableEncoder[]
   error?: string
 }
 

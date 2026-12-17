@@ -1,13 +1,16 @@
 // Encoder der ganzen App (Dialog „Programme“, B35 Schritt 3): Automatisch oder Nur CPU – vorher je
 // eine Wahl im Player-Import und im Video-Konverter. Darunter, was „Automatisch“ auf diesem Rechner
 // für H.264 nimmt; die Prüfung ist dieselbe wie im Player (im main zwischengespeichert, nur der
-// erste Aufruf macht kurze Probeläufe je GPU-Encoder).
+// erste Aufruf macht kurze Probeläufe je GPU-Encoder). Scheitert eine GPU nur am zu alten Treiber,
+// steht es darunter (S10) – sonst wiche die App still auf Quick Sync oder die CPU aus.
 
 import { useEffect, useState } from 'react'
 import { Cpu, Zap } from 'lucide-react'
 import { Segmented } from '@renderer/components/ui/segmented'
+import { STATUS } from '@renderer/components/ui/status'
 import { api } from '@renderer/lib/api'
 import { updateSettings, useSettings } from '@renderer/lib/settings'
+import { cn } from '@renderer/lib/utils'
 import type { EncoderModus, PlayerEncoderStatus } from '@shared/types'
 
 const MODI: { value: EncoderModus; label: string; Icon: typeof Cpu }[] = [
@@ -37,6 +40,10 @@ export function EncoderSettings(): JSX.Element {
     }
   }, [])
 
+  const Warn = STATUS.warning.icon
+  // nur bei Automatisch: Mit „Nur CPU“ spielt die Grafikkarte keine Rolle
+  const treiberAlt = modus === 'auto' ? (st?.unusable.filter((u) => u.driverTooOld) ?? []) : []
+
   return (
     <div className="space-y-2" data-testid="encoder-settings">
       <Segmented
@@ -46,6 +53,18 @@ export function EncoderSettings(): JSX.Element {
         options={MODI}
       />
       <p className="text-xs text-muted-foreground">{genutzt(modus, st)}</p>
+      {treiberAlt.map((u) => (
+        <p
+          key={u.id}
+          className={cn('flex gap-1.5 text-xs', STATUS.warning.className)}
+          data-testid="encoder-treiber-alt"
+        >
+          <Warn className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          <span>
+            {u.label}: {u.reason}. Grafiktreiber aktualisieren und die App neu starten.
+          </span>
+        </p>
+      ))}
     </div>
   )
 }

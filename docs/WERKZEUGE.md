@@ -448,7 +448,7 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
 | Monitore | je Monitor echte Pixel, Skalierung, Hz, primär, gemerkte Ausgabe des Players | – | der gemerkte Monitor der Player-Ausgabe fehlt |
 | Freier Speicher | Systemlaufwerk und die Zielordner von Konverter, Video-Generator und YouTube-Downloader, je Laufwerk einmal | unter 10 GB | unter 2 GB |
 | Ton | Standard-Ausgabe und die gemerkten Geräte von Jingle-Player und Testtongenerator | ein gemerktes Gerät fehlt | – |
-| GPU-Encoder | Hardware-Encoder aus dem Probelauf, Version von ffmpeg | ffmpeg fehlt | – |
+| GPU-Encoder | Hardware-Encoder aus dem Probelauf, Version von ffmpeg, ein zu alter Grafiktreiber | ffmpeg fehlt | – |
 
 - **Nur lesend:** Der Show-Check ändert nichts am System. Unter Windows liest er Energieplan und
   Benachrichtigungen über PowerShell mit Zeitlimit (powercfg; Registry: Hauptschalter und das
@@ -922,9 +922,13 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
   GPU-Encoder, die Level und Bitraten-Deckel im Probelauf eingehalten haben (VideoToolbox nicht →
   CPU). Scheitert die GPU mitten im Auftrag, wird er einmal auf der CPU wiederholt; die
   Auftragszeile zeigt den genutzten Encoder. Am Gerät geprüft ist Quick Sync (Windows-Laptop,
-  Dezember 2026: jede Konvertierung lief). NVENC braucht mit dem mitgelieferten ffmpeg einen
-  NVIDIA-Treiber ab Version 610; mit älteren Treibern meldet der Probelauf „nicht nutzbar“, und
-  die App nimmt Quick Sync oder die CPU. AMF und VideoToolbox sind am Gerät noch nicht geprüft.
+  Dezember 2026: jede Konvertierung lief). NVENC braucht mit dem mitgelieferten ffmpeg (Reihe
+  8.1, seit S10) einen NVIDIA-Treiber ab Version 570 – damit läuft es auch auf Karten der
+  Pascal-Reihe (Quadro P1000 mit Treiber 582.78, Dezember 2026; der master-Build davor verlangte
+  610, den diese Karten nie bekommen). Scheitert ein Probelauf, steht der Grund im Protokoll
+  („Probelauf h264_nvenc: nicht nutzbar – Treiber zu alt: braucht 570, da ist …“, sonst etwa
+  „kein AMD-Treiber“); die App nimmt dann Quick Sync oder die CPU. AMF und VideoToolbox sind am
+  Gerät noch nicht geprüft.
 - **ProRes schnell oder normgerecht:** „Schnell“ (Encoder „Automatisch“) nutzt auf dem Mac Apple
   VideoToolbox (Clips mit Transparenz über die CPU), sonst prores_aw – rund 3× so schnell wie prores_ks und meist sogar
   genauer, körniges Material liegt aber deutlich über der ProRes-Datenrate (gemessen bis 3×
@@ -935,7 +939,10 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
   des Video-Players), keine Vorgabe des Zielsystems: „Nur CPU“ bei H.264/H.265 und „Normgerecht“
   bei ProRes sind dieselbe Stellung. Die Schublade zeigt den Encoder unter „Erweitert“ →
   „Verarbeitung“ (zugeklappt, dort auch „gleichzeitig“) nur an, „Ändern …“ öffnet den Dialog.
-  Darunter steht im Dialog, welcher H.264-Encoder auf diesem Rechner läuft.
+  Darunter steht im Dialog, welcher H.264-Encoder auf diesem Rechner läuft – und gelb, wenn eine
+  Grafikkarte nur am zu alten Treiber scheitert („NVIDIA NVENC (GPU): Treiber zu alt: braucht
+  570, da ist …“; die installierte Version liest die App über nvidia-smi). Dass ein Rechner keine
+  Karte eines Herstellers hat, steht nur im Protokoll.
 - **Lautheit angleichen** (EBU R128, −23/−16/−14 LUFS) für alle Formate mit Ton: erst messen,
   dann gleichmäßig verstärken – die Dynamik bleibt erhalten, nur wo Spitzen sonst über
   −1,5 dBTP gingen, wird begrenzt. Stille Spuren bleiben unverändert, gemessen wird nach dem
@@ -948,7 +955,8 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
   „In Player-Bibliothek übernehmen“ gibt sie an den Video-Player.
 - **ffmpeg aktuell** (Menü „Mottulbox“ → ffmpeg; gilt für die ganze App): zeigt, welcher Build
   läuft (mitgeliefert oder in der App aktualisiert). Unter Windows und Linux holt die App einmal am
-  Tag den neuesten Build, der mindestens 7 Tage alt ist, prüft ihn (Prüfsumme, Encoder und
+  Tag den neuesten Build der Reihe 8.1, der mindestens 7 Tage alt ist (nicht master: dessen NVENC
+  verlangt einen NVIDIA-Treiber ab 610; ein früher geladener master-Build wird so ersetzt), prüft ihn (Prüfsumme, Encoder und
   Filter, Probe-Kodierung) und verwendet ihn **ab dem nächsten Start** – in einer laufenden Show
   wechselt ffmpeg nie. „Jetzt prüfen“ sucht sofort; „Mitgeliefertes verwenden“ geht beim nächsten
   Start zurück, und der abgelehnte Build kommt nicht wieder (erst ein neuerer). Abschaltbar; unter

@@ -35,7 +35,8 @@ aufgesetzt:
   vier Installer (Ablauf „Installer bauen“). Das sichert die Übertragung und Spiegel ab, nicht
   das Release selbst – die Installer sind nicht signiert. Prüfen: [INSTALL.md](INSTALL.md).
 - **ffmpeg in der fertigen App** (Windows, Linux; abschaltbar im Video-Konverter): einmal am Tag
-  der neueste Build von BtbN, der **mindestens 7 Tage alt** ist (dieselbe Regel wie für npm-Pakete;
+  der neueste Build der Reihe 8.1 von BtbN (S10: wegen NVENC mit älteren Treibern), der
+  **mindestens 7 Tage alt** ist (dieselbe Regel wie für npm-Pakete;
   bis dahin hat ihn auch die CI getestet). Download nur von
   `github.com/BtbN/FFmpeg-Builds/releases/download/…` – eine veränderte API-Antwort kann keine
   andere Quelle unterschieben –, Prüfung gegen die `checksums.sha256` desselben Releases (sichert

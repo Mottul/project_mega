@@ -1,8 +1,19 @@
 // Auswahl eines ffmpeg-Builds für die Aktualisierung in der fertigen App – rein und getestet.
-// Quelle: die täglichen „autobuild-…“-Releases von BtbN/FFmpeg-Builds (dieselben Builds, die
-// scripts/download-ffmpeg.mjs als „latest“ holt). Genommen wird der neueste Build, der
-// mindestens `minAgeDays` alt ist: Wie bei den npm-Paketen (SICHERHEIT.md) fallen kaputte oder
-// kompromittierte Builds meist in den ersten Tagen auf, und die CI hat ihn bis dahin getestet.
+// Quelle: die täglichen „autobuild-…“-Releases von BtbN/FFmpeg-Builds, daraus nur die
+// Release-Reihe FFMPEG_REIHE (dieselbe, die scripts/download-ffmpeg.mjs als „latest“ holt – der
+// Test hält beide gleich). Genommen wird der neueste Build der Reihe, der mindestens `minAgeDays`
+// alt ist: Wie bei den npm-Paketen (SICHERHEIT.md) fallen kaputte oder kompromittierte Builds
+// meist in den ersten Tagen auf, und die CI hat ihn bis dahin getestet.
+
+/**
+ * Release-Reihe von ffmpeg, die Skript und App laden (S10, Dezember 2026) – nicht master: BtbN
+ * baut master und die Reihe 9.x mit den NVENC-Headern 13.1, die einen NVIDIA-Treiber ab 610
+ * verlangen. Karten der Pascal-Reihe (Quadro P1000) bekommen nach der Reihe 580 keinen Treiber
+ * mehr, NVENC wäre dort für immer weg. Die Reihen 8.0 und 8.1 baut BtbN mit den Headern 13.0
+ * (Treiber ab 570; `scripts.d/50-ffnvcodec.sh`: `FFVER <= 801`). Eine neuere Reihe erst nehmen,
+ * wenn sie dort wieder mit 13.0 gebaut wird – oder ältere Treiber bewusst aufgeben.
+ */
+export const FFMPEG_REIHE = '8.1'
 
 /** Ausschnitt eines Releases aus der GitHub-API (nur was gebraucht wird). */
 export interface ReleaseInfo {
@@ -15,9 +26,9 @@ export type UpdatePlatform = 'win' | 'linux'
 
 export interface BuildCandidate {
   tag: string
-  /** „N-127252-ga25ba44c0c“ – auch Ordnername des Builds */
+  /** „n8.1.4-42-g989534991c“ – auch Ordnername des Builds */
   build: string
-  /** fortlaufende Nummer der Entwicklungsversion (größer = neuer) */
+  /** Rang innerhalb der Reihe (größer = neuer), aus buildRang */
   number: number
   publishedAt: string
   asset: string
@@ -26,15 +37,53 @@ export interface BuildCandidate {
   checksumsUrl: string
 }
 
-const ASSET_RE: Record<UpdatePlatform, RegExp> = {
-  win: /^ffmpeg-(N-(\d+)-g[0-9a-f]{6,40})-win64-gpl\.zip$/,
-  linux: /^ffmpeg-(N-(\d+)-g[0-9a-f]{6,40})-linux64-gpl\.tar\.xz$/
+const DOWNLOAD_BASE = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/'
+const REIHE_RE = FFMPEG_REIHE.replace('.', '\\.')
+/** Endung der Archive je Plattform, mit der Reihe („-win64-gpl-8.1.zip“). */
+const SUFFIX: Record<UpdatePlatform, string> = {
+  win: `-win64-gpl-${FFMPEG_REIHE}.zip`,
+  linux: `-linux64-gpl-${FFMPEG_REIHE}.tar.xz`
 }
 
-/** Nummer aus „ffmpeg version N-127252-ga25ba44c0c-20261008 …“ oder einem Build-Namen. */
-export function buildNumber(text: string | null | undefined): number | null {
-  const m = /\bN-(\d+)-g[0-9a-f]+/.exec(text ?? '')
-  return m ? Number(m[1]) : null
+/**
+ * Was scripts/download-ffmpeg.mjs lädt: der jüngste Build der Reihe unter „latest“ (dort ohne
+ * Mindestalter – für Entwicklung, CI und Installer; die App wartet 7 Tage).
+ */
+export const LATEST_URL: Record<UpdatePlatform, string> = {
+  win: `${DOWNLOAD_BASE}latest/ffmpeg-n${FFMPEG_REIHE}-latest${SUFFIX.win}`,
+  linux: `${DOWNLOAD_BASE}latest/ffmpeg-n${FFMPEG_REIHE}-latest${SUFFIX.linux}`
+}
+
+// Build-Name wie „n8.1.4-42-g989534991c“ (Version, Commits seit dem Tag, Hash); genau auf einem
+// Tag fehlt der Teil „-42-g…“
+const BUILD = `n${REIHE_RE}(?:\\.\\d+)?(?:-\\d+-g[0-9a-f]{6,40})?`
+const ASSET_RE: Record<UpdatePlatform, RegExp> = {
+  win: new RegExp(`^ffmpeg-(${BUILD})${SUFFIX.win.replace(/\./g, '\\.')}$`),
+  linux: new RegExp(`^ffmpeg-(${BUILD})${SUFFIX.linux.replace(/\./g, '\\.')}$`)
+}
+
+/**
+ * Rang eines Builds der Reihe aus „ffmpeg version n8.1.4-42-g989534991c-20261217 …“ oder einem
+ * Build-Namen: Patch-Stand, dann Commits seit dem Tag (größer = neuer). null für alles andere –
+ * auch für master-Builds („N-130109-g…“): Die zählen beim Vergleich nicht, ein Build der Reihe
+ * ersetzt sie immer.
+ */
+export function buildRang(text: string | null | undefined): number | null {
+  const m = new RegExp(
+    `(?:^|[\\s-])n${REIHE_RE}(?:\\.(\\d+))?(?:-(\\d+)-g[0-9a-f]+)?(?![.\\d])`
+  ).exec(text ?? '')
+  return m ? Number(m[1] ?? 0) * 1_000_000 + Number(m[2] ?? 0) : null
+}
+
+/**
+ * Gültiger Ordnername eines Builds (er wird zum Pfad): einer der Reihe oder ein master-Build aus
+ * der Zeit vor S10 – der bleibt aktiv, bis ein Build der Reihe bereitliegt.
+ */
+export function isBuildName(v: unknown): v is string {
+  return (
+    typeof v === 'string' &&
+    /^(?:N-\d+-g[0-9a-f]{6,40}|n\d+\.\d+(?:\.\d+)?(?:-\d+-g[0-9a-f]{6,40})?)$/.test(v)
+  )
 }
 
 /**
@@ -59,8 +108,8 @@ export function pickCandidate(
     for (const a of r.assets) {
       const m = ASSET_RE[platform].exec(a.name)
       if (!m || !a.browser_download_url.startsWith(allowedUrlPrefix)) continue
-      const number = Number(m[2])
-      if (best && best.number >= number) continue
+      const number = buildRang(m[1])
+      if (number === null || (best && best.number >= number)) continue
       best = {
         tag: r.tag_name,
         build: m[1],

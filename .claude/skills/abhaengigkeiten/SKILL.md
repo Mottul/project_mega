@@ -51,6 +51,31 @@ npm audit --omit=dev                  # Laufzeit: muss ohne Befund bleiben
 - Große Umstiege (React, Tailwind, Vite, TypeScript, vitest) sind eigene Vorhaben in
   `docs/PLAN.md` (Teil U „Upgrades“) und in `dependabot.yml` als Hauptversion ausgenommen.
 
+## ffmpeg-Reihe wechseln
+
+ffmpeg ist kein npm-Paket: Skript (`scripts/download-ffmpeg.mjs`) und Aktualisierung in der App
+laden die Release-Reihe `FFMPEG_REIHE` von BtbN (heute 8.1, S10) – nicht master, weil BtbN master
+und die Reihe 9.x mit den NVENC-Headern 13.1 baut (NVIDIA-Treiber ab 610; Pascal-Karten wie die
+Quadro P1000 bekommen den nie). Innerhalb der Reihe hält sich alles selbst aktuell. Vor einem
+Wechsel der Reihe:
+
+1. Header-Stand je Reihe bei BtbN:
+   `gh api repos/BtbN/FFmpeg-Builds/contents/scripts.d/50-ffnvcodec.sh --jq .content | base64 -d`
+   – welche Kopie (`ffnvcodec`, `ffnvcodec2` …) für welches `FFVER` gilt (8.1 = 801;
+   `util/vars.sh`, `ffbuild_ffver`). Mindest-Treiber im README von `FFmpeg/nv-codec-headers` am
+   genannten Commit (`gh api "repos/FFmpeg/nv-codec-headers/contents/README?ref=<commit>"`).
+2. Wird die neue Reihe mit neueren Headern gebaut, verlieren ältere Karten NVENC – nur bewusst
+   (Entscheidung in `docs/PLAN.md`). Am Gerät nachstellen:
+   `ffmpeg -v error -f lavfi -i color=c=black:s=256x256 -frames:v 1 -c:v h264_nvenc -f null -`
+   („Required: 13.1 Found: 13.0“ = Treiber zu alt).
+3. Umstellen: `FFMPEG_REIHE` in `src/main/services/ffmpeg/ffmpegUpdatePlan.ts`, die zwei
+   Adressen in `scripts/download-ffmpeg.mjs` (der Test verlangt beide gleich), die Namen der
+   Schein-Builds in `e2e/ffmpeg-update.mjs`. Vorhandene Builds aus der alten Quelle lädt das
+   Skript dann von selbst neu (Feld `quelle` in stand.json), auch im Cache der CI.
+4. Baut BtbN die Reihe nicht mehr, meldet die App „Kein Build von ffmpeg 8.1 gefunden“ und das
+   Skript HTTP 404 (mit `--max-age` geht es mit dem vorhandenen weiter) – dann ist der Wechsel
+   fällig.
+
 ## Neue Electron-Hauptversion
 
 Electron pflegt nur die drei neuesten Hauptversionen (etwa alle 8 Wochen eine neue). Dependabot

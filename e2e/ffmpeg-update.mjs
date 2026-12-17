@@ -2,7 +2,8 @@
 // (MOTTULBOX_FFMPEG_RELEASES_URL): Build wählen (mindestens 7 Tage alt), laden, Prüfsumme,
 // entpacken, Selbsttest, „bereit“; erst nach dem Neustart aktiv; zurück zum mitgelieferten
 // (der abgelehnte Build kommt nicht wieder); falsche Prüfsumme -> nichts installiert.
-// Das Archiv enthält das echte gebündelte ffmpeg unter einem erfundenen Build-Namen.
+// Das Archiv enthält das echte gebündelte ffmpeg unter einem erfundenen Build-Namen der Reihe 8.1
+// (FFMPEG_REIHE, S10) – der Selbsttest verlangt ein ffmpeg dieser Reihe, wie es das Skript lädt.
 // macOS: keine Aktualisierung in der App (die Quelle liefert keine Prüfsummen) – nur der Hinweis.
 
 import assert from 'node:assert/strict'
@@ -24,10 +25,10 @@ import { findFfmpeg, launchApp, runSteps, Skip, waitFor } from './harness.mjs'
 
 const PORT = 18095
 const BASE = `http://127.0.0.1:${PORT}`
-const BUILD = 'N-999999-gabcdef0123'
-const NEWER_BUT_FRESH = 'N-1000000-gabcdef0456'
+const BUILD = 'n8.1.999-0-gabcdef0123'
+const NEWER_BUT_FRESH = 'n8.1.1000-0-gabcdef0456'
 const win = process.platform === 'win32'
-const suffix = win ? 'win64-gpl.zip' : 'linux64-gpl.tar.xz'
+const suffix = win ? 'win64-gpl-8.1.zip' : 'linux64-gpl-8.1.tar.xz'
 const asset = (build) => `ffmpeg-${build}-${suffix}`
 const env = { MOTTULBOX_FFMPEG_RELEASES_URL: `${BASE}/releases` }
 const dir = mkdtempSync(join(tmpdir(), 'mottulbox-e2e-ffup-'))

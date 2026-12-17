@@ -11,7 +11,17 @@ const sim = vi.hoisted(() => ({
   listing: '' as string | null, // null = ffmpeg fehlt
   works: new Set<string>(),
   compatWorks: new Set<string>(),
-  probes: [] as string[]
+  probes: [] as string[],
+  /** Fehlerausgabe eines gescheiterten Probelaufs je Encoder */
+  stderr: new Map<string, string>(),
+  /** Ausgabe von nvidia-smi; null = fehlt */
+  treiber: null as string | null,
+  log: [] as string[]
+}))
+
+vi.mock('../log', () => ({
+  logFilePath: () => '/tmp/test.log',
+  logLine: (...parts: unknown[]) => sim.log.push(parts.join(' '))
 }))
 
 vi.mock('node:child_process', async () => {
@@ -23,17 +33,28 @@ vi.mock('node:child_process', async () => {
       _opts: unknown,
       cb: (err: Error | null, res?: { stdout: string; stderr: string }) => void
     ) => {
+      if (args.includes('--query-gpu=driver_version')) {
+        // binaryVersion ruft execFile direkt (ohne promisify): stdout als Text
+        const out = sim.treiber
+        return out === null
+          ? cb(new Error('spawn nvidia-smi ENOENT'))
+          : (cb as unknown as (e: null, o: string) => void)(null, out)
+      }
       if (sim.listing === null) return cb(new Error('spawn ffmpeg ENOENT'))
       const stdout = args.includes('-version') ? 'ffmpeg version test\n' : sim.listing
       cb(null, { stdout, stderr: '' })
     },
     spawn: (_bin: string, args: string[]) => {
-      const proc = new EventEmitter()
+      const proc = Object.assign(new EventEmitter(), { stderr: new EventEmitter() })
       const enc = args[args.indexOf('-c:v') + 1]
       const compat = args.includes('-maxrate:v')
       sim.probes.push(compat ? `${enc}+compat` : enc)
       const ok = compat ? sim.compatWorks.has(enc) : sim.works.has(enc)
-      setImmediate(() => proc.emit('close', ok ? 0 : 1))
+      setImmediate(() => {
+        const err = sim.stderr.get(enc)
+        if (!ok && err) proc.stderr.emit('data', Buffer.from(err))
+        proc.emit('close', ok ? 0 : 1)
+      })
       return proc
     }
   }
@@ -213,6 +234,9 @@ describe('Erkennung mit Probelauf (simuliertes ffmpeg)', () => {
     sim.works.clear()
     sim.compatWorks.clear()
     sim.probes.length = 0
+    sim.stderr.clear()
+    sim.treiber = null
+    sim.log.length = 0
   })
 
   it('im Build, aber ohne passende Hardware -> CPU; ProRes schnell vor kompakt', async () => {
@@ -263,5 +287,54 @@ describe('Erkennung mit Probelauf (simuliertes ffmpeg)', () => {
     const found = await detectEncoders()
     expect(found.ffmpegFound).toBe(true)
     expect(found.version).toBe('ffmpeg version test')
+  })
+
+  // Ausgabe des master-Builds auf der Quadro P1000 mit Treiber 582.78 (Abnahme 6.12.2026)
+  const NVENC_ZU_NEU =
+    '[h264_nvenc @ 000002d0bc7449c0] Driver does not support the required nvenc API version. Required: 13.1 Found: 13.0\n' +
+    '[h264_nvenc @ 000002d0bc7449c0] The minimum required Nvidia driver for nvenc is 610.00 or newer\n' +
+    '[vost#0:0/h264_nvenc @ 0] [enc:h264_nvenc @ 0] Error while opening encoder\n'
+
+  it.skipIf(process.platform === 'darwin')(
+    'gescheiterter Probelauf: Grund im Protokoll und im Status, Treiber aus nvidia-smi (S10)',
+    async () => {
+      sim.stderr.set('h264_nvenc', NVENC_ZU_NEU)
+      sim.stderr.set(
+        'h264_qsv',
+        '[h264_qsv @ 02] Error initializing an internal MFX session: unsupported (-3)'
+      )
+      sim.treiber = '582.78\n'
+      const st = await detectEncoders(true)
+      expect(st.recommended).toBe('libx264')
+      expect(st.unusable.find((u) => u.id === 'h264_nvenc')).toEqual({
+        id: 'h264_nvenc',
+        label: 'NVIDIA NVENC (GPU)',
+        reason: 'Treiber zu alt: braucht 610, da ist 582.78',
+        driverTooOld: true
+      })
+      expect(st.unusable.find((u) => u.id === 'h264_qsv')).toEqual({
+        id: 'h264_qsv',
+        label: 'Intel Quick Sync (GPU)',
+        reason: 'Error initializing an internal MFX session: unsupported (-3)',
+        driverTooOld: false
+      })
+      // ohne Fehlerausgabe (AMF unter Windows hier): kein Grund, nur „nicht nutzbar“
+      for (const u of st.unusable.filter((x) => !['h264_nvenc', 'h264_qsv'].includes(x.id))) {
+        expect(u).toMatchObject({ reason: null, driverTooOld: false })
+      }
+      expect(sim.log).toContain(
+        '[encoder] Probelauf h264_nvenc: nicht nutzbar – Treiber zu alt: braucht 610, da ist 582.78'
+      )
+      // nach gescheitertem Probelauf kein zweiter mit USB-/LED-Grenzen
+      expect(sim.probes).not.toContain('h264_nvenc+compat')
+    }
+  )
+
+  it('laufender Encoder steht nicht unter „nicht nutzbar“', async () => {
+    const [first] = hardwareCandidates('h264')
+    sim.works.add(first.id)
+    const st = await detectEncoders(true)
+    expect(st.unusable.map((u) => u.id)).not.toContain(first.id)
+    expect(st.unusable).toHaveLength(hardwareCandidates('h264').length - 1)
   })
 })
