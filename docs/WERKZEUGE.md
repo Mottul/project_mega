@@ -293,6 +293,16 @@ Playlist-Player für LED-Wände und Beamer.
   nicht die GPU. Im Protokoll steht je Import, welcher Encoder und warum, und ob er zurücksteht
   („[player] Import „…“: h264_nvenc – der schnellste geprüfte …; niedrige Priorität und 2 Threads,
   solange läuft: Video-Player: Stream fürs Heimnetz“).
+- **Zwei Streams:** Senden Video-Player und Stage-Timer zugleich (Stream fürs Heimnetz oder NDI),
+  startet ein neuer Auftrag nicht, sondern wartet – in der Zeile steht „Wartet, solange zwei
+  Streams laufen“ (grau, kein Fehler), daneben „Trotzdem jetzt“: Das startet ihn sofort, mit
+  niedriger Priorität und 2 Threads, die Streams können dann stocken. Endet einer der Streams,
+  starten wartende Aufträge nach höchstens einer Sekunde von selbst; ein schon laufender rechnet
+  weiter. Gilt für Import, Video-Konverter und Video-Generator, nicht für Downloads. Grund: Mit zwei
+  Streams und einem Import lagen beide bis 4,5 s hinter der Uhr, gleich mit welchem Encoder oder wie
+  wenigen Threads (ohne Import 0,05 s; ST10, Dezember 2026). Das Protokoll nennt Warten und Ende
+  des Wartens („[player] wartet: … laufen zugleich“, „[player] wartet nicht mehr: … – nur noch ein
+  Werkzeug sendet“ oder „… – „Trotzdem jetzt“ …“); „Wirklich beenden?“ zählt wartende Aufträge mit.
 - **Unverändert** (vierte Einpass-Art neben Blur, Ränder, Strecken): keine Umrechnung – die Datei
   wird 1:1 in die Bibliothek kopiert (spielt weiter, wenn der Stick weg ist) und beim Abspielen mit
   Rändern eingepasst. Nur, was der Player direkt kann: H.264 (8 bit, 4:2:0) und unter Windows/macOS
@@ -373,9 +383,9 @@ Playlist-Player für LED-Wände und Beamer.
   kam er lippensynchron mit etwa 3 s Verspätung an. Ein Import ließ ihn dort stocken (die
   Verspätung wuchs auf 9 s und blieb); seit ST9 steht der Import zurück (siehe „Import während der
   Show“) – am Gerät noch zu prüfen. Grenze dieses Laptops: Senden Player und Stage-Timer je einen
-  Stream und läuft daneben ein Import, liegen die Streams bis 4 s hinter der Uhr (ohne Import
-  0,05 s) – gleich mit welchem Encoder oder wie wenigen Threads; der Stream startet dann neu und
-  verwirft den Stau. Die Vollbild-Ausgabe über HDMI ist am Gerät noch nicht geprüft.
+  Stream und läuft daneben ein Import, liegen die Streams bis 4,5 s hinter der Uhr (ohne Import
+  0,05 s) – gleich mit welchem Encoder oder wie wenigen Threads; seit ST10 wartet ein neuer Auftrag
+  dann (siehe „Zwei Streams“). Die Vollbild-Ausgabe über HDMI ist am Gerät noch nicht geprüft.
 
 Hervorgegangen aus dem „LED Wall Player V4“ (Python/mpv).
 
@@ -994,7 +1004,9 @@ den ffmpeg-Runner und die Farbkennung – entscheidet je Datei:
 
 Die Warteschlange hat eine eigene Spur für den Player (gleichzeitige Importe einstellbar). Solange
 eine Ausgabe läuft, rechnet je Spur nur ein Auftrag, und jeder, der dann beginnt, mit niedriger
-Priorität und 2 Threads (ST9, Messwerte in `convert/auftragsPrioritaet.ts`). Geprüft mit über 60 echten
+Priorität und 2 Threads (ST9, Messwerte in `convert/auftragsPrioritaet.ts`); senden Player und
+Stage-Timer zugleich, warten neue Aufträge ganz, bis einer endet oder „Trotzdem jetzt“ (ST10,
+`auftragWartet`, die Schlange fragt die Lage im Takt nach). Geprüft mit über 60 echten
 Konvertierungen (Kontrolle per ffprobe).
 
 ### Video-Generator

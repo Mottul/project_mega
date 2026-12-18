@@ -1471,27 +1471,29 @@ Ankunftszeit. Seit dem 4. Dezember folgt der Ton seiner Renderzeit auf 10 ms sta
 Ton-Ausgabe kurz aus, lag er vorher bis zu 40 ms zu früh (macOS-Runner). Seit ST8 trägt jedes
 Bild als Kennung, wann die Medien-Uhr bei ihm stand – nach derselben Uhr läuft der Ton, der
 Ausgleich der Verspätung des Spiegels ist weg. Seit ST9 (18. Dezember) steht ein Auftrag zurück,
-solange eine Ausgabe läuft, und nach einem Stau verwirft der Stream ihn. Offen für die Mottulbox:
+solange eine Ausgabe läuft, und nach einem Stau verwirft der Stream ihn; seit ST10 warten neue
+Aufträge ganz, solange Player und Stage-Timer zugleich senden. Offen für die Mottulbox:
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **ST4** | Ankündigen per mDNS (Dienst _mottulbox._tcp, TXT: Name, Pfad /live.ts, Werkzeug), Feld „Name“ im Bereich „Stream fürs Heimnetz“; abmelden beim Stoppen und Beenden | M | Stufe 3 im Heimkino-Projekt (Empfang mit Adresse von Hand) |
 | **ST5** | Doku für Anwender (Seite oder Abschnitt zum Stream, Eintrag im README) | S | ST4 |
-| **ST10** | Zwei Streams und ein Import: die Erfassung entlasten | L | Entscheidung: Import anhalten oder Erfassung umbauen |
+| **ST11** | Erfassung in Stream-Größe: Bilder ohne Kopie im main an ffmpeg (erst messen) | L | zwei Streams mit Import kommen in der Praxis vor |
 
-**ST10 – Zwei Streams und ein Import.** *Heute:* Seit ST9 steht ein Auftrag zurück, solange eine
-Ausgabe läuft (je Spur nur einer, niedrige Priorität, 2 Threads); ein Stream bleibt dabei bei der
-Uhr. Senden aber Player und Stage-Timer je einen Stream, kommt der Laptop der Abnahme (i7-8750H,
-Erfassung auf der Intel-Grafik) mit einem Import daneben nicht mehr mit: bis 4 s hinter der Uhr,
-der Stream startet etwa alle 15 s neu und verwirft den Stau. Ohne Import 0,05 s. Gleich bei NVENC oder
-libx264 für den Import, beim Dekodieren auf der CPU oder der GPU (NVDEC), mit 2 oder 4 Threads;
-der main stockt bis 800 ms. Ohne Electron (Stream nachgestellt) lief dasselbe glatt – es bremst
-der Weg der Bilder: Der main kopiert jedes Bild (8 MB bei 1080p) aus der Erfassung und schickt es
-über TCP an ffmpeg, 60 Bilder je Sekunde bei zwei Streams. *So:* erst entscheiden, ob ein Import
-während zweier Streams wartet (einfach, der Import kommt später) oder die Erfassung weniger
-kopiert (Bild in Stream-Größe erfassen, ohne Kopie weiterreichen – größerer Umbau, Skill
-`ffmpeg-labor`, Messung wie in ST9 mit `stream.mjs`). *Abnahme:* zwei Streams und ein 4K-Import,
-beide höchstens 0,3 s hinter der Uhr.
+**ST11 – Erfassung in Stream-Größe (erst messen).** *Heute:* Senden Player und Stage-Timer je
+einen Stream, wartet ein neuer Auftrag, bis einer endet (ST10) – oder er startet mit „Trotzdem
+jetzt“, und die Streams stocken. Gemessen für ST9/ST10 auf dem Laptop der Abnahme (i7-8750H,
+Erfassung auf der Intel-Grafik): zwei Streams in 1920 × 1080 mit einem Import bis 4,5 s hinter der
+Uhr, der Stream startete etwa alle 15 s neu und verwarf den Stau; ohne Import 0,05 s. Gleich bei
+NVENC oder libx264 für den Import, beim Dekodieren auf der CPU oder der GPU (NVDEC), mit 2 oder 4
+Threads; mit zwei Importen stockte der main bis 1 s. Ohne Electron (Stream nachgestellt) lief
+dasselbe glatt – es bremst der Weg der Bilder: Der main kopiert jedes Bild (8 MB bei 1080p) aus der
+Erfassung und schickt es über TCP an ffmpeg, 60 Bilder je Sekunde bei zwei Streams. *So:* nur
+angehen, wenn zwei Streams mit Import in der Praxis vorkommen (entschieden am 18. Dezember 2026).
+Dann erst messen (Skill `ffmpeg-labor`, `stream.mjs` und das Laborskript aus ST9): Was kostet
+die Kopie im main, was das Senden über TCP, was der Encoder? Erst danach umbauen – Bild in
+Stream-Größe erfassen, ohne Kopie weiterreichen. *Abnahme:* zwei Streams und ein 4K-Import, beide
+höchstens 0,3 s hinter der Uhr, ohne dass der Import wartet.
 
 ## G – Neue Werkzeuge
 
@@ -1895,7 +1897,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
 | Mini-Manual und LED-Wall | ⏳ | alles |
 | Video-Konverter | 🟡 Quick Sync 6.12., NVENC 18.12. | AMF, VideoToolbox, ProRes 4444 am Mac |
-| Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Stream mit Import (seit ST9); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
+| Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Stream mit Import (seit ST9), zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
@@ -2054,12 +2056,18 @@ Android):
   ansehen und währenddessen ein paar Videos importieren, am besten auch eines vom Handy (4K). Die
   Verspätung bleibt bei etwa 3 s. Im Protokoll steht je Import „[player] Import „…“: h264_nvenc –
   …; niedrige Priorität und 2 Threads, solange läuft: Video-Player: Stream fürs Heimnetz“ und
-  kein „ffmpeg kommt nicht nach“; der Import dauert länger als ohne Stream. Senden Player und
-  Stage-Timer zugleich, reicht der Laptop nicht (ST10).
+  kein „ffmpeg kommt nicht nach“; der Import dauert länger als ohne Stream.
+- ⏳ **Zwei Streams und ein Import** (seit ST10, Dezember 2026): Streams von Player und Stage-Timer
+  an zwei Empfängern ansehen (Android und VLC), dann ein Video importieren. Die Zeile in der
+  Bibliothek zeigt „Wartet, solange zwei Streams laufen“ (grau, nicht rot), beide Verspätungen
+  bleiben bei etwa 3 s. Den Timer-Stream stoppen: Der Import startet nach höchstens einer Sekunde
+  von selbst. Noch einmal mit beiden Streams und „Trotzdem jetzt“: Der Import startet sofort, die
+  Streams dürfen dabei stocken. Im Protokoll „[player] wartet: … laufen zugleich“ und „[player]
+  wartet nicht mehr: … – nur noch ein Werkzeug sendet“ bzw. „… – „Trotzdem jetzt“ …“.
 - Aufgefallen im Protokoll: Als um 1:10 Uhr beide Streams zugleich Empfänger bekamen, stockte der
   main anderthalb Minuten lang 20- bis 36-mal je 5 s (längstens 337 ms), und der Ton wurde oft
   nachgeführt – danach ruhig. In der Messung von ST9 wieder gesehen: Zwei Streams sind die Grenze
-  dieses Laptops (ST10).
+  dieses Laptops (seit ST10 wartet ein neuer Auftrag dann; ST11 nur bei Bedarf).
 - ⏳ Alles darunter, was nicht abgehakt ist: Stage-Timer am Rechner mit Skalierung, TV-Box über
   WLAN, AMF im Stream, macOS, die Protokollzeilen, NDI-Leiste, NDI aus und an, breite Wand. NVENC
   im Stream nimmt die App seit S10 von selbst (Protokoll „ffmpeg läuft: h264_nvenc …“).
@@ -2420,6 +2428,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Bei zwei Streams wartet ein neuer Auftrag (ST10, 18. Dezember; entschieden
+  „warten bauen“ statt die Erfassung umzubauen, der Umbau steht als ST11 mit „erst messen“ im
+  Plan). Gemessen in ST9: Player- und Timer-Stream je 1920 × 1080 mit einem Import bis 4,5 s hinter
+  der Uhr, auch mit den Grenzen aus ST9; ohne Import 0,05 s. Seither hält die Warteschlange neue
+  Aufträge von Player-Import, Video-Konverter und Video-Generator zurück, solange Player und
+  Stage-Timer zugleich aus ihrer Erfassung senden (Stream oder NDI; Stream und NDI eines Werkzeugs
+  teilen sich eine Kopie und zählen als eins), rein in `auftragWartet`. Downloads warten nicht
+  (ffmpeg kopiert dort nur oder kodiert Ton). Laufende Aufträge bleiben. Die Zeile zeigt „Wartet,
+  solange zwei Streams laufen“ mit dem Knopf „Trotzdem jetzt“ (startet mit den Grenzen aus ST9);
+  endet ein Stream, starten Wartende nach höchstens 1 s von selbst (die Schlange fragt im Takt
+  nach). Wartende zählen bei „Wirklich beenden?“ mit. Im E2E (`stream.mjs`, lokal mit NVENC):
+  zwei Streams in 1920 × 1080, der Import wartet, Player 0,11 s und Timer 0,07 s hinter der Uhr;
+  Gegenprobe ohne den Halt 2,4 s und 2,1 s, steigend.
 - **Dezember 2026:** Import lässt den Stream nicht mehr stocken (ST9 mit E5, 18. Dezember).
   Gemessen auf dem Laptop der Abnahme (i7-8750H, Quadro P1000, Erfassung auf der Intel-Grafik), ein
   Stream und ein Import von 4K-HEVC, im E2E-Mitschnitt: vorher bis 5,3 s hinter der Uhr und 4
@@ -2432,7 +2453,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   Nach einem Stau startet ffmpeg neu und verwirft ihn – vorher lief das alte ffmpeg noch 2 s weiter
   und mischte Bilder mit Zeitsprüngen von 3,3 s zurück in den Strom; nur verwerfen half allein aber
   nicht (ein früherer Neustart ab 0,5 s ergab 41 Neustarts). Das Protokoll nennt den Encoder von
-  Import und Stream mit Grund. Grenze: zwei Streams und ein Import (ST10).
+  Import und Stream mit Grund. Grenze: zwei Streams und ein Import – seit ST10 wartet der Import dann.
 - **Dezember 2026:** ffmpeg der Reihe 8.1 statt master (S10, 18. Dezember). Aus der Abnahme am
   6. Dezember: NVENC startete auf dem Laptop mit der Quadro P1000 (Treiber 582.78) nie, die App
   wich still auf Quick Sync aus. Geprüft vor dem Umbau: BtbN baut master und die Reihe 9.x mit den

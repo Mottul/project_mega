@@ -671,6 +671,12 @@ Aus ST9 (Import ließ den Stream stocken, 18. Dezember 2026; gemessen in der ech
 - **Ein Neustart, der verwerfen soll, beendet den alten Prozess sofort und überhört ihn.** Lief das
   alte ffmpeg noch 2 s aus und schrieb in denselben Strom, lagen seine Bilder zwischen denen des
   neuen (Zeitsprünge +3,3/−3,3 s). Ausgabe nur vom aktuellen Prozess (`if (this.ffmpeg !== proc)`).
+- **Wer auf eine Lage wartet, die niemand meldet, fragt im Takt nach** (ST10). Neue Aufträge
+  warten, solange zwei Streams laufen; ein Stream oder NDI, das endet, stößt die Schlange aber
+  nicht an (`onFfmpegLageWechsel` meldet nur den Wechsel der Priorität, der bei zwei → einem
+  Stream ausbleibt). Ohne Takt hätte ein wartender Import bis zum nächsten fertigen Auftrag
+  gestanden – also womöglich nie. Im Review bei jedem „wartet, bis …“ fragen: Wer sagt Bescheid,
+  wenn es so weit ist? Und den Takt nur, solange etwas wartet, die Lage einmal je Durchlauf.
 
 ## Bilder, PDF und fremdes HTML (Phase 1 Mini-Manual, 16. Oktober 2026)
 
