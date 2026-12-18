@@ -172,9 +172,31 @@ stocken: Laut Protokoll kam der Encoder des Streams nicht nach (über 3 s Rücks
 Stream und Import rechneten beide mit Quick Sync auf derselben Intel-Grafik (NVENC ging dort mit
 dem master-Build nicht; seit S10 läuft es – zwei Encoder für Import und Stream). Danach lag er 9 s
 zurück, bis der Empfänger neu lud; ein Empfänger holt Verspätung nicht von selbst auf. Wer am
-Bild- oder Tontakt arbeitet, misst einen Import während des Mitschnitts mit (Paket ST9 im
-Gesamtplan). Das Protokoll des Nutzers (`avtoolbox-debug.log` im Benutzerordner) ist die erste
+Bild- oder Tontakt arbeitet, misst einen Import während des Mitschnitts mit (Schritt „Import
+während des Streams“ in `e2e/stream.mjs`). Das Protokoll des Nutzers (`avtoolbox-debug.log` im Benutzerordner) ist die erste
 Quelle für solche Befunde – der Stream schreibt Hänger, Rückstand und Nachführen mit Uhrzeit.
+
+**Stream und Import (ST9, gemessen 18. Dezember 2026 auf diesem Laptop: i7-8750H, 6 Kerne/12
+Threads, Quadro P1000, Electron rendert auf der Intel-Grafik):**
+
+- **Maß:** „hinter der Uhr“ = Ankunft minus PTS, bezogen auf den Median vor dem Import
+  (`hinterDerUhr` in `e2e/tsMitschnitt.mjs`). Ein Empfänger ohne Aufholen liegt um das Maximum
+  über alle Bilder von (Ankunft − k/fps) zurück – das ist die Verspätung, die bleibt.
+- **Nachstellen ohne Electron täuscht:** Ein Node-Skript, das Bilder im Takt über TCP an ffmpeg
+  schickt, zeigte nur CPU-Zeit als Engpass (niedrige Priorität: 13,5 s → 0,07 s). In der App
+  half die Priorität kaum (5,3 s → 2,0 s); dort kopiert der main jedes Bild (8 MB bei 1080p) aus
+  der Erfassung, und das wird langsam, wenn ein Decoder alle Kerne belegt (CPU-Profil des main
+  während eines 4K-Imports: `getBitmap` 1,3 s und `writev` 1,1 s je 6 s statt 0,4 und 0,02 s). Erst
+  wenige Threads halfen: `-threads 2` vor dem `-i`, `-filter_threads 1` → 0,09 s; 4 Threads
+  0,4 s. Messen darum immer in der echten App (Harness aus `e2e/harness.mjs`, Profil des main
+  über `process.getBuiltinModule('node:inspector')` in `app.evaluate`).
+- **Encoder des Imports wechseln hilft nicht:** Quick Sync 25,7 s, libx264 18 s, NVENC 13,5 s
+  (ohne Electron, normale Priorität); NVENC war zu 30 % ausgelastet. Dekodieren auf der GPU
+  (`-hwaccel cuda`: 4K-HEVC 4× weniger CPU) half bei zwei Streams auch nicht.
+- **Rückstand verwerfen allein hilft nicht:** Neustart schon ab 0,5 s statt 3 s ergab 41
+  Neustarts und mehr Verspätung. Beim Neustart muss das alte ffmpeg sofort weg und seine Ausgabe
+  verworfen werden – sonst mischt sein Rest Bilder mit Zeitsprüngen (−3,3 s) in den Strom.
+- **Grenze:** zwei Streams (Player und Stage-Timer) und ein Import – bis 4 s, egal wie (ST10).
 
 **Audio-Testsignale (gemessen, Oktober 2026):** `aevalsrc=0.1*sin(2*PI*1000*t)` trifft den
 Pegel exakt (Spitze −20,0 dBFS; `sine` hat dagegen 1/8 Amplitude). `anoisesrc=color=pink` ist in
