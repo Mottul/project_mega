@@ -35,17 +35,21 @@ npm run dev         # App mit Hot Reload
 ```
 
 - **ffmpeg:** `npm run ff:fetch` lädt ein HAP-fähiges ffmpeg (mit libsnappy) aus offiziellen
-  Quellen – BtbN (Windows, Linux), evermeet.cx (macOS) – nach `resources/ffmpeg/<os>/` (nicht im
-  Git) und prüft jeden Download vor dem Auspacken (BtbN: Prüfsumme, evermeet: Größe; siehe
-  [SICHERHEIT.md](SICHERHEIT.md)). Die gängigen npm-ffmpeg-Pakete können kein HAP. Vorhandenes
+  Quellen – BtbN (Windows, Linux; die Release-Reihe 8.1, nicht master: NVENC von master und 9.x
+  verlangt einen NVIDIA-Treiber ab 610, 8.1 einen ab 570 – S10, `FFMPEG_REIHE` in
+  `services/ffmpeg/ffmpegUpdatePlan.ts`, dieselbe wie in der App), evermeet.cx (macOS) – nach
+  `resources/ffmpeg/<os>/` (nicht im Git) und prüft jeden Download vor dem Auspacken (BtbN:
+  Prüfsumme, evermeet: Größe; siehe [SICHERHEIT.md](SICHERHEIT.md)). Die gängigen
+  npm-ffmpeg-Pakete können kein HAP. Vorhandenes
   wird nicht erneut geladen (`--force` erzwingt es, `--platform win|mac|linux` bzw. `--all` für
   andere Systeme). Ohne ffmpeg zeigen die betroffenen Werkzeuge einen Hinweis; im fertigen Paket
   ist es enthalten.
   **Bleibt automatisch aktuell:** Die Quellen liefern täglich neue Builds. `npm run dev`,
   `npm start` und `npm run e2e` laden vorher den neuesten, wenn der vorhandene älter als 7 Tage
   ist (Stand in `resources/ffmpeg/<os>/stand.json`); `npm run package` nimmt einen höchstens einen
-  Tag alten; die CI testet jede Woche gegen den neuesten. Offline oder bei laufendem ffmpeg geht es
-  mit dem vorhandenen weiter. Sofort aktualisieren: `npm run ff:update`. Die **fertige App**
+  Tag alten; die CI testet jede Woche gegen den neuesten. Kommt der vorhandene aus einer anderen
+  Quelle als eingestellt (Feld `quelle` in stand.json), lädt das Skript sofort neu – egal wie
+  jung. Offline oder bei laufendem ffmpeg geht es mit dem vorhandenen weiter. Sofort aktualisieren: `npm run ff:update`. Die **fertige App**
   hält sich unter Windows und Linux selbst aktuell (`services/ffmpeg/ffmpegUpdate.ts`, Ablage
   `userData/ffmpeg/`; E2E `ffmpeg-update` mit lokalem Schein-Server über
   `MOTTULBOX_FFMPEG_RELEASES_URL`; ebenso meldet die fertige App neue Versionen von sich selbst,

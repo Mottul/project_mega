@@ -1,8 +1,13 @@
 // Laedt HAP-faehige ffmpeg/ffprobe-Builds pro Plattform nach resources/ffmpeg/<os>/.
 // HAP braucht --enable-libsnappy zur Compile-Zeit -> diese Quellen liefern das:
-//   win   : BtbN "win64-gpl"   (GPL, .zip mit libsnappy/HAP)
-//   linux : BtbN "linux64-gpl"
-//   mac   : evermeet.cx        (einzelne Binaries)
+//   win   : BtbN "win64-gpl-8.1"   (GPL, .zip mit libsnappy/HAP)
+//   linux : BtbN "linux64-gpl-8.1"
+//   mac   : evermeet.cx            (einzelne Binaries)
+// BtbN: die Release-Reihe 8.1, nicht master (S10) – master und 9.x verlangen für NVENC einen
+// NVIDIA-Treiber ab 610, den ältere Karten (Pascal, z. B. Quadro P1000) nie bekommen; 8.1 ist mit
+// den NVENC-Headern 13.0 gebaut (Treiber ab 570). Dieselbe Reihe lädt die Aktualisierung in der
+// App: FFMPEG_REIHE in src/main/services/ffmpeg/ffmpegUpdatePlan.ts – ffmpegUpdatePlan.test.ts
+// prüft, dass die Adressen hier dazu passen.
 // Aufruf: node scripts/download-ffmpeg.mjs [--platform win|mac|linux] [--all] [--force]
 //         [--max-age <tage>]
 // (ohne Argumente: aktuelle Plattform, nur laden, wenn noch keins da ist)
@@ -40,12 +45,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCES = {
   win: {
     type: 'zip',
-    url: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip',
+    url: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-gpl-8.1.zip',
     bins: ['ffmpeg.exe', 'ffprobe.exe']
   },
   linux: {
     type: 'tar.xz',
-    url: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz',
+    url: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz',
     bins: ['ffmpeg', 'ffprobe']
   },
   mac: {
@@ -226,14 +231,31 @@ function ageDays(outDir) {
   }
 }
 
+/**
+ * Kommt der vorhandene Build aus einer anderen Quelle als heute eingestellt (Quelle in stand.json)?
+ * Dann ist er falsch, egal wie jung: Nach dem Wechsel von master auf die Reihe 8.1 (S10) hätten
+ * `--max-age` und der CI-Cache (restore-keys) sonst einen frischen master-Build behalten – und
+ * `npm run package` ihn in den Installer gepackt.
+ */
+function sourceChanged(outDir, src) {
+  try {
+    const { quelle } = JSON.parse(readFileSync(join(outDir, 'stand.json'), 'utf8'))
+    return quelle !== undefined && JSON.stringify(quelle) !== JSON.stringify(src.url ?? src.infos)
+  } catch {
+    return false // Stand unbekannt: entscheidet das Alter
+  }
+}
+
 async function build(targetOs) {
   const src = SOURCES[targetOs]
   const outDir = outDirOf(targetOs)
   mkdirSync(outDir, { recursive: true })
 
   // Schon vorhanden? -> nicht erneut laden (spart ~220 MB pro Lauf); mit --max-age nur, solange
-  // der Build jung genug ist; mit --force immer neu
-  if (!FORCE && hasBins(targetOs)) {
+  // der Build jung genug ist; mit --force oder aus einer anderen Quelle immer neu
+  if (!FORCE && hasBins(targetOs) && sourceChanged(outDir, src)) {
+    console.log('  ↻ aus einer anderen Quelle geladen – lade den Build der eingestellten')
+  } else if (!FORCE && hasBins(targetOs)) {
     const age = ageDays(outDir)
     if (MAX_AGE === null) {
       console.log(`  ✓ bereits vorhanden in ${outDir} (mit --force neu laden)`)

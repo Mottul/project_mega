@@ -13,8 +13,11 @@ Dort zuerst nachlesen. Neue Verfahren so prüfen, bevor sie in den Code wandern:
 
 1. **Erst die Fähigkeiten:** `ffmpeg -hide_banner -filters` / `-encoders` – das gebündelte
    ffmpeg ist ein bestimmter Build, nicht das aus dem PATH. **Gegen den aktuellen Build messen**
-   (`npm run ff:fetch -- --force`): Installer und CI nehmen den neuesten, und Verhalten ändert
-   sich zwischen Builds (Farbort-Umrechnung im Herbst 2026, `-vsync` entfernt → `-fps_mode`).
+   (`npm run ff:fetch -- --force`): Installer und CI nehmen den neuesten der Release-Reihe 8.1
+   (seit S10, 18. Dezember 2026 – davor master, dessen NVENC einen Treiber ab 610 verlangt), und
+   Verhalten ändert sich zwischen Builds (Farbort-Umrechnung im Herbst 2026, `-vsync` entfernt →
+   `-fps_mode`). Messwerte von vor S10 stammen aus master-Builds; wo eine Messung am Verhalten
+   einer Version hängt, gegen 8.1 wiederholen.
    Bild-Eigenschaften je Stück prüfen:
    `ffprobe -read_intervals "%+#1" -show_entries frame=color_range,color_space,chroma_location`.
 2. **Testmedien per lavfi**, nie echte Kundendateien: `testsrc2` (Bild, Bewegung), `sine` (Ton),
@@ -166,7 +169,8 @@ weg – dort steht das vorige Bild noch einmal (Zeile „Bild zu spät für sein
 **Am Gerät (6. Dezember 2026, Windows-Laptop, Empfänger Android):** Der Stream des Players kommt
 lippensynchron mit etwa 3 s Verspätung an (Puffer von Muxer und Empfänger). Ein Import ließ ihn
 stocken: Laut Protokoll kam der Encoder des Streams nicht nach (über 3 s Rückstand, Neustart) –
-Stream und Import rechneten beide mit Quick Sync auf derselben Intel-Grafik. Danach lag er 9 s
+Stream und Import rechneten beide mit Quick Sync auf derselben Intel-Grafik (NVENC ging dort mit
+dem master-Build nicht; seit S10 läuft es – zwei Encoder für Import und Stream). Danach lag er 9 s
 zurück, bis der Empfänger neu lud; ein Empfänger holt Verspätung nicht von selbst auf. Wer am
 Bild- oder Tontakt arbeitet, misst einen Import während des Mitschnitts mit (Paket ST9 im
 Gesamtplan). Das Protokoll des Nutzers (`avtoolbox-debug.log` im Benutzerordner) ist die erste

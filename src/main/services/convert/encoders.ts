@@ -4,19 +4,25 @@
 // werden erkannt UND per Mini-Probelauf VALIDIERT – im Build vorhanden heißt nicht, dass die
 // passende Hardware da ist. Ohne GPU geht alles auf der CPU weiter; scheitert eine GPU erst
 // mitten im Auftrag (Treiber, Sitzungslimit), wiederholt encodeWithFallback ihn auf der CPU.
+// Scheitert ein Probelauf, steht der Grund im Protokoll (probelaufGrund.ts) – ein zu alter
+// NVIDIA-Treiber auch in der Anzeige der App (Dialog „Programme“).
 
 import { execFile, spawn } from 'node:child_process'
+import { join } from 'node:path'
 import { promisify } from 'node:util'
 import type {
   ConvertQuality,
   ConverterEncoderStatus,
   EncoderInfo,
   EncoderModus,
-  PlayerEncoderStatus
+  PlayerEncoderStatus,
+  UnusableEncoder
 } from '@shared/types'
 import { CPU_ENCODERS, PRORES_FAST, pickEncoder, type EncoderFamily } from '@shared/encoderChoice'
+import { binaryVersion } from '../binaryVersion'
 import { logLine } from '../log'
 import { ffmpegBinPath } from '../ffmpeg/ffmpegPath'
+import { nvencApiFehler, probelaufGrund, treiberVersion } from './probelaufGrund'
 import { FfmpegCanceledError } from './runFfmpeg'
 
 export { CPU_ENCODERS, PRORES_FAST, pickEncoder, type EncoderFamily }
@@ -160,27 +166,66 @@ const TEST_PIXFMT: Record<EncoderFamily, string> = {
   prores: 'yuv422p10le'
 }
 
-function runOk(args: string[]): Promise<boolean> {
+interface Probe {
+  ok: boolean
+  /** Fehlerausgabe (`-v error`), gekürzt – daraus der Grund eines Fehlschlags */
+  stderr: string
+}
+
+const MAX_STDERR = 16 * 1024
+
+function runProbe(args: string[]): Promise<Probe> {
   return new Promise((resolve) => {
+    // Bytes sammeln und erst am Ende lesen: ein Zeichen auf der Grenze zweier Blöcke (Pfad mit
+    // Umlaut) würde blockweise gelesen zu zwei Ersatzzeichen
+    const chunks: Buffer[] = []
+    let size = 0
     const proc = spawn(ffmpegBinPath('ffmpeg'), args, { windowsHide: true })
-    proc.on('error', () => resolve(false))
-    proc.on('close', (code) => resolve(code === 0))
+    proc.stderr?.on('data', (c: Buffer) => {
+      if (size >= MAX_STDERR) return
+      chunks.push(c)
+      size += c.length
+    })
+    proc.on('error', (err) => resolve({ ok: false, stderr: err.message }))
+    proc.on('close', (code) =>
+      resolve({ ok: code === 0, stderr: Buffer.concat(chunks).toString('utf8') })
+    )
   })
 }
 
+/** Installierter NVIDIA-Treiber (nvidia-smi liegt beim Treiber), null = unbekannt. */
+async function nvidiaTreiber(): Promise<string | null> {
+  const bin =
+    process.platform === 'win32'
+      ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'nvidia-smi.exe')
+      : 'nvidia-smi'
+  const args = ['--query-gpu=driver_version', '--format=csv,noheader']
+  return treiberVersion(await binaryVersion(bin, args, { timeoutMs: 5000 }))
+}
+
+/** Gescheiterter Probelauf -> Eintrag mit Grund; den Treiber fragt nur der NVENC-Fall ab. */
+async function unusableEntry(enc: EncoderInfo, stderr: string): Promise<UnusableEncoder> {
+  const treiber = nvencApiFehler(stderr) ? await nvidiaTreiber() : null
+  const grund = probelaufGrund(enc.id, stderr, treiber)
+  return {
+    id: enc.id,
+    label: enc.label,
+    reason: grund?.text ?? null,
+    driverTooOld: grund?.treiberZuAlt ?? false
+  }
+}
+
 /** Mini-Probelauf (1 Bild, 256×256) -> läuft der Encoder auf DIESER Hardware wirklich? */
-function testEncode(
-  enc: EncoderInfo,
-  family: EncoderFamily,
-  compat?: H264Compat
-): Promise<boolean> {
+function testEncode(enc: EncoderInfo, family: EncoderFamily, compat?: H264Compat): Promise<Probe> {
   const pf = encoderPixFmt(enc.id, TEST_PIXFMT[family])
   const encArgs =
     family === 'prores'
       ? [...hardwareEncoderArgs(enc.id), '-profile:v', '2']
       : hardwareEncoderArgs(enc.id, 'standard', compat)
-  return runOk([
+  return runProbe([
     '-hide_banner',
+    '-v',
+    'error',
     '-f',
     'lavfi',
     '-i',
@@ -236,31 +281,45 @@ function encoderListing(force: boolean): Promise<Listing> {
   return listingPromise
 }
 
-const familyCache = new Map<EncoderFamily, Promise<EncoderInfo[]>>()
+interface FamilyResult {
+  /** funktionierende GPU-Encoder zuerst, dann CPU */
+  available: EncoderInfo[]
+  /** GPU-Encoder des Builds, deren Probelauf scheiterte */
+  unusable: UnusableEncoder[]
+}
 
-/** Geprüfte Encoder einer Familie: funktionierende GPU-Encoder zuerst, dann CPU. */
-function detectFamily(family: EncoderFamily, force = false): Promise<EncoderInfo[]> {
+const familyCache = new Map<EncoderFamily, Promise<FamilyResult>>()
+
+/** Geprüfte Encoder einer Familie. */
+function detectFamily(family: EncoderFamily, force = false): Promise<FamilyResult> {
   const cached = familyCache.get(family)
   if (cached && !force) return cached
   const p = (async () => {
     const listing = await encoderListing(force)
-    const out: EncoderInfo[] = []
+    const available: EncoderInfo[] = []
+    const unusable: UnusableEncoder[] = []
     for (const cand of hardwareCandidates(family)) {
       if (!listing.present(cand.id)) continue
-      const ok = await testEncode(cand, family)
+      const probe = await testEncode(cand, family)
+      if (!probe.ok) {
+        const u = await unusableEntry(cand, probe.stderr)
+        unusable.push(u)
+        logLine(`[encoder] Probelauf ${cand.id}: nicht nutzbar${u.reason ? ` – ${u.reason}` : ''}`)
+        continue
+      }
       const compat =
-        ok && family === 'h264' && !cand.id.endsWith('_videotoolbox')
-          ? await testEncode(cand, family, TEST_COMPAT)
+        family === 'h264' && !cand.id.endsWith('_videotoolbox')
+          ? (await testEncode(cand, family, TEST_COMPAT)).ok
           : false
       logLine(
-        `[encoder] Probelauf ${cand.id}: ${ok ? 'OK' : 'nicht nutzbar'}${ok && family === 'h264' ? ` (USB-/LED-Grenzen: ${compat ? 'ja' : 'nein'})` : ''}`
+        `[encoder] Probelauf ${cand.id}: OK${family === 'h264' ? ` (USB-/LED-Grenzen: ${compat ? 'ja' : 'nein'})` : ''}`
       )
-      if (ok) out.push(family === 'h264' ? { ...cand, compat } : cand)
+      available.push(family === 'h264' ? { ...cand, compat } : cand)
     }
-    if (family === 'prores') out.push(PRORES_FAST)
-    out.push(CPU_ENCODERS[family])
+    if (family === 'prores') available.push(PRORES_FAST)
+    available.push(CPU_ENCODERS[family])
     if (!listing.ok) familyCache.delete(family)
-    return out
+    return { available, unusable }
   })()
   familyCache.set(family, p)
   return p
@@ -269,9 +328,9 @@ function detectFamily(family: EncoderFamily, force = false): Promise<EncoderInfo
 /** Alle Familien für den Video-Konverter (gecacht; der erste Aufruf macht die Probeläufe). */
 export async function detectConverterEncoders(force = false): Promise<ConverterEncoderStatus> {
   return {
-    h264: await detectFamily('h264', force),
-    hevc: await detectFamily('hevc', force),
-    prores: await detectFamily('prores', force)
+    h264: (await detectFamily('h264', force)).available,
+    hevc: (await detectFamily('hevc', force)).available,
+    prores: (await detectFamily('prores', force)).available
   }
 }
 
@@ -280,7 +339,7 @@ export async function resolveConverterEncoder(
   mode: 'auto' | 'cpu',
   need: { alpha?: boolean; compat?: boolean } = {}
 ): Promise<EncoderInfo> {
-  return pickEncoder(await detectFamily(family), family, mode, need)
+  return pickEncoder((await detectFamily(family)).available, family, mode, need)
 }
 
 /**
@@ -320,15 +379,17 @@ export async function detectEncoders(force = false): Promise<PlayerEncoderStatus
       version: null,
       available: [],
       recommended: CPU_ENCODERS.h264.id,
+      unusable: [],
       error: listing.error
     }
   }
-  const available = await detectFamily('h264', force)
+  const { available, unusable } = await detectFamily('h264', force)
   return {
     ffmpegFound: true,
     version: listing.version,
     available,
-    recommended: available[0]?.id ?? CPU_ENCODERS.h264.id
+    recommended: available[0]?.id ?? CPU_ENCODERS.h264.id,
+    unusable
   }
 }
 

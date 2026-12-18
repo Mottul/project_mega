@@ -15,6 +15,8 @@ rein in `mediaInfoParse.ts`), **alle Entscheidungen in `src/shared/convertPlan.t
 | Was passiert mit einer Quelle (Drehung, Deinterlace, HDR→SDR, Bildrate, Größe, Alpha) | `shared/convertPlan.ts` (`planConversion`, `fitFilters`) + `convertPlan.test.ts` |
 | ffmpeg-Argumente je Format | `convert/args.ts` (`buildConvertArgs`), Tests in `convert/convert.test.ts` |
 | Encoder (GPU/CPU), Probelauf, Rückfall | `convert/encoders.ts` (`resolveConverterEncoder`, `resolveEncoder(modus)` für Player-Import und Stream, `encodeWithFallback`), Wahl in `shared/encoderChoice.ts`. Die Stellung ist EINE für die ganze App: `settings.encoder` (`'auto' \| 'cpu'`, Dialog unter „Programme“) – kein Encoder-Feld je Werkzeug; alte Felder `player.encoder`/`converter.encoder` übernimmt `encoderAusAlterFassung` beim Lesen der Einstellungen |
+| Grund eines gescheiterten Probelaufs | rein in `convert/probelaufGrund.ts` (Tests mit echter ffmpeg-Ausgabe): ins Protokoll; `driverTooOld` (zu alter NVIDIA-Treiber, Version per nvidia-smi) zeigen auch der Dialog „Programme“ (`EncoderSettings.tsx`, `PlayerEncoderStatus.unusable`) und der Show-Check – dass eine Karte fehlt, nur das Protokoll |
+| Welcher ffmpeg-Build | Release-Reihe `FFMPEG_REIHE` (8.1) von BtbN in `ffmpeg/ffmpegUpdatePlan.ts` – Skript `scripts/download-ffmpeg.mjs` und Aktualisierung in der App gleich (`ffmpegUpdatePlan.test.ts` vergleicht die Adressen); nicht master (S10, unten Punkt 4) |
 | Fähigkeiten des gebündelten ffmpeg (Filter, Encoder) | `convert/capabilities.ts` |
 | Lautheit (EBU R128, zweistufig) | `shared/loudness.ts` (rein) + `convert/loudness.ts` (`measureLoudness`), Ergebnis als `loudness` an `buildConvertArgs` |
 | ffmpeg ausführen | **immer** `runFfmpeg()` (Fortschritt aus `-progress`, Abbruch per `AbortSignal`, Fehlertext); Pfade nur über `ffmpegBinPath()` – es liefert den in der App aktualisierten Build (`ffmpeg/ffmpegUpdate.ts`, gilt ab dem nächsten Start), sonst den mitgelieferten |
@@ -42,10 +44,16 @@ rein in `mediaInfoParse.ts`), **alle Entscheidungen in `src/shared/convertPlan.t
    AAC-Encoder auf Qualitätsstufen, mit Quick Sync kamen 37–79 statt 192 kbit/s heraus. Der
    Unit-Test in `encoders.test.ts` verbietet sie ohne `:v`, der Labortest misst die Ton-Bitrate.
    Auf echter Hardware abgenommen ist bisher nur Quick Sync (Windows-Laptop, 6. Dezember 2026).
-   NVENC des master-Builds verlangt einen Treiber ab 610 – auf demselben Laptop (Quadro P1000,
-   Treiber 582) scheitert der Probelauf still (Paket S10 im Gesamtplan). Den Grund zeigt
-   `ffmpeg -v error -f lavfi -i testsrc2 -t 1 -c:v h264_nvenc -f null -`. AMF und VideoToolbox
-   kennt nur die CI.
+   NVENC: Der master-Build von BtbN (und die Reihe 9.x) ist mit den NVENC-Headern 13.1 gebaut und
+   verlangt einen Treiber ab 610 – auf demselben Laptop (Quadro P1000, Treiber 582.78; Pascal
+   bekommt nach der Reihe 580 keine Treiber mehr) scheiterte jeder Probelauf. Seit S10
+   (18. Dezember 2026) kommt ffmpeg aus der Reihe 8.1 (Header 13.0, Treiber ab 570): Dort laufen
+   `h264_nvenc` und `hevc_nvenc`, auch der Labortest des Player-Imports. **Eine neuere Reihe erst
+   nehmen**, wenn BtbN sie wieder mit 13.0 baut (`scripts.d/50-ffnvcodec.sh`, Bedingung über
+   `FFVER`; Mindest-Treiber im README von `nv-codec-headers` am dort genannten Commit) – Ablauf im
+   Skill `abhaengigkeiten`. Den Grund eines Fehlschlags schreibt der Probelauf ins Protokoll; von
+   Hand: `ffmpeg -v error -f lavfi -i testsrc2 -t 1 -c:v h264_nvenc -f null -`. AMF und
+   VideoToolbox kennt nur die CI.
 5. **Ändert sich das Ergebnis für schon importierte Medien?** Dann die Variante im
    Bibliotheks-Schlüssel erhöhen (`convVariant` in `player/convertManager.ts`), sonst halten
    Import und „Neu einbacken“ das alte Medium für aktuell.

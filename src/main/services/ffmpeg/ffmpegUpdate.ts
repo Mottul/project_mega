@@ -1,7 +1,7 @@
 // ffmpeg in der fertigen App aktuell halten (Windows/Linux). Ablauf:
 //   1. einmal am Tag (erste Prüfung eine Minute nach dem Start) die Release-Liste von
-//      BtbN/FFmpeg-Builds holen und den neuesten Build wählen, der mindestens 7 Tage alt ist
-//      (ffmpegUpdatePlan.ts – Begründung dort und in SICHERHEIT.md),
+//      BtbN/FFmpeg-Builds holen und den neuesten Build der Reihe FFMPEG_REIHE wählen, der
+//      mindestens 7 Tage alt ist (ffmpegUpdatePlan.ts – Begründung dort und in SICHERHEIT.md),
 //   2. nur wenn er neuer ist als der laufende: Archiv laden, gegen die checksums.sha256 DESSELBEN
 //      Releases prüfen (sichert die Übertragung, nicht das Release selbst – wie bei yt-dlp),
 //   3. entpacken, Selbsttest (Encoder, Filter, Probe-Kodierung) und als „bereit“ ablegen,
@@ -39,8 +39,10 @@ import { logLine } from '../log'
 import { getSettings } from '../store'
 import { ffmpegBinPath, ffmpegExeName, managedFfmpegDir, setManagedFfmpegDir } from './ffmpegPath'
 import {
-  buildNumber,
+  buildRang,
   checksumFor,
+  FFMPEG_REIHE,
+  isBuildName,
   missingFeatures,
   pickCandidate,
   type BuildCandidate,
@@ -89,9 +91,6 @@ function readJson<T>(path: string): T | null {
     return null
   }
 }
-
-const isBuildName = (v: unknown): v is string =>
-  typeof v === 'string' && /^N-\d+-g[0-9a-f]{6,40}$/.test(v)
 
 /* --------------------------------- Status --------------------------------- */
 
@@ -269,14 +268,16 @@ async function extract(archive: string, dest: string): Promise<void> {
 }
 
 /**
- * Selbsttest eines Builds: ein Build des Entwicklungszweigs, alles Nötige, eine
+ * Selbsttest eines Builds: ein Build der Reihe FFMPEG_REIHE, alles Nötige, eine
  * Probe-Kodierung, ffprobe. (Dass es der erwartete Build ist, sichert schon die Prüfsumme.)
  */
 async function selfTest(dir: string): Promise<string> {
   const ff = join(dir, ffmpegExeName('ffmpeg'))
   const fp = join(dir, ffmpegExeName('ffprobe'))
   const version = (await run(ff, ['-version'], 15_000)).split('\n')[0].trim()
-  if (buildNumber(version) === null) throw new Error(`Selbsttest: unerwartete Version (${version})`)
+  if (buildRang(version) === null) {
+    throw new Error(`Selbsttest: kein ffmpeg ${FFMPEG_REIHE} (${version})`)
+  }
   const [enc, fil] = await Promise.all([
     run(ff, ['-hide_banner', '-encoders'], 15_000),
     run(ff, ['-hide_banner', '-filters'], 15_000)
@@ -367,16 +368,20 @@ async function install(c: BuildCandidate): Promise<void> {
   }
 }
 
-/** Nummer des laufenden bzw. schon bereitliegenden Builds – der Maßstab für „neuer“. */
+/**
+ * Rang des laufenden bzw. schon bereitliegenden Builds – der Maßstab für „neuer“. master-Builds
+ * aus der Zeit vor S10 haben keinen Rang: Ein Build der Reihe ersetzt sie (ihr NVENC braucht
+ * Treiber ab 610), auch einen abgelehnten.
+ */
 async function currentNumber(): Promise<number | null> {
   const inUse = await versionOf(ffmpegBinPath('ffmpeg'))
   const ready = readJson<BuildRef>(file('bereit.json'))
   const numbers = [
-    buildNumber(ready?.build),
-    buildNumber(state.active?.build),
-    buildNumber(inUse),
+    buildRang(ready?.build),
+    buildRang(state.active?.build),
+    buildRang(inUse),
     // abgelehnte Builds (und alles davor) nie wieder laden
-    buildNumber(readJson<BuildRef>(file('abgelehnt.json'))?.build)
+    buildRang(readJson<BuildRef>(file('abgelehnt.json'))?.build)
   ].filter((n): n is number => n !== null)
   return numbers.length ? Math.max(...numbers) : null
 }
@@ -408,7 +413,7 @@ async function runCheck(p: UpdatePlatform): Promise<FfmpegToolStatus> {
     if (!Array.isArray(releases)) throw new Error('Unerwartete Antwort der Release-Liste')
     const c = pickCandidate(releases, p, Date.now(), MIN_AGE_DAYS, allowedPrefix())
     const current = await currentNumber()
-    if (!c) state.lastResult = 'Kein passender Build gefunden'
+    if (!c) state.lastResult = `Kein Build von ffmpeg ${FFMPEG_REIHE} gefunden`
     else if (current !== null && c.number <= current) {
       state.lastResult = 'Aktuell – kein neuerer Build, der mindestens 7 Tage alt ist'
     } else {

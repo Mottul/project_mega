@@ -280,7 +280,7 @@ alles andere lässt sich vorziehen.
 | **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
-| **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S10 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
+| **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
 **Laufend – Update-PRs von Dependabot:** jeden Montag durchsehen und nach grüner CI mergen (7 Tage
@@ -1485,13 +1485,15 @@ am Empfänger. NDI lief dabei ruhig. Ein Empfänger holt Verspätung nicht von s
 Stockung bleibt also stehen. Das Protokoll des Abends nennt die Ursache: Der Encoder des
 Streams kam nicht nach („ffmpeg kommt nicht nach: über 3 s Rückstand – ffmpeg startet neu“), der
 main stockte nur 53 ms. Stream und Import rechneten beide mit Quick Sync auf derselben
-Intel-Grafik (NVENC ging nicht, S10); der Neustart von ffmpeg nach 3 s Rückstand ließ die
-Verspätung am Empfänger stehen. *So:* nachstellen und messen (Skill `ffmpeg-labor`, E2E
-`stream.mjs` mit einem Import während des Mitschnitts), auch mit zwei Streams und zwei
-Empfängern gleichzeitig (dabei stockte der main bis 337 ms). Danach der passende Weg: ffmpeg des Imports mit niedriger Priorität,
-solange Stream oder NDI läuft ([E5](#e5--ffmpeg-mit-niedriger-priorität-solange-eine-ausgabe-läuft)
-wird Teil davon), der Import auf einem anderen Encoder als der Stream, oder nach einem Stau den
-Rückstand verwerfen statt nachliefern. *Abnahme:* Im E2E darf die Zeit im Strom während des
+Intel-Grafik (NVENC ging damals nicht – seit S10 läuft es dort); der Neustart von ffmpeg nach
+3 s Rückstand ließ die Verspätung am Empfänger stehen. *So:* nachstellen und messen (Skill
+`ffmpeg-labor`, E2E `stream.mjs` mit einem Import während des Mitschnitts), auch mit zwei
+Streams und zwei Empfängern gleichzeitig (dabei stockte der main bis 337 ms). Danach der
+passende Weg: ffmpeg des Imports mit niedriger Priorität, solange Stream oder NDI läuft
+([E5](#e5--ffmpeg-mit-niedriger-priorität-solange-eine-ausgabe-läuft) wird Teil davon), der
+Import auf einem anderen Encoder als der Stream (seit S10 hat der Laptop der Abnahme zwei: NVENC
+und Quick Sync – heute nehmen beide über `resolveEncoder` den ersten geprüften), oder nach einem
+Stau den Rückstand verwerfen statt nachliefern. *Abnahme:* Im E2E darf die Zeit im Strom während des
 Imports höchstens 0,3 s hinter der Uhr liegen (wie bei den Hängern); am Gerät bleibt es beim
 Import bei etwa 3 s. Hilft bis dahin: nach einem Import im Protokoll nach den drei Zeilen oben
 suchen.
@@ -1531,11 +1533,9 @@ Was die App heute schützt, steht in [SICHERHEIT.md](SICHERHEIT.md). Offen:
 | **S7** | **Download-Skripte härten:** Proxy, feste ffmpeg-Quellen, NDI-Binding auf festen Commit | M | – |
 | **S8** | **main defensiv:** Absender je Kanal, Grenzen für Bytes und Empfänger, kein Befehl über die Shell | M | – |
 | **S9** | **SBOM im Release** (Liste aller Pakete mit Versionen, CycloneDX) | S | – |
-| **S10** | **ffmpeg-Build, dessen NVENC auch mit älteren NVIDIA-Treibern läuft** | S–M | – |
 
 S6 bis S9 stammen aus dem Review vom 4. Dezember 2026; keines schließt eine bekannte Lücke, sie
-machen künftige Fehler unschädlicher oder Releases nachprüfbar. S10 kommt aus der Abnahme am
-6. Dezember 2026.
+machen künftige Fehler unschädlicher oder Releases nachprüfbar.
 
 ### S6 – Electron-Fuses und electron-builder fest
 
@@ -1560,8 +1560,9 @@ läuft weiter, NDI lädt (optional, falls eingerichtet).
 
 **Heute:** `download-ffmpeg.mjs` und `fetch-electron-bin.mjs` ignorieren `HTTPS_PROXY` – hinter
 einem Firmen-Proxy scheitern `npm run dev` und das Paketieren mit einem unklaren Fehler. Der Build
-von BtbN kommt aus „latest“ (die Prüfsumme stammt aus demselben Release), der von evermeet
-(macOS) wird nur an der Größe geprüft. `setup-ndi.mjs` klont grandiose ohne festen Stand und
+von BtbN kommt aus „latest“ (die Prüfsumme stammt aus demselben Release) – seit S10 aus derselben
+Reihe wie in der App (`FFMPEG_REIHE` in `ffmpegUpdatePlan.ts`, ein Test hält die Adressen gleich),
+aber ohne die 7 Tage Mindestalter. Der von evermeet (macOS) wird nur an der Größe geprüft. `setup-ndi.mjs` klont grandiose ohne festen Stand und
 kompiliert den C++-Code. In der App selbst ist das sauber (feste Releases, Sperre der Adressen,
 `ffmpegUpdatePlan.ts`).
 
@@ -1572,27 +1573,6 @@ Skript und in [NDI.md](NDI.md).
 
 **Abnahme:** `npm run ff:fetch` lädt dieselbe Version wie das Update in der App; mit gesetztem
 Proxy (lokaler Test-Proxy) läuft der Download oder bricht mit klarer Meldung ab.
-
-### S10 – ffmpeg-Build, dessen NVENC auch mit älteren NVIDIA-Treibern läuft
-
-**Heute:** Skript und Update in der App holen den master-Build von BtbN („N-…“). Dessen NVENC
-verlangt die Schnittstelle 13.1 und damit einen NVIDIA-Treiber ab 610. Auf dem Laptop der
-Abnahme (Quadro P1000, Treiber 582.78) scheitert jeder Probelauf: „Driver does not support the
-required nvenc API version. Required: 13.1 Found: 13.0“ (nachgestellt am 6. Dezember 2026 mit
-dem gebündelten Build vom 3. Dezember). Seit dem 8. Oktober 2026 steht im Protokoll nur „nicht
-nutzbar“, die App weicht still auf Quick Sync oder die CPU aus. Karten der Pascal-Reihe (wie die
-P1000) bekommen nach NVIDIAs Ankündigung keine Treiber nach der Reihe 580 mehr, also nie 610 –
-mit dem master-Build ist NVENC dort für immer weg.
-
-**So:** Vor dem Bau prüfen, ob die Release-Builds von BtbN (Zweig `n8.x`) eine ältere
-NVENC-Schnittstelle verlangen (vermutlich 13.0, Treiber ab 570), dann sie statt master nehmen –
-im Skript und im Update der App (`ffmpegUpdatePlan.ts`) gleich (passt zu S7). Dazu schreibt der
-Probelauf den Grund ins Protokoll („Treiber zu alt: braucht 610, da ist 582“), und die
-Encoder-Wahl in der App sagt es auch. `scripts/download-ffmpeg.mjs` erkennt seit R1 abgebrochene
-Downloads – darauf aufbauen.
-
-**Abnahme:** Unit-Test für den Namen des Release-Builds; am Laptop mit der P1000: Probelauf
-`h264_nvenc` OK, eine Konvertierung zeigt NVENC in der Auftragszeile.
 
 ### S8 – main defensiv
 
@@ -1932,7 +1912,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
 | Mini-Manual und LED-Wall | ⏳ | alles |
-| Video-Konverter | 🟡 Quick Sync, 6.12. | Mangel S10 (NVENC startet nicht); AMF, VideoToolbox, ProRes 4444 am Mac |
+| Video-Konverter | 🟡 Quick Sync, 6.12. | NVENC seit S10 (Laptop mit der P1000); AMF, VideoToolbox, ProRes 4444 am Mac |
 | Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Mangel ST9 (Import); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
@@ -2070,8 +2050,20 @@ Rückfall auf die CPU geprüft. ProRes 4444 mit Alpha über VideoToolbox auf ein
 
 - ✅ **Quick Sync** (Windows-Laptop mit Intel-Grafik und NVIDIA Quadro P1000, 6. Dezember 2026):
   Jede Konvertierung lief – laut Protokoll über Quick Sync, nicht über die NVIDIA-Karte.
-- ❌ **NVENC** startet auf diesem Laptop seit dem 8. Oktober 2026 nicht mehr (Probelauf „nicht
-  nutzbar“, die App weicht still auf Quick Sync aus) – S10.
+- ⏳ **NVENC seit S10** (18. Dezember 2026): Bis dahin startete NVENC auf diesem Laptop nicht –
+  der master-Build von ffmpeg verlangt einen Treiber ab 610, die P1000 hat 582.78. Jetzt kommt
+  ffmpeg aus der Reihe 8.1 (Treiber ab 570). Prüfen mit der App aus `main` (`npm run dev`) oder
+  dem nächsten Installer: Menü „Mottulbox“ → Programme → ffmpeg zeigt „8.1.x“; unter Encoder
+  steht „H.264 hier: NVIDIA NVENC (GPU)“ und keine gelbe Zeile „Treiber zu alt“; das Protokoll
+  zeigt „Probelauf h264_nvenc: OK“; eine Konvertierung nach H.264 zeigt NVENC in der
+  Auftragszeile. Schon gesehen am 18. Dezember, automatisch auf genau diesem Laptop: Das ffmpeg
+  der Reihe 8.1 kodiert mit `h264_nvenc` und `hevc_nvenc`, der Labortest des Player-Imports lief
+  mit NVENC durch, und die App aus dem Branch von S10 zeigte unter Encoder „H.264 hier: NVIDIA
+  NVENC (GPU)“ (Protokoll „Probelauf h264_nvenc: OK (USB-/LED-Grenzen: ja)“) – mit dem alten
+  master-Build stattdessen die gelbe Zeile „Treiber zu alt: braucht 610, da ist 582.78“. Offen
+  ist der Blick von Hand und die Konvertierung. Ein in v0.2.4 schon aktualisiertes ffmpeg
+  (master) ersetzt die App von selbst durch einen 8.1-Build, sobald einer 7 Tage alt ist (ab dem
+  übernächsten Start).
 - ⏳ AMF, VideoToolbox samt ProRes 4444 mit Alpha am Mac.
 
 🟡 **Stream fürs Heimnetz und NDI** – Stand 6. Dezember 2026 (Windows-Laptop, Empfänger
@@ -2449,6 +2441,21 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** ffmpeg der Reihe 8.1 statt master (S10, 18. Dezember). Aus der Abnahme am
+  6. Dezember: NVENC startete auf dem Laptop mit der Quadro P1000 (Treiber 582.78) nie, die App
+  wich still auf Quick Sync aus. Geprüft vor dem Umbau: BtbN baut master und die Reihe 9.x mit den
+  NVENC-Headern 13.1 (Treiber ab 610), die Reihen 8.0 und 8.1 mit 13.0 (Treiber ab 570) –
+  `scripts.d/50-ffnvcodec.sh` bei BtbN, Mindest-Treiber laut README von `nv-codec-headers`; Pascal
+  bekommt nach der Reihe 580 keine Treiber mehr. Auf dem Laptop nachgestellt: master scheitert
+  („Required: 13.1 Found: 13.0“), n8.1.4 kodiert H.264 und H.265 mit NVENC. Skript und
+  Aktualisierung in der App laden dieselbe Reihe (`FFMPEG_REIHE` in `ffmpegUpdatePlan.ts`, ein Test
+  hält die Adressen im Skript gleich); einen Build aus einer anderen Quelle lädt das Skript sofort
+  neu (sonst hätten `--max-age` und der Cache der CI einen frischen master-Build behalten), die App
+  ersetzt einen master-Build durch den ersten 8.1-Build, der 7 Tage alt ist. Scheitert ein
+  Probelauf, steht der Grund im Protokoll (`convert/probelaufGrund.ts`); einen zu alten
+  NVIDIA-Treiber („Treiber zu alt: braucht 570, da ist …“, Version per nvidia-smi) zeigen auch
+  der Dialog „Programme“ unter Encoder und der Show-Check. Eine neuere Reihe erst, wenn BtbN sie
+  wieder mit den Headern 13.0 baut – oder wenn ältere Treiber bewusst wegfallen.
 - **Dezember 2026:** Einstellungs-Dialog neu und „Über“ (B9, 10. Dezember). Nach dem ersten
   Stand von B7 am selben Tag gewünscht: Platz besser nutzen, kein Scrollen, mehr Breite, Elemente
   nebeneinander, die Akzentfarbe einbeziehen – und wie „Über“ aussieht (Entwurf im Chat
