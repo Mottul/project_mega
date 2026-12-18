@@ -99,8 +99,10 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   schlossen und zoomten Ausgaben – `appMenuTemplate` in `windows/windowPolicy.ts`; Kürzel immer
   selbst auswerten), Zoom fest auf 100 % (`loadRoute`), eine Instanz je Benutzerordner
   (`main/index.ts`). „Was läuft“ hat EINE Quelle: `LaufendStand` in `services/beenden/` – daraus
-  entstehen die Rückfrage beim Beenden und das Wachhalten (`services/energie/`: Rechner wach,
-  mit Ausgabe auch der Bildschirm). Neues, das läuft, dort eintragen.
+  entstehen die Rückfrage beim Beenden, das Wachhalten (`services/energie/`: Rechner wach,
+  mit Ausgabe auch der Bildschirm) und, dass ffmpeg-Aufträge neben einer Ausgabe zurückstehen
+  (`convert/auftragsPrioritaet.ts`: niedrige Priorität, 2 Threads, je Spur einer). Neues, das
+  läuft, dort eintragen.
 - **Handy-Fernsteuerungen** (Player/Jingle/OSC/Timer): dependency-freie HTTP-Server je Tool
   (`services/remote/remoteHttp.ts`), Steuerseiten als HTML-Strings. Die Fernsteuer-App
   (`remoteApp*.ts`, fester Port 8090) bindet laufende Fernsteuerungen unter `/<id>/` ein ->

@@ -45,6 +45,25 @@ export function pickEncoder(
   )
 }
 
+/**
+ * Warum dieser Encoder – eine Zeile fürs Protokoll (Player-Import, Stream fürs Heimnetz).
+ * `verfuegbar`: die geprüfte Liste (schnellster zuerst, CPU zuletzt). Auf einen anderen Encoder
+ * weicht der Import neben einem Stream bewusst nicht aus: Gemessen hat dort nicht die GPU gebremst,
+ * sondern CPU und Speicher (ST9, Dezember 2026) – auch Quick Sync oder die CPU brachten nichts; er
+ * rechnet statt dessen mit niedriger Priorität und wenigen Threads.
+ */
+export function encoderGrund(
+  gewaehlt: EncoderInfo,
+  verfuegbar: EncoderInfo[],
+  lage: { modus: EncoderModus; gpuGescheitert?: boolean }
+): string {
+  if (lage.gpuGescheitert) return 'der GPU-Encoder scheiterte beim Start – weiter auf der CPU'
+  if (lage.modus === 'cpu') return '„Nur CPU“ ist eingestellt'
+  if (!gewaehlt.hardware) return 'kein GPU-Encoder hat den Probelauf bestanden'
+  const andere = verfuegbar.filter((e) => e.hardware && e.id !== gewaehlt.id).map((e) => e.label)
+  return `der schnellste geprüfte${andere.length ? ` (auch geprüft: ${andere.join(', ')})` : ''}`
+}
+
 const istObjekt = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 

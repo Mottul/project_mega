@@ -281,9 +281,18 @@ Playlist-Player für LED-Wände und Beamer.
   anamorphe Pixel werden richtig eingerechnet; passendes H.264 wird nur umverpackt. Bilder werden mit frei wählbarer
   Standzeit gebacken, GIFs zu Loop-Videos. Importe haben eine eigene Spur in der Warteschlange und
   warten nie auf einen Konverter-Stapel. **Gleichzeitige Importe** einstellbar (1–4, Standard 2):
-  mehr lohnt bei vielen kurzen Clips, Bildern oder mit GPU-Encoder; während der Show lieber 1,
-  damit die Wiedergabe genug Luft hat. Dieselbe Datei wird nie doppelt gleichzeitig gerechnet –
-  zweimal hineingezogen, landet sie einmal in der Bibliothek.
+  mehr lohnt bei vielen kurzen Clips, Bildern oder mit GPU-Encoder. Dieselbe Datei wird nie doppelt
+  gleichzeitig gerechnet – zweimal hineingezogen, landet sie einmal in der Bibliothek.
+- **Import während der Show:** Solange etwas hinausgeht (Stream fürs Heimnetz, NDI, Ausgabefenster
+  von Player, Stage-Timer oder Testbild), rechnet immer nur ein Import zur Zeit, mit niedriger
+  Priorität und 2 Threads (ein Stream zählt auch ohne Empfänger – einer kann jederzeit dazukommen)
+  – der Stream bleibt bei der Uhr, der Import dauert dafür länger (ein
+  Stream, Import von 4K-HEVC: 0,1 s statt bis 5 s hinter der Uhr, Dezember 2026). Das gilt für jeden
+  Auftrag, der dann beginnt (auch Video-Konverter und Video-Generator); ein schon laufender rechnet
+  mit niedriger Priorität weiter. Der Encoder bleibt derselbe: Gebremst hatten CPU und Speicher,
+  nicht die GPU. Im Protokoll steht je Import, welcher Encoder und warum, und ob er zurücksteht
+  („[player] Import „…“: h264_nvenc – der schnellste geprüfte …; niedrige Priorität und 2 Threads,
+  solange läuft: Video-Player: Stream fürs Heimnetz“).
 - **Unverändert** (vierte Einpass-Art neben Blur, Ränder, Strecken): keine Umrechnung – die Datei
   wird 1:1 in die Bibliothek kopiert (spielt weiter, wenn der Stick weg ist) und beim Abspielen mit
   Rändern eingepasst. Nur, was der Player direkt kann: H.264 (8 bit, 4:2:0) und unter Windows/macOS
@@ -344,7 +353,10 @@ Playlist-Player für LED-Wände und Beamer.
   schiefgeht, steht im Protokoll: ein Bild, das erst nach seinem Platz ankam (der Rechner hing
   länger als 0,2 s: „Bild zu spät für seinen Platz“), ein Encoder, der nicht nachkommt („ffmpeg
   kommt nicht nach“ – gemeldet erst ab 3 s nach dem Start, so lange startet der Encoder noch; über
-  3 s Rückstand startet er neu), und jeder Hänger ab 50 ms („main-Prozess stockte“). Eine Wand in
+  3 s Rückstand startet er neu und verwirft den Stau: Die Zeit im Strom springt zur Uhr zurück,
+  statt dass die Verspätung bleibt), und jeder Hänger ab 50 ms („main-Prozess stockte“). Welchen
+  Encoder der Stream nimmt und warum, steht beim Start im Protokoll („ffmpeg läuft: h264_nvenc
+  1920x1080 – NVIDIA NVENC (GPU): der schnellste geprüfte …“). Eine Wand in
   anderem Seitenverhältnis steht eingepasst mit schwarzem Rand im Bild. Das Bild kommt in
   voller Auflösung, auch wenn der Bildschirm des Rechners kleiner ist. Auflösung,
   Bildrate, Qualität und Port in der Schublade unter „Stream fürs Heimnetz“; dort stehen auch die
@@ -358,9 +370,12 @@ Playlist-Player für LED-Wände und Beamer.
   Tastenkürzel, Wechsel der Playlists, Dateien auf Bibliothek, Kopf und Suche. NDI lief zusammen
   mit allen Ausgaben des Stage-Timers und allen Fernsteuerungen gut 10 Stunden stabil, mit sehr
   kurzer Verzögerung. Der Stream rechnet nur, solange ein Empfänger zusieht; am Handy (Android)
-  kam er lippensynchron mit etwa 3 s Verspätung an. Noch nicht: Während eines Imports stockt der Stream, die Verspätung am
-  Empfänger wächst (dort auf 9 s) und bleibt bis zum Neuladen. Die Vollbild-Ausgabe über HDMI ist
-  am Gerät noch nicht geprüft.
+  kam er lippensynchron mit etwa 3 s Verspätung an. Ein Import ließ ihn dort stocken (die
+  Verspätung wuchs auf 9 s und blieb); seit ST9 steht der Import zurück (siehe „Import während der
+  Show“) – am Gerät noch zu prüfen. Grenze dieses Laptops: Senden Player und Stage-Timer je einen
+  Stream und läuft daneben ein Import, liegen die Streams bis 4 s hinter der Uhr (ohne Import
+  0,05 s) – gleich mit welchem Encoder oder wie wenigen Threads; der Stream startet dann neu und
+  verwirft den Stau. Die Vollbild-Ausgabe über HDMI ist am Gerät noch nicht geprüft.
 
 Hervorgegangen aus dem „LED Wall Player V4“ (Python/mpv).
 
@@ -921,8 +936,10 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
   passende Hardware übernimmt die CPU (libx264/libx265). „Für Player-Boxen und TVs“ läuft nur über
   GPU-Encoder, die Level und Bitraten-Deckel im Probelauf eingehalten haben (VideoToolbox nicht →
   CPU). Scheitert die GPU mitten im Auftrag, wird er einmal auf der CPU wiederholt; die
-  Auftragszeile zeigt den genutzten Encoder. Am Gerät geprüft ist Quick Sync (Windows-Laptop,
-  Dezember 2026: jede Konvertierung lief). NVENC braucht mit dem mitgelieferten ffmpeg (Reihe
+  Auftragszeile zeigt den genutzten Encoder. Am Gerät geprüft sind Quick Sync (Windows-Laptop,
+  Dezember 2026: jede Konvertierung lief) und NVENC (Quadro P1000, 18. Dezember 2026: eine
+  H.264-Konvertierung, die Auftragszeile zeigte „NVIDIA NVENC (GPU)“, der Task-Manager die GPU
+  bei der Arbeit). NVENC braucht mit dem mitgelieferten ffmpeg (Reihe
   8.1, seit S10) einen NVIDIA-Treiber ab Version 570 – damit läuft es auch auf Karten der
   Pascal-Reihe (Quadro P1000 mit Treiber 582.78, Dezember 2026; der master-Build davor verlangte
   610, den diese Karten nie bekommen). Scheitert ein Probelauf, steht der Grund im Protokoll
@@ -975,7 +992,9 @@ den ffmpeg-Runner und die Farbkennung – entscheidet je Datei:
 - Farbmatrix und Range, Ton (48 kHz, AAC/PCM, Stereo, Lautheit in zwei Durchgängen),
 - passendes H.264 nur umverpacken.
 
-Die Warteschlange hat eine eigene Spur für den Player (gleichzeitige Importe einstellbar). Geprüft mit über 60 echten
+Die Warteschlange hat eine eigene Spur für den Player (gleichzeitige Importe einstellbar). Solange
+eine Ausgabe läuft, rechnet je Spur nur ein Auftrag, und jeder, der dann beginnt, mit niedriger
+Priorität und 2 Threads (ST9, Messwerte in `convert/auftragsPrioritaet.ts`). Geprüft mit über 60 echten
 Konvertierungen (Kontrolle per ffprobe).
 
 ### Video-Generator

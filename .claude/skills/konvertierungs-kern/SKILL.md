@@ -14,13 +14,14 @@ rein in `mediaInfoParse.ts`), **alle Entscheidungen in `src/shared/convertPlan.t
 |---|---|
 | Was passiert mit einer Quelle (Drehung, Deinterlace, HDR→SDR, Bildrate, Größe, Alpha) | `shared/convertPlan.ts` (`planConversion`, `fitFilters`) + `convertPlan.test.ts` |
 | ffmpeg-Argumente je Format | `convert/args.ts` (`buildConvertArgs`), Tests in `convert/convert.test.ts` |
-| Encoder (GPU/CPU), Probelauf, Rückfall | `convert/encoders.ts` (`resolveConverterEncoder`, `resolveEncoder(modus)` für Player-Import und Stream, `encodeWithFallback`), Wahl in `shared/encoderChoice.ts`. Die Stellung ist EINE für die ganze App: `settings.encoder` (`'auto' \| 'cpu'`, Dialog unter „Programme“) – kein Encoder-Feld je Werkzeug; alte Felder `player.encoder`/`converter.encoder` übernimmt `encoderAusAlterFassung` beim Lesen der Einstellungen |
+| Encoder (GPU/CPU), Probelauf, Rückfall | `convert/encoders.ts` (`resolveConverterEncoder`, `resolveEncoder(modus)` für Player-Import und Stream – `encoderWahl(modus)` liefert dazu den Grund fürs Protokoll, `encoderGrund` in `shared/encoderChoice.ts` –, `encodeWithFallback`), Wahl in `shared/encoderChoice.ts`. Die Stellung ist EINE für die ganze App: `settings.encoder` (`'auto' \| 'cpu'`, Dialog unter „Programme“) – kein Encoder-Feld je Werkzeug; alte Felder `player.encoder`/`converter.encoder` übernimmt `encoderAusAlterFassung` beim Lesen der Einstellungen |
 | Grund eines gescheiterten Probelaufs | rein in `convert/probelaufGrund.ts` (Tests mit echter ffmpeg-Ausgabe): ins Protokoll; `driverTooOld` (zu alter NVIDIA-Treiber, Version per nvidia-smi) zeigen auch der Dialog „Programme“ (`EncoderSettings.tsx`, `PlayerEncoderStatus.unusable`) und der Show-Check – dass eine Karte fehlt, nur das Protokoll |
 | Welcher ffmpeg-Build | Release-Reihe `FFMPEG_REIHE` (8.1) von BtbN in `ffmpeg/ffmpegUpdatePlan.ts` – Skript `scripts/download-ffmpeg.mjs` und Aktualisierung in der App gleich (`ffmpegUpdatePlan.test.ts` vergleicht die Adressen); nicht master (S10, unten Punkt 4) |
 | Fähigkeiten des gebündelten ffmpeg (Filter, Encoder) | `convert/capabilities.ts` |
 | Lautheit (EBU R128, zweistufig) | `shared/loudness.ts` (rein) + `convert/loudness.ts` (`measureLoudness`), Ergebnis als `loudness` an `buildConvertArgs` |
 | ffmpeg ausführen | **immer** `runFfmpeg()` (Fortschritt aus `-progress`, Abbruch per `AbortSignal`, Fehlertext); Pfade nur über `ffmpegBinPath()` – es liefert den in der App aktualisierten Build (`ffmpeg/ffmpegUpdate.ts`, gilt ab dem nächsten Start), sonst den mitgelieferten |
-| Warteschlange | `jobs/queue.ts` (Spuren `player`/`converter`/`download`, Grenze `setLimit`, Ausschluss gleicher Quellen) |
+| Warteschlange | `jobs/queue.ts` (Spuren `player`/`converter`/`download`, Grenze `setLimit`, Ausschluss gleicher Quellen; solange eine Ausgabe läuft, je rechnender Spur nur einer – Rückruf `setEinzeln`, `anstossen` beim Wechsel) |
+| Aufträge während einer Ausgabe (ST9) | Lage rein in `convert/auftragsPrioritaet.ts` (aus `LaufendStand`: Stream, NDI, Ausgabefenster), angewandt in `runFfmpeg.ts`: niedrige Priorität für alle laufenden (Abgleich im Sekundentakt und bei Start/Stopp eines Streams), `mitWenigThreads` (Decoder je `-i`, Filter einzeln, Encoder vor der Ausgabe) für jeden, der dann beginnt. Verdrahtet in `main/index.ts` per Rückruf – kein Import aus `beenden/` (Kreis). Neue Ausgabe = Eintrag in `LaufendStand`, dann gilt es von selbst |
 | Auftragsliste | von `JobList` erben (`jobs/jobList.ts`): `add(job, spec, key?)`, nur `run(job, spec, signal)` schreiben, Fehler an `fail()`, Aufräumen nach Abbruch in `onCanceled`; Muster `convert/converterJobs.ts` |
 | Labor Player-Import | `convert/player.lab.test.ts`: Quellen per lavfi durch Plan und Argumente des Imports, je Encoder, den der Rechner hat (CPU und GPU); prüft Pixel im Ergebnis (Blur-Rand ohne Grün) und dass ein Video aus dem Konverter (Laptop-Playout) nur umverpackt wird |
 | Video-Generator | Zeitachse, Ken Burns, Filter, Bildliste (auch Ausschnitte), Ton-Graph, Musik, Absenken rein in `shared/videoGenPlan.ts` (+ Labortest `convert/videoGen.lab.test.ts` mit echtem ffmpeg); gemeinsame Schritte `convert/videoGenRender.ts`, Rechenlauf `convert/videoGenJobs.ts`, „Vorschau rechnen“ `convert/videoGenPreview.ts` |
@@ -62,5 +63,8 @@ rein in `mediaInfoParse.ts`), **alle Entscheidungen in `src/shared/convertPlan.t
    neue Variante im Schlüssel).
 7. **Parallelität:** Sperren müssen dieselbe Identität nutzen wie die Deduplizierung; Ausschluss
    gleicher Quellen gehört in die Warteschlange, nicht in einen belegten Slot (siehe
-   `/review-checkliste`).
+   `/review-checkliste`). Ein Auftrag, der neben einer Ausgabe rechnet, weicht NICHT auf einen
+   anderen Encoder aus: Gemessen (ST9) bremsten CPU und Speicher, nicht die GPU – Quick Sync oder
+   libx264 für den Import machten es schlechter. Neue Argumente vertragen `mitWenigThreads`: das
+   letzte Argument ist die Ausgabe, jedes `-i` ein Eingang.
 8. Abschluss: `/abschluss-check`; Doku in `docs/WERKZEUGE.md` (Video-Konverter/Player).

@@ -277,10 +277,10 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 · ST9 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb, ST9 das Stocken des Streams beim Import |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
-| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
-| **Nebenher** | E1 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
+| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
+| **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
 **Laufend – Update-PRs von Dependabot:** jeden Montag durchsehen und nach grüner CI mergen (7 Tage
@@ -1470,33 +1470,28 @@ main stockte und die paints gestaut ankommen; der Stage-Timer bekommt den Bildta
 Ankunftszeit. Seit dem 4. Dezember folgt der Ton seiner Renderzeit auf 10 ms statt 40: Setzte die
 Ton-Ausgabe kurz aus, lag er vorher bis zu 40 ms zu früh (macOS-Runner). Seit ST8 trägt jedes
 Bild als Kennung, wann die Medien-Uhr bei ihm stand – nach derselben Uhr läuft der Ton, der
-Ausgleich der Verspätung des Spiegels ist weg. Offen für die Mottulbox:
+Ausgleich der Verspätung des Spiegels ist weg. Seit ST9 (18. Dezember) steht ein Auftrag zurück,
+solange eine Ausgabe läuft, und nach einem Stau verwirft der Stream ihn. Offen für die Mottulbox:
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **ST4** | Ankündigen per mDNS (Dienst _mottulbox._tcp, TXT: Name, Pfad /live.ts, Werkzeug), Feld „Name“ im Bereich „Stream fürs Heimnetz“; abmelden beim Stoppen und Beenden | M | Stufe 3 im Heimkino-Projekt (Empfang mit Adresse von Hand) |
 | **ST5** | Doku für Anwender (Seite oder Abschnitt zum Stream, Eintrag im README) | S | ST4 |
-| **ST9** | Import lässt den Stream stocken – die Verspätung am Empfänger wächst und bleibt | M | – |
+| **ST10** | Zwei Streams und ein Import: die Erfassung entlasten | L | Entscheidung: Import anhalten oder Erfassung umbauen |
 
-**ST9 – Import lässt den Stream stocken.** *Heute:* Bei der Abnahme am 6. Dezember 2026
-(Windows-Laptop mit Quadro P1000, Empfänger Android) lief der Stream des Players mit etwa 3 s
-Verspätung. Während ein Video importiert wurde, stockte er; danach waren es 9 s, bis zum Neuladen
-am Empfänger. NDI lief dabei ruhig. Ein Empfänger holt Verspätung nicht von selbst auf, jede
-Stockung bleibt also stehen. Das Protokoll des Abends nennt die Ursache: Der Encoder des
-Streams kam nicht nach („ffmpeg kommt nicht nach: über 3 s Rückstand – ffmpeg startet neu“), der
-main stockte nur 53 ms. Stream und Import rechneten beide mit Quick Sync auf derselben
-Intel-Grafik (NVENC ging damals nicht – seit S10 läuft es dort); der Neustart von ffmpeg nach
-3 s Rückstand ließ die Verspätung am Empfänger stehen. *So:* nachstellen und messen (Skill
-`ffmpeg-labor`, E2E `stream.mjs` mit einem Import während des Mitschnitts), auch mit zwei
-Streams und zwei Empfängern gleichzeitig (dabei stockte der main bis 337 ms). Danach der
-passende Weg: ffmpeg des Imports mit niedriger Priorität, solange Stream oder NDI läuft
-([E5](#e5--ffmpeg-mit-niedriger-priorität-solange-eine-ausgabe-läuft) wird Teil davon), der
-Import auf einem anderen Encoder als der Stream (seit S10 hat der Laptop der Abnahme zwei: NVENC
-und Quick Sync – heute nehmen beide über `resolveEncoder` den ersten geprüften), oder nach einem
-Stau den Rückstand verwerfen statt nachliefern. *Abnahme:* Im E2E darf die Zeit im Strom während des
-Imports höchstens 0,3 s hinter der Uhr liegen (wie bei den Hängern); am Gerät bleibt es beim
-Import bei etwa 3 s. Hilft bis dahin: nach einem Import im Protokoll nach den drei Zeilen oben
-suchen.
+**ST10 – Zwei Streams und ein Import.** *Heute:* Seit ST9 steht ein Auftrag zurück, solange eine
+Ausgabe läuft (je Spur nur einer, niedrige Priorität, 2 Threads); ein Stream bleibt dabei bei der
+Uhr. Senden aber Player und Stage-Timer je einen Stream, kommt der Laptop der Abnahme (i7-8750H,
+Erfassung auf der Intel-Grafik) mit einem Import daneben nicht mehr mit: bis 4 s hinter der Uhr,
+der Stream startet etwa alle 15 s neu und verwirft den Stau. Ohne Import 0,05 s. Gleich bei NVENC oder
+libx264 für den Import, beim Dekodieren auf der CPU oder der GPU (NVDEC), mit 2 oder 4 Threads;
+der main stockt bis 800 ms. Ohne Electron (Stream nachgestellt) lief dasselbe glatt – es bremst
+der Weg der Bilder: Der main kopiert jedes Bild (8 MB bei 1080p) aus der Erfassung und schickt es
+über TCP an ffmpeg, 60 Bilder je Sekunde bei zwei Streams. *So:* erst entscheiden, ob ein Import
+während zweier Streams wartet (einfach, der Import kommt später) oder die Erfassung weniger
+kopiert (Bild in Stream-Größe erfassen, ohne Kopie weiterreichen – größerer Umbau, Skill
+`ffmpeg-labor`, Messung wie in ST9 mit `stream.mjs`). *Abnahme:* zwei Streams und ein 4K-Import,
+beide höchstens 0,3 s hinter der Uhr.
 
 ## G – Neue Werkzeuge
 
@@ -1614,7 +1609,6 @@ Versionen aus `package-lock.json`.
 | **E2** | `shared/types.ts` nach Bereichen teilen | M | – |
 | **E3** | Lint mit Typwissen, E2E-Skripte linten | M | – |
 | **E4** | Werkzeug-Stände als Dateien statt Local Storage | L | eigener Entwurf nötig |
-| **E5** | ffmpeg mit niedriger Priorität, solange eine Ausgabe läuft | M | erst messen |
 | **E6** | Kleinkram: Beispiele-Ordner, Prüfung der Werkzeug-Zahl in der Doku | S | Entscheidungen 7 und 8 |
 | **E7** | Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser | M | – |
 | **E8** | Komponententests möglich machen | M | – |
@@ -1673,18 +1667,6 @@ klären: Abgleich zwischen Fenstern (heute über das `storage`-Ereignis), die Re
 keinen main), Tests. Etwas Druck nimmt schon heraus, dass ein gescheitertes Speichern seit
 November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
 (`setStorageErrorHandler` in `persistStorage.ts`); F1 nimmt weiteren.
-
-### E5 – ffmpeg mit niedriger Priorität, solange eine Ausgabe läuft
-
-**Idee:** Ein Import oder eine Konvertierung während der Show konkurriert mit der Wiedergabe um
-die Rechenzeit. ffmpeg könnte mit niedrigerer Priorität laufen, solange eine Ausgabe oder NDI
-aktiv ist (`os.setPriority` auf den Prozess in `runFfmpeg.ts`).
-
-**Erst messen** (Skill `ffmpeg-labor`): Ruckelt die Wiedergabe heute überhaupt, wenn nebenher
-vier Importe laufen – und wird es mit niedriger Priorität besser? Ohne messbaren Gewinn
-entfällt das Paket. Mit Gewinn: der Schalter „Ausgabe läuft“ kommt als Rückruf in den Läufer,
-nicht per Import aus `beenden/laufend.ts` (Kreis in den Importen). Anlass seit dem 6. Dezember
-2026: Ein Import ließ den Stream stocken (ST9) – dort wird zuerst gemessen.
 
 ### E6 – Kleinkram
 
@@ -1912,8 +1894,8 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
 | Mini-Manual und LED-Wall | ⏳ | alles |
-| Video-Konverter | 🟡 Quick Sync, 6.12. | NVENC seit S10 (Laptop mit der P1000); AMF, VideoToolbox, ProRes 4444 am Mac |
-| Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Mangel ST9 (Import); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
+| Video-Konverter | 🟡 Quick Sync 6.12., NVENC 18.12. | AMF, VideoToolbox, ProRes 4444 am Mac |
+| Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Stream mit Import (seit ST9); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
@@ -2050,20 +2032,12 @@ Rückfall auf die CPU geprüft. ProRes 4444 mit Alpha über VideoToolbox auf ein
 
 - ✅ **Quick Sync** (Windows-Laptop mit Intel-Grafik und NVIDIA Quadro P1000, 6. Dezember 2026):
   Jede Konvertierung lief – laut Protokoll über Quick Sync, nicht über die NVIDIA-Karte.
-- ⏳ **NVENC seit S10** (18. Dezember 2026): Bis dahin startete NVENC auf diesem Laptop nicht –
-  der master-Build von ffmpeg verlangt einen Treiber ab 610, die P1000 hat 582.78. Jetzt kommt
-  ffmpeg aus der Reihe 8.1 (Treiber ab 570). Prüfen mit der App aus `main` (`npm run dev`) oder
-  dem nächsten Installer: Menü „Mottulbox“ → Programme → ffmpeg zeigt „8.1.x“; unter Encoder
-  steht „H.264 hier: NVIDIA NVENC (GPU)“ und keine gelbe Zeile „Treiber zu alt“; das Protokoll
-  zeigt „Probelauf h264_nvenc: OK“; eine Konvertierung nach H.264 zeigt NVENC in der
-  Auftragszeile. Schon gesehen am 18. Dezember, automatisch auf genau diesem Laptop: Das ffmpeg
-  der Reihe 8.1 kodiert mit `h264_nvenc` und `hevc_nvenc`, der Labortest des Player-Imports lief
-  mit NVENC durch, und die App aus dem Branch von S10 zeigte unter Encoder „H.264 hier: NVIDIA
-  NVENC (GPU)“ (Protokoll „Probelauf h264_nvenc: OK (USB-/LED-Grenzen: ja)“) – mit dem alten
-  master-Build stattdessen die gelbe Zeile „Treiber zu alt: braucht 610, da ist 582.78“. Offen
-  ist der Blick von Hand und die Konvertierung. Ein in v0.2.4 schon aktualisiertes ffmpeg
-  (master) ersetzt die App von selbst durch einen 8.1-Build, sobald einer 7 Tage alt ist (ab dem
-  übernächsten Start).
+- ✅ **NVENC seit S10** (Quadro P1000 mit Treiber 582.78, 18. Dezember 2026): Bis dahin startete
+  NVENC auf diesem Laptop nicht – der master-Build von ffmpeg verlangt einen Treiber ab 610. Mit
+  ffmpeg aus der Reihe 8.1 (Treiber ab 570) zeigte eine Konvertierung nach H.264 in der
+  Auftragszeile „NVIDIA NVENC (GPU)“, und der Task-Manager zeigte die GPU bei der Arbeit. Ein in
+  v0.2.4 schon aktualisiertes ffmpeg (master) ersetzt die App von selbst durch einen 8.1-Build,
+  sobald einer 7 Tage alt ist (ab dem übernächsten Start).
 - ⏳ AMF, VideoToolbox samt ProRes 4444 mit Alpha am Mac.
 
 🟡 **Stream fürs Heimnetz und NDI** – Stand 6. Dezember 2026 (Windows-Laptop, Empfänger
@@ -2075,15 +2049,20 @@ Android):
   von Player und Stage-Timer, beide Streams bereit, alle Fernsteuerungen – stabil, kein Fehler.
   Gerechnet hat der Stream aber nur, solange ein Empfänger zusah (ffmpeg startet erst dann):
   1:09 bis 1:12 und 9:57 bis 10:22 Uhr. Ob NDI über Nacht hakte, sagt das Protokoll nicht.
-- ❌ Während eines Imports stockt der Stream; die Verspätung wuchs auf 9 s und blieb bis zum
-  Neuladen – ST9. Das Protokoll zeigt um 10:07 Uhr „ffmpeg kommt nicht nach: über 3 s
-  Rückstand – ffmpeg startet neu“; der main stockte dabei nur einmal kurz (53 ms).
+- ⏳ **Stream mit Import** (seit ST9, Dezember 2026; am 6. Dezember stockte der Stream beim
+  Import, die Verspätung wuchs auf 9 s und blieb): den Stream des Players am Android-Empfänger
+  ansehen und währenddessen ein paar Videos importieren, am besten auch eines vom Handy (4K). Die
+  Verspätung bleibt bei etwa 3 s. Im Protokoll steht je Import „[player] Import „…“: h264_nvenc –
+  …; niedrige Priorität und 2 Threads, solange läuft: Video-Player: Stream fürs Heimnetz“ und
+  kein „ffmpeg kommt nicht nach“; der Import dauert länger als ohne Stream. Senden Player und
+  Stage-Timer zugleich, reicht der Laptop nicht (ST10).
 - Aufgefallen im Protokoll: Als um 1:10 Uhr beide Streams zugleich Empfänger bekamen, stockte der
   main anderthalb Minuten lang 20- bis 36-mal je 5 s (längstens 337 ms), und der Ton wurde oft
-  nachgeführt – danach ruhig. Gehört in die Messung von ST9.
+  nachgeführt – danach ruhig. In der Messung von ST9 wieder gesehen: Zwei Streams sind die Grenze
+  dieses Laptops (ST10).
 - ⏳ Alles darunter, was nicht abgehakt ist: Stage-Timer am Rechner mit Skalierung, TV-Box über
-  WLAN, NVENC und AMF im Stream, macOS, die Protokollzeilen, NDI-Leiste, NDI aus und an, breite
-  Wand.
+  WLAN, AMF im Stream, macOS, die Protokollzeilen, NDI-Leiste, NDI aus und an, breite Wand. NVENC
+  im Stream nimmt die App seit S10 von selbst (Protokoll „ffmpeg läuft: h264_nvenc …“).
 
 **Stream fürs Heimnetz** (Stage-Timer, seit dem 21. November 2026 ohne die gemeldeten Hänger):
 am Rechner, an dem die Hänger auftraten (mit Bildschirm-Skalierung), den Stream eine
@@ -2441,6 +2420,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Import lässt den Stream nicht mehr stocken (ST9 mit E5, 18. Dezember).
+  Gemessen auf dem Laptop der Abnahme (i7-8750H, Quadro P1000, Erfassung auf der Intel-Grafik), ein
+  Stream und ein Import von 4K-HEVC, im E2E-Mitschnitt: vorher bis 5,3 s hinter der Uhr und 4
+  Neustarts von ffmpeg, mit niedriger Priorität allein noch 1,7 bis 2,0 s, mit 2 Threads je Auftrag 0,09 s
+  (ein Hochkant-Video mit Blur 0,14 s). Zwei Importe gleichzeitig 0,54 s – darum rechnet je Spur nur
+  einer, solange eine Ausgabe läuft (Warteschlange mit Rückruf `setEinzeln`). Ohne Electron hatte
+  die Priorität gereicht (13,5 s → 0,07 s); in der App bremste nicht die CPU-Zeit, sondern Speicher
+  und Kerne beim Kopieren der Bilder im main. Der Encoder bleibt: NVENC war zu 30 % ausgelastet,
+  Quick Sync oder die CPU für den Import machten es schlechter (25,7 s bzw. 18 s ohne Electron).
+  Nach einem Stau startet ffmpeg neu und verwirft ihn – vorher lief das alte ffmpeg noch 2 s weiter
+  und mischte Bilder mit Zeitsprüngen von 3,3 s zurück in den Strom; nur verwerfen half allein aber
+  nicht (ein früherer Neustart ab 0,5 s ergab 41 Neustarts). Das Protokoll nennt den Encoder von
+  Import und Stream mit Grund. Grenze: zwei Streams und ein Import (ST10).
 - **Dezember 2026:** ffmpeg der Reihe 8.1 statt master (S10, 18. Dezember). Aus der Abnahme am
   6. Dezember: NVENC startete auf dem Laptop mit der Quadro P1000 (Treiber 582.78) nie, die App
   wich still auf Quick Sync aus. Geprüft vor dem Umbau: BtbN baut master und die Reihe 9.x mit den

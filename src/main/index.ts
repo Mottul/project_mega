@@ -23,7 +23,15 @@ import {
   installBeendenRueckfrage,
   wacheBeimSchliessen
 } from './services/beenden/rueckfrage'
-import { killAllFfmpeg } from './services/convert/runFfmpeg'
+import {
+  ffmpegLage,
+  killAllFfmpeg,
+  onFfmpegLageWechsel,
+  setFfmpegLage
+} from './services/convert/runFfmpeg'
+import { jobQueue } from './services/jobs/queue'
+import { auftragsPrioritaet } from './services/convert/auftragsPrioritaet'
+import { laufendStand } from './services/beenden/laufend'
 import { beendeWachhalten, starteWachhalten } from './services/energie/wachhalten'
 import { initAppUpdates } from './services/appUpdate/appUpdate'
 import { initFfmpegUpdates } from './services/ffmpeg/ffmpegUpdate'
@@ -181,6 +189,11 @@ app.whenReady().then(() => {
   registerIpcHandlers()
   createMainWindow()
   starteWachhalten() // kein Energiesparen, solange etwas läuft (Ausgaben, Aufträge, NDI …)
+  // ffmpeg-Aufträge stehen zurück, solange ein Stream, NDI oder eine Ausgabe läuft (ST9): niedrige
+  // Priorität, wenige Threads, je Spur nur einer
+  setFfmpegLage(() => auftragsPrioritaet(laufendStand()))
+  jobQueue.setEinzeln(() => ffmpegLage().niedrig)
+  onFfmpegLageWechsel(() => jobQueue.anstossen())
   checkOnStartup() // yt-dlp im Hintergrund prüfen, sobald das Fenster steht
 
   app.on('activate', () => {

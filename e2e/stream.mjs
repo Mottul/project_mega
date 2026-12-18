@@ -5,11 +5,11 @@ import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import net from 'node:net'
-import { tmpdir } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { findFfmpeg, launchApp, portFree, runSteps, Skip, sleep, waitFor } from './harness.mjs'
-import { blitzUndPiep, mitschneiden, zeitachse } from './tsMitschnitt.mjs'
+import { blitzUndPiep, hinterDerUhr, mitschneiden, zeitachse } from './tsMitschnitt.mjs'
 import {
   diagnoseZeile,
   holeDiagnose,
@@ -706,6 +706,124 @@ try {
             Math.abs(v) <= LIPPENSYNCHRON_MS,
             `Versatz ${v} ms` + (ausgelassen(p) ? ` (gemessen ${p.versatzMs} ms)` : '')
           )
+        }
+      }
+    ],
+    [
+      'Import während des Streams: die Zeit im Strom bleibt bei der Uhr (ST9)',
+      async () => {
+        needClip()
+        // Abnahme am 6. Dezember 2026: Während eines Imports kam der Encoder des Streams nicht nach,
+        // die Verspätung am Empfänger wuchs von 3 auf 9 s und blieb. Gebremst haben CPU und
+        // Speicher (lokal mit einem 4K-Import bis 5,3 s hinter der Uhr) – seit ST9 rechnet, solange
+        // eine Ausgabe läuft, je Spur nur ein Auftrag, mit niedriger Priorität und 2 Threads. Hier:
+        // zwei Importe auf einmal (Vorgabe der Einstellungen: zwei gleichzeitig), hochkant mit
+        // Blur-Rand und Rauschen – ohne ST9 Dekodieren, Filter und Kodieren auf allen Kernen.
+        const quellen = []
+        for (const name of ['Hochkant A', 'Hochkant B']) {
+          const q = join(tmp, `${name}.mp4`)
+          execFileSync(ffmpeg, [
+            ...['-v', 'error', '-y'],
+            ...['-f', 'lavfi', '-i', 'testsrc2=s=1080x1920:r=30:d=20,noise=alls=12:allf=t'],
+            ...['-f', 'lavfi', '-i', 'sine=frequency=440:duration=20:sample_rate=48000'],
+            ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p'],
+            ...['-c:a', 'aac', '-ac', '2', '-shortest', q]
+          ])
+          quellen.push(q)
+        }
+        // in voller Größe wie bei der Abnahme: Mit 1280 × 720 kopiert der main pro Bild nicht einmal
+        // die Hälfte, und der Stand vor ST9 blieb hier bei 0,07 s – mit 1920 × 1080 und der Wand in
+        // dieser Größe lag er lokal 4,8 s hinter der Uhr (seit ST9: 0,09 s; CI unter Linux und
+        // Windows mit libx264 0,11 bzw. 0,09 s). Ausnahme: ohne GPU-Encoder und mit weniger als
+        // 4 Kernen. Der macOS-Runner (3 Kerne, kein VideoToolbox, malt nur 20 Bilder/s) kam mit
+        // libx264 in 1920 × 1080 schon VOR dem Import nicht nach (CI 18.12.2026) – das misst den
+        // Runner, nicht den Import. Dort 1280 × 720.
+        const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
+        const cpuStream = /\[player-stream\] ffmpeg läuft: libx264 /.test(
+          readFileSync(logDatei, 'utf8')
+        )
+        const knapp = cpuStream && availableParallelism() < 4
+        const VOLL = knapp ? WAND : { width: 1920, height: 1080 }
+        console.log(
+          `    Stream und Wand ${VOLL.width} × ${VOLL.height}` +
+            (knapp ? ` (libx264 und ${availableParallelism()} Kerne)` : '')
+        )
+        const streamNeu = async (cfg) => {
+          await page.evaluate(() => window.api.player.streamStop())
+          assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
+          const st = await page.evaluate((c) => window.api.player.streamStart(c), cfg)
+          assert.equal(st.running, true, st.error ?? '')
+        }
+        await streamNeu({ ...playerCfg, ...VOLL, bitrateKbps: knapp ? 3000 : 6000 })
+        try {
+          const logVorher = readFileSync(logDatei, 'utf8').length
+          const vorher = (await page.evaluate(() => window.api.player.libraryList())).length
+          const t0 = performance.now()
+          let ab = null
+          let bis = null
+          let ohneLuft = false
+          const importieren = async () => {
+            await sleep(6000)
+            // Voraussetzung: Der Stream hält allein mit. Kam er schon vorher nicht nach, gäbe es
+            // nichts zu messen – der Schritt wird dann übersprungen, statt den Rechner zu prüfen.
+            const bisher = readFileSync(logDatei, 'utf8').slice(logVorher)
+            if (/\[player-stream\] ffmpeg kommt nicht nach/.test(bisher)) {
+              ohneLuft = true
+              return
+            }
+            ab = (performance.now() - t0) / 1000
+            await page.evaluate(
+              ([sources, wall]) => window.api.player.import({ sources, fitMode: 'blur', wall }),
+              [quellen, VOLL]
+            )
+            const fertig = await waitFor(
+              async () =>
+                (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
+              24_000,
+              500
+            )
+            if (fertig) bis = (performance.now() - t0) / 1000
+          }
+          const m = await mitschneiden(playerUrl, 30_000, { waehrend: importieren })
+          if (ohneLuft) {
+            throw new Skip(
+              `der Stream kam in ${VOLL.width} × ${VOLL.height} schon ohne Import nicht nach`
+            )
+          }
+          const h = hinterDerUhr(m.video, ab, bis ?? Infinity)
+          assert.ok(h, 'kein Bild vor dem Import empfangen')
+          const neu = readFileSync(logDatei, 'utf8').slice(logVorher)
+          const zeilen = neu
+            .split(/\r?\n/)
+            .filter((l) =>
+              /\[ffmpeg\]|\[player\] Import|\[player-stream\] (ffmpeg|main-Prozess)/.test(l)
+            )
+          console.log(
+            `    Import ${ab.toFixed(1)} → ${bis ? `${bis.toFixed(1)} s` : 'nicht fertig'}; ` +
+              `Zeit im Strom bis ${h.max.toFixed(2)} s hinter der Uhr\n` +
+              `    je 2 s: ${h.verlauf.map((x) => (x === null ? '–' : x.toFixed(1))).join(' ')}\n` +
+              zeilen.map((l) => `      ${l}`).join('\n')
+          )
+          // Wie bei den Hängern: Zittern ja, ein Rückstand, den ein Empfänger behielte, nein
+          assert.ok(h.max <= 0.3, `während des Imports ${h.max.toFixed(2)} s hinter der Uhr`)
+          assert.match(
+            neu,
+            /\[player\] Import „Hochkant A[^“]*“: \S+ – .*; niedrige Priorität und \d+ Threads, solange läuft: Video-Player: Stream fürs Heimnetz/
+          )
+          // fertig rechnen lassen, bevor NDI dazukommt (sonst misst der nächste Schritt den Import mit);
+          // nacheinander und mit 2 Threads dauert das auf einem Runner ohne GPU eine Weile
+          assert.ok(
+            await waitFor(
+              async () =>
+                (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
+              240_000,
+              500
+            ),
+            'Importe nicht fertig'
+          )
+        } finally {
+          // die folgenden Schritte erwarten den Stream wie vorher
+          await streamNeu(playerCfg)
         }
       }
     ],
