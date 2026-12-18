@@ -7,15 +7,20 @@
 // - Abbrechen nimmt einen wartenden Auftrag aus der Schlange und löst bei einem laufenden das
 //   Signal aus; ein Fehler, der danach noch ankommt, überschreibt „abgebrochen“ nicht.
 // - Gemeldet wird eine Kopie: Der Empfänger (IPC) darf sie nicht mit dem Auftrag teilen.
+// - Hält die Schlange einen Auftrag zurück (zwei Streams, ST10), steht der Grund in `wartet` und
+//   im Protokoll, ebenso, wenn er nicht mehr wartet (Lage oder „Trotzdem jetzt“).
 
 import { logLine } from '../log'
 import { FfmpegCanceledError } from '../convert/runFfmpeg'
+import type { AuftragHalt } from '../convert/auftragsPrioritaet'
 import { jobQueue, type JobQueue, type Lane } from './queue'
 
 export interface BaseJob {
   id: string
   status: string
   error?: string
+  /** Warum der Auftrag noch nicht startet, obwohl Platz wäre (ST10); fehlt = er wartet nicht */
+  wartet?: string
 }
 
 export const isFinished = (job: { status: string }): boolean =>
@@ -55,6 +60,13 @@ export abstract class JobList<J extends BaseJob, S> {
     this.update(job, this.canceledPatch())
     this.aborts.get(id)?.abort()
     this.onCanceled(id)
+  }
+
+  /** „Trotzdem jetzt“ für einen zurückgehaltenen Auftrag; false = läuft schon oder unbekannt */
+  startNow(id: string): boolean {
+    const job = this.jobs.get(id)
+    if (!job || isFinished(job)) return false
+    return this.sharedQueue.trotzdem(id)
   }
 
   cancelAll(): void {
@@ -112,7 +124,32 @@ export abstract class JobList<J extends BaseJob, S> {
     this.jobs.set(job.id, job)
     this.specs.set(job.id, spec)
     this.sink(this.snapshot(job))
-    this.sharedQueue.add(job.id, this.lane, () => this.start(job), key)
+    this.sharedQueue.add(
+      job.id,
+      this.lane,
+      () => this.start(job),
+      key,
+      (halt, trotzdem) => this.gehalten(job, halt, trotzdem)
+    )
+  }
+
+  /** Die Schlange hält den Auftrag zurück oder lässt ihn wieder: anzeigen und protokollieren */
+  private gehalten(job: J, halt: AuftragHalt | null, trotzdem: boolean): void {
+    if (this.isCanceled(job)) return
+    if (halt) {
+      logLine(this.tag, 'wartet:', this.label(job), '–', `${halt.grund.join(', ')} laufen zugleich`)
+    } else {
+      logLine(
+        this.tag,
+        'wartet nicht mehr:',
+        this.label(job),
+        '–',
+        trotzdem
+          ? '„Trotzdem jetzt“ (mit niedriger Priorität und wenigen Threads)'
+          : 'nur noch ein Werkzeug sendet'
+      )
+    }
+    this.update(job, { wartet: halt?.text } as Partial<J>)
   }
 
   /** Ende mit Fehler: ein Abbruch wird „abgebrochen“, alles andere „Fehler“ mit Text. */

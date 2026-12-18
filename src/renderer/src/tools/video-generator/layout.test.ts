@@ -146,6 +146,13 @@ describe('auftragZeile', () => {
     expect(auftragZeile(job({ status: 'canceled' })).zustand).toBe('Abgebrochen')
   })
 
+  it('wartet auf zwei Streams (ST10): der Grund steht in der Zeile, neutral – kein Fehler', () => {
+    const z = auftragZeile(job({ status: 'queued', wartet: 'Wartet, solange zwei Streams laufen' }))
+    expect(z.zustand).toBe('Wartet, solange zwei Streams laufen')
+    expect(z.ton).toBe('neutral')
+    expect(z.info).toContain('Wartet, solange zwei Streams laufen')
+  })
+
   it('gescheitert: der Fehler selbst steht in der Zeile', () => {
     const z = auftragZeile(job({ status: 'error', error: 'kaputt.jpg: keine lesbare Bildspur.' }))
     expect(z).toMatchObject({ zustand: 'kaputt.jpg: keine lesbare Bildspur.', ton: 'danger' })

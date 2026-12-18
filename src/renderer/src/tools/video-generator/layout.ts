@@ -120,7 +120,8 @@ export function auftragZeile(job: VgenJob): { zustand: string; ton: AuftragTon; 
     [job.outputPath, fakten, ...weitere].filter(Boolean).join('\n')
   switch (job.status) {
     case 'queued':
-      return { zustand: 'Wartet', ton: 'neutral', info: zeilen() }
+      // wartet die Schlange auf zwei Streams (ST10), steht das da – neutral, kein Fehler
+      return { zustand: job.wartet ?? 'Wartet', ton: 'neutral', info: zeilen(job.wartet) }
     case 'probing':
       return { zustand: job.stageText || 'Analyse', ton: 'info', info: zeilen(job.stageText) }
     case 'running':

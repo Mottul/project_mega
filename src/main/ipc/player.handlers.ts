@@ -83,6 +83,9 @@ export function registerPlayerHandlers(): void {
   })
   handle(Channels.player.convertList, () => convertManager.list())
   handle(Channels.player.convertCancel, (_e, id: string) => convertManager.cancel(id))
+  handle(Channels.player.convertStartNow, (_e, id: unknown) => {
+    if (typeof id === 'string') convertManager.startNow(id)
+  })
   handle(Channels.player.convertClearFinished, () => convertManager.clearFinished())
   handle(Channels.player.libraryList, () => listMedia())
   handle(Channels.player.libraryDelete, (_e, id: string) => {

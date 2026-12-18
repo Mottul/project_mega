@@ -23,6 +23,7 @@ import {
   X,
   XCircle
 } from 'lucide-react'
+import { TrotzdemJetzt } from '@renderer/components/TrotzdemJetzt'
 import { Badge, type BadgeTone } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
@@ -924,7 +925,17 @@ function JobRow({
               {job.steps.join(' · ')}
             </p>
           )}
+          {job.status === 'queued' && job.wartet && (
+            // wartet, solange zwei Streams laufen (ST10) – neutral, kein Fehler
+            <p className="truncate text-xs text-muted-foreground">{job.wartet}</p>
+          )}
         </div>
+        {job.status === 'queued' && job.wartet && (
+          <TrotzdemJetzt
+            name={basename(job.inputPath)}
+            onClick={() => void api.converter.startNow(job.id)}
+          />
+        )}
         <Badge tone={meta.tone}>{meta.label}</Badge>
         {onInfo && (
           <Button

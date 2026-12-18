@@ -6,9 +6,16 @@ vi.mock('electron', () => ({
 }))
 vi.mock('../log', () => ({ logLine: vi.fn() }))
 
-const { JobQueue } = await import('./queue')
+const { JobQueue, HALTE_TAKT_MS } = await import('./queue')
 const { JobList } = await import('./jobList')
 const { FfmpegCanceledError } = await import('../convert/runFfmpeg')
+const { logLine } = await import('../log')
+
+/** So meldet auftragWartet() zwei Streams */
+const ZWEI = {
+  text: 'Wartet, solange zwei Streams laufen',
+  grund: ['Video-Player: Stream fürs Heimnetz', 'Stage-Timer: Stream fürs Heimnetz']
+}
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0))
 
@@ -114,6 +121,111 @@ describe('Warteschlange', () => {
     expect(started).toEqual(['a', 'b'])
   })
 
+  it('zwei Streams: neue Aufträge warten ganz, mit Grund; laufende bleiben, Downloads frei; danach starten sie von selbst (ST10)', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      const q = new JobQueue()
+      let halt: typeof ZWEI | null = null
+      q.setHalten(() => halt)
+      const started: string[] = []
+      const gates: Record<string, () => void> = {}
+      const job = (id: string) => () =>
+        new Promise<void>((res) => {
+          started.push(id)
+          gates[id] = res
+        })
+      const meldungen: [string, string | null, boolean][] = []
+      const melder = (id: string) => (h: typeof ZWEI | null, trotzdem: boolean) =>
+        meldungen.push([id, h?.text ?? null, trotzdem])
+      q.add('p1', 'player', job('p1'), undefined, melder('p1'))
+      await tick()
+      // der zweite Stream kommt dazu: p1 rechnet weiter, neue warten
+      halt = ZWEI
+      q.add('p2', 'player', job('p2'), undefined, melder('p2'))
+      q.add('k1', 'converter', job('k1'), undefined, melder('k1'))
+      q.add('d1', 'download', job('d1'), undefined, melder('d1'))
+      await tick()
+      expect(started).toEqual(['p1', 'd1'])
+      expect(meldungen).toEqual([
+        ['p2', ZWEI.text, false],
+        ['k1', ZWEI.text, false]
+      ])
+      // „Wirklich beenden?“ zählt sie mit
+      expect(q.count()).toBe(4)
+      // ein freier Platz ändert nichts, und derselbe Grund wird nicht noch einmal gemeldet
+      gates.p1()
+      await tick()
+      expect(started).toEqual(['p1', 'd1'])
+      expect(meldungen).toHaveLength(2)
+      // ein Stream endet – ohne Anstoß, nur im Takt der Schlange
+      halt = null
+      vi.advanceTimersByTime(HALTE_TAKT_MS)
+      await tick()
+      expect(started).toEqual(['p1', 'd1', 'p2', 'k1'])
+      expect(meldungen.slice(2)).toEqual([
+        ['p2', null, false],
+        ['k1', null, false]
+      ])
+      // nichts wartet mehr: kein Takt
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('„Trotzdem jetzt“ hebt nur das Warten auf – die Grenzen aus ST9 gelten weiter (ST10)', async () => {
+    const q = new JobQueue()
+    q.setLimit('player', 2)
+    q.setEinzeln(() => true)
+    let halt: typeof ZWEI | null = null
+    q.setHalten(() => halt)
+    const started: string[] = []
+    const gates: Record<string, () => void> = {}
+    const job = (id: string) => () =>
+      new Promise<void>((res) => {
+        started.push(id)
+        gates[id] = res
+      })
+    const meldungen: [string, string | null, boolean][] = []
+    const melder = (id: string) => (h: typeof ZWEI | null, trotzdem: boolean) =>
+      meldungen.push([id, h?.text ?? null, trotzdem])
+    q.add('p1', 'player', job('p1'))
+    await tick()
+    halt = ZWEI
+    q.add('p2', 'player', job('p2'), undefined, melder('p2'))
+    q.add('p3', 'player', job('p3'), undefined, melder('p3'))
+    await tick()
+    expect(q.trotzdem('p2')).toBe(true)
+    await tick()
+    // wartet nicht mehr – aber solange eine Ausgabe läuft, rechnet je Spur einer
+    expect(meldungen).toEqual([
+      ['p2', ZWEI.text, false],
+      ['p3', ZWEI.text, false],
+      ['p2', null, true]
+    ])
+    expect(started).toEqual(['p1'])
+    gates.p1()
+    await tick()
+    expect(started).toEqual(['p1', 'p2'])
+    // p3 wartet weiter; laufende und unbekannte: nichts zu tun
+    expect(q.trotzdem('p2')).toBe(false)
+    expect(q.trotzdem('gibt-es-nicht')).toBe(false)
+    expect(q.remove('p3')).toBe(true)
+  })
+
+  it('ein Fehler im Halte-Rückruf hält die Schlange nicht an', async () => {
+    const q = new JobQueue()
+    q.setHalten(() => {
+      throw new Error('kaputt')
+    })
+    const started: string[] = []
+    q.add('a', 'converter', async () => {
+      started.push('a')
+    })
+    await tick()
+    expect(started).toEqual(['a'])
+  })
+
   it('idle(): wartet auf laufende Aufträge samt Aufräumen, auch auf nachrückende', async () => {
     const q = new JobQueue()
     const gates: Record<string, () => void> = {}
@@ -146,6 +258,7 @@ interface TestJob {
   id: string
   status: 'queued' | 'running' | 'done' | 'error' | 'canceled'
   error?: string
+  wartet?: string
   steps: string[]
 }
 
@@ -249,6 +362,40 @@ describe('Auftragsliste (gemeinsame Basis)', () => {
     await tick()
     expect(a).toMatchObject({ status: 'error', error: 'Keine Videospur gefunden' })
     expect(b.status).toBe('canceled')
+  })
+
+  it('zurückgehalten (ST10): Grund in der Meldung und im Protokoll; „Trotzdem jetzt“ startet', async () => {
+    const queue = new JobQueue()
+    queue.setHalten(() => ZWEI)
+    const list = new TestList(queue)
+    const sent: TestJob[] = []
+    list.setSink((job) => sent.push(job))
+    vi.mocked(logLine).mockClear()
+    const a = list.enqueue('a')
+    await tick()
+    expect(list.runs).toHaveLength(0)
+    expect(sent.at(-1)).toMatchObject({ id: 'a', status: 'queued', wartet: ZWEI.text })
+    expect(logLine).toHaveBeenCalledWith(
+      '[test]',
+      'wartet:',
+      'a',
+      '–',
+      'Video-Player: Stream fürs Heimnetz, Stage-Timer: Stream fürs Heimnetz laufen zugleich'
+    )
+    expect(list.startNow('a')).toBe(true)
+    await tick()
+    expect(list.runs).toHaveLength(1)
+    expect(a.wartet).toBeUndefined()
+    expect(logLine).toHaveBeenCalledWith(
+      '[test]',
+      'wartet nicht mehr:',
+      'a',
+      '–',
+      expect.stringContaining('„Trotzdem jetzt“')
+    )
+    list.runs[0].finish()
+    await tick()
+    expect(list.startNow('a')).toBe(false)
   })
 
   it('Fertige entfernen, Laufende bleiben; fertige Aufträge lassen sich nicht mehr abbrechen', async () => {
