@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import net from 'node:net'
-import { tmpdir } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { findFfmpeg, launchApp, portFree, runSteps, Skip, sleep, waitFor } from './harness.mjs'
@@ -733,24 +733,44 @@ try {
         }
         // in voller Größe wie bei der Abnahme: Mit 1280 × 720 kopiert der main pro Bild nicht einmal
         // die Hälfte, und der Stand vor ST9 blieb hier bei 0,07 s – mit 1920 × 1080 und der Wand in
-        // dieser Größe lag er lokal 4,8 s hinter der Uhr (seit ST9: 0,09 s)
-        const VOLL = { width: 1920, height: 1080 }
+        // dieser Größe lag er lokal 4,8 s hinter der Uhr (seit ST9: 0,09 s; CI unter Linux und
+        // Windows mit libx264 0,11 bzw. 0,09 s). Ausnahme: ohne GPU-Encoder und mit weniger als
+        // 4 Kernen. Der macOS-Runner (3 Kerne, kein VideoToolbox, malt nur 20 Bilder/s) kam mit
+        // libx264 in 1920 × 1080 schon VOR dem Import nicht nach (CI 18.12.2026) – das misst den
+        // Runner, nicht den Import. Dort 1280 × 720.
+        const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
+        const cpuStream = /\[player-stream\] ffmpeg läuft: libx264 /.test(
+          readFileSync(logDatei, 'utf8')
+        )
+        const knapp = cpuStream && availableParallelism() < 4
+        const VOLL = knapp ? WAND : { width: 1920, height: 1080 }
+        console.log(
+          `    Stream und Wand ${VOLL.width} × ${VOLL.height}` +
+            (knapp ? ` (libx264 und ${availableParallelism()} Kerne)` : '')
+        )
         const streamNeu = async (cfg) => {
           await page.evaluate(() => window.api.player.streamStop())
           assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
           const st = await page.evaluate((c) => window.api.player.streamStart(c), cfg)
           assert.equal(st.running, true, st.error ?? '')
         }
-        await streamNeu({ ...playerCfg, ...VOLL, bitrateKbps: 6000 })
+        await streamNeu({ ...playerCfg, ...VOLL, bitrateKbps: knapp ? 3000 : 6000 })
         try {
-          const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
           const logVorher = readFileSync(logDatei, 'utf8').length
           const vorher = (await page.evaluate(() => window.api.player.libraryList())).length
           const t0 = performance.now()
           let ab = null
           let bis = null
+          let ohneLuft = false
           const importieren = async () => {
-            await sleep(4000)
+            await sleep(6000)
+            // Voraussetzung: Der Stream hält allein mit. Kam er schon vorher nicht nach, gäbe es
+            // nichts zu messen – der Schritt wird dann übersprungen, statt den Rechner zu prüfen.
+            const bisher = readFileSync(logDatei, 'utf8').slice(logVorher)
+            if (/\[player-stream\] ffmpeg kommt nicht nach/.test(bisher)) {
+              ohneLuft = true
+              return
+            }
             ab = (performance.now() - t0) / 1000
             await page.evaluate(
               ([sources, wall]) => window.api.player.import({ sources, fitMode: 'blur', wall }),
@@ -765,6 +785,11 @@ try {
             if (fertig) bis = (performance.now() - t0) / 1000
           }
           const m = await mitschneiden(playerUrl, 30_000, { waehrend: importieren })
+          if (ohneLuft) {
+            throw new Skip(
+              `der Stream kam in ${VOLL.width} × ${VOLL.height} schon ohne Import nicht nach`
+            )
+          }
           const h = hinterDerUhr(m.video, ab, bis ?? Infinity)
           assert.ok(h, 'kein Bild vor dem Import empfangen')
           const neu = readFileSync(logDatei, 'utf8').slice(logVorher)
