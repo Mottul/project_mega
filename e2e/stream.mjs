@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { findFfmpeg, launchApp, portFree, runSteps, Skip, sleep, waitFor } from './harness.mjs'
-import { blitzUndPiep, mitschneiden, zeitachse } from './tsMitschnitt.mjs'
+import { blitzUndPiep, hinterDerUhr, mitschneiden, zeitachse } from './tsMitschnitt.mjs'
 import {
   diagnoseZeile,
   holeDiagnose,
@@ -707,6 +707,83 @@ try {
             `Versatz ${v} ms` + (ausgelassen(p) ? ` (gemessen ${p.versatzMs} ms)` : '')
           )
         }
+      }
+    ],
+    [
+      'Import während des Streams: die Zeit im Strom bleibt bei der Uhr (ST9)',
+      async () => {
+        needClip()
+        // Abnahme am 6. Dezember 2026: Während eines Imports kam der Encoder des Streams nicht nach,
+        // die Verspätung am Empfänger wuchs von 3 auf 9 s und blieb. Gebremst haben CPU und
+        // Speicher (lokal mit einem 4K-Import bis 5,3 s hinter der Uhr) – seit ST9 rechnet, solange
+        // eine Ausgabe läuft, je Spur nur ein Auftrag, mit niedriger Priorität und 2 Threads. Hier:
+        // zwei Importe auf einmal (Vorgabe der Einstellungen: zwei gleichzeitig), hochkant mit
+        // Blur-Rand und Rauschen – ohne ST9 Dekodieren, Filter und Kodieren auf allen Kernen.
+        const quellen = []
+        for (const name of ['Hochkant A', 'Hochkant B']) {
+          const q = join(tmp, `${name}.mp4`)
+          execFileSync(ffmpeg, [
+            ...['-v', 'error', '-y'],
+            ...['-f', 'lavfi', '-i', 'testsrc2=s=1080x1920:r=30:d=20,noise=alls=12:allf=t'],
+            ...['-f', 'lavfi', '-i', 'sine=frequency=440:duration=20:sample_rate=48000'],
+            ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p'],
+            ...['-c:a', 'aac', '-ac', '2', '-shortest', q]
+          ])
+          quellen.push(q)
+        }
+        const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
+        const logVorher = readFileSync(logDatei, 'utf8').length
+        const vorher = (await page.evaluate(() => window.api.player.libraryList())).length
+        const t0 = performance.now()
+        let ab = null
+        let bis = null
+        const importieren = async () => {
+          await sleep(4000)
+          ab = (performance.now() - t0) / 1000
+          await page.evaluate(
+            ([sources, wall]) => window.api.player.import({ sources, fitMode: 'blur', wall }),
+            [quellen, WAND]
+          )
+          const fertig = await waitFor(
+            async () =>
+              (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
+            24_000,
+            500
+          )
+          if (fertig) bis = (performance.now() - t0) / 1000
+        }
+        const m = await mitschneiden(playerUrl, 30_000, { waehrend: importieren })
+        const h = hinterDerUhr(m.video, ab, bis ?? Infinity)
+        assert.ok(h, 'kein Bild vor dem Import empfangen')
+        const neu = readFileSync(logDatei, 'utf8').slice(logVorher)
+        const zeilen = neu
+          .split(/\r?\n/)
+          .filter((l) =>
+            /\[ffmpeg\]|\[player\] Import|\[player-stream\] (ffmpeg|main-Prozess)/.test(l)
+          )
+        console.log(
+          `    Import ${ab.toFixed(1)} → ${bis ? `${bis.toFixed(1)} s` : 'nicht fertig'}; ` +
+            `Zeit im Strom bis ${h.max.toFixed(2)} s hinter der Uhr\n` +
+            `    je 2 s: ${h.verlauf.map((x) => (x === null ? '–' : x.toFixed(1))).join(' ')}\n` +
+            zeilen.map((l) => `      ${l}`).join('\n')
+        )
+        // Wie bei den Hängern: Zittern ja, ein Rückstand, den ein Empfänger behielte, nein
+        assert.ok(h.max <= 0.3, `während des Imports ${h.max.toFixed(2)} s hinter der Uhr`)
+        assert.match(
+          neu,
+          /\[player\] Import „Hochkant A[^“]*“: \S+ – .*; niedrige Priorität und \d+ Threads, solange läuft: Video-Player: Stream fürs Heimnetz/
+        )
+        // fertig rechnen lassen, bevor NDI dazukommt (sonst misst der nächste Schritt den Import mit);
+        // nacheinander und mit 2 Threads dauert das auf einem Runner ohne GPU eine Weile
+        assert.ok(
+          await waitFor(
+            async () =>
+              (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
+            240_000,
+            500
+          ),
+          'Importe nicht fertig'
+        )
       }
     ],
     [

@@ -66,6 +66,54 @@ describe('Warteschlange', () => {
     expect(q.runningCount('player')).toBe(2)
   })
 
+  it('solange eine Ausgabe läuft: je Spur nur einer, Downloads frei; danach rücken Wartende nach (ST9)', async () => {
+    const q = new JobQueue()
+    q.setLimit('player', 2)
+    q.setLimit('converter', 2)
+    let live = true
+    q.setEinzeln(() => live)
+    const started: string[] = []
+    const gates: Record<string, () => void> = {}
+    const job = (id: string) => () =>
+      new Promise<void>((res) => {
+        started.push(id)
+        gates[id] = res
+      })
+    for (const id of ['p1', 'p2', 'p3']) q.add(id, 'player', job(id))
+    for (const id of ['k1', 'k2']) q.add(id, 'converter', job(id))
+    for (const id of ['d1', 'd2']) q.add(id, 'download', job(id))
+    await tick()
+    // der Import wartet nicht auf den Konverter – aber jede Spur rechnet nur einen
+    expect(started).toEqual(['p1', 'k1', 'd1', 'd2'])
+    gates.p1()
+    await tick()
+    expect(started).toEqual(['p1', 'k1', 'd1', 'd2', 'p2'])
+    // Ausgabe aus: ohne Anstoß ändert sich nichts, mit Anstoß gilt wieder die Grenze der Spur
+    live = false
+    await tick()
+    expect(started).toHaveLength(5)
+    q.anstossen()
+    await tick()
+    expect(started).toEqual(['p1', 'k1', 'd1', 'd2', 'p2', 'p3', 'k2'])
+  })
+
+  it('ein Fehler im Rückruf hält die Schlange nicht an (dann gilt die Grenze der Spur)', async () => {
+    const q = new JobQueue()
+    q.setLimit('player', 2)
+    q.setEinzeln(() => {
+      throw new Error('kaputt')
+    })
+    const started: string[] = []
+    for (const id of ['a', 'b']) {
+      q.add(id, 'player', () => {
+        started.push(id)
+        return new Promise<void>(() => {})
+      })
+    }
+    await tick()
+    expect(started).toEqual(['a', 'b'])
+  })
+
   it('idle(): wartet auf laufende Aufträge samt Aufräumen, auch auf nachrückende', async () => {
     const q = new JobQueue()
     const gates: Record<string, () => void> = {}

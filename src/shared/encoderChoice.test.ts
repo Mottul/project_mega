@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CPU_ENCODERS, PRORES_FAST, encoderAusAlterFassung, pickEncoder } from './encoderChoice'
+import {
+  CPU_ENCODERS,
+  PRORES_FAST,
+  encoderAusAlterFassung,
+  encoderGrund,
+  pickEncoder
+} from './encoderChoice'
 import type { EncoderInfo } from './types'
 
 const nvenc: EncoderInfo = { id: 'h264_nvenc', label: 'NVENC', hardware: true, compat: true }
@@ -31,6 +37,32 @@ describe('Encoder-Wahl', () => {
     const pc = [PRORES_FAST, CPU_ENCODERS.prores]
     expect(pickEncoder(pc, 'prores', 'auto')).toBe(PRORES_FAST)
     expect(pickEncoder(pc, 'prores', 'cpu')).toBe(CPU_ENCODERS.prores)
+  })
+})
+
+describe('Grund der Wahl fürs Protokoll (Import und Stream, ST9)', () => {
+  const qsv: EncoderInfo = { id: 'h264_qsv', label: 'Intel Quick Sync (GPU)', hardware: true }
+  const laptop = [nvenc, qsv, CPU_ENCODERS.h264]
+
+  it('schnellster geprüfter – mit den anderen, die auch bestanden haben', () => {
+    expect(encoderGrund(nvenc, laptop, { modus: 'auto' })).toBe(
+      'der schnellste geprüfte (auch geprüft: Intel Quick Sync (GPU))'
+    )
+    expect(encoderGrund(nvenc, [nvenc, CPU_ENCODERS.h264], { modus: 'auto' })).toBe(
+      'der schnellste geprüfte'
+    )
+  })
+
+  it('CPU: eingestellt, ohne GPU oder nach einem gescheiterten Start', () => {
+    expect(encoderGrund(CPU_ENCODERS.h264, laptop, { modus: 'cpu' })).toBe(
+      '„Nur CPU“ ist eingestellt'
+    )
+    expect(encoderGrund(CPU_ENCODERS.h264, [CPU_ENCODERS.h264], { modus: 'auto' })).toBe(
+      'kein GPU-Encoder hat den Probelauf bestanden'
+    )
+    expect(
+      encoderGrund(CPU_ENCODERS.h264, laptop, { modus: 'auto', gpuGescheitert: true })
+    ).toMatch(/scheiterte beim Start – weiter auf der CPU/)
   })
 })
 

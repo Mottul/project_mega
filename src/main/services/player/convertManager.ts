@@ -27,13 +27,14 @@ import type { ConvertJob, ConvertOptions, MediaKind, PlayerImportRequest } from 
 import { buildConvertArgs } from '../convert/args'
 import { getConvertCapabilities } from '../convert/capabilities'
 import { measureLoudness } from '../convert/loudness'
-import { FfmpegCanceledError, runFfmpeg } from '../convert/runFfmpeg'
+import { FfmpegCanceledError, ffmpegLage, runFfmpeg } from '../convert/runFfmpeg'
+import { AUFTRAG_THREADS_LIVE } from '../convert/auftragsPrioritaet'
 import { probeMediaInfo } from '../ffmpeg/mediaInfo'
 import { JobList } from '../jobs/jobList'
 import { jobQueue } from '../jobs/queue'
 import { logLine } from '../log'
 import { getSettings, onSettingsChange } from '../store'
-import { CPU_ENCODERS, encodeWithFallback } from '../convert/encoders'
+import { CPU_ENCODERS, encodeWithFallback, encoderWahl } from '../convert/encoders'
 import { buildThumbArgs, resolveEncoder } from './encoder'
 import {
   analyzeFit,
@@ -326,10 +327,21 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
     signal: AbortSignal
   ): Promise<void> {
     const copy = Boolean(p.plan.video?.copy)
-    const encoder =
-      p.kind === 'image' || copy ? undefined : await resolveEncoder(getSettings().encoder)
+    const wahl = p.kind === 'image' || copy ? null : await encoderWahl(getSettings().encoder)
+    const encoder = wahl?.encoder
     // während der (ersten, langsamen) GPU-Erkennung abgebrochen -> „canceled" nicht überschreiben
     if (this.isCanceled(job)) throw new FfmpegCanceledError()
+    if (wahl) {
+      // Welcher Encoder und warum, und ob der Import hinter einer Ausgabe zurücksteht (ST9) –
+      // wechselt das unterwegs, meldet runFfmpeg es selbst
+      const lage = ffmpegLage()
+      logLine(
+        `[player] Import „${job.title}“: ${wahl.encoder.id} – ${wahl.grund};`,
+        lage.niedrig
+          ? `niedrige Priorität und ${AUFTRAG_THREADS_LIVE} Threads, solange läuft: ${lage.grund.join(', ')}`
+          : 'normale Priorität (keine Ausgabe läuft)'
+      )
+    }
     // Lautheit vorab messen (noch Status „Analyse“) – der Lauf braucht die Messwerte
     const loudness = await measureLoudness(p.plan, job.sourcePath, {
       signal

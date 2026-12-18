@@ -1,8 +1,18 @@
 // ffmpeg ausführen – gemeinsam für Video-Konverter und Player-Import: Fortschritt aus
 // -progress, verständlicher Fehlertext aus dem stderr-Ende, Abbrechen per AbortSignal.
+//
+// Läuft eine Ausgabe (Stream fürs Heimnetz, NDI, Ausgabefenster), rechnet ffmpeg mit niedriger
+// Priorität und wenigen Threads (ST9/E5): Ein Import nahm sonst dem Stream Rechenzeit und Speicher –
+// sein ffmpeg kam nicht nach, und die Verspätung am Empfänger wuchs und blieb (Abnahme 6. Dezember
+// 2026). Die Messwerte stehen in auftragsPrioritaet.ts. Ob eine Ausgabe läuft, sagt ein Rückruf
+// (setFfmpegLage) – ein Import aus beenden/laufend.ts ergäbe einen Kreis.
 
 import { spawn, type ChildProcess } from 'node:child_process'
+import { readdirSync } from 'node:fs'
+import os from 'node:os'
 import { ffmpegBinPath } from '../ffmpeg/ffmpegPath'
+import { logLine } from '../log'
+import { AUFTRAG_THREADS_LIVE, mitWenigThreads } from './auftragsPrioritaet'
 
 /**
  * Laufende Prozesse: Beim Beenden der App räumt killAllFfmpeg() alles ab, was kein Auftrag
@@ -13,6 +23,97 @@ const running = new Set<ChildProcess>()
 
 export function runningFfmpegCount(): number {
   return running.size
+}
+
+/* ------------------------- Priorität, solange eine Ausgabe läuft ------------------------- */
+
+/** Wie ffmpeg rechnen soll – aus dem Stand der Dienste (convert/auftragsPrioritaet.ts) */
+export interface FfmpegLage {
+  niedrig: boolean
+  /** was gerade hinausgeht, z. B. „Video-Player: Stream fürs Heimnetz“ – leer bei normal */
+  grund: string[]
+}
+
+const NORMAL: FfmpegLage = { niedrig: false, grund: [] }
+/** So oft wird nachgesehen, solange ffmpeg läuft: Eine Ausgabe kann mitten im Auftrag starten */
+const LAGE_TAKT_MS = 1000
+
+let quelle: () => FfmpegLage = () => NORMAL
+/** Stufe, die zuletzt auf alle laufenden Prozesse angewandt wurde */
+let angewandt = false
+let lageTakt: ReturnType<typeof setInterval> | null = null
+const wechselHoerer = new Set<(lage: FfmpegLage) => void>()
+
+/** Rückruf für die Lage setzen (main/index.ts: aus laufendStand) */
+export function setFfmpegLage(fn: () => FfmpegLage): void {
+  quelle = fn
+}
+
+/** Bei jedem Wechsel der Stufe (die Warteschlange lässt Wartende nachrücken, wenn die Ausgabe endet) */
+export function onFfmpegLageWechsel(fn: (lage: FfmpegLage) => void): void {
+  wechselHoerer.add(fn)
+}
+
+/** Die Lage jetzt – ein Fehler im Rückruf darf keinen Auftrag aufhalten */
+export function ffmpegLage(): FfmpegLage {
+  try {
+    return quelle()
+  } catch {
+    return NORMAL
+  }
+}
+
+/**
+ * Priorität eines Prozesses. Unter Windows gilt die Prioritätsklasse für den ganzen Prozess; unter
+ * Linux wirkt setpriority je Thread – ffmpeg hat seine Decoder-Threads womöglich schon, darum
+ * jeder einzeln. Zurück auf normal dürfen macOS und Linux ohne Rechte nicht: Der Prozess bleibt
+ * dann niedrig (kostet nur Zeit, wenn die CPU knapp ist). false = nicht gesetzt.
+ */
+function setzePrioritaet(pid: number, niedrig: boolean): boolean {
+  const wert = niedrig
+    ? os.constants.priority.PRIORITY_BELOW_NORMAL
+    : os.constants.priority.PRIORITY_NORMAL
+  try {
+    if (process.platform === 'linux') {
+      for (const tid of readdirSync(`/proc/${pid}/task`)) os.setPriority(Number(tid), wert)
+    } else {
+      os.setPriority(pid, wert)
+    }
+    return true
+  } catch {
+    return false // schon beendet, oder zurück ohne Recht
+  }
+}
+
+/**
+ * Lage neu lesen und, wenn sie sich geändert hat, auf alle laufenden Prozesse anwenden (mit einer
+ * Zeile im Protokoll). Läuft im Takt, solange ffmpeg rechnet; der Stream-Sender ruft es beim Start
+ * und Stopp, damit ein Auftrag sofort zurücksteht.
+ */
+export function ffmpegLageAbgleichen(): void {
+  const lage = ffmpegLage()
+  if (lage.niedrig === angewandt) return
+  angewandt = lage.niedrig
+  let umgestellt = 0
+  for (const p of running) if (p.pid && setzePrioritaet(p.pid, lage.niedrig)) umgestellt++
+  const anzahl = running.size ? ` (${umgestellt} von ${running.size} laufenden umgestellt)` : ''
+  logLine(
+    '[ffmpeg]',
+    lage.niedrig
+      ? `Aufträge mit niedriger Priorität, neue mit ${AUFTRAG_THREADS_LIVE} Threads, solange läuft: ${lage.grund.join(', ')}${anzahl}`
+      : `Aufträge wieder mit normaler Priorität${anzahl}`
+  )
+  for (const fn of wechselHoerer) fn(lage)
+}
+
+function lageTaktPruefen(): void {
+  if (running.size > 0 && !lageTakt) {
+    lageTakt = setInterval(ffmpegLageAbgleichen, LAGE_TAKT_MS)
+    lageTakt.unref?.()
+  } else if (running.size === 0 && lageTakt) {
+    clearInterval(lageTakt)
+    lageTakt = null
+  }
 }
 
 /** Alle laufenden ffmpeg-Prozesse sofort beenden; Rückgabe: wie viele. */
@@ -54,8 +155,19 @@ export function runFfmpeg(args: string[], opts: RunFfmpegOptions = {}): Promise<
       reject(new FfmpegCanceledError())
       return
     }
-    const proc = spawn(ffmpegBinPath('ffmpeg'), args, { windowsHide: true })
+    // Threads gibt es nur beim Start: Ein Auftrag, der während einer Ausgabe beginnt, rechnet mit
+    // wenigen (auftragsPrioritaet.ts); einer, der schon lief, nur mit niedriger Priorität.
+    const lage = ffmpegLage()
+    const proc = spawn(ffmpegBinPath('ffmpeg'), lage.niedrig ? mitWenigThreads(args) : args, {
+      windowsHide: true
+    })
     running.add(proc)
+    // gleich beim Start: Ein Import, der während einer Ausgabe beginnt, steht von Anfang an zurück.
+    // Bei einem Wechsel der Lage stellt der Abgleich alle laufenden um, diesen eingeschlossen.
+    const vorher = angewandt
+    ffmpegLageAbgleichen()
+    if (angewandt && vorher && proc.pid) setzePrioritaet(proc.pid, true)
+    lageTaktPruefen()
     const onAbort = (): void => {
       proc.kill('SIGKILL')
     }
@@ -86,11 +198,13 @@ export function runFfmpeg(args: string[], opts: RunFfmpegOptions = {}): Promise<
     })
     proc.on('error', (err: NodeJS.ErrnoException) => {
       running.delete(proc)
+      lageTaktPruefen()
       opts.signal?.removeEventListener('abort', onAbort)
       reject(err.code === 'ENOENT' ? new Error('ffmpeg nicht gefunden') : err)
     })
     proc.on('close', (code) => {
       running.delete(proc)
+      lageTaktPruefen()
       opts.signal?.removeEventListener('abort', onAbort)
       if (opts.signal?.aborted) reject(new FfmpegCanceledError())
       else if (code === 0) {

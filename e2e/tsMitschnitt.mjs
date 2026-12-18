@@ -204,6 +204,32 @@ export function blitzUndPiep(datei, ffmpeg) {
 }
 
 /**
+ * Wie weit liegt die Zeit im Strom hinter der Uhr (ST9)? Je Bild Ankunft minus PTS, gegen den
+ * Median vor `abS` (Puffer von Muxer und Encoder sind kein Rückstand). `max`: der größte Wert
+ * zwischen `abS` und `bisS` – so lange stockt ein Empfänger, und er holt es nicht wieder auf.
+ * `verlauf`: der größte Wert je 2 s, fürs Protokoll des Tests.
+ */
+export function hinterDerUhr(eintraege, abS, bisS = Infinity) {
+  if (eintraege.length < 2) return null
+  const p0 = eintraege[0].pts
+  const werte = eintraege.map((e) => [e.ankunft / 1000, e.ankunft / 1000 - (e.pts - p0)])
+  const vor = werte
+    .filter(([t]) => t > 1 && t < abS)
+    .map(([, x]) => x)
+    .sort((a, b) => a - b)
+  if (!vor.length) return null
+  const basis = vor[Math.floor(vor.length / 2)]
+  const waehrend = werte.filter(([t]) => t >= abS && t <= bisS).map(([, x]) => x - basis)
+  const verlauf = []
+  const ende = werte[werte.length - 1][0]
+  for (let t = 0; t < ende; t += 2) {
+    const xs = werte.filter(([u]) => u >= t && u < t + 2).map(([, x]) => x - basis)
+    verlauf.push(xs.length ? Math.max(...xs) : null)
+  }
+  return { max: waehrend.length ? Math.max(...waehrend) : 0, verlauf }
+}
+
+/**
  * Läuft die Zeit im Strom mit der Uhr? Je Eintrag der Versatz Ankunft − PTS. Bleibt er gleich,
  * hält der Sender Schritt. `rueckstand`: wie weit die Bilder am Ende später ankommen als am
  * frühesten Punkt (das hat der Empfänger dauerhaft verloren, bei Stufe 1 wächst es mit jedem

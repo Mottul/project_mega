@@ -18,7 +18,13 @@ import type {
   PlayerEncoderStatus,
   UnusableEncoder
 } from '@shared/types'
-import { CPU_ENCODERS, PRORES_FAST, pickEncoder, type EncoderFamily } from '@shared/encoderChoice'
+import {
+  CPU_ENCODERS,
+  PRORES_FAST,
+  encoderGrund,
+  pickEncoder,
+  type EncoderFamily
+} from '@shared/encoderChoice'
 import { binaryVersion } from '../binaryVersion'
 import { logLine } from '../log'
 import { ffmpegBinPath } from '../ffmpeg/ffmpegPath'
@@ -397,7 +403,17 @@ export async function detectEncoders(force = false): Promise<PlayerEncoderStatus
  *  Stream). Einen bestimmten Encoder wählt seit B35 niemand mehr: Automatisch ist der schnellste
  *  geprüfte, und scheitert er, wiederholt encodeWithFallback auf der CPU. */
 export async function resolveEncoder(modus: EncoderModus): Promise<EncoderInfo> {
-  if (modus === 'cpu') return CPU_ENCODERS.h264
-  const status = await detectEncoders()
-  return status.available[0] ?? CPU_ENCODERS.h264
+  return (await encoderWahl(modus)).encoder
+}
+
+/** Wie resolveEncoder, dazu der Grund fürs Protokoll (Player-Import, Stream – ST9). */
+export async function encoderWahl(
+  modus: EncoderModus
+): Promise<{ encoder: EncoderInfo; grund: string }> {
+  if (modus === 'cpu') {
+    return { encoder: CPU_ENCODERS.h264, grund: encoderGrund(CPU_ENCODERS.h264, [], { modus }) }
+  }
+  const { available } = await detectEncoders()
+  const encoder = available[0] ?? CPU_ENCODERS.h264
+  return { encoder, grund: encoderGrund(encoder, available, { modus }) }
 }

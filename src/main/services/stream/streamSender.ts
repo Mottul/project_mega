@@ -26,8 +26,9 @@ import { createServer, type Server } from 'node:http'
 import net from 'node:net'
 import type { Readable } from 'node:stream'
 import type { StreamConfig, StreamStatus } from '@shared/types'
-import { CPU_ENCODERS } from '@shared/encoderChoice'
-import { resolveEncoder } from '../convert/encoders'
+import { CPU_ENCODERS, encoderGrund } from '@shared/encoderChoice'
+import { encoderWahl, resolveEncoder } from '../convert/encoders'
+import { ffmpegLageAbgleichen } from '../convert/runFfmpeg'
 import { streamHandler } from './streamHttp'
 import type {
   ErfassungsAusgang,
@@ -252,6 +253,8 @@ export class StreamSender implements ErfassungsAusgang {
       `Port ${cfg.port}`,
       this.mitTon ? 'mit Ton' : 'ohne Ton'
     )
+    // Aufträge (Import, Konverter …) stehen ab jetzt zurück – nicht erst im nächsten Takt (ST9)
+    ffmpegLageAbgleichen()
     this.emit()
   }
 
@@ -265,6 +268,7 @@ export class StreamSender implements ErfassungsAusgang {
       this.server.closeAllConnections?.()
       this.server = null
     }
+    ffmpegLageAbgleichen()
     if (emit) {
       logLine(this.tag, 'gestoppt')
       this.emit()
@@ -342,7 +346,7 @@ export class StreamSender implements ErfassungsAusgang {
         logLine(
           this.tag,
           'ffmpeg kommt nicht nach:',
-          `über ${RUECKSTAU_NEUSTART_S} s Rückstand – ffmpeg startet neu`
+          `über ${RUECKSTAU_NEUSTART_S} s Rückstand – ffmpeg startet neu, der Stau wird verworfen`
         )
         this.neuStarten()
         return
@@ -409,9 +413,15 @@ export class StreamSender implements ErfassungsAusgang {
     return true
   }
 
-  /** ffmpeg neu starten; die Empfänger bleiben verbunden, der Strom macht an der Uhr weiter */
+  /**
+   * ffmpeg neu starten; die Empfänger bleiben verbunden, der Strom macht an der Uhr weiter. Das alte
+   * ffmpeg endet sofort, was es noch vor sich hat, verfällt (ST9): Bis dahin rechnete es nach einem
+   * Stau seine 3 s gestauter Bilder noch fertig – neben dem neuen, auf derselben Hardware – und
+   * schickte sie den Empfängern zwischen die neuen (gemessen: die Zeit im Strom sprang um 3,3 s
+   * zurück und wieder vor). Für einen Empfänger kommt das ohnehin zu spät.
+   */
   private neuStarten(): void {
-    this.stopEncoder()
+    this.stopEncoder(true)
     void this.startEncoder()
   }
 
@@ -537,7 +547,16 @@ export class StreamSender implements ErfassungsAusgang {
     const cfg = this.config
     if (!cfg) return
     const gen = this.generation
-    const enc = this.cpuOnly ? CPU_ENCODERS.h264 : await resolveEncoder('auto')
+    // Der Stream nimmt immer den schnellsten geprüften Encoder; Aufträge daneben rechnen mit
+    // niedriger Priorität und wenigen Threads (runFfmpeg.ts), statt auf einen anderen Encoder
+    // auszuweichen (ST9)
+    const wahl = this.cpuOnly
+      ? {
+          encoder: CPU_ENCODERS.h264,
+          grund: encoderGrund(CPU_ENCODERS.h264, [], { modus: 'auto', gpuGescheitert: true })
+        }
+      : await encoderWahl('auto')
+    const enc = wahl.encoder
     if (gen !== this.generation || this.ffmpeg || this.verteiler.count === 0) return
     // Bild- und Ton-Weg vor ffmpeg: Es verbindet sich beim Start mit diesen Ports.
     const bilder = await this.oeffneBildWeg()
@@ -587,6 +606,8 @@ export class StreamSender implements ErfassungsAusgang {
     let stderr = ''
     let sentBytes = false
     proc.stdout.on('data', (chunk: Buffer) => {
+      // nach einem Neustart: Der Rest des alten ffmpeg geht an niemanden mehr (neuStarten)
+      if (this.ffmpeg !== proc) return
       sentBytes = true
       this.verteiler.push(chunk)
     })
@@ -620,7 +641,13 @@ export class StreamSender implements ErfassungsAusgang {
       this.verteiler.closeAll()
     })
 
-    logLine(this.tag, 'ffmpeg läuft:', enc.id, `${input.width}x${input.height}`)
+    logLine(
+      this.tag,
+      'ffmpeg läuft:',
+      enc.id,
+      `${input.width}x${input.height}`,
+      `– ${enc.label}: ${wahl.grund}`
+    )
     // Gleich ein frisches Bild holen (bis eben wurde nichts umgewandelt); danach bringt jedes
     // paint das nächste.
     this.erfassung.neuZeichnen()
@@ -758,20 +785,25 @@ export class StreamSender implements ErfassungsAusgang {
     this.wartend = null
   }
 
-  private stopEncoder(): void {
+  /** `sofort`: beim Neustart – kein Nachrechnen, was noch ansteht (neuStarten) */
+  private stopEncoder(sofort = false): void {
     if (this.nachlauf) clearTimeout(this.nachlauf)
     this.nachlauf = null
     this.stopPump()
     this.schliesseTonWeg()
     const proc = this.ffmpeg
-    this.schliesseBildWeg(true)
+    this.schliesseBildWeg(!sofort)
     if (!proc) return
     this.ffmpeg = null
     this.encoder = null
-    // ffmpeg schließt nach dem Ende der Bilder selbst; hängt es (GPU-Treiber), hart beenden.
-    setTimeout(() => {
-      if (proc.exitCode === null) proc.kill()
-    }, 2000)
+    if (sofort) {
+      proc.kill()
+    } else {
+      // ffmpeg schließt nach dem Ende der Bilder selbst; hängt es (GPU-Treiber), hart beenden.
+      setTimeout(() => {
+        if (proc.exitCode === null) proc.kill()
+      }, 2000)
+    }
     logLine(this.tag, 'ffmpeg beendet')
   }
 }
