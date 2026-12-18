@@ -8,7 +8,16 @@ import net from 'node:net'
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { findFfmpeg, launchApp, portFree, runSteps, Skip, sleep, waitFor } from './harness.mjs'
+import {
+  findFfmpeg,
+  launchApp,
+  openRoute,
+  portFree,
+  runSteps,
+  Skip,
+  sleep,
+  waitFor
+} from './harness.mjs'
 import { blitzUndPiep, hinterDerUhr, mitschneiden, zeitachse } from './tsMitschnitt.mjs'
 import {
   diagnoseZeile,
@@ -824,6 +833,206 @@ try {
         } finally {
           // die folgenden Schritte erwarten den Stream wie vorher
           await streamNeu(playerCfg)
+        }
+      }
+    ],
+    [
+      'Zwei Streams: ein neuer Import wartet, beide Streams bleiben bei der Uhr (ST10)',
+      async () => {
+        needClip()
+        // Gemessen für ST10 (Dezember 2026): Player- und Timer-Stream je 1920 × 1080 mit einem
+        // Import lagen bis 4,5 s hinter der Uhr, auch mit den Grenzen aus ST9; ohne Import 0,05 s.
+        // Seither warten neue Aufträge, solange beide senden. Ohne GPU-Encoder 1280 × 720 – zwei
+        // Streams mit libx264 in voller Größe prüften sonst den Runner.
+        const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
+        const cpu = /\[player-stream\] ffmpeg läuft: libx264 /.test(readFileSync(logDatei, 'utf8'))
+        const G = cpu ? WAND : { width: 1920, height: 1080 }
+        const q = join(tmp, 'Wartet A.mp4')
+        execFileSync(ffmpeg, [
+          ...['-v', 'error', '-y'],
+          ...['-f', 'lavfi', '-i', 'testsrc2=s=1080x1920:r=30:d=20,noise=alls=12:allf=t'],
+          ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', q]
+        ])
+        const timerUrl = url
+        let jobId = null
+        try {
+          await page.evaluate(() => window.api.player.streamStop())
+          assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
+          const sp = await page.evaluate((c) => window.api.player.streamStart(c), {
+            ...playerCfg,
+            ...G,
+            bitrateKbps: cpu ? 3000 : 6000
+          })
+          assert.equal(sp.running, true, sp.error ?? '')
+          const st = await page.evaluate((c) => window.api.timer.streamStart(c), {
+            ...cfg,
+            ...G,
+            fps: 30,
+            bitrateKbps: cpu ? 2000 : 4000
+          })
+          assert.equal(st.running, true, st.error ?? '')
+          console.log(`    beide Streams ${G.width} × ${G.height}`)
+          const logVorher = readFileSync(logDatei, 'utf8').length
+          const t0 = performance.now()
+          let ab = null
+          let ohneLuft = false
+          let gesehen = null
+          // Basis erst ab 6 s: Beide Encoder starten mit dem Mitschnitt und holen ihren Anlauf auf
+          const BASIS_AB = 6
+          const importieren = async () => {
+            await sleep(12_000)
+            // Voraussetzung: Die beiden Streams halten allein mit (sonst misst das den Rechner)
+            const bisher = readFileSync(logDatei, 'utf8').slice(logVorher)
+            if (/stream\] ffmpeg kommt nicht nach/.test(bisher)) {
+              ohneLuft = true
+              return
+            }
+            ab = (performance.now() - t0) / 1000
+            const r = await page.evaluate(
+              ([sources, wall]) => window.api.player.import({ sources, fitMode: 'blur', wall }),
+              [[q], G]
+            )
+            jobId = r.jobIds[0]
+            await waitFor(async () => {
+              const j = (await page.evaluate(() => window.api.player.convertList())).find(
+                (x) => x.id === jobId
+              )
+              gesehen = j?.wartet ?? null
+              return gesehen !== null
+            }, 5000)
+          }
+          const [mp, mt] = await Promise.all([
+            mitschneiden(playerUrl, 26_000, { waehrend: importieren }),
+            mitschneiden(timerUrl, 26_000)
+          ])
+          if (ohneLuft) {
+            throw new Skip(
+              `zwei Streams in ${G.width} × ${G.height} kamen schon ohne Import nicht nach`
+            )
+          }
+          const hp = hinterDerUhr(mp.video, ab, Infinity, BASIS_AB)
+          const ht = hinterDerUhr(mt.video, ab, Infinity, BASIS_AB)
+          assert.ok(hp && ht, 'kein Bild vor dem Import empfangen')
+          const job = (await page.evaluate(() => window.api.player.convertList())).find(
+            (x) => x.id === jobId
+          )
+          const neu = readFileSync(logDatei, 'utf8').slice(logVorher)
+          console.log(
+            `    Import ab ${ab.toFixed(1)} s: ${job?.status}${job?.wartet ? ` – ${job.wartet}` : ''}; ` +
+              `hinter der Uhr: Player bis ${hp.max.toFixed(2)} s, Timer bis ${ht.max.toFixed(2)} s\n` +
+              `    je 2 s Player: ${hp.verlauf.map((x) => (x === null ? '–' : x.toFixed(1))).join(' ')}\n` +
+              `    je 2 s Timer: ${ht.verlauf.map((x) => (x === null ? '–' : x.toFixed(1))).join(' ')}\n` +
+              neu
+                .split(/\r?\n/)
+                .filter((l) => /\[player\] (wartet|Import)|stream\] ffmpeg (kommt|läuft)/.test(l))
+                .map((l) => `      ${l}`)
+                .join('\n')
+          )
+          // zuerst die Sache selbst – am Stand ohne Warten scheitert der Schritt hier (2,4 s)
+          assert.ok(hp.max <= 0.3, `Player-Stream ${hp.max.toFixed(2)} s hinter der Uhr`)
+          assert.ok(ht.max <= 0.3, `Timer-Stream ${ht.max.toFixed(2)} s hinter der Uhr`)
+          assert.equal(gesehen, 'Wartet, solange zwei Streams laufen')
+          assert.equal(job?.status, 'queued', 'der Import hat nicht gewartet')
+          assert.match(
+            neu,
+            /\[player\] wartet: \S.* – Video-Player: Stream fürs Heimnetz, Stage-Timer: Stream fürs Heimnetz laufen zugleich/
+          )
+        } finally {
+          // erst den Auftrag weg, sonst startet er, sobald der Timer-Stream endet
+          if (jobId) await page.evaluate((id) => window.api.player.convertCancel(id), jobId)
+          await page.evaluate(() => window.api.timer.streamStop())
+          await page.evaluate(() => window.api.player.streamStop())
+          assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
+          const sp = await page.evaluate((c) => window.api.player.streamStart(c), playerCfg)
+          assert.equal(sp.running, true, sp.error ?? '')
+        }
+      }
+    ],
+    [
+      'Zwei Streams: endet einer, startet der wartende Import; „Trotzdem jetzt“ startet ihn sofort (ST10)',
+      async () => {
+        needClip()
+        const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
+        // kleine, kurze Clips: Hier geht es um die Schlange, nicht um Last
+        const clip = (name) => {
+          const q = join(tmp, `${name}.mp4`)
+          execFileSync(ffmpeg, [
+            ...['-v', 'error', '-y'],
+            ...['-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=30:d=3'],
+            ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', q]
+          ])
+          return q
+        }
+        const auftrag = async (id) =>
+          (await page.evaluate(() => window.api.player.convertList())).find((x) => x.id === id)
+        const importiere = async (q) =>
+          (
+            await page.evaluate(
+              ([sources, wall]) => window.api.player.import({ sources, fitMode: 'bars', wall }),
+              [[q], WAND]
+            )
+          ).jobIds[0]
+        const logVorher = readFileSync(logDatei, 'utf8').length
+        const ids = []
+        try {
+          // der Player-Stream läuft (playerCfg), der Timer kommt dazu
+          const st = await page.evaluate((c) => window.api.timer.streamStart(c), cfg)
+          assert.equal(st.running, true, st.error ?? '')
+          ids.push(await importiere(clip('Wartet B')))
+          assert.ok(
+            await waitFor(async () => (await auftrag(ids[0]))?.wartet !== undefined, 5000),
+            'Import B wartet nicht'
+          )
+          // ein Stream endet: Der Auftrag startet von selbst (die Schlange fragt im Takt nach)
+          await page.evaluate(() => window.api.timer.streamStop())
+          assert.ok(
+            await waitFor(async () => (await auftrag(ids[0]))?.status !== 'queued', 5000),
+            'Import B startet nicht, nachdem der Timer-Stream endete'
+          )
+          assert.equal((await auftrag(ids[0])).wartet, undefined)
+          // fertig rechnen lassen: Solange ein Stream läuft, rechnet je Spur einer (ST9)
+          assert.ok(
+            await waitFor(async () => (await auftrag(ids[0]))?.status === 'done', 60_000, 500),
+            'Import B nicht fertig'
+          )
+          // wieder zwei Streams: Import C wartet, bis „Trotzdem jetzt“ – geklickt in der Bibliothek
+          const st2 = await page.evaluate((c) => window.api.timer.streamStart(c), cfg)
+          assert.equal(st2.running, true, st2.error ?? '')
+          ids.push(await importiere(clip('Wartet C')))
+          await openRoute(page, '/tool/video-player')
+          const zeile = page.getByTestId('import-wartet').first()
+          await zeile.waitFor({ timeout: 10_000 })
+          assert.equal(await zeile.textContent(), 'Wartet, solange zwei Streams laufen')
+          await page.getByRole('button', { name: /Wartet C.*trotzdem jetzt starten/ }).click()
+          assert.ok(
+            await waitFor(async () => (await auftrag(ids[1]))?.status !== 'queued', 3000),
+            '„Trotzdem jetzt“ startet Import C nicht'
+          )
+          assert.ok(
+            await waitFor(
+              async () => (await Promise.all(ids.map(auftrag))).every((j) => j?.status === 'done'),
+              60_000,
+              500
+            ),
+            'Importe B und C nicht fertig'
+          )
+          const neu = readFileSync(logDatei, 'utf8').slice(logVorher)
+          console.log(
+            neu
+              .split(/\r?\n/)
+              .filter((l) => /\[player\] (wartet|Import)/.test(l))
+              .map((l) => `      ${l}`)
+              .join('\n')
+          )
+          assert.match(
+            neu,
+            /\[player\] wartet nicht mehr: \S.*Wartet B.* – nur noch ein Werkzeug sendet/
+          )
+          assert.match(neu, /\[player\] wartet nicht mehr: \S.*Wartet C.* – „Trotzdem jetzt“/)
+        } finally {
+          for (const id of ids) await page.evaluate((i) => window.api.player.convertCancel(i), id)
+          await page.evaluate(() => window.api.timer.streamStop())
+          await openRoute(page, '/')
         }
       }
     ],

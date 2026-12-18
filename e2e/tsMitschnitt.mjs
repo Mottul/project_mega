@@ -207,14 +207,16 @@ export function blitzUndPiep(datei, ffmpeg) {
  * Wie weit liegt die Zeit im Strom hinter der Uhr (ST9)? Je Bild Ankunft minus PTS, gegen den
  * Median vor `abS` (Puffer von Muxer und Encoder sind kein Rückstand). `max`: der größte Wert
  * zwischen `abS` und `bisS` – so lange stockt ein Empfänger, und er holt es nicht wieder auf.
- * `verlauf`: der größte Wert je 2 s, fürs Protokoll des Tests.
+ * `verlauf`: der größte Wert je 2 s, fürs Protokoll des Tests. `basisAbS`: Die Basis zählt erst ab
+ * hier – starten zwei Encoder zugleich, holen sie ihren Anlauf länger als 1 s auf, und eine Basis
+ * daraus läge zu hoch (ST10: danach bis −0,5 s, ein echter Rückstand bliebe so verdeckt).
  */
-export function hinterDerUhr(eintraege, abS, bisS = Infinity) {
+export function hinterDerUhr(eintraege, abS, bisS = Infinity, basisAbS = 1) {
   if (eintraege.length < 2) return null
   const p0 = eintraege[0].pts
   const werte = eintraege.map((e) => [e.ankunft / 1000, e.ankunft / 1000 - (e.pts - p0)])
   const vor = werte
-    .filter(([t]) => t > 1 && t < abS)
+    .filter(([t]) => t > basisAbS && t < abS)
     .map(([, x]) => x)
     .sort((a, b) => a - b)
   if (!vor.length) return null
