@@ -764,6 +764,7 @@ try {
           assert.equal(st.running, true, st.error ?? '')
         }
         await streamNeu({ ...playerCfg, ...VOLL, bitrateKbps: knapp ? 3000 : 6000 })
+        let jobIds = []
         try {
           const logVorher = readFileSync(logDatei, 'utf8').length
           const vorher = (await page.evaluate(() => window.api.player.libraryList())).length
@@ -781,10 +782,11 @@ try {
               return
             }
             ab = (performance.now() - t0) / 1000
-            await page.evaluate(
+            const r = await page.evaluate(
               ([sources, wall]) => window.api.player.import({ sources, fitMode: 'blur', wall }),
               [quellen, VOLL]
             )
+            jobIds = r.jobIds
             const fertig = await waitFor(
               async () =>
                 (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
@@ -813,8 +815,13 @@ try {
               `    je 2 s: ${h.verlauf.map((x) => (x === null ? '–' : x.toFixed(1))).join(' ')}\n` +
               zeilen.map((l) => `      ${l}`).join('\n')
           )
-          // Wie bei den Hängern: Zittern ja, ein Rückstand, den ein Empfänger behielte, nein
-          assert.ok(h.max <= 0.3, `während des Imports ${h.max.toFixed(2)} s hinter der Uhr`)
+          // Wie bei den Hängern: Zittern ja, ein Rückstand, den ein Empfänger behielte, nein. Auf
+          // knappen Runnern zittert es mehr: Der macOS-Runner lag bei gleichem Stand einmal 0,13,
+          // einmal 0,30 und einmal 0,73 s hinter der Uhr (CI 18.12.2026, je 2 s zwischen 0,1 und
+          // 0,7, immer wieder aufgeholt; main stockte bis 260 ms) – dort bis 1 s. Vor ST9 lag der
+          // Stream lokal 4,8 s dahinter, bei der Abnahme wuchs die Verspätung von 3 auf 9 s.
+          const grenze = knapp ? 1 : 0.3
+          assert.ok(h.max <= grenze, `während des Imports ${h.max.toFixed(2)} s hinter der Uhr`)
           assert.match(
             neu,
             /\[player\] Import „Hochkant A[^“]*“: \S+ – .*; niedrige Priorität und \d+ Threads, solange läuft: Video-Player: Stream fürs Heimnetz/
@@ -831,6 +838,11 @@ try {
             'Importe nicht fertig'
           )
         } finally {
+          // Scheitert der Schritt vor dem Warten, rechnen die Importe sonst weiter und belegen die
+          // Spur – die ST10-Schritte danach scheiterten so auf dem macOS-Runner (CI 18.12.2026).
+          // Abbrechen tut einem fertigen Auftrag nichts.
+          for (const id of jobIds)
+            await page.evaluate((i) => window.api.player.convertCancel(i), id)
           // die folgenden Schritte erwarten den Stream wie vorher
           await streamNeu(playerCfg)
         }
