@@ -90,6 +90,9 @@ export function registerVideoGenHandlers(): void {
   })
 
   handle(Channels.videoGen.list, () => videoGenJobs.list())
+  handle(Channels.videoGen.startNow, (_e, id: unknown) => {
+    if (typeof id === 'string') videoGenJobs.startNow(id)
+  })
   handle(Channels.videoGen.cancel, (_e, id: unknown) => {
     if (typeof id === 'string') videoGenJobs.cancel(id)
   })

@@ -201,6 +201,8 @@ export const Channels = {
     enqueue: anfrage<(req: ConverterEnqueueRequest) => { jobIds: string[] }>('converter:enqueue'),
     list: anfrage<() => ConverterJob[]>('converter:list'),
     cancel: anfrage<(id: string) => void>('converter:cancel'),
+    /** „Trotzdem jetzt“: einen Auftrag, der wartet, solange zwei Streams laufen, sofort starten (ST10). */
+    startNow: anfrage<(id: string) => void>('converter:startNow'),
     cancelAll: anfrage('converter:cancelAll'),
     clearFinished: anfrage('converter:clearFinished'),
     /** Live-Updates einzelner Aufträge. Liefert eine Cleanup-Funktion. */
@@ -221,6 +223,8 @@ export const Channels = {
     enqueue: anfrage<(req: VgenEnqueueRequest) => { jobId: string }>('vgen:enqueue'),
     list: anfrage<() => VgenJob[]>('vgen:list'),
     cancel: anfrage<(id: string) => void>('vgen:cancel'),
+    /** „Trotzdem jetzt“: einen Auftrag, der wartet, solange zwei Streams laufen, sofort starten (ST10). */
+    startNow: anfrage<(id: string) => void>('vgen:startNow'),
     clearFinished: anfrage('vgen:clearFinished'),
     /** Zwischengespeicherte Stücke löschen (der nächste Lauf rechnet alles neu). */
     clearCache: anfrage('vgen:clearCache'),
@@ -314,6 +318,8 @@ export const Channels = {
     import: anfrage<(req: PlayerImportRequest) => { jobIds: string[] }>('player:import'),
     convertList: anfrage<() => ConvertJob[]>('player:convertList'),
     convertCancel: anfrage<(id: string) => void>('player:convertCancel'),
+    /** „Trotzdem jetzt“: einen Auftrag, der wartet, solange zwei Streams laufen, sofort starten (ST10). */
+    convertStartNow: anfrage<(id: string) => void>('player:convertStartNow'),
     convertClearFinished: anfrage('player:convertClearFinished'),
     onConvertUpdate: ereignis<(job: ConvertJob) => void>('player:convertUpdate'),
     /** Bibliothek (alle abspielbereiten Medien). */

@@ -9,6 +9,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
+import { TrotzdemJetzt } from '@renderer/components/TrotzdemJetzt'
 import { Progress } from '@renderer/components/ui/progress'
 import { api } from '@renderer/lib/api'
 import type { ConvertJob } from '@shared/types'
@@ -88,14 +89,33 @@ export function ConvertQueue({ auftraege }: { auftraege: ImportAuftraege }): JSX
             <span className="min-w-0 flex-1 truncate" title={j.sourcePath}>
               {j.title}
             </span>
-            <Progress
-              value={j.progress}
-              indeterminate={j.status === 'probing' || j.status === 'thumbnail'}
-              className="h-1.5 w-16 shrink-0"
-            />
-            <span className="shrink-0 tabular-nums text-muted-foreground">
-              {j.status === 'converting' ? `${Math.round(j.progress * 100)}%` : j.status}
-            </span>
+            {j.wartet ? (
+              // wartet, solange zwei Streams laufen (ST10) – neutral, kein Fehler
+              <>
+                <span
+                  data-testid="import-wartet"
+                  className="min-w-0 max-w-[50%] truncate text-muted-foreground"
+                  title={j.wartet}
+                >
+                  {j.wartet}
+                </span>
+                <TrotzdemJetzt
+                  name={j.title}
+                  onClick={() => void api.player.convertStartNow(j.id)}
+                />
+              </>
+            ) : (
+              <>
+                <Progress
+                  value={j.progress}
+                  indeterminate={j.status === 'probing' || j.status === 'thumbnail'}
+                  className="h-1.5 w-16 shrink-0"
+                />
+                <span className="shrink-0 tabular-nums text-muted-foreground">
+                  {j.status === 'converting' ? `${Math.round(j.progress * 100)}%` : j.status}
+                </span>
+              </>
+            )}
             <button
               type="button"
               className="shrink-0 text-muted-foreground hover:text-foreground"

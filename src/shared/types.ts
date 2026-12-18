@@ -301,6 +301,8 @@ export interface ConverterJob {
   chunks: number | null // nur HAP
   /** Kodiert mit (Bezeichnung, z. B. „NVIDIA NVENC (GPU)“); null = steht noch nicht fest */
   encoder: string | null
+  /** Warum der Auftrag noch wartet (zwei Streams laufen, ST10); fehlt = wartet nicht darauf */
+  wartet?: string
   steps: string[] // angewendete Korrekturen („Deinterlaced (25i → 50p)" …)
   durationSec: number | null
   error?: string
@@ -465,6 +467,8 @@ export interface VgenJob {
   renderedPieces: number
   hints: VgenHint[]
   error?: string
+  /** Warum der Auftrag noch wartet (zwei Streams laufen, ST10); fehlt = wartet nicht darauf */
+  wartet?: string
   createdAt: number
   finishedAt?: number
 }
@@ -780,6 +784,8 @@ export interface ConvertJob {
   mediaId: string | null // gesetzt, sobald in der Bibliothek
   encoder: string | null // tatsächlich genutzter Encoder
   error?: string
+  /** Warum der Auftrag noch wartet (zwei Streams laufen, ST10); fehlt = wartet nicht darauf */
+  wartet?: string
   createdAt: number
 }
 

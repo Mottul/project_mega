@@ -11,6 +11,12 @@
 // ein Stream, ein 4K-Import: 5,3 s hinter der Uhr vorher, 2,0 s mit niedriger Priorität, 0,1 s
 // mit 2 Threads. Ein anderer Encoder für den Import half nirgends (Quick Sync, CPU), darum bleibt
 // die Wahl des Encoders, wie sie ist.
+//
+// Zwei Streams mit einem Import hielt das nicht: Video-Player und Stage-Timer je 1920 × 1080, ein
+// Import (4K-HEVC oder hochkant in 1080p), lagen bis 4,5 s hinter der Uhr – mit 2 oder 4 Threads,
+// mit NVDEC oder libx264 für den Import gleich; mit zwei Importen stockte der main bis 1 s. Ohne
+// Import: 0,05 s. Darum warten neue Aufträge, solange zwei Werkzeuge Bilder aus ihrer Erfassung
+// kopieren (ST10, entschieden am 18.12.2026).
 
 import type { LaufendStand } from '../beenden/laufendText'
 import type { FfmpegLage } from './runFfmpeg'
@@ -32,6 +38,39 @@ export function auftragsPrioritaet(s: LaufendStand): FfmpegLage {
   if (s.timer.ausgabe) grund.push('Stage-Timer: Ausgabe')
   if (s.testbild) grund.push('Testbild-Ausgabe')
   return { niedrig: grund.length > 0, grund }
+}
+
+/** Warum neue Aufträge gerade warten: Text für die Auftragszeile, Gründe fürs Protokoll */
+export interface AuftragHalt {
+  text: string
+  grund: string[]
+}
+
+/**
+ * Neue Aufträge warten, solange zwei Werkzeuge Bilder aus ihrer Offscreen-Erfassung kopieren
+ * (ST10): Video-Player und Stage-Timer, je mit Stream oder NDI. Jedes kopiert jedes Bild im
+ * main-Prozess (8 MB bei 1080p) und gibt es an einen Encoder; das teilen sie sich mit dem Import.
+ * Stream und NDI EINES Werkzeugs teilen sich Fenster und Kopie (erfassung/offscreenErfassung.ts)
+ * und zählen als eins. Gemessen ist der Fall mit zwei Streams; NDI kopiert gleich und kodiert auf
+ * der CPU, darum zählt es mit. Ausgabefenster kopieren nichts und zählen nicht. Laufende Aufträge
+ * bleiben (mit den Grenzen aus ST9), nur neue warten. null = keiner wartet.
+ */
+export function auftragWartet(s: LaufendStand): AuftragHalt | null {
+  const player = s.player.stream || s.player.ndi
+  const timer = s.timer.stream || s.timer.ndi
+  if (!player || !timer) return null
+  const grund: string[] = []
+  if (s.player.stream) grund.push('Video-Player: Stream fürs Heimnetz')
+  if (s.player.ndi) grund.push('Video-Player: NDI')
+  if (s.timer.stream) grund.push('Stage-Timer: Stream fürs Heimnetz')
+  if (s.timer.ndi) grund.push('Stage-Timer: NDI')
+  const zweiStreams = grund.length === 2 && s.player.stream && s.timer.stream
+  return {
+    text: zweiStreams
+      ? 'Wartet, solange zwei Streams laufen'
+      : 'Wartet, solange Player und Timer zugleich senden',
+    grund
+  }
 }
 
 /**

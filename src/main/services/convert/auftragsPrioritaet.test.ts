@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { LaufendStand } from '../beenden/laufendText'
-import { AUFTRAG_THREADS_LIVE, auftragsPrioritaet, mitWenigThreads } from './auftragsPrioritaet'
+import {
+  AUFTRAG_THREADS_LIVE,
+  auftragsPrioritaet,
+  auftragWartet,
+  mitWenigThreads
+} from './auftragsPrioritaet'
 
 const ruhig: LaufendStand = {
   player: { ausgabe: false, spielt: false, ndi: false, stream: false },
@@ -11,6 +16,63 @@ const ruhig: LaufendStand = {
   fernsteuerung: {},
   renderer: []
 }
+
+describe('Neue Aufträge warten, solange zwei Werkzeuge aus ihrer Erfassung senden (ST10)', () => {
+  it('ein Werkzeug, Ausgabefenster oder Testbild: keiner wartet – auch Stream und NDI EINES Werkzeugs nicht (ein Fenster, eine Kopie)', () => {
+    for (const s of [
+      ruhig,
+      { ...ruhig, player: { ...ruhig.player, stream: true } },
+      { ...ruhig, player: { ...ruhig.player, stream: true, ndi: true } },
+      { ...ruhig, timer: { ...ruhig.timer, stream: true, ndi: true } },
+      {
+        ...ruhig,
+        player: { ...ruhig.player, stream: true, ausgabe: true },
+        timer: { ...ruhig.timer, ausgabe: true },
+        testbild: true
+      }
+    ]) {
+      expect(auftragWartet(s)).toBeNull()
+    }
+  })
+
+  it('zwei Streams (gemessen: bis 4,5 s hinter der Uhr mit einem Import): warten, mit Grund', () => {
+    expect(
+      auftragWartet({
+        ...ruhig,
+        player: { ...ruhig.player, stream: true },
+        timer: { ...ruhig.timer, stream: true }
+      })
+    ).toEqual({
+      text: 'Wartet, solange zwei Streams laufen',
+      grund: ['Video-Player: Stream fürs Heimnetz', 'Stage-Timer: Stream fürs Heimnetz']
+    })
+  })
+
+  it('NDI zählt wie ein Stream (dieselbe Erfassung) – dann ohne „zwei Streams“ im Text', () => {
+    expect(
+      auftragWartet({
+        ...ruhig,
+        player: { ...ruhig.player, ndi: true },
+        timer: { ...ruhig.timer, stream: true }
+      })
+    ).toEqual({
+      text: 'Wartet, solange Player und Timer zugleich senden',
+      grund: ['Video-Player: NDI', 'Stage-Timer: Stream fürs Heimnetz']
+    })
+    expect(
+      auftragWartet({
+        ...ruhig,
+        player: { ...ruhig.player, ndi: true, stream: true },
+        timer: { ...ruhig.timer, ndi: true, stream: true }
+      })?.grund
+    ).toEqual([
+      'Video-Player: Stream fürs Heimnetz',
+      'Video-Player: NDI',
+      'Stage-Timer: Stream fürs Heimnetz',
+      'Stage-Timer: NDI'
+    ])
+  })
+})
 
 describe('Priorität der Aufträge – ffmpeg steht zurück, solange etwas live hinausgeht (ST9)', () => {
   it('nichts live: normal, auch wenn Aufträge laufen, der Player im Werkzeug spielt oder der Timer läuft', () => {

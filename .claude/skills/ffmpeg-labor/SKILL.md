@@ -196,7 +196,9 @@ Threads, Quadro P1000, Electron rendert auf der Intel-Grafik):**
 - **Rückstand verwerfen allein hilft nicht:** Neustart schon ab 0,5 s statt 3 s ergab 41
   Neustarts und mehr Verspätung. Beim Neustart muss das alte ffmpeg sofort weg und seine Ausgabe
   verworfen werden – sonst mischt sein Rest Bilder mit Zeitsprüngen (−3,3 s) in den Strom.
-- **Grenze:** zwei Streams (Player und Stage-Timer) und ein Import – bis 4 s, egal wie (ST10).
+- **Grenze:** zwei Streams (Player und Stage-Timer) und ein Import – bis 4,5 s, egal wie. Seit
+  ST10 wartet ein neuer Auftrag dann; den Umbau der Erfassung (ST11) erst messen: Was kostet die
+  Kopie im main, was das Senden über TCP, was der Encoder?
 
 **Audio-Testsignale (gemessen, Oktober 2026):** `aevalsrc=0.1*sin(2*PI*1000*t)` trifft den
 Pegel exakt (Spitze −20,0 dBFS; `sine` hat dagegen 1/8 Amplitude). `anoisesrc=color=pink` ist in

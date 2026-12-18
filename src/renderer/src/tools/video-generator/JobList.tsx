@@ -10,6 +10,7 @@
 
 import { FileCheck, FolderOpen, ListPlus, X } from 'lucide-react'
 import { Pane } from '@renderer/components/WorkArea'
+import { TrotzdemJetzt } from '@renderer/components/TrotzdemJetzt'
 import { Button } from '@renderer/components/ui/button'
 import { Progress } from '@renderer/components/ui/progress'
 import { STATUS } from '@renderer/components/ui/status'
@@ -120,6 +121,9 @@ function JobRow({
         <span className="w-9 shrink-0 text-right tabular-nums text-muted-foreground">
           {Math.round(job.progress * 100)} %
         </span>
+      )}
+      {job.status === 'queued' && job.wartet && (
+        <TrotzdemJetzt name={auftragName(job)} onClick={() => void api.videoGen.startNow(job.id)} />
       )}
       {aktiv && (
         <Button

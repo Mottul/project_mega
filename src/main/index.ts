@@ -30,7 +30,7 @@ import {
   setFfmpegLage
 } from './services/convert/runFfmpeg'
 import { jobQueue } from './services/jobs/queue'
-import { auftragsPrioritaet } from './services/convert/auftragsPrioritaet'
+import { auftragsPrioritaet, auftragWartet } from './services/convert/auftragsPrioritaet'
 import { laufendStand } from './services/beenden/laufend'
 import { beendeWachhalten, starteWachhalten } from './services/energie/wachhalten'
 import { initAppUpdates } from './services/appUpdate/appUpdate'
@@ -194,6 +194,8 @@ app.whenReady().then(() => {
   setFfmpegLage(() => auftragsPrioritaet(laufendStand()))
   jobQueue.setEinzeln(() => ffmpegLage().niedrig)
   onFfmpegLageWechsel(() => jobQueue.anstossen())
+  // zwei Streams: neue Aufträge warten ganz (ST10)
+  jobQueue.setHalten(() => auftragWartet(laufendStand()))
   checkOnStartup() // yt-dlp im Hintergrund prüfen, sobald das Fenster steht
 
   app.on('activate', () => {

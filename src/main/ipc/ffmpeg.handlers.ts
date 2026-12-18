@@ -29,6 +29,9 @@ export function registerFfmpegHandlers(): void {
   )
   handle(Channels.converter.list, () => converterJobs.list())
   handle(Channels.converter.cancel, (_e, id: string) => converterJobs.cancel(id))
+  handle(Channels.converter.startNow, (_e, id: unknown) => {
+    if (typeof id === 'string') converterJobs.startNow(id)
+  })
   handle(Channels.converter.cancelAll, () => converterJobs.cancelAll())
   handle(Channels.converter.clearFinished, () => converterJobs.clearFinished())
   // Medien-Info
