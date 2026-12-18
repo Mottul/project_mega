@@ -656,6 +656,22 @@ alten Stand 3,98 s Rückstand), dann behoben.
   Protokollzeile, die ein Problem zeigen soll, fragen: Wo entsteht die Verspätung, und wo wird
   gestempelt?
 
+Aus ST9 (Import ließ den Stream stocken, 18. Dezember 2026; gemessen in der echten App):
+
+- **Niedrige Priorität schützt nicht vor allem.** Sie teilt nur CPU-Zeit zu. Ein Decoder mit allen
+  Threads belegt auch die zweiten Hyperthreads und den Speicher, und das Kopieren der Bilder im main
+  wurde trotz Priorität langsam (5,3 s → 2,0 s; erst 2 Threads je Auftrag: 0,09 s). Ein Labor ohne
+  Electron zeigte das nicht (dort reichte die Priorität). Im Review bei jedem „läuft im
+  Hintergrund mit niedriger Priorität“ fragen: Ist es CPU-Zeit, die fehlt – oder Speicher, Kerne,
+  GPU? Gemessen in der App, nicht im nachgestellten Labor.
+- **Ein Lasttest braucht die echte Größe.** Der E2E-Schritt mit dem Stream in 1280 × 720 war am
+  alten Stand grün (0,07 s) – er scheiterte nur an der neuen Protokollzeile. Erst in 1920 × 1080
+  (wie bei der Abnahme) lag der alte Stand über der Grenze. Gegenprobe heißt: Der Test scheitert
+  am alten Stand an der Sache selbst, nicht an einer neuen Zeile.
+- **Ein Neustart, der verwerfen soll, beendet den alten Prozess sofort und überhört ihn.** Lief das
+  alte ffmpeg noch 2 s aus und schrieb in denselben Strom, lagen seine Bilder zwischen denen des
+  neuen (Zeitsprünge +3,3/−3,3 s). Ausgabe nur vom aktuellen Prozess (`if (this.ffmpeg !== proc)`).
+
 ## Bilder, PDF und fremdes HTML (Phase 1 Mini-Manual, 16. Oktober 2026)
 
 - **Nicht übernehmen, was ein Werkzeug „sicher“ tut – messen.** Electrons `nativeImage`

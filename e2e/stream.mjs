@@ -731,59 +731,75 @@ try {
           ])
           quellen.push(q)
         }
-        const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
-        const logVorher = readFileSync(logDatei, 'utf8').length
-        const vorher = (await page.evaluate(() => window.api.player.libraryList())).length
-        const t0 = performance.now()
-        let ab = null
-        let bis = null
-        const importieren = async () => {
-          await sleep(4000)
-          ab = (performance.now() - t0) / 1000
-          await page.evaluate(
-            ([sources, wall]) => window.api.player.import({ sources, fitMode: 'blur', wall }),
-            [quellen, WAND]
-          )
-          const fertig = await waitFor(
-            async () =>
-              (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
-            24_000,
-            500
-          )
-          if (fertig) bis = (performance.now() - t0) / 1000
+        // in voller Größe wie bei der Abnahme: Mit 1280 × 720 kopiert der main pro Bild nicht einmal
+        // die Hälfte, und der Stand vor ST9 blieb hier bei 0,07 s – mit 1920 × 1080 und der Wand in
+        // dieser Größe lag er lokal 4,8 s hinter der Uhr (seit ST9: 0,09 s)
+        const VOLL = { width: 1920, height: 1080 }
+        const streamNeu = async (cfg) => {
+          await page.evaluate(() => window.api.player.streamStop())
+          assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
+          const st = await page.evaluate((c) => window.api.player.streamStart(c), cfg)
+          assert.equal(st.running, true, st.error ?? '')
         }
-        const m = await mitschneiden(playerUrl, 30_000, { waehrend: importieren })
-        const h = hinterDerUhr(m.video, ab, bis ?? Infinity)
-        assert.ok(h, 'kein Bild vor dem Import empfangen')
-        const neu = readFileSync(logDatei, 'utf8').slice(logVorher)
-        const zeilen = neu
-          .split(/\r?\n/)
-          .filter((l) =>
-            /\[ffmpeg\]|\[player\] Import|\[player-stream\] (ffmpeg|main-Prozess)/.test(l)
+        await streamNeu({ ...playerCfg, ...VOLL, bitrateKbps: 6000 })
+        try {
+          const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
+          const logVorher = readFileSync(logDatei, 'utf8').length
+          const vorher = (await page.evaluate(() => window.api.player.libraryList())).length
+          const t0 = performance.now()
+          let ab = null
+          let bis = null
+          const importieren = async () => {
+            await sleep(4000)
+            ab = (performance.now() - t0) / 1000
+            await page.evaluate(
+              ([sources, wall]) => window.api.player.import({ sources, fitMode: 'blur', wall }),
+              [quellen, VOLL]
+            )
+            const fertig = await waitFor(
+              async () =>
+                (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
+              24_000,
+              500
+            )
+            if (fertig) bis = (performance.now() - t0) / 1000
+          }
+          const m = await mitschneiden(playerUrl, 30_000, { waehrend: importieren })
+          const h = hinterDerUhr(m.video, ab, bis ?? Infinity)
+          assert.ok(h, 'kein Bild vor dem Import empfangen')
+          const neu = readFileSync(logDatei, 'utf8').slice(logVorher)
+          const zeilen = neu
+            .split(/\r?\n/)
+            .filter((l) =>
+              /\[ffmpeg\]|\[player\] Import|\[player-stream\] (ffmpeg|main-Prozess)/.test(l)
+            )
+          console.log(
+            `    Import ${ab.toFixed(1)} → ${bis ? `${bis.toFixed(1)} s` : 'nicht fertig'}; ` +
+              `Zeit im Strom bis ${h.max.toFixed(2)} s hinter der Uhr\n` +
+              `    je 2 s: ${h.verlauf.map((x) => (x === null ? '–' : x.toFixed(1))).join(' ')}\n` +
+              zeilen.map((l) => `      ${l}`).join('\n')
           )
-        console.log(
-          `    Import ${ab.toFixed(1)} → ${bis ? `${bis.toFixed(1)} s` : 'nicht fertig'}; ` +
-            `Zeit im Strom bis ${h.max.toFixed(2)} s hinter der Uhr\n` +
-            `    je 2 s: ${h.verlauf.map((x) => (x === null ? '–' : x.toFixed(1))).join(' ')}\n` +
-            zeilen.map((l) => `      ${l}`).join('\n')
-        )
-        // Wie bei den Hängern: Zittern ja, ein Rückstand, den ein Empfänger behielte, nein
-        assert.ok(h.max <= 0.3, `während des Imports ${h.max.toFixed(2)} s hinter der Uhr`)
-        assert.match(
-          neu,
-          /\[player\] Import „Hochkant A[^“]*“: \S+ – .*; niedrige Priorität und \d+ Threads, solange läuft: Video-Player: Stream fürs Heimnetz/
-        )
-        // fertig rechnen lassen, bevor NDI dazukommt (sonst misst der nächste Schritt den Import mit);
-        // nacheinander und mit 2 Threads dauert das auf einem Runner ohne GPU eine Weile
-        assert.ok(
-          await waitFor(
-            async () =>
-              (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
-            240_000,
-            500
-          ),
-          'Importe nicht fertig'
-        )
+          // Wie bei den Hängern: Zittern ja, ein Rückstand, den ein Empfänger behielte, nein
+          assert.ok(h.max <= 0.3, `während des Imports ${h.max.toFixed(2)} s hinter der Uhr`)
+          assert.match(
+            neu,
+            /\[player\] Import „Hochkant A[^“]*“: \S+ – .*; niedrige Priorität und \d+ Threads, solange läuft: Video-Player: Stream fürs Heimnetz/
+          )
+          // fertig rechnen lassen, bevor NDI dazukommt (sonst misst der nächste Schritt den Import mit);
+          // nacheinander und mit 2 Threads dauert das auf einem Runner ohne GPU eine Weile
+          assert.ok(
+            await waitFor(
+              async () =>
+                (await page.evaluate(() => window.api.player.libraryList())).length >= vorher + 2,
+              240_000,
+              500
+            ),
+            'Importe nicht fertig'
+          )
+        } finally {
+          // die folgenden Schritte erwarten den Stream wie vorher
+          await streamNeu(playerCfg)
+        }
       }
     ],
     [
