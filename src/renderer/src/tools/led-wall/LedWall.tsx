@@ -3,9 +3,9 @@
 //                     PDF-Doku (Hoch/Quer) und Übergabe an die Packliste, rechts der Projektname
 //   Schublade         Inhalt: Wand (Größe, Aufbau), Curving-Form, Prozessor, Strom ·
 //                     Erweitert: Projekt (Settings.tsx)
-//   Arbeitsfläche     Modul als Knopfgruppe über den Kennzahlen (B35, wie „Timer oder Uhr“ im
-//                     Stage-Timer); große Zeichenfläche mit Ansicht, Draufsicht (uS2+), Signal-
-//                     und Stromplan; daneben Strom, Aufbau und Moduldaten
+//   Arbeitsfläche     Modul als große Knöpfe über den Kennzahlen (B35, größer mit B28); große
+//                     Zeichenfläche mit Ansicht, Draufsicht (uS2+), Signal- und Stromplan;
+//                     daneben Strom, Aufbau und Moduldaten
 // Die Zeichenfläche füllt die Höhe des Fensters – auf dem Laptop passt alles auf einen Blick.
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -44,7 +44,7 @@ import { chainCounts } from './cabling'
 import { computeWall, type WallMetrics } from './compute'
 import { CurvingView } from './Curving'
 import { CURVE_MODE_LABELS } from './curve'
-import { MODULES, PWR_COLORS, SIG_COLORS } from './data'
+import { MODULES, PWR_COLORS, SIG_COLORS, type LedModule } from './data'
 import { FrontView, fitText } from './FrontView'
 import { gridCellSize } from './front'
 import { LED_WALL_FILE } from './fileSection'
@@ -289,52 +289,106 @@ function Workspace({ d }: { d: WallMetrics }): JSX.Element {
 }
 
 /**
- * Modul der gewählten Wand – die Grundwahl, als Knopfgruppe über den Kennzahlen (B35, wie „Timer
- * oder Uhr“ im Stage-Timer; vorher der erste offene Abschnitt der Schublade). Daneben, was vorher
- * unter jedem Modul stand. Bei mehr als vier Modulen wird an derselben Stelle eine Liste daraus
- * (Regel: bis vier Möglichkeiten als Knopfgruppe).
+ * Modul der gewählten Wand – die Grundwahl, groß über den Kennzahlen (B35, vorher der erste offene
+ * Abschnitt der Schublade; mit B28 größer, Abnahme 17. Dezember 2026: „gerne größer bzw.
+ * prominenter“). Je Modul ein Knopf über zwei Zeilen, im Raster der Kennzahlen (drei Spalten,
+ * gap-3): Jeder steht genau über zweien. Der Auswahlkreis zeigt, dass man hier wählt – ohne ihn
+ * sähen die übrigen Knöpfe aus wie die Kennzahlen, die man nicht anklicken kann. Was vorher in der
+ * Zeile daneben stand, steht im Tooltip. Bei mehr als vier Modulen an derselben Stelle eine Liste,
+ * ebenso hoch (Regel: bis vier Möglichkeiten als Knopfgruppe).
  */
 function ModulWahl(): JSX.Element {
   const moduleKey = useLedWall((s) => s.moduleKey)
   const set = useLedWall((s) => s.set)
-  const m = MODULES[moduleKey]
   const keys = Object.keys(MODULES)
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="modul-wahl">
-      {keys.length <= 4 ? (
-        <Segmented
-          label="Modul"
-          value={moduleKey}
-          onChange={(k) => set({ moduleKey: k })}
-          options={keys.map((k) => ({ value: k, label: MODULES[k].name }))}
-          className="min-w-[16rem]"
-        />
-      ) : (
+  if (keys.length > 4) {
+    return (
+      <div data-testid="modul-wahl">
         <Select
           aria-label="Modul"
           value={moduleKey}
           onChange={(e) => set({ moduleKey: e.target.value })}
+          className="h-[3.625rem] w-full text-lg font-bold"
         >
           {keys.map((k) => (
-            <option key={k} value={k}>
-              {MODULES[k].name}
+            <option key={k} value={k} title={modulDaten(MODULES[k])}>
+              {MODULES[k].name} · PP {fmt(MODULES[k].pitch, 3)} mm · {MODULES[k].tag}
             </option>
           ))}
         </Select>
-      )}
-      {m && (
-        <p className="flex min-w-0 items-baseline gap-2 text-sm text-muted-foreground">
-          <span>
-            {m.tag} · PP {fmt(m.pitch, 3)} mm · {m.resX} × {m.resY} px · {m.dimW} × {m.dimH} mm
-          </span>
-          {m.canCurve && (
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-              Curving
+      </div>
+    )
+  }
+  return (
+    <div
+      role="group"
+      aria-label="Modul"
+      className="grid grid-cols-3 gap-3"
+      data-testid="modul-wahl"
+    >
+      {keys.map((k) => {
+        const m = MODULES[k]
+        const sel = k === moduleKey
+        return (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={sel}
+            // Name allein als Name des Knopfs, die Moduldaten als Beschreibung (title)
+            aria-label={m.name}
+            title={modulDaten(m)}
+            onClick={() => set({ moduleKey: k })}
+            className={cn(
+              'flex min-w-0 cursor-pointer flex-col rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
+              sel
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-card hover:border-primary/60 hover:bg-primary/[0.06]'
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                data-auswahlkreis
+                className={cn(
+                  'grid size-3.5 shrink-0 place-items-center rounded-full border-[1.5px]',
+                  sel ? 'border-primary-foreground' : 'border-muted-foreground'
+                )}
+              >
+                {sel && <span className="size-1.5 rounded-full bg-primary-foreground" />}
+              </span>
+              <span className="truncate text-lg font-bold leading-6 tracking-tight">{m.name}</span>
+              {m.canCurve && (
+                <span
+                  className={cn(
+                    'ml-auto shrink-0 text-[10px] font-semibold uppercase tracking-wider',
+                    sel ? 'text-primary-foreground' : 'text-primary'
+                  )}
+                >
+                  Curving
+                </span>
+              )}
             </span>
-          )}
-        </p>
-      )}
+            {/* eingerückt unter den Namen: Kreis 14 px + Abstand 8 px */}
+            <span
+              className={cn(
+                'truncate pl-[1.375rem] text-xs',
+                sel ? 'text-primary-foreground/75' : 'text-muted-foreground'
+              )}
+            >
+              PP {fmt(m.pitch, 3)} mm · {m.tag}
+            </span>
+          </button>
+        )
+      })}
     </div>
+  )
+}
+
+/** Alles zum Modul in einer Zeile – Tooltip der Modul-Knöpfe */
+function modulDaten(m: LedModule): string {
+  return (
+    `${m.tag} · PP ${fmt(m.pitch, 3)} mm · ${m.resX} × ${m.resY} px · ${m.dimW} × ${m.dimH} mm` +
+    (m.canCurve ? ' · Curving' : '')
   )
 }
 

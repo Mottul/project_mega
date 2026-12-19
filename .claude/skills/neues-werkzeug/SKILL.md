@@ -21,7 +21,11 @@ Skill `rechner-pwa`). Prüfbild still mit Electron: `show: false`, `paintWhenIni
 `capturePage()`, hell und dunkel über `nativeTheme.themeSource`, je Datei und Thema ein Prozess mit
 Zeitlimit (`app.exit`). Am 28. November 2026 scheiterte ein zweites `loadFile` im selben Prozess
 (ERR_FAILED), `offscreen: true` mit „UnknownVizError“ – der kam auch sonst vereinzelt, dann neu
-starten.
+starten. Ist die Skizze höher als der Bildschirm, kürzt Electron das unsichtbare Fenster (auch mit
+`enableLargerThanScreen`, am 18. Dezember 2026 auf 993 px): dann die SVG als
+`data:image/svg+xml` in ein `Image` laden, auf eine Leinwand in voller Größe zeichnen und
+`toDataURL('image/png')` speichern – `prefers-color-scheme` der SVG folgt dabei
+`nativeTheme.themeSource`, Systemschriften gehen.
 
 Umbau einer Oberfläche, die es schon gibt (Schubladen in B35): Statt zu zeichnen, den Vorschlag im
 Fenster der gebauten App nachstellen – ein Wegwerf-Skript mit `launchApp` stellt im DOM um
@@ -30,6 +34,10 @@ solange React noch zuständig ist) und nimmt per `page.screenshot({ clip })` auf
 über die Klasse `light` am `<html>`. Höhen sind dann gemessen, nicht geschätzt; eine hohe
 Schublade ganz aufnehmen mit `setViewportSize` höher als ihr Inhalt (die Inhaltshöhe aus der
 Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fenster).
+Neue Bausteine (B28, Modul-Knöpfe): Tailwind-Klassen, die der Code noch nicht nutzt, fehlen im
+gebauten CSS – den Vorschlag deshalb mit einem eigenen `<style>` einsetzen (Maße der geplanten
+Klassen in rem, Farben als `hsl(var(--primary))` usw.), Höhen messen und die SVG der Skizze aus
+den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die der App.
 
 1. **id und Kategorie:** id in kebab-case; Kategorie aus `ToolCategoryId` (`playback`, `control`,
    `visual`, `media`, `rigging`, `calc` – Beschriftung in `tools/types.ts`).
@@ -108,8 +116,12 @@ Unterkante des letzten Abschnitts – `scrollHeight` ist dann so hoch wie das Fe
      Überschrift kostet 25 px). Die
      Grundwahl eines Werkzeugs (Timer oder Uhr, Modul der LED-Wand) gehört als Knopfgruppe
      (`Segmented` mit `label`, ab fünf Möglichkeiten `Select` an derselben Stelle) oben in die
-     Arbeitsfläche, über die Kennzahlen bzw. die Vorschau – Muster `ModulWahl` in
-     `led-wall/LedWall.tsx`. Prüflisten („Was fehlt noch“) sind keine Einstellungen: zuklappbare
+     Arbeitsfläche, über die Kennzahlen bzw. die Vorschau – Muster „Timer oder Uhr“ im Stage-Timer.
+     Braucht jede Möglichkeit mehr als ihren Namen (Modul: Pixelabstand und Art), große Knöpfe
+     über zwei Zeilen im Raster der Kennzahlen (je Knopf genau über zweien), das gewählte in der
+     Akzentfarbe gefüllt, vor dem Namen ein Auswahlkreis – ohne ihn sehen die übrigen Knöpfe aus
+     wie Kennzahlen, die man nicht anklicken kann (Frage von Matthias bei B28) –, Einzelheiten im
+     Tooltip: Muster `ModulWahl` in `led-wall/LedWall.tsx`. Prüflisten („Was fehlt noch“) sind keine Einstellungen: zuklappbare
      `PanelSection`s in der Arbeitsfläche, ab Werk zu, die Liste mit `max-h` in sich scrollend
      (`mini-manual/ui/Prueflisten.tsx`). Felder als `Field`/`Checkbox` mit `hint` – Erklärungen hinter
      dem ⓘ (`InfoTip`), keine Absätze unter jeder Option. Beschriftung und erster Satz des `hint`

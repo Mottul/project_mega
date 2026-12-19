@@ -277,7 +277,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B29, B30, B32 bis B35 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B29, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, F30, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -483,7 +483,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B24** | Video-Player: Bühne fest 450 px breit | S | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | B24, Skizze |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
-| **B28** | LED-Wall: Modul-Knöpfe größer und auffälliger (die Knöpfe selbst kamen mit B35) | S | Skizze |
 | **B29** | Curving-Zeichnung: keine Beschriftung überlappt – Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie, Ränder in Pixeln (App, PDF, Curving-Rechner) | M | – |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
@@ -819,26 +818,6 @@ die Schublade schwebt, hängt dann an ihrer gezogenen Breite.
 Neustart; Rand auf 600 px ziehen – zwei Spalten, die Arbeitsfläche bleibt in ihrer Stufe (B23);
 ein geänderter Wert zeigt den Punkt, „Auf Vorgabe zurück“ nimmt ihn weg. Am Gerät: Ist es
 übersichtlicher? Skizze vor dem Bau.
-
-### B28 – LED-Wall: Modul-Knöpfe größer und auffälliger
-
-**Heute:** Seit B35 (10. Dezember 2026) steht das Modul als Knopfgruppe oben in der Arbeitsfläche
-über den Kennzahlen (`ModulWahl` in `led-wall/LedWall.tsx`, ein `Segmented` in normaler Größe,
-ab fünf Modulen eine Auswahlliste); daneben eine Zeile mit Typ, Pixelabstand, Auflösung und Maß.
-Das war der Entscheid der Design-Runde vom 6. Dezember. Abnahme am 17. Dezember 2026: Die Knöpfe
-zeigen das Modul der gewählten Wand – aber sie sind zu klein und gehen neben den Kennzahlen unter
-(Matthias: „gerne größer bzw. prominenter“).
-
-**So (Vorschlag, vor dem Bau als Skizze):** je Modul ein großer Knopf über zwei Zeilen – oben der
-Name groß und fett, darunter klein Pixelabstand und Art („PP 2,0 mm · Indoor“, beim uS2+
-„Curving“) –, das gewählte in der Akzentfarbe gefüllt; die Zeile daneben entfällt, ihre Angaben
-stehen dann im Knopf bzw. im Tooltip. Die drei Knöpfe zusammen so breit wie die Kennzahlen
-darunter. Ab fünf Modulen bleibt die Liste, dann ebenso groß. Die Arbeitsfläche muss bei
-1366 × 768 weiter ohne Scrollen passen (Kennzahlen, Ansicht, Pläne).
-
-**Abnahme:** `e2e/schublade-gruppen.mjs` (Modul über den Kennzahlen, uS2+ bringt Curving) bleibt
-grün; Höhe der Knöpfe und Platz der Arbeitsfläche bei 1366 × 768 und 1024 × 600 gemessen vorher
-und nachher; am Gerät: Sieht man auf einen Blick, welches Modul gewählt ist?
 
 ### B29 – Curving-Zeichnung: keine Beschriftung überlappt
 
@@ -2005,7 +1984,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
 | Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
-| Seit B35: Schubladen in Gruppen | ⏳ | alle fünf Punkte |
+| Seit B35: Schubladen in Gruppen, seit B28 die Modul-Knöpfe | ⏳ | alle fünf Punkte |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2273,7 +2252,10 @@ Reihenfolge, Namen und Höhen, nicht, ob man es findet):
   Schublade dabei störend?
 - ⏳ **LED-Wall:** Modul über den Kennzahlen umschalten, mit zwei Wänden auch die Wand wechseln –
   zeigen die Knöpfe das Modul der gewählten Wand? Mit der Maus am Laptop (1366 × 768) scrollt die
-  Schublade ab Werk nicht mehr.
+  Schublade ab Werk nicht mehr. Seit B28 (19. Dezember 2026) sind die Knöpfe groß: Sieht man auf
+  einen Blick, welches Modul gewählt ist? Merkt man ohne Erklärung, dass man darauf klicken kann
+  (Auswahlkreis, Färbung beim Darüberfahren)? Am 17. Dezember bestätigt: Die Knöpfe zeigen das
+  Modul der gewählten Wand.
 - ⏳ **Mini-Manual:** „Was fehlt noch“ und „Vor dem Export“ über der Vorschau – reicht der Kopf
   zugeklappt, und stört die Höhe die Vorschau beim Schreiben (die Spalte bleibt beim Scrollen
   stehen)? Im Video-Generator „Nach vorn“, „Nach hinten“ und „Entfernen“ im „⋯“ des Storyboards
@@ -2355,8 +2337,8 @@ Entschieden – damit nichts neu gefragt wird:
   1. Schublade: „A + ziehbare Breite mal repräsentativ probieren an einem Tool“ – Pilot an der
      LED-Wall, vorher messen, welche Werkzeuge viel Inhalt in der Schublade haben, auch mit
      wenigen Bereichen (B27).
-  2. Modul der LED-Wall als drei Knöpfe oben in der Arbeitsfläche (B28; umgesetzt am
-     10. Dezember 2026 mit B35, größer gewünscht am 17. Dezember – B28).
+  2. Modul der LED-Wall als drei Knöpfe oben in der Arbeitsfläche (umgesetzt am 10. Dezember
+     2026 mit B35, größer gewünscht am 17. Dezember, groß seit B28 am 19. Dezember 2026).
   3. Startbildschirm: Kategorie-Titel größer, mit Farbe am Titel; die Kacheln bleiben in der
      Akzentfarbe (B31, umgesetzt am 8. Dezember 2026 zusammen mit B26).
   4. NovaStar wird ein kleines Werkzeug im eigenen Fenster, nur in der App (W4).
@@ -2536,6 +2518,16 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Modul-Knöpfe der LED-Wall groß (B28, 19. Dezember; Skizze
+  `docs/bilder/led-wall-modul-knoepfe.svg`, Vorschlag A freigegeben, den Auswahlkreis auf die
+  Frage „Wie ist ersichtlich, dass das zum Klicken ist?“). Je Modul ein Knopf über zwei Zeilen im
+  Raster der Kennzahlen, jeder genau über zweien: Name groß und fett, darunter Pixelabstand und Art,
+  beim uS2+ „Curving“; das gewählte in der Akzentfarbe gefüllt, Auswahlkreis vor dem Namen, Färbung
+  beim Darüberfahren; die Zeile daneben steht im Tooltip. Gemessen in der gebauten App: Modul-Wahl
+  38 → 58 px, Zeichenfläche bei 1366 × 768 500 → 480 px (die Arbeitsfläche scrollt weiter nicht,
+  mit und ohne Schublade), bei 1024 × 600 378 → 358 px (die Seite scrollt wie vorher 46 px, die
+  Mindesthöhe der Arbeitsfläche ist 34rem). Verworfen: Name und Moduldaten in einer Zeile (42 px,
+  Zeichenfläche −4 px).
 - **Dezember 2026:** Bei zwei Streams wartet ein neuer Auftrag (ST10, 18. Dezember; entschieden
   „warten bauen“ statt die Erfassung umzubauen, der Umbau steht als ST11 mit „erst messen“ im
   Plan). Gemessen in ST9: Player- und Timer-Stream je 1920 × 1080 mit einem Import bis 4,5 s hinter
