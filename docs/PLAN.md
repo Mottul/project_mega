@@ -279,7 +279,7 @@ alles andere lässt sich vorziehen.
 | **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27 bis B30, B32 bis B35 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27 bis B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
-| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
+| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, F30, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
@@ -1090,6 +1090,7 @@ Ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 | **F27** | Projektkopf: ein Name und ein Kunde je Projektdatei | M | – |
 | **F28** | Show-Modus: was zerstört, ist gesperrt; Live-Knöpfe groß | M | – |
 | **F29** | Arbeitsplätze: Werkzeuge, Ausgaben und Monitore als Einrichtung speichern | M–L | besser nach F24 |
+| **F30** | Curving aus Radius und Bogenlänge (LED-Wall-Konfigurator und Curving-Rechner) | M | Skizze, Entscheidung Nr. 20 |
 
 ### F1 – Sicherung und Umzug auf einen anderen Rechner
 
@@ -1347,6 +1348,108 @@ nein – er hängt am Rechner und seinen Monitoren, die Projektdatei soll auf je
 **Abnahme:** Unit-Test: Speichern, Lesen, fehlender Monitor; E2E: zwei Werkzeuge und die
 Testbild-Ausgabe im Fenster öffnen, als Arbeitsplatz speichern, alles schließen, Arbeitsplatz
 öffnen – dieselben Fenster und dieselbe Ausgabe sind da.
+
+### F30 – Curving aus Radius und Bogenlänge
+
+**Wunsch (Matthias, 19. Dezember 2026):** „Die Berechnung aus Radius und Bogenlänge, da der Radius
+auch immer wieder als Vorgabe vorkommt.“
+
+**Heute:** Einen Radius kann man nirgends vorgeben – er ist überall nur Ergebnis. Das
+Kreissegment rechnet aus Sehne und Stichhöhe (größter Bogen darin, `calcArc`) oder aus
+Bogenlänge und Stichhöhe (nächste baubare Stichhöhe, `fitArcLength`), im LED-Wall-Konfigurator
+(Bereich „Curving“, Knopfgruppe „Vorgabe“, `computeCurve` in `led-wall/curve.ts`) wie im
+Curving-Rechner (`curving-calc/math.ts`, App und PWA). Der Radius steht als Kennzahl in der
+Draufsicht, rechts in der Antwort des Rechners („R 9,822 m“), als Spalte der Liste der baubaren
+Stichhöhen und bei den acht Vollkreisen. Der Umweg heute: Bogenlänge eingeben und in der Liste die
+Zeile mit dem passenden Radius antippen. Nachgerechnet am 19. Dezember 2026 mit dem Rechenkern:
+
+- **Der Radius der Liste ist ein Mittelwert** (Bogenlänge ÷ Gesamtwinkel). Die Winkel liegen im
+  2,5°-Raster, die größeren mittig; ein echter Kreisbogen ist die Form nur mit gleichem Winkel
+  je Modul – 18 Radien von 11,459 m (2,5°) bis 0,637 m (45°). Die Zeile mit dem nächsten
+  Mittelwert ist deshalb nicht die Form, die dem Kreis am nächsten kommt: Bei 5 m Radius und 6 m
+  Bogenlänge liegt sie (70°, 4 × 5° · 4 × 7,5° · 4 × 5°, mittlerer Radius 4,911 m) bis 9,8 cm
+  neben dem Kreis, die Form mit 65° (5 × 5° · 2 × 7,5° · 5 × 5°, mittlerer Radius 5,289 m) nur
+  2,6 cm. Gemessen an der Vorderkante, die Wandmitte auf dem Kreis.
+- Der kleinste Radius des uS2+ steht in den Stammdaten (`minRadius` 0,637 m in
+  `led-wall/data.ts`), wird aber nirgends verwendet.
+
+![Curving aus Radius und Bogenlänge: Handy, LED-Wall-Schublade, Formen um 5 m und Grenzfälle](bilder/curving-radius.svg)
+
+**So (Vorschlag, Skizze `docs/bilder/curving-radius.svg`):**
+
+- **Wo:** in der Schublade des LED-Wall-Konfigurators und im Curving-Rechner (App und PWA) – ein
+  Kern für beide, wie bei der Bogenlänge (F18, G14). Frage 1.
+- **Eingabe:** Die Knopfgruppe „Vorgabe“ bekommt einen dritten Knopf: **Sehne** (Sehne und
+  größte Stichhöhe, wie heute) · **Bogenlänge** (Bogenlänge und Stichhöhe, wie heute) ·
+  **Radius** (Bogenlänge und Radius, neu). Bei „Radius“ heißt die Breite wie bei der Bogenlänge
+  („Breite (Bogenlänge)“ in der Wand, „Bogenlänge“ im Rechner), statt der Stichhöhe steht das
+  Feld „Radius“, und es gibt keine Liste – der Radius legt die Form fest. Im Rechner passen am
+  Handy drei Knöpfe nicht neben „Form“ (nach Textbreite 361 px, Platz 327): Die Form rückt als kleine
+  Knopfgruppe („Segment | Kreis“) in den Kopf der Karte, die Vorgabe steht allein in ihrer Zeile.
+  Bei Sehne und Bogenlänge wird die Liste dafür 13,5 px niedriger, die Seite passt weiter genau.
+  Frage 2.
+- **Was aus Radius und Bogenlänge folgt:** Module = Bogenlänge auf ganze Module (0,5 m). Gebaut
+  wird eine der Formen der Liste (Gesamtwinkel im 2,5°-Raster bis zum Halbkreis, höchstens 45° je
+  Modul, größere Winkel mittig): die, deren Vorderkante dem Kreis mit dem Radius am nächsten
+  kommt – größter Abstand, wenn die Wandmitte auf dem Kreis liegt (neue reine Funktion im Kern
+  neben `fitArcLength`; gerechnet nur für die Zeilen um den Idealwinkel, bei 100 m Bogenlänge
+  dauerte es über alle Zeilen 0,1 s). Die Antwort bleibt: Module, Gesamtwinkel, Winkel je Modul,
+  Sehne, Stichhöhe, Fläche B × T – dazu der Radius mit der Abweichung, **„R 5 m ± 2,6 cm“**;
+  geht der Radius genau (gleicher Winkel je Modul), steht „genau“. Im Rechner rechts in der
+  Antwort und als „→ ± 2,6 cm“ über dem Feld (sichtbar über der Tastatur), in der Schublade
+  „baubar: ± 2,6 cm · 65°“ neben dem Feld, in der Draufsicht die Kennzahl „Radius“, im PDF in
+  der Zeile über der Draufsicht. Frage 3.
+- **Gemessen wie Sehne und Stichhöhe:** an der Vorderkante, der Kante mit 0,5 m je Modul.
+- **Grenzen** (Zahlen bei 6 m Bogenlänge, unten in der Skizze):
+  - **Kleiner als 0,637 m** (45° je Modul): Feld rot, kein Ergebnis, Hinweis „Kleiner als der
+    kleinste Radius des uS2+ (0,637 m)“.
+  - **Mehr als ein Halbkreis** (Radius unter Bogenlänge ÷ π, bei 6 m unter 1,910 m): gebaut wird
+    der Halbkreis, Hinweis „Mit 1,5 m Radius sind 6 m mehr als ein Halbkreis (229°) – gebaut
+    wird der Halbkreis. Bis dahin passen 9 Module.“ Frage 4.
+  - **Über 11,459 m** (flacher als 2,5° je Modul): außen gerade Module, die Abweichung sagt, wie
+    gut es passt (20 m: 4 × 0° · 4 × 2,5° · 4 × 0°, ± 3,2 cm). Flacher als die flachste Form
+    (ein Modul mit 2,5°): gebaut wird sie, Hinweis wie heute bei der Stichhöhe.
+  - Hinweise stehen dort, wo bei der Bogenlänge die Liste steht – im Rechner als `Alert` in der
+    Seite, in der Schublade wie die Hinweise heute.
+- **Speichern:** LED-Wall: `segWidth` bekommt den Wert `'radius'`, neues Feld `segRadius` (Text
+  wie `segSag`) – ein neuer Wert in der Allowlist ist ein Versionssprung: Abschnitt `ledWall`
+  Version 8, Vorlagen und Store mit (Skill `projektdatei`). Rechner: Vorgabe `radius` und Feld
+  `radius` in `FELDER` (`useCalcFields`), „Was ist neu“ der PWA.
+- **Nicht in diesem Paket:** Radius mit Sehne („Bühne 6 m breit, Radius 5 m“) – bei Bedarf ein
+  eigenes Paket; Builder und Squircle; der Vollkreis bleibt die Liste der acht.
+
+**Vor dem Bau klären (mit Vorschlag)** – gesammelt als [Entscheidung Nr. 20](#entscheidungen):
+
+1. **Wo?** (In der Schublade des LED-Wall-Konfigurators und im Curving-Rechner.)
+2. **Bedienung wie in der Skizze** – dritter Knopf „Radius“ unter „Vorgabe“, im Rechner die Form
+   als kleine Knopfgruppe im Kopf der Karte? (Ja. Anders ginge es ohne neuen Knopf: „Radius“ als
+   drittes Feld neben der Stichhöhe, beide verknüpft – am Handy dann drei Felder in einer Zeile,
+   und das „→“ bräuchte eine eigene Zeile.)
+3. **Radius nicht genau baubar – welche Form?** (Die mit der kleinsten Abweichung vom Kreis,
+   angezeigt in cm. Anders: die Zeile mit dem nächsten mittleren Radius – einfacher zu erklären,
+   aber bei 5 m und 6 m 9,8 statt 2,6 cm neben dem Kreis.)
+4. **Mehr als ein Halbkreis?** (Nein – bis zum Halbkreis wie die Liste und die Stichhöhe, mit
+   Hinweis, wie viele Module mit dem Radius passen. Anders: weiter bis unter den Vollkreis, die
+   Stichhöhe ist dann größer als der Radius.)
+
+**Abnahme:**
+
+- Tests im Kern (`led-wall/math.test.ts`), zuerst rot: 2,865 m und 6 m → 12 × 10°, genau;
+  11,459 m → 12 × 2,5°, genau; 5 m → 65°, 5 × 5° · 2 × 7,5° · 5 × 5°, Sehne 5,658 m,
+  Stichhöhe 0,881 m, 2,6 cm; 1,5 m → Halbkreis, 9 Module passen; 0,6 m → kein Ergebnis. Dazu
+  eine Eigenschaft über ein Raster (Bogenlänge 1 bis 20 m × Radius 0,637 bis 30 m): Die gewählte
+  Form hat die kleinste Abweichung aller Formen der Liste, und ein Radius mit gleichem Winkel je
+  Modul ergibt 0.
+- Tests im Rechner (`curving-calc/math.test.ts`: `invalid` mit `radius`, Grenzfälle) und in der
+  Konfiguration (Version 8, `segRadius`, alter Stand ohne das Feld).
+- E2E: `e2e/layout.mjs` – Curving-Rechner mit Vorgabe Radius, 6 m und 5 m: „12 Module · 65°“ und
+  „→ ± 2,6 cm“; am Handy (393 × 710) passt die Seite in allen drei Vorgaben, bei 320 px ohne
+  Querscrollen; LED-Wall: Vorgabe Radius in der Schublade, Kennzahl „Radius“.
+  `e2e/projektdatei.mjs`: Radius in der Datei, nach dem Öffnen wieder da.
+- `npm run pwa:build`; am Gerät: Radius am Handy tippen – bleibt „→ ± 2,6 cm“ über der Tastatur
+  sichtbar? Trifft der Daumen „Segment | Kreis“ im Kopf der Karte?
+
+**Größe:** M. **Braucht:** Freigabe der Skizze und Entscheidung Nr. 20.
 
 ### Wünsche je Werkzeug
 
@@ -2178,7 +2281,8 @@ Reihenfolge, Namen und Höhen, nicht, ob man es findet):
 
 ## Entscheidungen
 
-Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In Klammern steht jeweils der Vorschlag; er
+Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026) und Nr. 20
+(seit dem 19. Dezember 2026). In Klammern steht jeweils der Vorschlag; er
 gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
 stimmen:
 
@@ -2235,6 +2339,10 @@ stimmen:
     Schublade keine Reiter bekommt, weil man in der Show mehrere Bereiche zugleich braucht. (Ja,
     streichen; B27 behält ziehbare Breite, eingerückte abhängige Optionen und den Punkt bei
     Abweichung von der Vorgabe, Pilot am Video-Player.)
+20. **Curving aus Radius und Bogenlänge** ([F30](#f30--curving-aus-radius-und-bogenlänge)) – vier
+    Fragen dort, an der Skizze `docs/bilder/curving-radius.svg`: wo (beide Werkzeuge), Bedienung
+    (dritter Knopf „Radius“ unter „Vorgabe“), welche Form bei einem nicht genau baubaren Radius
+    (kleinste Abweichung vom Kreis) und ob über den Halbkreis hinaus (nein, mit Hinweis).
 
 Entschieden – damit nichts neu gefragt wird:
 
