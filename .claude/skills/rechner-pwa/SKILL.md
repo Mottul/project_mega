@@ -142,6 +142,20 @@ Leitbild und Teil K.
     `viewing-distance/ViewingDistance.tsx`, mit `data-testid` fürs E2E). Ein ⓘ am Ende der
     kleinen Zeile steht mit dem letzten Wort in einem `whitespace-nowrap`-Rahmen („27 pt ⓘ“) –
     sonst brach es bei 320 px allein in die nächste Zeile.
+  - **Ein Zusatz zu einem Wert der Antwort** (Curving-Rechner, Vorgabe Radius: „R 5 m“ und
+    „± 2,6 cm“, F30) steht in einer eigenen Zeile darunter, nicht daneben: Daneben brach
+    „12 Module · 180°  R 1,5 m ± 45,3 cm“ bei 393 px um, und die Felder unter der Antwort
+    rutschten beim Tippen. Die Zeile steht in dieser Vorgabe immer da (ohne Ergebnis „–“), damit
+    die Box nicht springt.
+  - **Eine Knopfgruppe im Kopf der Karte** (Curving-Rechner: „Segment | Kreis“ als
+    `Segmented size="sm"` rechts neben dem Titel, F30): So hatte „Vorgabe“ mit drei Knöpfen eine
+    Zeile für sich. Der Kopf wird dadurch höher – mit dem Finger 28 statt 16,5 px, mit der Maus 24
+    –, die Liste darunter um so viel niedriger. Ihre Erklärung geht ins ⓘ der Karte (`data-info`
+    am Rahmen für die Info-Zeile).
+  - **Grenzfall statt Liste:** Wo eine Eingabe die Form ganz festlegt (Radius), steht an der Stelle
+    der Liste nur ein `Alert` – rot (`danger`), wenn nichts gebaut wird, gelb, wenn die Form am
+    Rand liegt. Den Text liefert der Rechenkern (`radiusHinweis`, `RADIUS_ZU_KLEIN`), damit App und
+    PWA dasselbe sagen.
   - **Drei Knöpfe mit Einheit** („1 m · 1,5 m · 2 m“) brachen als `ChoiceField` am Handy um
     („1,5 m“ zweizeilig): als `FieldBlock` mit `Segmented` in ganzer Breite, die Einheit („je mm
     Pixelabstand“) als Wert rechts neben der Beschriftung.
@@ -166,6 +180,11 @@ Leitbild und Teil K.
   breiten Fenster bleibt es eine Zeile.
 - Höhe prüfen, nicht schätzen: Handy im Browser ≈ 393 × 710 (Kopf- und Fußleiste des Browsers
   abgezogen), Inhalt per `getBoundingClientRect` messen (Testtongenerator: passt ohne Scrollen).
+  Schnell im eingebauten Browser: `pwa:dev` über eine launch.json im Ordner .claude (nicht
+  committen) starten, Fenster auf 393 × 710, dann `scrollHeight` gegen `clientHeight` des
+  Scrollbereichs (`.pwa-safe-bottom.overflow-y-auto`) je Zustand vergleichen – Knöpfe per
+  `click()` aus JavaScript, Felder mit dem nativen `value`-Setter (siehe „Prüfen“). Dort ist der
+  Zeiger grob: das ist der Fall am Handy, das E2E misst mit der Maus (niedriger).
 - **Höhe vorab rechnen** (für eine Skizze, G14): Unter der Kopfzeile (53 px) bleiben 657 px, in
   der Breite 327 px für den Inhalt einer Karte. Es kosten: `CalcPage` oben und unten je 16, eine
   `SectionCard` ohne Inhalt 66,5 (Rand, `p-4`, Titel 16,5, `mt-4`), ein `FoldCard`-Kopf 50, eine

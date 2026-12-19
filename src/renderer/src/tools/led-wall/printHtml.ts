@@ -8,7 +8,7 @@ import type { ChainRoute, SigChainMeta } from './config'
 import { amps, circuitLabel, PHASES, type PowerAnalysis } from './power'
 import { backupLabel, fiberSummary, type GroupLoad } from './processors'
 import { PWR_COLORS, SIG_COLORS, type LedModule } from './data'
-import type { Fit169 } from './math'
+import { abweichungText, type Fit169 } from './math'
 
 export interface PrintData {
   mod: LedModule
@@ -52,6 +52,8 @@ export interface PrintData {
   curve: {
     modeLabel: string
     mods: number
+    /** Vorgabe Radius (F30): vorgegebener Radius und größte Abweichung der Form davon (m) */
+    radius?: { wert: number; abweichung: number } | null
     angles: number[]
     footprintW: number
     footprintD: number
@@ -233,7 +235,10 @@ th{background:#f7f7f7;font-weight:600;width:44%}
         return `<span class="ap" style="color:${col};background:${bg}">${num(abs)}°${a < 0 ? ' &#8634;' : ''}</span>`
       })
       .join('')
-    html += `<h2>Curving – ${esc(c.modeLabel)}</h2><div style="margin-bottom:6px;font-size:11px">${c.mods} Module/Reihe · belegte Fläche ${dez(c.footprintW, 2)} × ${dez(c.footprintD, 2)} m</div>`
+    const radius = c.radius
+      ? ` · Radius ${c.radius.wert.toLocaleString('de-DE', { maximumFractionDigits: 3 })} m (${abweichungText(c.radius.abweichung)})`
+      : ''
+    html += `<h2>Curving – ${esc(c.modeLabel)}</h2><div style="margin-bottom:6px;font-size:11px">${c.mods} Module/Reihe${radius} · belegte Fläche ${dez(c.footprintW, 2)} × ${dez(c.footprintD, 2)} m</div>`
     html += `<div style="max-width:${d.landscape ? 640 : 480}px;margin-bottom:6px">${c.svg}</div>`
     html += `<div style="font-size:10px;color:#555;margin-bottom:3px">Winkelverteilung je Modul:</div><div>${pills}</div>`
   }

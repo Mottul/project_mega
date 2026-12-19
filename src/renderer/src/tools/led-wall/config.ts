@@ -14,6 +14,10 @@ import type { BuilderSegment } from './math'
 
 export type BuildMode = 'stacked' | 'flying'
 export type CurveMode = 'circle' | 'segment' | 'builder' | 'squircle'
+/** Vorgabe des Kreissegments neben der Breite: Bogenlänge statt Sehne, oder Bogenlänge + Radius */
+export type SegWidth = 'arc' | 'radius'
+/** Radius, solange keiner eingegeben ist (Feld fehlt) – wie im Curving-Rechner ab Werk */
+export const SEG_RADIUS_VORGABE = '5'
 
 /** Ecke im Bereich einer Kette (Start der Schlange) */
 export type Corner = 'tl' | 'tr' | 'bl' | 'br'
@@ -96,10 +100,13 @@ export interface LedWallConfig {
   segSag: string
   /**
    * Was die Breite beim Kreissegment meint: fehlt = Sehne (gerade gemessen), 'arc' = Bogenlänge
-   * (LED-Fläche entlang der Kurve, ganze Module). Fehlt statt 'chord', damit die Prüfsumme
-   * bisheriger Planungen gleich bleibt – gebundene Dateien bleiben „gespeichert“.
+   * (LED-Fläche entlang der Kurve, ganze Module) mit Stichhöhe, 'radius' = Bogenlänge mit Radius
+   * (F30). Fehlt statt 'chord', damit die Prüfsumme bisheriger Planungen gleich bleibt – gebundene
+   * Dateien bleiben „gespeichert“.
    */
-  segWidth?: 'arc'
+  segWidth?: SegWidth
+  /** Radius bei der Vorgabe 'radius' als Text wie getippt; fehlt = SEG_RADIUS_VORGABE (Prüfsumme) */
+  segRadius?: string
   builderSegs: BuilderSegment[]
   sqD: string
   sqCorner: number
@@ -125,10 +132,12 @@ export type LedWallSection = Omit<LedWallConfig, (typeof UI_ONLY)[number]>
 /**
  * Schema-Version des Abschnitts in der Projektdatei – 4 (Oktober 2026): geteilter Prozessor
  * (`processor.shareWith`); 5: Glasfaser-Strecke (`fiber`); 6: Verteilung der Backup-Ports
- * (`processor.backupPorts`); 7 (November 2026): Kreissegment aus Bogenlänge (`segWidth`). Eine
- * ältere Mottulbox öffnet den Abschnitt nicht, statt das Feld beim Speichern zu verlieren.
+ * (`processor.backupPorts`); 7 (November 2026): Kreissegment aus Bogenlänge (`segWidth`); 8
+ * (Dezember 2026): aus Bogenlänge und Radius (`segWidth: 'radius'`, `segRadius`). Eine ältere
+ * Mottulbox öffnet den Abschnitt nicht, statt das Feld beim Speichern zu verlieren (Version 7 machte
+ * aus 'radius' still die Sehne).
  */
-export const LED_WALL_SECTION_VERSION = 7
+export const LED_WALL_SECTION_VERSION = 8
 
 /** Eine Wand der Planung mit ihrer Konfiguration (Projekt und Kunde gelten für alle). */
 export interface PlannedWall {
@@ -167,8 +176,9 @@ export const DEFAULT_LED_WALL_CONFIG: LedWallConfig = {
   pwrChain: 0,
   curveMode: 'circle',
   segSag: '0,5',
-  // als Schlüssel da (CONFIG_KEYS, pickConfig), aber ohne Wert: Sehne
+  // als Schlüssel da (CONFIG_KEYS, pickConfig), aber ohne Wert: Sehne bzw. 5 m
   segWidth: undefined,
+  segRadius: undefined,
   builderSegs: [
     { type: 'straight', count: 3 },
     { type: 'curved', count: 6, angle: 45, dir: 'convex' },
@@ -362,7 +372,8 @@ export function sanitizeLedWallConfig(
     curveMode:
       oneOf(v.curveMode, ['circle', 'segment', 'builder', 'squircle'] as const) ?? base.curveMode,
     segSag: text(v.segSag, 20) ?? base.segSag,
-    segWidth: oneOf(v.segWidth, ['arc'] as const) ?? base.segWidth,
+    segWidth: oneOf(v.segWidth, ['arc', 'radius'] as const) ?? base.segWidth,
+    segRadius: text(v.segRadius, 20) ?? base.segRadius,
     builderSegs: builderSegs(v.builderSegs) ?? base.builderSegs.map((s) => ({ ...s })),
     sqD: text(v.sqD, 20) ?? base.sqD,
     sqCorner: int(v.sqCorner, 2, 36) ?? base.sqCorner,

@@ -96,6 +96,22 @@ describe('PDF-Doku der LED-Wall', () => {
     expect(start(vorne)).not.toBe(start(hinten))
   })
 
+  it('Vorgabe Radius (F30): Radius und Abweichung in der Zeile unter „Curving“', () => {
+    const curve = {
+      modeLabel: 'Kreissegment',
+      mods: 12,
+      angles: [5, 5, 5, 5, 5, 7.5, 7.5, 5, 5, 5, 5, 5],
+      footprintW: 5.66,
+      footprintD: 0.95,
+      radius: { wert: 5, abweichung: 0.0262 },
+      svg: ''
+    }
+    const { html } = ledWallPrintHtml(daten({ curve }))
+    expect(html).toContain('12 Module/Reihe · Radius 5 m (± 2,6 cm) · belegte Fläche 5,66 × 0,95 m')
+    const genau = { ...curve, radius: { wert: 2.865, abweichung: 0.0001 } }
+    expect(ledWallPrintHtml(daten({ curve: genau })).html).toContain('Radius 2,865 m (genau)')
+  })
+
   it('Zahlen mit Komma: Pixelabstand, Wandgröße, Gewicht, Ampere, Fläche, Winkel-Pillen (B15)', () => {
     const curve = {
       modeLabel: 'Kreissegment',
@@ -109,6 +125,7 @@ describe('PDF-Doku der LED-Wall', () => {
     expect(html).toContain('<span class="ap" style="color:#b8860b;background:#fdf6dd">2,5°</span>')
     expect(html).toContain('<span class="ap" style="color:#b8860b;background:#fdf6dd">5°</span>')
     expect(html).toContain('belegte Fläche 1,98 × 0,60 m')
+    expect(html).not.toContain('Radius')
     expect(html).toContain('(PP 2,06 mm, IP40)')
     expect(html).toContain('<td>1,984 × 0,992 m</td>')
     // Nirgends eine Zahl mit Punkt vor einer Einheit (das Datum und „6.000:1“ sind keine).

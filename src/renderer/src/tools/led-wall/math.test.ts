@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  abweichungText,
   arcOptions,
   buildSquircle,
   calc169,
@@ -7,15 +8,22 @@ import {
   computeModuleShapes,
   distributeAngles,
   fitArcLength,
+  fitRadius,
   gcd,
   getBallastPerBase,
+  kreisAbweichung,
   measureArc,
   measureFootprint,
+  moduleBisHalbkreis,
+  RADIUS_MIN,
+  radiusHinweis,
   resizeGrid,
   sagInputFor,
-  segsToAngles
+  segsToAngles,
+  type ArcResult,
+  type RadiusFit
 } from './math'
-import { MODULE_D, MODULE_W } from './data'
+import { MODULE_D, MODULE_W, MODULES } from './data'
 
 describe('getBallastPerBase (kg pro LSU-Fuß nach Höhe, Stufengrenze zur unteren Stufe)', () => {
   it.each([
@@ -311,6 +319,133 @@ describe('arcOptions / fitArcLength (Kreissegment aus Bogenlänge + Stichhöhe, 
     // 175° und 177,5° liegen nur 0,5 mm auseinander: dort braucht es eine Stelle mehr
     const i1775 = sechs.findIndex((o) => o.totalDeg === 177.5)
     expect(sagInputFor(sechs, i1775)).toMatch(/^1,909\d$/)
+  })
+})
+
+describe('kreisAbweichung / fitRadius (Kreissegment aus Bogenlänge + Radius, F30)', () => {
+  const rad = (d: number): number => (d * Math.PI) / 180
+  /** Radius eines echten Kreisbogens: gleicher Winkel je Modul */
+  const rGleich = (grad: number): number => MODULE_W / rad(grad)
+  const gebaut = (f: RadiusFit | null): ArcResult | undefined => f?.options[f.index]
+  /** Die Zeile mit dem nächsten mittleren Radius – die einfache Wahl, gegen die gemessen wird */
+  const naechsterMittelwert = (f: RadiusFit, r: number): ArcResult =>
+    f.options.reduce((a, b) => (Math.abs(b.r - r) < Math.abs(a.r - r) ? b : a))
+
+  it('kreisAbweichung: echter Kreisbogen ≈ 0, gerade Wand und engerer Bogen wie von Hand gerechnet', () => {
+    expect(kreisAbweichung(Array(12).fill(10), rGleich(10))).toBeLessThan(0.001)
+    // Gerade 6 m gegen 5 m, Wandmitte auf dem Kreis: am Ende √(3² + 5²) − 5
+    expect(kreisAbweichung(Array(12).fill(0), 5)).toBeCloseTo(Math.sqrt(34) - 5, 4)
+    // 12 × 10° (r1 = 2,865 m) gegen 3 m: am Ende, 60° von der Mitte
+    const r1 = rGleich(10)
+    const ende = Math.hypot(r1 * Math.sin(rad(60)), 3 - r1 * (1 - Math.cos(rad(60)))) - 3
+    expect(kreisAbweichung(Array(12).fill(10), 3)).toBeCloseTo(Math.abs(ende), 3)
+    // ungerade Modulzahl: Mitte im mittleren Modul
+    expect(kreisAbweichung(Array(7).fill(15), rGleich(15))).toBeLessThan(0.001)
+  })
+
+  it('RADIUS_MIN: 45° je Modul – der kleinste Radius des uS2+ aus dem Datenblatt (0,637 m)', () => {
+    expect(RADIUS_MIN).toBeCloseTo(rGleich(45), 9)
+    expect(RADIUS_MIN).toBeCloseTo(MODULES['uS2+'].minRadius ?? 0, 3)
+  })
+
+  it('abweichungText: eine Stelle in cm, ab einem Meter in m, unter 0,5 mm „genau“', () => {
+    expect(abweichungText(0.0262)).toBe('± 2,6 cm')
+    expect(abweichungText(0.03)).toBe('± 3,0 cm')
+    expect(abweichungText(0.0005)).toBe('± 0,1 cm')
+    expect(abweichungText(0.0004)).toBe('genau')
+    expect(abweichungText(0)).toBe('genau')
+    expect(abweichungText(0.4531)).toBe('± 45,3 cm')
+    expect(abweichungText(1.924)).toBe('± 1,92 m')
+  })
+
+  it('5 m Radius, 6 m Bogenlänge: 65° (5 × 5° · 2 × 7,5° · 5 × 5°), 2,6 cm neben dem Kreis – nicht die Zeile mit dem nächsten mittleren Radius (70°, 9,8 cm)', () => {
+    const f = fitRadius(6, 5)
+    const o = gebaut(f)
+    expect(o?.totalDeg).toBe(65)
+    expect(o?.mods).toBe(12)
+    expect(o?.dist.angles).toEqual([5, 5, 5, 5, 5, 7.5, 7.5, 5, 5, 5, 5, 5])
+    expect(o?.ca).toBeCloseTo(5.658, 3)
+    expect(o?.sa).toBeCloseTo(0.881, 3)
+    expect(f?.abweichung).toBeCloseTo(0.026, 3)
+    expect(f?.ideal).toBeCloseTo(68.755, 3)
+    expect(f?.outside).toBeNull()
+    const einfach = naechsterMittelwert(f!, 5)
+    expect(einfach.totalDeg).toBe(70)
+    expect(kreisAbweichung(einfach.dist.angles, 5)).toBeCloseTo(0.098, 3)
+  })
+
+  it('genau baubar: gleicher Winkel je Modul von 2,5° bis 15° – auch mit dem Radius auf 3 Stellen getippt', () => {
+    for (let k = 1; k <= 6; k++) {
+      const grad = k * 2.5
+      for (const r of [rGleich(grad), Number(rGleich(grad).toFixed(3))]) {
+        const f = fitRadius(6, r)
+        expect(gebaut(f)?.dist.angles, `${grad}° / ${r}`).toEqual(Array(12).fill(grad))
+        expect(f?.abweichung, `${grad}° / ${r}`).toBeLessThan(0.0005)
+      }
+    }
+    // 45° je Modul: der kleinste Radius, 4 Module = Halbkreis
+    const eng = fitRadius(2, 0.637)
+    expect(gebaut(eng)?.dist.angles).toEqual([45, 45, 45, 45])
+    expect(eng?.outside).toBeNull()
+  })
+
+  it('Grenze Halbkreis: 1,5 m Radius bei 6 m → Halbkreis (12 × 15°), Hinweis mit 229° und 9 Modulen', () => {
+    const f = fitRadius(6, 1.5)
+    expect(gebaut(f)?.totalDeg).toBe(180)
+    expect(gebaut(f)?.dist.angles).toEqual(Array(12).fill(15))
+    expect(f?.outside).toBe('tiefer')
+    expect(moduleBisHalbkreis(1.5)).toBe(9)
+    expect(moduleBisHalbkreis(rGleich(15))).toBe(12)
+    expect(radiusHinweis(f!, 1.5)).toBe(
+      'Mit 1,5 m Radius sind 6 m mehr als ein Halbkreis (229°) – gebaut wird der Halbkreis. Bis dahin passen 9 Module.'
+    )
+    // knapp über dem Halbkreis (181°): der Halbkreis ist die nächste Stufe, kein Hinweis
+    const knapp = fitRadius(6, 6 / rad(181))
+    expect(gebaut(knapp)?.totalDeg).toBe(180)
+    expect(knapp?.outside).toBeNull()
+    expect(radiusHinweis(knapp!, 6 / rad(181))).toBeNull()
+  })
+
+  it('Grenze flach: unter der halben 2,5°-Stufe → die flachste Form mit Hinweis; 100 m bei 6 m noch nicht', () => {
+    const f = fitRadius(6, 1000)
+    expect(f?.index).toBe(0)
+    expect(f?.outside).toBe('flacher')
+    expect(radiusHinweis(f!, 1000)).toBe(
+      'Flacher geht es mit 12 Modulen nicht – gebaut wird die flachste Form (2,5°).'
+    )
+    const hundert = fitRadius(6, 100)
+    expect(hundert?.outside).toBeNull()
+    expect(radiusHinweis(hundert!, 100)).toBeNull()
+    expect(radiusHinweis(fitRadius(6, 5)!, 5)).toBeNull()
+  })
+
+  it('Grenzen: Radius unter 0,637 m, 0, negativ oder keine Zahl, Bogenlänge unter einem Modul → kein Ergebnis', () => {
+    for (const r of [0.6, 0.636, 0, -5, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(fitRadius(6, r), String(r)).toBeNull()
+    expect(fitRadius(0.2, 5)).toBeNull()
+    expect(fitRadius(Number.NaN, 5)).toBeNull()
+    expect(fitRadius(1000 * MODULE_W + 1, 5)).toBeNull()
+    // Bogenlänge auf ganze Module gerundet: 6,2 m sind 12 Module
+    expect(gebaut(fitRadius(6.2, 5))?.mods).toBe(12)
+  })
+
+  it('Raster Bogenlänge 1–20 m × Radius 0,637–40 m: nie weiter vom Kreis als die Zeile mit dem nächsten mittleren Radius, nie über den Halbkreis', () => {
+    for (const bogen of [1, 2, 3.5, 6, 10, 20]) {
+      for (let r = RADIUS_MIN; r <= 40; r *= 1.15) {
+        const f = fitRadius(bogen, r)
+        const o = gebaut(f)
+        expect(o, `${bogen} m / ${r} m`).toBeDefined()
+        if (!f || !o) continue
+        expect(o.totalDeg).toBeLessThanOrEqual(180)
+        expect(f.abweichung).toBeCloseTo(kreisAbweichung(o.dist.angles, r), 9)
+        if (!f.outside) {
+          const einfach = kreisAbweichung(naechsterMittelwert(f, r).dist.angles, r)
+          expect(f.abweichung, `${bogen} m / ${r} m`).toBeLessThanOrEqual(einfach + 1e-9)
+          for (const x of f.options)
+            expect(f.abweichung).toBeLessThanOrEqual(kreisAbweichung(x.dist.angles, r) + 1e-9)
+        }
+      }
+    }
   })
 })
 

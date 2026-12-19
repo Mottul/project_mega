@@ -25,7 +25,9 @@ starten. Ist die Skizze höher als der Bildschirm, kürzt Electron das unsichtba
 `enableLargerThanScreen`, am 18. Dezember 2026 auf 993 px): dann die SVG als
 `data:image/svg+xml` in ein `Image` laden, auf eine Leinwand in voller Größe zeichnen und
 `toDataURL('image/png')` speichern – `prefers-color-scheme` der SVG folgt dabei
-`nativeTheme.themeSource`, Systemschriften gehen.
+`nativeTheme.themeSource`, Systemschriften gehen. Am 19. Dezember 2026 (F30) scheiterte
+`capturePage` auch bei einer Skizze unter Bildschirmhöhe wieder mit „UnknownVizError“: gleich den
+Weg über die Leinwand nehmen, er braucht kein Bild des Fensters und lief jedes Mal.
 
 Umbau einer Oberfläche, die es schon gibt (Schubladen in B35): Statt zu zeichnen, den Vorschlag im
 Fenster der gebauten App nachstellen – ein Wegwerf-Skript mit `launchApp` stellt im DOM um

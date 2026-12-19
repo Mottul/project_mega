@@ -194,7 +194,7 @@ try {
         const r = await openSection(file)
         assert.equal(r.ok, true)
         assert.equal(r.section.rev, 2)
-        assert.equal(r.section.version, 7)
+        assert.equal(r.section.version, 8)
         assert.equal(wall0(r).widthM, '6')
         assert.equal(r.section.data.projectName, 'Messe Dornbirn')
         assert.equal('sigChain' in wall0(r), false, 'Bedienzustand gehört nicht in die Datei')
@@ -219,7 +219,7 @@ try {
             window.api.projects.save({
               path: p,
               section: 'ledWall',
-              version: 7,
+              version: 8,
               data: { ...data, customerName: 'Kollege' },
               baseSha: null,
               force: true
@@ -337,7 +337,7 @@ try {
           }, 10_000),
           JSON.stringify(wall0(await openSection(file)))
         )
-        assert.equal((await openSection(file)).section.version, 7)
+        assert.equal((await openSection(file)).section.version, 8)
         // Neu (nichts ungespeichert) und wieder öffnen: Vorgabe, Breite und Stichhöhe stehen da
         await menu('Neu')
         await chip().getByText('ohne Datei').waitFor({ timeout: 5_000 })
@@ -372,6 +372,53 @@ try {
         assert.equal(await chip().getByLabel('ungespeichert').count(), 0)
         assert.equal((await asked()).length, 0, 'keine Rückfrage')
         // zurück zur Sehne: in der Datei steht das Feld dann nicht mehr
+        await drawer().getByRole('button', { name: 'Sehne', exact: true }).click()
+        await chip().getByLabel('ungespeichert').waitFor({ timeout: 5_000 })
+        await page.keyboard.press('Control+s')
+        assert.ok(
+          await waitFor(async () => !('segWidth' in wall0(await openSection(file))), 10_000),
+          'Vorgabe Sehne steht nicht in der Datei'
+        )
+      }
+    ],
+    [
+      'Kreissegment aus Bogenlänge und Radius: Vorgabe und Radius in der Datei, nach dem Öffnen wieder da (F30)',
+      async () => {
+        await expand('Curving')
+        await drawer().getByRole('button', { name: 'Radius', exact: true }).click()
+        const radius = () => drawer().getByRole('textbox', { name: /^Radius/ })
+        // ohne Eingabe gelten 5 m – das Feld steht erst nach dem Tippen in der Datei
+        assert.equal(await radius().inputValue(), '5')
+        await radius().fill('4,5')
+        await answer([])
+        await page.keyboard.press('Control+s')
+        assert.ok(
+          await waitFor(async () => {
+            const w = wall0(await openSection(file))
+            return w.segWidth === 'radius' && w.segRadius === '4,5' && w.widthM === '6'
+          }, 10_000),
+          JSON.stringify(wall0(await openSection(file)))
+        )
+        assert.equal((await openSection(file)).section.version, 8)
+        // Neu und wieder öffnen: Vorgabe Radius und 4,5 m stehen da, nichts ungespeichert
+        await menu('Neu')
+        await chip().getByText('ohne Datei').waitFor({ timeout: 5_000 })
+        await app.evaluate(({ dialog }, target) => {
+          dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] })
+        }, file)
+        await menu(/^Öffnen/)
+        await chip().getByText('Messe Dornbirn').waitFor({ timeout: 5_000 })
+        await expand('Curving')
+        assert.equal(
+          await drawer()
+            .getByRole('button', { name: 'Radius', exact: true })
+            .getAttribute('aria-pressed'),
+          'true'
+        )
+        assert.equal(await radius().inputValue(), '4,5')
+        assert.equal(await chip().getByLabel('ungespeichert').count(), 0)
+        assert.equal((await asked()).length, 0, 'keine Rückfrage')
+        // zurück zur Sehne wie vor dem Schritt
         await drawer().getByRole('button', { name: 'Sehne', exact: true }).click()
         await chip().getByLabel('ungespeichert').waitFor({ timeout: 5_000 })
         await page.keyboard.press('Control+s')
@@ -532,7 +579,7 @@ try {
         await menu(/^Speichern unter/)
         assert.ok(await waitFor(() => existsSync(zwei), 10_000), 'Datei wurde nicht geschrieben')
         const r = await openSection(zwei)
-        assert.equal(r.section.version, 7)
+        assert.equal(r.section.version, 8)
         assert.equal(r.section.data.projectName, 'Zwei Wände')
         assert.deepEqual(
           r.section.data.walls.map((w) => [w.name, w.data.widthM]),

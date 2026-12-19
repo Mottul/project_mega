@@ -6,10 +6,12 @@ import {
   describePlanning,
   FIRST_WALL_ID,
   isDefaultPlanning,
+  LED_WALL_SECTION_VERSION,
   ledWallFileData,
   ledWallSection,
   pickConfig,
   sanitizeLedWallConfig,
+  SEG_RADIUS_VORGABE,
   wallsOf,
   type LedWallConfig
 } from './config'
@@ -165,12 +167,22 @@ describe('LED-Wall-Planung prüfen', () => {
     expect(sanitizeLedWallConfig('Wand')).toEqual(DEFAULT_LED_WALL_CONFIG)
   })
 
-  it('Vorgabe des Kreissegments: „arc“ bleibt, alles andere ist die Sehne (Feld fehlt)', () => {
+  it('Vorgabe des Kreissegments: „arc“ und „radius“ bleiben, alles andere ist die Sehne (Feld fehlt)', () => {
     expect(sanitizeLedWallConfig({ ...v1, segWidth: 'arc' }).segWidth).toBe('arc')
-    for (const v of ['chord', 'Bogen', 1, null]) {
+    expect(sanitizeLedWallConfig({ ...v1, segWidth: 'radius' }).segWidth).toBe('radius')
+    for (const v of ['chord', 'Bogen', 'Radius', 1, null]) {
       expect(sanitizeLedWallConfig({ ...v1, segWidth: v }).segWidth).toBeUndefined()
     }
     expect(sanitizeLedWallConfig(v1).segWidth).toBeUndefined()
+  })
+
+  it('Radius des Kreissegments: Text bis 20 Zeichen bleibt, sonst fehlt das Feld (5 m)', () => {
+    expect(sanitizeLedWallConfig({ ...v1, segRadius: '4,5' }).segRadius).toBe('4,5')
+    expect(sanitizeLedWallConfig({ ...v1, segRadius: '' }).segRadius).toBe('')
+    for (const v of [5, null, 'x'.repeat(21)]) {
+      expect(sanitizeLedWallConfig({ ...v1, segRadius: v }).segRadius).toBeUndefined()
+    }
+    expect(sanitizeLedWallConfig(v1).segRadius).toBeUndefined()
   })
 })
 
@@ -209,7 +221,57 @@ describe('Kreissegment aus Bogenlänge (F18)', () => {
   })
 })
 
+describe('Kreissegment aus Bogenlänge und Radius (F30)', () => {
+  const seg: LedWallConfig = {
+    ...DEFAULT_LED_WALL_CONFIG,
+    moduleKey: 'uS2+',
+    curveMode: 'segment',
+    widthM: '6',
+    segWidth: 'radius'
+  }
+
+  it('6 m und 5 m: 12 Module, 65°, 2,6 cm neben dem Kreis; ohne Radius gelten 5 m', () => {
+    for (const segRadius of ['5', undefined]) {
+      const d = computeWall({ ...seg, segRadius })
+      expect(d.cols).toBe(12)
+      expect(d.curve?.feasible).toBe(true)
+      expect(d.curve?.arc?.totalDeg).toBe(65)
+      expect(d.curve?.radius).toBe(5)
+      expect(d.curve?.radiusFit?.abweichung).toBeCloseTo(0.026, 3)
+      expect(d.curve?.arcFit ?? null).toBeNull()
+      expect(d.curve?.drivesWidth).toBe(6)
+    }
+    expect(SEG_RADIUS_VORGABE).toBe('5')
+  })
+
+  it('genau baubar: 2,865 m → 12 × 10°; die Stichhöhe zählt nicht', () => {
+    const d = computeWall({ ...seg, segRadius: '2,865', segSag: '0,1' })
+    expect(d.curve?.angles).toEqual(Array(12).fill(10))
+  })
+
+  it('kleiner als 0,637 m, leer oder keine Zahl: keine Form', () => {
+    for (const segRadius of ['0,5', '0', '', 'abc']) {
+      const d = computeWall({ ...seg, segRadius })
+      expect(d.curve?.feasible, segRadius).toBe(false)
+      expect(d.curve?.radiusFit ?? null).toBeNull()
+    }
+  })
+})
+
 describe('LED-Wall-Abschnitt der Projektdatei', () => {
+  it('Version 8: Radius des Kreissegments (F30)', () => {
+    expect(LED_WALL_SECTION_VERSION).toBe(8)
+  })
+
+  it('ohne Radius bleibt die Prüfsumme wie vor F30 (gebundene Dateien bleiben gespeichert)', () => {
+    const a = sanitizeLedWallConfig(v1)
+    expect(ledWallSection(a)).not.toHaveProperty('segRadius', expect.anything())
+    const mitRadius = ledWallSection({ ...a, segWidth: 'radius', segRadius: '4,5' })
+    expect(mitRadius).toMatchObject({ segWidth: 'radius', segRadius: '4,5' })
+    expect(pickConfig({ ...a, segRadius: '4,5' }).segRadius).toBe('4,5')
+    expect(digest(mitRadius)).not.toBe(digest(ledWallSection(a)))
+  })
+
   it('ohne Bedienzustand: aktive Kette und PDF-Format ändern die Datei nicht', () => {
     const a = sanitizeLedWallConfig(v1)
     const b = { ...a, sigChain: 3, pwrChain: 2, pdfLandscape: !a.pdfLandscape }

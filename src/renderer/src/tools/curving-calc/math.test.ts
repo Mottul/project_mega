@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { calcArc } from '../led-wall/math'
+import { abweichungText, calcArc, RADIUS_ZU_KLEIN } from '../led-wall/math'
 import { CIRCLE_TABLE } from '../led-wall/data'
 import { BREITE_MAX, curving, winkelGruppen, type CurvingEingabe } from './math'
 
-/** Ab Werk: Kreissegment aus 6 m Bogenlänge, Stichhöhe 0,5 m */
-const ab: CurvingEingabe = { form: 'segment', vorgabe: 'bogen', breite: 6, stich: 0.5, kreis: 2 }
+/** Ab Werk: Kreissegment aus 6 m Bogenlänge, Stichhöhe 0,5 m (Radius 5 m für die Vorgabe Radius) */
+const ab: CurvingEingabe = {
+  form: 'segment',
+  vorgabe: 'bogen',
+  breite: 6,
+  stich: 0.5,
+  radius: 5,
+  kreis: 2
+}
 const mit = (e: Partial<CurvingEingabe>): ReturnType<typeof curving> => curving({ ...ab, ...e })
 
 describe('curving: Kreissegment aus Bogenlänge (ab Werk)', () => {
@@ -104,6 +111,71 @@ describe('curving: Breite', () => {
 
   it('Bogenlänge wird auf ganze Module gerundet (6,2 m = 12 Module)', () => {
     expect(mit({ breite: 6.2 }).antwort?.mods).toBe(12)
+  })
+})
+
+describe('curving: Kreissegment aus Bogenlänge und Radius (F30)', () => {
+  const radius = (e: Partial<CurvingEingabe> = {}): ReturnType<typeof curving> =>
+    mit({ vorgabe: 'radius', ...e })
+
+  it('6 m, Radius 5 m: 12 Module, 65°, Sehne 5,658 m, Stichhöhe 0,881 m, ± 2,6 cm, kein Hinweis', () => {
+    const r = radius()
+    expect(r.invalid).toEqual([])
+    expect(r.liste).toBeNull()
+    expect(r.hinweis).toBeNull()
+    expect(r.kreisFit?.abweichung).toBeCloseTo(0.026, 3)
+    expect(abweichungText(r.kreisFit!.abweichung)).toBe('± 2,6 cm')
+    const a = r.antwort
+    if (a?.form !== 'segment') throw new Error('kein Segment')
+    expect(a.mods).toBe(12)
+    expect(a.totalDeg).toBe(65)
+    expect(a.sehne).toBeCloseTo(5.658, 3)
+    expect(a.stich).toBeCloseTo(0.881, 3)
+    expect(a.gruppen).toEqual([
+      { anzahl: 5, winkel: 5 },
+      { anzahl: 2, winkel: 7.5 },
+      { anzahl: 5, winkel: 5 }
+    ])
+  })
+
+  it('genau baubar: 2,865 m → 12 × 10°, „genau“', () => {
+    const r = radius({ radius: 2.865 })
+    expect(r.antwort?.angles).toEqual(Array(12).fill(10))
+    expect(abweichungText(r.kreisFit!.abweichung)).toBe('genau')
+  })
+
+  it('mehr als ein Halbkreis: 1,5 m → der Halbkreis, mit Hinweis', () => {
+    const r = radius({ radius: 1.5 })
+    expect(r.antwort?.form === 'segment' && r.antwort.totalDeg).toBe(180)
+    expect(r.invalid).toEqual([])
+    expect(r.hinweis).toBe(
+      'Mit 1,5 m Radius sind 6 m mehr als ein Halbkreis (229°) – gebaut wird der Halbkreis. Bis dahin passen 9 Module.'
+    )
+  })
+
+  it('kleiner als 0,637 m, 0 oder negativ: kein Ergebnis, Radius rot, Hinweis', () => {
+    for (const r of [0.6, 0, -5]) {
+      expect(radius({ radius: r }), String(r)).toMatchObject({
+        antwort: null,
+        invalid: ['radius'],
+        hinweis: RADIUS_ZU_KLEIN,
+        kreisFit: null
+      })
+    }
+    expect(RADIUS_ZU_KLEIN).toBe('Kleiner als der kleinste Radius des uS2+ (0,637 m).')
+  })
+
+  it('leer: kein Ergebnis, nichts rot, kein Hinweis; Breite leer oder falsch wie bei den anderen Vorgaben', () => {
+    expect(radius({ radius: null })).toMatchObject({ antwort: null, invalid: [], hinweis: null })
+    expect(radius({ breite: null })).toMatchObject({ antwort: null, invalid: [] })
+    expect(radius({ breite: null, radius: 0.5 })).toMatchObject({ invalid: ['radius'] })
+    expect(radius({ breite: 0.2 })).toMatchObject({ antwort: null, invalid: ['breite'] })
+    expect(radius({ breite: 0.2, radius: 0 })).toMatchObject({ invalid: ['breite', 'radius'] })
+  })
+
+  it('die anderen Vorgaben und der Kreis haben keinen Radius-Hinweis', () => {
+    for (const e of [{}, { vorgabe: 'sehne' as const }, { form: 'kreis' as const }])
+      expect(mit({ ...e, radius: 0.5 })).toMatchObject({ hinweis: null, kreisFit: null })
   })
 })
 

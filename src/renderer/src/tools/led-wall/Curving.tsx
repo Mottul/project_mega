@@ -7,6 +7,7 @@ import { cn } from '@renderer/lib/utils'
 import { Readout, ReadoutGrid, fmt } from '../_calc/ui'
 import type { WallMetrics } from './compute'
 import { MODULES, MODULE_W } from './data'
+import { abweichungText } from './math'
 import { TopDownSvg } from './TopDownSvg'
 
 const US2_WEIGHT = MODULES['uS2+'].weight
@@ -64,9 +65,22 @@ function CurveReadouts({ d }: { d: WallMetrics }): JSX.Element | null {
   if (c.mode === 'segment') {
     const arc = c.arc
     if (!arc) return null
+    // Vorgabe Radius (F30): der vorgegebene Radius und wie weit die Form danebenliegt
+    const vorgabe = c.radiusFit && c.radius != null ? { ...c.radiusFit, radius: c.radius } : null
     return (
       <ReadoutGrid>
-        <Readout label="Radius" value={fmt(arc.r, 3)} unit="m" accent />
+        {vorgabe ? (
+          <Readout
+            label="Radius"
+            hint="Der vorgegebene Radius; daneben, wie weit die Vorderkante der gebauten Form höchstens neben dem Kreis liegt – die Wandmitte auf dem Kreis, die Enden laufen auseinander. „genau“: gleicher Winkel je Modul, ein echter Kreisbogen."
+            value={fmt(vorgabe.radius, 3)}
+            unit="m"
+            sub={abweichungText(vorgabe.abweichung)}
+            accent
+          />
+        ) : (
+          <Readout label="Radius" value={fmt(arc.r, 3)} unit="m" accent />
+        )}
         <Readout label="Module je Reihe" value={String(arc.mods)} unit="Stk." />
         <Readout label="Bogenlänge" value={fmt(arc.arcLen, 3)} unit="m" />
         <Readout label="Gesamtwinkel" value={fmt(arc.dist.achieved, 1)} unit="°" />

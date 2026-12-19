@@ -796,6 +796,71 @@ try {
       }
     ],
     [
+      'LED-Wall: Kreissegment aus Bogenlänge und Radius – 6 m und 5 m: 65°, 2,6 cm neben dem Kreis (F30)',
+      async () => {
+        await tool('led-wall')
+        await drawer().waitFor({ timeout: 10_000 })
+        const tab = (name) => page.getByRole('tab', { name, exact: true })
+        const kachel = (label) => readout(page.getByRole('tabpanel'), label)
+        await page
+          .getByTestId('modul-wahl')
+          .getByRole('button', { name: 'uS2+', exact: true })
+          .click()
+        const curving = drawer().getByRole('button', { name: /^Curving/ })
+        if ((await curving.getAttribute('aria-expanded')) !== 'true') await curving.click()
+        await drawer().getByRole('button', { name: 'Segment', exact: true }).click()
+        const vorgabe = drawer().getByRole('button', { name: 'Radius', exact: true })
+        await vorgabe.click()
+        await expectAttr(vorgabe, 'aria-pressed', 'true', 'Vorgabe „Radius“')
+        // die Breite meint auch hier die Bogenlänge
+        await drawer()
+          .getByLabel(/^Breite \(Bogenlänge\)/)
+          .fill('6')
+        const radius = drawer().getByRole('textbox', { name: /^Radius/ })
+        await radius.fill('5')
+        await tab('Draufsicht').click()
+        assert.ok(
+          await waitFor(
+            async () => (await kachel('Gesamtwinkel').textContent())?.startsWith('65'),
+            5_000
+          ),
+          `Gesamtwinkel bei 5 m: ${await kachel('Gesamtwinkel').textContent()}`
+        )
+        assert.match(await kachel('Module je Reihe').textContent(), /^12/)
+        // die Kennzahl zeigt den vorgegebenen Radius und wie weit die Form danebenliegt
+        const r = await kachel('Radius').textContent()
+        assert.ok(r.startsWith('5') && r.endsWith('± 2,6 cm'), `Kennzahl Radius: ${r}`)
+        assert.equal(
+          await drawer().getByTestId('segment-baubar').textContent(),
+          'baubar: ± 2,6 cm · 65°'
+        )
+        await expectCount(
+          drawer().getByRole('radiogroup', { name: 'Baubare Stichhöhen' }),
+          0,
+          'Liste bei der Vorgabe Radius'
+        )
+        // mehr als ein Halbkreis: gebaut wird der Halbkreis, mit Hinweis
+        await radius.fill('1,5')
+        await drawer()
+          .getByText(/^Mit 1,5 m Radius sind 6 m mehr als ein Halbkreis \(229°\)/)
+          .waitFor({ timeout: 5_000 })
+        assert.match(await kachel('Gesamtwinkel').textContent(), /^180/)
+        // kleiner als 45° je Modul: keine Form
+        await radius.fill('0,5')
+        await drawer()
+          .getByText('Kleiner als der kleinste Radius des uS2+ (0,637 m).', { exact: true })
+          .waitFor({ timeout: 5_000 })
+        // zurück: 5 m, Vorgabe Sehne und flaches Modul wie am Anfang des Schritts
+        await radius.fill('5')
+        await drawer().getByRole('button', { name: 'Sehne', exact: true }).click()
+        await expectCount(radius, 0, 'Radius bei der Vorgabe Sehne')
+        await page
+          .getByTestId('modul-wahl')
+          .getByRole('button', { name: '496-2,0', exact: true })
+          .click()
+      }
+    ],
+    [
       'NovaStar, Netzwerk-Scanner, YouTube-Downloader, Packliste: Leiste und Schublade wie alle',
       async () => {
         // [Leiste, Schublade?] – der Netzwerk-Scanner hat keine Einstellungen
@@ -1590,6 +1655,52 @@ try {
           `Sehne 6 m / 1,5 m: ${await text(w, 'curving-module')}`
         )
         await expectCount(liste(), 0, 'Liste bei Vorgabe Sehne')
+
+        // Vorgabe Radius (F30) mit 6 m und 5 m: 65°, 2,6 cm neben dem Kreis, ohne Liste – die
+        // Form steht klein im Kopf der Karte, damit die drei Knöpfe in eine Zeile passen
+        const radius = () => w.getByLabel('Radius', { exact: true })
+        await knopf(w, 'Vorgabe', 'Radius').click()
+        await radius().fill('5')
+        assert.ok(
+          await waitFor(async () => (await text(w, 'curving-module')) === '12 Module · 65°'),
+          `Radius 5 m: ${await text(w, 'curving-module')}`
+        )
+        assert.equal(await text(w, 'curving-gebaut'), '→ ± 2,6 cm')
+        assert.equal(await text(w, 'curving-abweichung'), '± 2,6 cm')
+        assert.match(await text(w, 'curving-radius'), /^R 5/)
+        await expectCount(liste(), 0, 'Liste bei Vorgabe Radius')
+        const reihen = await w
+          .getByRole('group', { name: 'Vorgabe', exact: true })
+          .getByRole('button')
+          .evaluateAll(
+            (els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size
+          )
+        assert.equal(reihen, 1, 'Vorgabe: drei Knöpfe nicht in einer Zeile')
+        await assertFits(w, id)
+        // 320 px: nichts ragt seitlich heraus
+        await toolWin(id, 'setContentSize', 320, (await winInfo(id)).content[1])
+        assert.ok(
+          await waitFor(async () => (await winInfo(id)).content[0] === 320, 5_000),
+          'nicht auf 320 px'
+        )
+        const breiter = await w.evaluate(() => {
+          const el = document.querySelector('[data-testid=tool-content]')
+          const root = document.documentElement
+          return Math.max(el.scrollWidth - el.clientWidth, root.scrollWidth - root.clientWidth)
+        })
+        assert.ok(breiter <= 0, `Vorgabe Radius ragt bei 320 px um ${breiter} px heraus`)
+        await toolWin(id, 'setContentSize', 393, (await winInfo(id)).content[1])
+        // Grenzfälle: mehr als ein Halbkreis → der Halbkreis mit Hinweis; zu klein → rot, nichts
+        await radius().fill('1,5')
+        await w
+          .getByText(/^Mit 1,5 m Radius sind 6 m mehr als ein Halbkreis \(229°\)/)
+          .waitFor({ timeout: 5_000 })
+        assert.equal(await text(w, 'curving-module'), '12 Module · 180°')
+        await radius().fill('0,5')
+        await w
+          .getByText('Kleiner als der kleinste Radius des uS2+ (0,637 m).', { exact: true })
+          .waitFor({ timeout: 5_000 })
+        assert.equal(await text(w, 'curving-module'), '–')
 
         // Kreis: die acht Vollkreise, ab Werk 30° je Modul – R 0,955 m
         await knopf(w, 'Form', 'Kreis').click()
