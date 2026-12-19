@@ -744,9 +744,13 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
   und die Projektdatei für alle.
 - **Vorlagen** (Menü „Vorlagen ▾“ in der Leiste): eine Wand unter dem Projektnamen speichern;
   laden ersetzt die gewählte Wand, die übrigen Wände und die Verbindung zur Datei bleiben.
-- **Modul** als Knopfgruppe oben in der Arbeitsfläche, über den Kennzahlen (Bestand: 496-2,0 /
-  uS2+ / rX3ioBF; ab fünf Modulen eine Auswahlliste an derselben Stelle); daneben Typ, Pixelabstand,
-  Auflösung und Maß des Moduls. Die Knöpfe zeigen das Modul der gewählten Wand.
+- **Modul** als drei große Knöpfe oben in der Arbeitsfläche, je genau über zwei Kennzahlen
+  (Bestand: 496-2,0 / uS2+ / rX3ioBF): oben der Name groß und fett, darunter Pixelabstand und Art
+  („PP 2,06 mm · Indoor Fine-Pitch“), beim uS2+ dazu „Curving“. Das gewählte Modul ist in der
+  Akzentfarbe gefüllt, vor jedem Namen ein Auswahlkreis; mit der Maus darüber färben sich Rahmen
+  und Fläche, der Tooltip nennt Typ, Pixelabstand, Auflösung und Maß. Ab fünf Modulen eine
+  ebenso hohe Auswahlliste an derselben Stelle. Die Knöpfe zeigen das Modul der gewählten Wand
+  (Skizze: [led-wall-modul-knoepfe.svg](bilder/led-wall-modul-knoepfe.svg), B28).
 - **Schublade:** Wand (Name, Breite, Höhe – gerundet auf ganze Module –, Ground-Stack oder
   fliegend), beim uS2+ die Curving-Form, Prozessor und **Strom** (Netzspannung, Absicherung je
   Kreis); unter „Erweitert“ zugeklappt Projekt und Kunde. Ab Werk scrollt sie bei 1366 × 768

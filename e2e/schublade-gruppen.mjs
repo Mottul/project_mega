@@ -558,6 +558,107 @@ await runSteps('Schublade in Gruppen (B35)', [
     }
   ],
   [
+    'LED-Wall: Modul-Knöpfe groß – je über zwei Kennzahlen, zwei Zeilen, das gewählte gefüllt (B28)',
+    async () => {
+      await oeffnen('/tool/led-wall')
+      const main = page.getByTestId('tool-main')
+      const wahl = main.getByRole('group', { name: 'Modul' })
+      await wahl.waitFor()
+      const kanten = (loc) =>
+        loc.evaluateAll((els) =>
+          els.map((e) => {
+            const r = e.getBoundingClientRect()
+            return { links: r.left, rechts: r.right, hoch: r.height }
+          })
+        )
+      const knoepfe = await kanten(wahl.getByRole('button'))
+      const kacheln = await kanten(
+        page.getByRole('region', { name: 'Kennzahlen' }).locator(':scope > *')
+      )
+      assert.equal(knoepfe.length, 3, 'drei Module')
+      assert.equal(kacheln.length, 6, 'sechs Kennzahlen in einer Reihe')
+      for (const [i, k] of knoepfe.entries()) {
+        assert.ok(
+          Math.abs(k.links - kacheln[2 * i].links) <= 1 &&
+            Math.abs(k.rechts - kacheln[2 * i + 1].rechts) <= 1,
+          `Knopf ${i + 1} steht nicht über den Kennzahlen ${2 * i + 1} und ${2 * i + 2}`
+        )
+        // zwei Zeilen: Name groß (24 px), darunter die Moduldaten (16 px) – heute 32 px
+        assert.ok(k.hoch >= 56, `Knopf ${i + 1} nur ${k.hoch} px hoch`)
+      }
+      // gewählt: Fläche in der Akzentfarbe; alle mit Auswahlkreis und Hand als Mauszeiger. Erst
+      // nach dem Ende von transition-colors lesen: Der Schritt davor hat eben umgeschaltet.
+      const soll = [
+        ['true', true, 'pointer', 1],
+        ['false', false, 'pointer', 1],
+        ['false', false, 'pointer', 1]
+      ]
+      const art = () =>
+        wahl.getByRole('button').evaluateAll((bs) => {
+          const probe = document.createElement('div')
+          probe.style.backgroundColor = 'hsl(var(--primary))'
+          document.body.append(probe)
+          const akzent = getComputedStyle(probe).backgroundColor
+          probe.remove()
+          return bs.map((b) => [
+            b.getAttribute('aria-pressed'),
+            getComputedStyle(b).backgroundColor === akzent,
+            getComputedStyle(b).cursor,
+            b.querySelectorAll('[data-auswahlkreis]').length,
+            getComputedStyle(b).backgroundColor,
+            akzent
+          ])
+        })
+      assert.ok(
+        await waitFor(
+          async () =>
+            JSON.stringify((await art()).map((a) => a.slice(0, 4))) === JSON.stringify(soll),
+          3_000
+        ),
+        `Fläche, Mauszeiger oder Auswahlkreis: ${JSON.stringify(await art())}`
+      )
+      // im Knopf Pixelabstand und Art, der Rest im Tooltip; die Zeile daneben ist weg
+      const us2 = wahl.getByRole('button', { name: 'uS2+', exact: true })
+      await us2.getByText('PP 2,6 mm · Indoor Curved', { exact: true }).waitFor()
+      await us2.getByText('Curving', { exact: true }).waitFor()
+      assert.equal(
+        await us2.getAttribute('title'),
+        'Indoor Curved · PP 2,6 mm · 192 × 192 px · 500 × 500 mm · Curving'
+      )
+      assert.equal(await page.getByTestId('modul-wahl').locator('p').count(), 0, 'Zeile daneben')
+
+      // Platz: 1366 × 768 (Schublade angeheftet) scrollt nicht; 1024 × 600 nicht mehr als die
+      // Mindesthöhe der Arbeitsfläche verlangt (34rem – die Seite scrollte schon vor B28)
+      const platz = () =>
+        page.evaluate(() => {
+          const m = document.querySelector('[data-testid="tool-main"]')
+          const ws = document.querySelector('[data-testid="modul-wahl"]').parentElement
+          const zf = m.querySelector('[role="tabpanel"]').parentElement
+          return {
+            zuviel: m.scrollHeight - m.clientHeight,
+            flaeche: ws.getBoundingClientRect().height,
+            mindest: parseFloat(getComputedStyle(ws).minHeight),
+            wahl: document.querySelector('[data-testid="modul-wahl"]').getBoundingClientRect()
+              .height,
+            zeichnung: zf.getBoundingClientRect().height
+          }
+        })
+      const gross = await platz()
+      assert.ok(gross.zuviel <= 1, `1366 × 768: Arbeitsfläche scrollt um ${gross.zuviel} px`)
+      await page.setViewportSize({ width: 1024, height: 600 })
+      assert.ok(
+        await waitFor(async () => (await platz()).flaeche <= (await platz()).mindest + 1, 5_000),
+        `1024 × 600: Arbeitsfläche höher als ihre Mindesthöhe: ${JSON.stringify(await platz())}`
+      )
+      const klein = await platz()
+      console.log(
+        `    Modul-Wahl ${gross.wahl} px; Zeichenfläche ${gross.zeichnung} px (1366 × 768), ` +
+          `${klein.zeichnung} px (1024 × 600, Seite scrollt ${klein.zuviel} px)`
+      )
+      await page.setViewportSize({ width: 1366, height: 768 })
+    }
+  ],
+  [
     'Mini-Manual: Prüflisten über der Vorschau, zugeklappt mit Stand im Kopf',
     async () => {
       await oeffnen('/tool/mini-manual')
