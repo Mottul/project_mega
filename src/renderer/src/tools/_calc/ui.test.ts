@@ -1,6 +1,9 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { parseDecimal } from '@renderer/components/ui/decimal-field'
-import { parseNum, parseOptional, spaltenZahl, trimNum } from './ui'
+import { beschreibe, type InfoKnoten } from '@renderer/lib/infoZeile'
+import { FoldCard, parseNum, parseOptional, spaltenZahl, trimNum } from './ui'
 
 // parseNum ist die Grenze zwischen Zahl und Fehleingabe: Was es nicht liest, umrandet NumField
 // rot. Dieselbe Funktion liest DecimalField (parseDecimal) – beide nehmen dasselbe an.
@@ -114,5 +117,41 @@ describe('spaltenZahl', () => {
   it('ohne Raster eine Spalte', () => {
     expect(spaltenZahl('none')).toBe(1)
     expect(spaltenZahl('')).toBe(1)
+  })
+})
+
+// Die Info-Zeile (B34) nimmt ohne `data-info-name` den sichtbaren Text des Knopfs als Namen – beim
+// Kopf einer zuklappbaren Karte Titel und Kurzfassung ohne Abstand („Roh-BefehlPrüfsumme wird
+// angehängt“, NovaStar-Steuerung). Geprüft am echten Markup der Karte, ohne DOM: Attribute und
+// Text des Knopfs reichen `beschreibe`.
+describe('FoldCard in der Info-Zeile', () => {
+  function kopf(html: string): InfoKnoten {
+    const m = /<button([^>]*)>([\s\S]*?)<\/button>/.exec(html)
+    if (!m) throw new Error('kein Knopf im Kopf der Karte')
+    const attrs = new Map([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((a) => [a[1], a[2]]))
+    return {
+      tagName: 'BUTTON',
+      getAttribute: (n) => attrs.get(n) ?? null,
+      parentElement: null,
+      textContent: m[2].replace(/<[^>]+>/g, '')
+    }
+  }
+
+  it('nennt den Titel als Namen, nicht Titel und Kurzfassung zusammengeklebt', () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        FoldCard,
+        { id: 'test:roh', title: 'Roh-Befehl', summary: 'Prüfsumme wird angehängt' },
+        'Inhalt'
+      )
+    )
+    expect(beschreibe(kopf(html))).toEqual({ name: 'Roh-Befehl', text: null })
+  })
+
+  it('auch ohne Kurzfassung der Titel', () => {
+    const html = renderToStaticMarkup(
+      createElement(FoldCard, { id: 'test:anzeige', title: 'Anzeige' }, 'Inhalt')
+    )
+    expect(beschreibe(kopf(html))).toEqual({ name: 'Anzeige', text: null })
   })
 })
