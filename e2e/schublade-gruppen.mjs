@@ -36,8 +36,7 @@ const NAMEN = {
   '/tool/youtube-dl': 'YouTube-Downloader',
   '/tool/hap-converter': 'Video-Konverter',
   '/tool/mini-manual': 'Mini-Manual',
-  '/tool/atem-control': 'ATEM-Steuerung',
-  '/tool/novastar': 'NovaStar-Steuerung'
+  '/tool/atem-control': 'ATEM-Steuerung'
 }
 
 /** Reihenfolge der Gruppen in jeder Schublade (SCHUBLADEN_GRUPPEN in components/ToolShell.tsx) */
@@ -61,8 +60,7 @@ const SCHUBLADEN = {
   '/tool/mini-manual': { Inhalt: ['Projekt', 'Kapitel'], Ausgaben: ['Handy'] },
   '/tool/youtube-dl': { Inhalt: ['Format'], Erweitert: ['Zielordner'] },
   '/tool/packing-list': { Inhalt: ['Projekt'] },
-  '/tool/atem-control': { Erweitert: ['Verbindung', 'Tastatur'] },
-  '/tool/novastar': { Ablauf: ['Ausblenden'], Erweitert: ['Verbindung'] }
+  '/tool/atem-control': { Erweitert: ['Verbindung', 'Tastatur'] }
 }
 
 /** Werkzeug bei 1366 × 768 öffnen, Schublade auf (angeheftet ab Werk) */
@@ -491,8 +489,9 @@ await runSteps('Schublade in Gruppen (B35)', [
               )
             }
           }
-          // Erweitert ab Werk zu – nur die NovaStar-Verbindung bleibt offen (ohne IP geht nichts)
-          if (x.name === 'Erweitert' && !route.endsWith('novastar')) {
+          // Erweitert ab Werk zu (die NovaStar-Steuerung mit ihrer offenen Verbindung ist seit W4
+          // ein kleines Werkzeug ohne Schublade)
+          if (x.name === 'Erweitert') {
             assert.ok(
               x.abschnitte.every((a) => !a.offen),
               `${route}: Erweitert ab Werk offen`

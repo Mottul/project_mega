@@ -5,6 +5,7 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
 
@@ -84,6 +85,79 @@ async function zuruecksetzen(w) {
   await knopf.click()
   await knopf.waitFor({ state: 'detached', timeout: 5_000 })
 }
+/** Rahmen der NovaStar-Steuerung zerlegen (services/novastar/novastarCodec): Header 12 B,
+ *  Register 4 B LE, Datenlänge 2 B LE, Daten, Prüfsumme 2 B. Ein angefangener Rahmen am Ende
+ *  bleibt liegen (TCP liefert in Stücken). */
+function zerlegeRahmen(buf) {
+  const rahmen = []
+  let i = 0
+  while (i + 18 <= buf.length) {
+    const laenge = buf.readUInt16LE(i + 16)
+    const ende = i + 18 + laenge + 2
+    if (ende > buf.length) break
+    rahmen.push({
+      register: buf.readUInt32LE(i + 12),
+      daten: [...buf.subarray(i + 18, i + 18 + laenge)]
+    })
+    i = ende
+  }
+  return rahmen
+}
+/** NovaStar-Prüfsumme: Summe ab Byte 2 plus 0x5555, little-endian (wie novastarCodec) */
+function pruefsumme(bytes) {
+  const summe = (bytes.slice(2).reduce((a, b) => a + b, 0) + 0x5555) & 0xffff
+  return [summe & 0xff, summe >> 8]
+}
+/** Schein-Prozessor für die NovaStar-Steuerung: nimmt nur auf 127.0.0.1 an (kein Test sendet ins
+ *  echte Netz), Port vom System, und sammelt, was ankommt. */
+async function scheinProzessor() {
+  let empfangen = Buffer.alloc(0)
+  const verbindungen = new Set()
+  const server = createServer((s) => {
+    verbindungen.add(s)
+    s.on('data', (d) => (empfangen = Buffer.concat([empfangen, d])))
+    s.on('close', () => verbindungen.delete(s))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  return {
+    port: server.address().port,
+    verbunden: () => verbindungen.size,
+    roh: () => empfangen,
+    leeren: () => (empfangen = Buffer.alloc(0)),
+    /** Der zuletzt empfangene Rahmen an dieses Register trägt diese Daten */
+    async erwarte(register, daten, was) {
+      const letzter = () =>
+        zerlegeRahmen(empfangen)
+          .filter((r) => r.register === register)
+          .at(-1)?.daten
+      assert.ok(
+        await waitFor(async () => JSON.stringify(letzter()) === JSON.stringify(daten), 5_000),
+        `${was}: zuletzt ${JSON.stringify(letzter())} statt ${JSON.stringify(daten)}`
+      )
+    },
+    close: () =>
+      new Promise((resolve) => {
+        for (const s of verbindungen) s.destroy()
+        server.close(() => resolve())
+      })
+  }
+}
+/** Hat der Knopf die Fläche „live“ (`destructive`)? Vorher die Maus auf den freien Platz der
+ *  Kopfzeile – über dem Knopf gälte `hover:bg-destructive/90` – und das Ende von
+ *  `transition-colors` abwarten. `soll = false`: ist er (wieder) nicht rot? */
+async function istRot(w, knopf, soll = true) {
+  await w.locator('header [data-info-aus]').hover()
+  const rot = () =>
+    knopf.evaluate((b) => {
+      const probe = document.createElement('div')
+      probe.style.backgroundColor = 'hsl(var(--destructive))'
+      document.body.append(probe)
+      const farbe = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return getComputedStyle(b).backgroundColor === farbe
+    })
+  return waitFor(async () => (await rot()) === soll, 3_000)
+}
 /** Kleine Werkzeuge (shared/toolWindows: SMALL_TOOLS) und die zweispaltig geöffneten */
 const SMALL = [
   'circle-calc',
@@ -99,7 +173,8 @@ const SMALL = [
   'tone-generator',
   'curving-calc',
   'viewing-distance',
-  'show-check'
+  'show-check',
+  'novastar'
 ]
 const TWO_COLUMNS = ['power-load', 'camera-lens', 'rigging', 'rta', 'viewing-distance']
 /** Die Rechner, die sich ihre Eingaben merken (K4) – alle kleinen Werkzeuge außer RTA und
@@ -861,11 +936,11 @@ try {
       }
     ],
     [
-      'NovaStar, Netzwerk-Scanner, YouTube-Downloader, Packliste: Leiste und Schublade wie alle',
+      'Netzwerk-Scanner, YouTube-Downloader, Packliste: Leiste und Schublade wie alle',
       async () => {
-        // [Leiste, Schublade?] – der Netzwerk-Scanner hat keine Einstellungen
+        // [Leiste, Schublade?] – der Netzwerk-Scanner hat keine Einstellungen. Die
+        // NovaStar-Steuerung ist seit W4 ein kleines Werkzeug (eigener Schritt weiter unten).
         const expected = {
-          novastar: ['output', true],
           netscan: ['job', false],
           'youtube-dl': ['job', true],
           'packing-list': ['job', true]
@@ -881,12 +956,6 @@ try {
         assert.equal(typeof namen, 'object')
         if (process.platform === 'win32') {
           assert.ok(Object.keys(namen).length > 0, 'keine Adapter-Namen')
-        }
-        // NovaStar ohne Verbindung: nicht live, Blackout & Co. gesperrt
-        await tool('novastar')
-        assert.equal(await barActive(), false)
-        for (const name of ['Blackout', 'Einfrieren', 'Fade to Black']) {
-          assert.equal(await bar().getByRole('button', { name }).isDisabled(), true, name)
         }
         // yt-dlp (Version, Prüfen) steht jetzt wie ffmpeg im App-Menü
         await page.getByRole('button', { name: 'Mottulbox', exact: true }).click()
@@ -1823,6 +1892,134 @@ try {
         await zuruecksetzen(w)
         await toolWin(id, 'setContentSize', 880, (await winInfo(id)).content[1])
         await closeToolWindow(id)
+      }
+    ],
+    [
+      'NovaStar-Steuerung (W4): kleines Fenster, Schein-Prozessor, Helligkeit, Blackout und Preset ohne Scrollen, Roh-Befehl',
+      async () => {
+        const id = 'novastar'
+        const prozessor = await scheinProzessor()
+        try {
+          let w = await openSmall(id)
+          // klein wie die übrigen einspaltigen Werkzeuge, die Höhe folgt dem Inhalt
+          assert.equal((await winInfo(id)).content[0], 520, 'Breite')
+          await assertFits(w, id)
+          assertNoJump(id)
+          const helligkeit = () => w.getByRole('slider', { name: 'Helligkeit', exact: true })
+          const schalter = (name) => w.getByRole('button', { name, exact: true })
+          const preset = () => knopf(w, 'Presets', '3')
+          const ipFeld = () => w.getByLabel('Prozessor-IP', { exact: true })
+          // getrennt: Verbinden mit IP steht offen, die Bedienung ist gesperrt
+          for (const [name, b] of [
+            ['Helligkeit', helligkeit()],
+            ['Blackout', schalter('Blackout')],
+            ['Einfrieren', schalter('Einfrieren')],
+            ['Fade to Black', schalter('Fade to Black')],
+            ['Preset 3', preset()]
+          ]) {
+            assert.equal(await b.isDisabled(), true, `${name} ohne Verbindung bedienbar`)
+          }
+          await ipFeld().fill('127.0.0.1')
+          await w.getByLabel('Port', { exact: true }).fill(String(prozessor.port))
+          await schalter('Verbinden').click()
+          // verbunden: Die Verbindung klappt zu und nennt die Adresse
+          await w
+            .getByTestId('novastar-verbindung')
+            .getByText(`127.0.0.1:${prozessor.port}`)
+            .waitFor({ timeout: 10_000 })
+          assert.ok(
+            await waitFor(async () => prozessor.verbunden() === 1, 5_000),
+            'Schein-Prozessor ohne Verbindung'
+          )
+          await expectCount(ipFeld(), 0, 'IP-Feld trotz Verbindung')
+          await assertFits(w, id)
+          // ohne Scrollen: Die Seite scrollt nicht, Helligkeit, Blackout und ein Preset liegen
+          // ganz im Fenster
+          const ueber = await w
+            .getByTestId('tool-content')
+            .evaluate((el) => el.scrollHeight - el.clientHeight)
+          assert.ok(ueber <= 0, `Seite um ${ueber} px zu hoch`)
+          const hoehe = await w.evaluate(() => window.innerHeight)
+          for (const [name, b] of [
+            ['Helligkeit', helligkeit()],
+            ['Blackout', schalter('Blackout')],
+            ['Preset 3', preset()]
+          ]) {
+            const box = await b.boundingBox()
+            assert.ok(
+              box && box.y >= 0 && box.y + box.height <= hoehe,
+              `${name} nicht ganz im Fenster (${JSON.stringify(box)}, Fenster ${hoehe} px)`
+            )
+          }
+          console.log(`    NovaStar verbunden: Fenster ${(await winInfo(id)).content[1]} px hoch`)
+          // Helligkeit 40 %: Register 0x02000001 mit 102 (40 % von 255), der Wert steht daneben.
+          // Wie eine Nutzereingabe über Reacts Setter, dann input (wie in testton.mjs)
+          await helligkeit().evaluate((el) => {
+            const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+            set.call(el, '40')
+            el.dispatchEvent(new Event('input', { bubbles: true }))
+          })
+          await prozessor.erwarte(0x02000001, [102], 'Helligkeit 40 %')
+          await w.getByTestId('novastar-wert').getByText('40 %').waitFor({ timeout: 5_000 })
+          // Blackout wirkt: gedrückt und rot, Anzeigemodus Schwarz (5); aus: Normal (3), nicht rot
+          await schalter('Blackout').click()
+          await prozessor.erwarte(0x13000004, [5, 0], 'Blackout an')
+          await expectAttr(schalter('Blackout'), 'aria-pressed', 'true', 'Blackout an')
+          assert.ok(await istRot(w, schalter('Blackout')), 'Blackout wirkt, ist aber nicht rot')
+          assert.ok(await istRot(w, schalter('Einfrieren'), false), 'Einfrieren rot')
+          await schalter('Blackout').click()
+          await prozessor.erwarte(0x13000004, [3, 0], 'Blackout aus')
+          await expectAttr(schalter('Blackout'), 'aria-pressed', 'false', 'Blackout aus')
+          assert.ok(await istRot(w, schalter('Blackout'), false), 'Blackout aus, aber rot')
+          // Preset 3: Register 0x13510100 mit 2 (das Protokoll zählt ab 0)
+          await preset().click()
+          await prozessor.erwarte(0x13510100, [2], 'Preset 3')
+          // Fade to Black blendet in 2 s auf 0 % und ist so lange rot; erneut: zurück auf 40 %
+          await schalter('Fade to Black').click()
+          assert.ok(await istRot(w, schalter('Fade to Black')), 'Fade to Black nicht rot')
+          await prozessor.erwarte(0x02000001, [0], 'ausgeblendet')
+          await schalter('Fade to Black').click()
+          await prozessor.erwarte(0x02000001, [102], 'wieder aufgeblendet')
+          assert.ok(await istRot(w, schalter('Fade to Black'), false), 'aufgeblendet, aber rot')
+          // Roh-Befehl: zugeklappt; aufgeklappt sendet er wie bisher – hier der Rahmen für
+          // Blackout ohne Prüfsumme, die App hängt sie an
+          const roh = kartenKopf(w, 'Roh-Befehl')
+          await expectAttr(roh, 'aria-expanded', 'false', 'Roh-Befehl ab Werk')
+          await roh.click()
+          await assertFits(w, id)
+          const bytes = [0x55, 0xaa, 0, 0, 0xfe, 0, 0, 0, 0, 0, 1, 0, 4, 0, 0, 0x13, 2, 0, 5, 0]
+          await w
+            .getByLabel('Roh-Befehl in Hex', { exact: true })
+            .fill(bytes.map((b) => b.toString(16).padStart(2, '0')).join(' '))
+          prozessor.leeren()
+          await schalter('Senden').click()
+          const soll = Buffer.from([...bytes, ...pruefsumme(bytes)])
+          assert.ok(
+            await waitFor(async () => prozessor.roh().equals(soll), 5_000),
+            `Roh-Befehl kam als ${prozessor.roh().toString('hex')} statt ${soll.toString('hex')}`
+          )
+          // wieder zu (gemerkt), trennen: Das IP-Feld ist zurück, mit der IP
+          await roh.click()
+          await expectAttr(roh, 'aria-expanded', 'false', 'Roh-Befehl zugeklappt')
+          await schalter('Trennen').click()
+          await ipFeld().waitFor({ timeout: 5_000 })
+          assert.ok(
+            await waitFor(async () => prozessor.verbunden() === 0, 5_000),
+            'Verbindung bleibt'
+          )
+          await assertFits(w, id)
+          // Fenster zu und wieder auf: IP und Port sind gemerkt
+          await closeToolWindow(id)
+          w = await openSmall(id)
+          assert.equal(await ipFeld().inputValue(), '127.0.0.1')
+          assert.equal(
+            await w.getByLabel('Port', { exact: true }).inputValue(),
+            `${prozessor.port}`
+          )
+          await closeToolWindow(id)
+        } finally {
+          await prozessor.close()
+        }
       }
     ],
     [
