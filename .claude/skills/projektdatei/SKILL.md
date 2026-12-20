@@ -38,7 +38,7 @@ und einem Abschnitt eines anderen Werkzeugs als Kopie das Mini-Manual
    - Schema-Version des Abschnitts als Konstante; neue Felder = Version hoch, `sanitize`
      ergänzt sie beim Lesen alter Abschnitte. Auch wenn `sanitize` ein Feld mit Vorgabe auffüllt:
      Eine ältere Mottulbox würde es beim Speichern verlieren (so LED-Wall 4 `shareWith`, 5
-     `fiber`, 6 `processor.backupPorts`, 7 `segWidth`; Anleitung 4 Kapitel Verkabelung, `antwortAus`; Anleitung 5 `ausgabe.online`; Anleitung 6 `bedienfelder`; Anleitung 7 Spanne je Taste, `quelle`, Geräte `jingle`/`osc`; Anleitung 8 `flaeche` (Verhältnis der OSC-Vorschau) – auch ein neuer Wert in einer Allowlist ist ein Versionssprung, sonst macht eine ältere Fassung still „frei“ daraus). Neue Kapitel/Listeneinträge, die
+     `fiber`, 6 `processor.backupPorts`, 7 `segWidth`, 8 `segWidth: 'radius'` und `segRadius`; Anleitung 4 Kapitel Verkabelung, `antwortAus`; Anleitung 5 `ausgabe.online`; Anleitung 6 `bedienfelder`; Anleitung 7 Spanne je Taste, `quelle`, Geräte `jingle`/`osc`; Anleitung 8 `flaeche` (Verhältnis der OSC-Vorschau) – auch ein neuer Wert in einer Allowlist ist ein Versionssprung, sonst macht eine ältere Fassung still „frei“ daraus). Neue Kapitel/Listeneinträge, die
      eine alte Datei nicht hat, an ihre Stelle einsortieren (`neuesKapitel`, hinter den Vorgänger),
      und eine neue, unberührte Anleitung muss die Prüfung unverändert bestehen.
 3. **Store:** `file: ProjectBinding | null` **neben** der Konfiguration (Vorlagen nehmen die
@@ -90,6 +90,9 @@ und einem Abschnitt eines anderen Werkzeugs als Kopie das Mini-Manual
   `undefined`. `canonicalJson` überspringt `undefined`, die Prüfsumme bisheriger Planungen bleibt
   gleich, gebundene Dateien bleiben „gespeichert“; die Abschnitt-Version steigt trotzdem (eine
   ältere Fassung verlöre `'arc'`). Ein Pflichtfeld mit Vorgabewert änderte jede Prüfsumme.
+  Ebenso ein Textfeld mit Vorgabe (`segRadius?: string`, F30): fehlt = `SEG_RADIUS_VORGABE` („5“),
+  das Feld zeigt die Vorgabe (`segRadius ?? SEG_RADIUS_VORGABE`), gerechnet wird mit ihr
+  (`computeWall`), gespeichert wird erst, was getippt ist.
 
 - **main entscheidet:** Schreiben nur in `.mottul`-Pfade aus Dialog/geöffneter Datei (nach
   Neustart aus „Zuletzt geöffnet“ nur auf eine vorhandene gültige Datei); Konflikt über den

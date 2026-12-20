@@ -830,8 +830,19 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
     gemessen an der gebauten Form, nicht am Idealkreis; die gewählte ist markiert und steht beim
     Öffnen in der Mitte, ein Tipp übernimmt eine Zeile. Ist die Stichhöhe tiefer als die tiefste
     oder flacher als die flachste Form, sagt es ein Hinweis, gebaut wird die Form am Rand der
-    Liste. Umschalten lässt die Zahlen stehen, nur ihre Bedeutung wechselt. Draufsicht, Kennzahlen
-    und PDF zeigen beide Vorgaben gleich.
+    Liste. Umschalten lässt die Zahlen stehen, nur ihre Bedeutung wechselt. **Radius**:
+    Bogenlänge (wie oben) und Radius des Kreises, auf dem die Wand stehen soll – für Vorgaben wie
+    „5 m Radius“. Genau baubar ist ein Kreis nur mit gleichem Winkel je Modul (2,865 m: 12 × 10°);
+    sonst wird unter allen Formen der Bogenlänge die gebaut, deren Vorderkante am wenigsten neben
+    dem Kreis liegt – die Wandmitte auf dem Kreis, gemessen an der gebauten Form (6 m und 5 m:
+    65°, 5 × 5° · 2 × 7,5° · 5 × 5°, „baubar: ± 2,6 cm · 65°“; die Zeile mit dem nächsten
+    mittleren Radius, 70°, läge 9,8 cm daneben). Keine Liste, der Radius legt die Form fest.
+    Grenzen mit Hinweis: unter 0,637 m (45° je Modul) keine Form; mehr als ein Halbkreis wird der
+    Halbkreis („Mit 1,5 m Radius sind 6 m mehr als ein Halbkreis (229°) – gebaut wird der
+    Halbkreis. Bis dahin passen 9 Module.“); flacher als 2,5° in Summe die flachste Form. Ohne
+    Eingabe gelten 5 m. Draufsicht und PDF zeigen alle drei Vorgaben gleich; die Kennzahl „Radius“
+    zeigt beim Radius den vorgegebenen und die Abweichung („5 m · ± 2,6 cm“), das PDF ebenso in der
+    Zeile unter „Curving“.
 - **PDF-Projektdoku** inklusive Draufsicht, Winkeln und Verkabelungsplänen.
 
 ### Curving-Rechner (uS2+)
@@ -841,33 +852,39 @@ der App im eigenen Fenster und am Handy (PWA). Gerechnet wird mit demselben Kern
 Konfigurator, die Formen sind gleich; Builder und Squircle gibt es nur dort, eine Übergabe in den
 Konfigurator noch nicht.
 
-- **Eine Karte „Curving · uS2+“:** oben fest die Antwort – Module und Gesamtwinkel groß, rechts
+- **Eine Karte „Curving · uS2+“**, im Kopf rechts die **Form** (Segment | Kreis) als kleine
+  Knopfgruppe: oben fest die Antwort – Module und Gesamtwinkel groß, rechts
   der Radius, darunter Sehne, Stichhöhe und Fläche B × T der gebauten Form (mit Modultiefe); beim
   Vollkreis Winkel je Modul, Durchmesser und Umfang. Der Radius ist der des Kreises mit gleicher
   Bogenlänge und gleichem Gesamtwinkel; bei flachen Bögen stehen außen gerade Module, dort ist
-  die Form kein Kreisbogen – das sagt das ⓘ am Radius.
+  die Form kein Kreisbogen – das sagt das ⓘ am Radius. Bei der Vorgabe Radius steht dort der
+  vorgegebene Radius und darunter, wie weit die Form höchstens danebenliegt („± 2,6 cm“ oder
+  „genau“) – in einer eigenen Zeile, damit die Antwort beim Tippen nicht umbricht.
 - **Draufsicht** wie im Konfigurator mit Sehne und Stichhöhe, in fester Höhe (am Handy 96 px):
   Tiefe Bögen werden schmaler, darunter verrutscht nichts. Die Winkel am Modul nur, wenn alle
   hineinpassen (bei 12 Modulen weder am Handy noch im Fenster); sie stehen ohnehin in der Zeile
   **Winkel je Modul**, von links nach rechts in Gruppen („5 × 2,5° · 2 × 5° · 5 × 2,5°“).
-- **Eingaben unter dem Strich:** Form (Segment | Kreis) und Vorgabe (Sehne | Bogenlänge, ab Werk
-  Bogenlänge) als Knopfgruppen, darunter Bogenlänge bzw. Sehne und Stichhöhe nebeneinander. Über
+- **Eingaben unter dem Strich:** die Vorgabe (Sehne | Bogenlänge | Radius, ab Werk Bogenlänge)
+  als Knopfgruppe, darunter Bogenlänge bzw. Sehne und Stichhöhe nebeneinander. Über
   der Stichhöhe steht, was gebaut wird („→ 0,509 m“) – auch beim Tippen sichtbar, wenn die
   Tastatur die Antwort verdeckt. Bei Bogenlänge darunter die **Liste aller baubaren Stichhöhen**
   wie im Konfigurator (scrollt in sich, die markierte Zeile mittig, ein Tipp übernimmt sie); ist
   die Stichhöhe zu flach oder zu tief, wird die Form am Rand der Liste gebaut („→ 1,910 m ·
   tiefste“). Bei Sehne: größter Bogen in Sehne × Stichhöhe, höchstens ein Halbkreis (außer die
-  Stichhöhe ist größer als die halbe Sehne), ohne Liste. Beim Kreis statt der
-  Felder die acht Vollkreise.
+  Stichhöhe ist größer als die halbe Sehne), ohne Liste. Bei **Radius**: Bogenlänge und Radius,
+  gebaut wird die Form mit der kleinsten Abweichung vom Kreis wie im Konfigurator; über dem
+  Radius „→ ± 2,6 cm“, keine Liste, an ihrer Stelle die Hinweise der Grenzfälle (Halbkreis gelb,
+  unter 0,637 m rot ohne Ergebnis). Beim Kreis statt der Felder die acht Vollkreise, alle ohne
+  Scrollen.
 - Ab Werk 6 m Bogenlänge und 0,5 m Stichhöhe: 12 Module, 35°, gebaut 0,509 m, Sehne 5,893 m,
   R 9,822 m, Fläche 5,89 × 0,58 m.
 - Fehleingaben rot; ohne gültige Stichhöhe „–“ und keine Draufsicht, die Liste bleibt zum
   Wählen. Breiten über 500 m (das größte Raster des Konfigurators) rechnet er nicht.
-- Am Handy (393 × 710) füllt die Karte die Höhe genau und scrollt nicht, nur die Liste (knapp
-  vier Zeilen). Im Fenster der App 880 px breit dieselbe Karte in zwei Spalten: links Antwort,
+- Am Handy (393 × 710) füllt die Karte die Höhe genau und scrollt nicht, nur die Liste (gut
+  drei Zeilen). Im Fenster der App 880 px breit dieselbe Karte in zwei Spalten: links Antwort,
   Draufsicht über die übrige Höhe und Winkel, rechts Eingaben und Liste mit acht Zeilen (rund
   510 px hoch); schmaler als 768 px eine Spalte wie am Handy. Gemerkt werden Form, Vorgabe,
-  Breite, Stichhöhe und der Vollkreis.
+  Breite, Stichhöhe, Radius und der Vollkreis.
 
 ### Betrachtungsabstand & Schrift
 

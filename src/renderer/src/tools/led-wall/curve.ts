@@ -9,14 +9,16 @@ import {
   calcArc,
   distributeAngles,
   fitArcLength,
+  fitRadius,
   measureFootprint,
   segsToAngles,
   type ArcFit,
   type ArcResult,
   type BuilderSegment,
+  type RadiusFit,
   type Squircle
 } from './math'
-import type { CurveMode } from './store'
+import type { CurveMode, SegWidth } from './store'
 
 export const CURVE_MODE_LABELS: Record<CurveMode, string> = {
   circle: 'Vollkreis',
@@ -41,6 +43,10 @@ export interface CurveComputed {
   arc?: ArcResult | null
   /** Kreissegment aus Bogenlänge: alle baubaren Formen und die gewählte (Liste in der Schublade) */
   arcFit?: ArcFit | null
+  /** Kreissegment aus Bogenlänge und Radius: die gebaute Form und wie weit sie danebenliegt */
+  radiusFit?: RadiusFit | null
+  /** der vorgegebene Radius (m) bei der Vorgabe Radius; null = leer oder unlesbar */
+  radius?: number | null
   squircle?: Squircle
   circleRow?: (typeof CIRCLE_TABLE)[number]
 }
@@ -49,8 +55,10 @@ export interface CurveParams {
   curveMode: CurveMode
   widthM: number | null
   segSag: number | null
-  /** fehlt = Breite ist die Sehne, 'arc' = Bogenlänge (feste Modulzahl) */
-  segWidth?: 'arc'
+  /** fehlt = Breite ist die Sehne, 'arc' = Bogenlänge (feste Modulzahl), 'radius' = mit Radius */
+  segWidth?: SegWidth
+  /** Radius bei der Vorgabe 'radius'; null = leer oder unlesbar */
+  segRadius?: number | null
   builderSegs: BuilderSegment[]
   sqD: number | null
   sqCorner: number
@@ -77,16 +85,22 @@ export function computeCurve(p: CurveParams): CurveComputed {
   if (p.curveMode === 'segment') {
     const { widthM, segSag } = p
     const byArc = p.segWidth === 'arc'
+    const byRadius = p.segWidth === 'radius'
+    const radius = byRadius ? (p.segRadius ?? null) : null
     // Bogenlänge: feste Modulzahl, die nächste baubare Stichhöhe (die Liste auch ohne gültige
-    // Stichhöhe – eine Zeile übernimmt eine); Sehne: größter Bogen darin
+    // Stichhöhe – eine Zeile übernimmt eine); mit Radius: die Form, die am wenigsten neben dem
+    // Kreis liegt (F30); Sehne: größter Bogen darin
     const arcFit = byArc && widthM != null ? fitArcLength(widthM, segSag ?? Number.NaN) : null
+    const radiusFit = widthM != null && radius != null ? fitRadius(widthM, radius) : null
     const arc = byArc
       ? arcFit && arcFit.index >= 0
         ? arcFit.options[arcFit.index]
         : null
-      : widthM != null && segSag != null
-        ? calcArc(widthM, segSag)
-        : null
+      : byRadius
+        ? (radiusFit?.options[radiusFit.index] ?? null)
+        : widthM != null && segSag != null
+          ? calcArc(widthM, segSag)
+          : null
     const angles = arc ? arc.dist.angles : []
     // In Aufstell-Lage (Sehne waagrecht) messen – wie die Draufsicht gezeichnet wird.
     const fp = measureFootprint(angles, { chordHorizontal: true })
@@ -99,7 +113,9 @@ export function computeCurve(p: CurveParams): CurveComputed {
       feasible: arc != null,
       drivesWidth: p.widthM,
       arc,
-      arcFit
+      arcFit,
+      radiusFit,
+      radius
     }
   }
 

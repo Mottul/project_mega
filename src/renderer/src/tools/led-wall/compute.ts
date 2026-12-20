@@ -2,11 +2,12 @@
 // die Hauptansicht UND die Packliste teilen (eine Quelle der Wahrheit).
 
 import { parseNum } from '../_calc/ui'
+import { SEG_RADIUS_VORGABE } from './config'
 import { computeCurve, type CurveComputed } from './curve'
 import { MODULES } from './data'
 import { calc169, gcd, getBallastPerBase, type Fit169 } from './math'
 import type { BuilderSegment } from './math'
-import type { CurveMode } from './store'
+import type { CurveMode, SegWidth } from './store'
 
 export interface WallInput {
   moduleKey: string
@@ -14,8 +15,10 @@ export interface WallInput {
   heightM: string
   curveMode: CurveMode
   segSag: string
-  /** Kreissegment: fehlt = Breite ist die Sehne, 'arc' = Bogenlänge */
-  segWidth?: 'arc'
+  /** Kreissegment: fehlt = Breite ist die Sehne, 'arc' = Bogenlänge, 'radius' = mit Radius */
+  segWidth?: SegWidth
+  /** Radius bei der Vorgabe 'radius'; fehlt = 5 m */
+  segRadius?: string
   builderSegs: BuilderSegment[]
   sqD: string
   sqCorner: number
@@ -58,6 +61,7 @@ export function computeWall(s: WallInput): WallMetrics {
         widthM: parseNum(s.widthM),
         segSag: parseNum(s.segSag),
         segWidth: s.segWidth,
+        segRadius: parseNum(s.segRadius ?? SEG_RADIUS_VORGABE),
         builderSegs: s.builderSegs,
         sqD: parseNum(s.sqD),
         sqCorner: s.sqCorner,

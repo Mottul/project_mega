@@ -32,7 +32,7 @@ import {
 } from './config'
 import { chainCells, chainRoute } from './cabling'
 
-export type { BuildMode, CurveMode, LedWallConfig } from './config'
+export type { BuildMode, CurveMode, LedWallConfig, SegWidth } from './config'
 
 /** Eintrag der Wand-Liste; `config: null` = die gewählte Wand (steht in den flachen Feldern). */
 export interface WallSlot {

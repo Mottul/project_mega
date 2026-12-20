@@ -10,15 +10,23 @@ import {
   calcArc,
   distributeAngles,
   fitArcLength,
+  fitRadius,
   measureFootprint,
+  radiusBaubar,
+  RADIUS_ZU_KLEIN,
+  radiusHinweis,
   type ArcFit,
-  type ArcResult
+  type ArcResult,
+  type RadiusFit
 } from '../led-wall/math'
 
 export type Form = 'segment' | 'kreis'
-/** Was die Breite meint: Sehne (gerade gemessen) oder Bogenlänge (entlang der Kurve) */
-export type Vorgabe = 'sehne' | 'bogen'
-export type CurvingFeld = 'breite' | 'stich'
+/**
+ * Was vorgegeben ist: die Breite als Sehne (gerade gemessen) mit Stichhöhe, als Bogenlänge
+ * (entlang der Kurve) mit Stichhöhe – oder die Bogenlänge mit dem Radius (F30)
+ */
+export type Vorgabe = 'sehne' | 'bogen' | 'radius'
+export type CurvingFeld = 'breite' | 'stich' | 'radius'
 
 /**
  * Größte Breite, die der Rechner rechnet (m): das größte Raster des Konfigurators. Darüber
@@ -67,6 +75,8 @@ export interface CurvingEingabe {
   breite: number | null
   /** Stichhöhe (m), bei Vorgabe Sehne die größte; null = leer oder unlesbar */
   stich: number | null
+  /** Radius (m) bei Vorgabe Radius; null = leer oder unlesbar */
+  radius: number | null
   /** Zeile in CIRCLE_TABLE */
   kreis: number
 }
@@ -80,6 +90,10 @@ export interface CurvingErgebnis {
   liste: ArcFit | null
   /** Stichhöhe außerhalb der Liste: gebaut wird die Form an ihrem Rand */
   rand: 'tiefste' | 'flachste' | null
+  /** Vorgabe Radius: gebaute Form und wie weit sie neben dem Kreis liegt */
+  kreisFit: RadiusFit | null
+  /** Vorgabe Radius: Hinweis im Grenzfall (zu klein, mehr als ein Halbkreis, zu flach) */
+  hinweis: string | null
 }
 
 /** Gleiche Nachbarn zusammenfassen. `distributeAngles` vergibt höchstens zwei Winkel in drei
@@ -129,38 +143,73 @@ function kreisAntwort(zeile: number): CurvingAntwort {
   }
 }
 
-const ohne = (invalid: CurvingFeld[] = [], liste: ArcFit | null = null): CurvingErgebnis => ({
+const ohne = (
+  invalid: CurvingFeld[] = [],
+  liste: ArcFit | null = null,
+  hinweis: string | null = null
+): CurvingErgebnis => ({
   antwort: null,
   invalid,
   liste,
-  rand: null
+  rand: null,
+  kreisFit: null,
+  hinweis
+})
+
+/** Antwort ohne Liste und ohne Hinweis (Sehne, Kreis) */
+const nur = (antwort: CurvingAntwort): CurvingErgebnis => ({
+  antwort,
+  invalid: [],
+  liste: null,
+  rand: null,
+  kreisFit: null,
+  hinweis: null
 })
 
 /** Die Antwort des Rechners für Form, Vorgabe und Felder. */
 export function curving(e: CurvingEingabe): CurvingErgebnis {
-  if (e.form === 'kreis')
-    return { antwort: kreisAntwort(e.kreis), invalid: [], liste: null, rand: null }
+  if (e.form === 'kreis') return nur(kreisAntwort(e.kreis))
 
   const { breite, stich } = e
-  const stichFalsch = stich != null && stich <= 0
-  if (breite == null) return ohne(stichFalsch ? ['stich'] : [])
+  // das zweite Feld: Stichhöhe, bei Vorgabe Radius der Radius (rot schon, bevor die Breite steht)
+  const zweites: CurvingFeld = e.vorgabe === 'radius' ? 'radius' : 'stich'
+  const zweitesFalsch =
+    e.vorgabe === 'radius'
+      ? e.radius != null && !radiusBaubar(e.radius)
+      : stich != null && stich <= 0
+  if (breite == null) return ohne(zweitesFalsch ? [zweites] : [])
   // kein ganzes Modul (die Bogenlänge rundet auf ganze Module) oder größer als das größte Raster
   if (breite < MODULE_W / 2 || breite > BREITE_MAX)
-    return ohne(stichFalsch ? ['breite', 'stich'] : ['breite'])
+    return ohne(zweitesFalsch ? ['breite', zweites] : ['breite'])
+
+  if (e.vorgabe === 'radius') {
+    if (e.radius == null) return ohne()
+    if (zweitesFalsch) return ohne(['radius'], null, RADIUS_ZU_KLEIN)
+    const kreisFit = fitRadius(breite, e.radius)
+    if (!kreisFit) return ohne(['breite'])
+    return {
+      antwort: segmentAntwort(kreisFit.options[kreisFit.index]),
+      invalid: [],
+      liste: null,
+      rand: null,
+      kreisFit,
+      hinweis: radiusHinweis(kreisFit, e.radius)
+    }
+  }
 
   if (e.vorgabe === 'bogen') {
     // Die Liste gibt es auch ohne gültige Stichhöhe – eine Zeile übernimmt eine
     const liste = fitArcLength(breite, stich ?? Number.NaN)
     if (!liste) return ohne(['breite'])
-    if (liste.index < 0) return ohne(stichFalsch ? ['stich'] : [], liste)
+    if (liste.index < 0) return ohne(zweitesFalsch ? [zweites] : [], liste)
     const rand = liste.outside === 'tiefer' ? 'tiefste' : liste.outside ? 'flachste' : null
-    return { antwort: segmentAntwort(liste.options[liste.index]), invalid: [], liste, rand }
+    return { ...nur(segmentAntwort(liste.options[liste.index])), liste, rand }
   }
 
   if (stich == null) return ohne()
-  if (stichFalsch) return ohne(['stich'])
+  if (zweitesFalsch) return ohne([zweites])
   const arc = calcArc(breite, stich)
-  if (arc) return { antwort: segmentAntwort(arc), invalid: [], liste: null, rand: null }
+  if (arc) return nur(segmentAntwort(arc))
   // Nichts passt: schmaler als ein Modul – sonst flacher, als ein Modul mit 2,5° baut
   const eins = arcOptions(1)[0]
   return ohne(breite + 0.001 < eins.ca ? ['breite'] : ['stich'])

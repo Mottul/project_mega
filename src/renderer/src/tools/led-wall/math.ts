@@ -326,6 +326,157 @@ export function fitArcLength(arcLen: number, sag: number): ArcFit | null {
   return { options, index, outside }
 }
 
+/** Kleinster Radius: 45° je Modul (0,637 m, wie im Datenblatt des uS2+) */
+export const RADIUS_MIN = MODULE_W / deg2rad(45)
+/** Spielraum für einen auf drei Stellen getippten kleinsten Radius („0,637“, „0,6366“) */
+const RADIUS_TOLERANZ = 0.0005
+
+/** Lässt sich der Radius mit dem Modul bauen (höchstens 45° je Modul)? */
+export function radiusBaubar(r: number): boolean {
+  return Number.isFinite(r) && r >= RADIUS_MIN - RADIUS_TOLERANZ
+}
+
+/** Größter Abstand eines Punkts auf der Strecke a–b vom Kreis um c mit Radius r */
+function streckeAbweichung(a: Pt, b: Pt, c: Pt, r: number): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const len2 = dx * dx + dy * dy
+  // Der Abstand zu c ist entlang der Strecke konvex: am weitesten an einem Ende, am nächsten am
+  // Fußpunkt des Lots (wenn er auf der Strecke liegt) – beide Seiten des Kreises zählen.
+  const t = len2 > 0 ? Math.min(1, Math.max(0, ((c.x - a.x) * dx + (c.y - a.y) * dy) / len2)) : 0
+  const naechster = Math.hypot(a.x + t * dx - c.x, a.y + t * dy - c.y)
+  const fern = Math.max(Math.hypot(a.x - c.x, a.y - c.y), Math.hypot(b.x - c.x, b.y - c.y))
+  return Math.max(Math.abs(fern - r), Math.abs(naechster - r))
+}
+
+/**
+ * Wie weit die Vorderkante einer Reihe höchstens neben einem Kreis mit Radius `r` liegt (in m).
+ * Der Kreis berührt die Wand in ihrer Mitte (halbe Bogenlänge) mit derselben Richtung – so
+ * richtet man einen Bogen auf der Bühne ein: Mitte zur Mitte, die Enden laufen auseinander.
+ * Gemessen an der ECHTEN Form (gebogene Module als Vieleck wie in der Draufsicht, gerade als
+ * Strecke). `grenze`: Rechnung bricht ab, sobald es mehr wird – für die Suche über alle Formen.
+ */
+export function kreisAbweichung(angles: number[], r: number, grenze = Infinity): number {
+  const n = angles.length
+  if (n === 0 || !(r > 0)) return 0
+  const shapes = computeModuleShapes(angles)
+  const k = Math.floor(n / 2)
+  let heading = 0
+  for (let i = 0; i < k; i++) heading += deg2rad(angles[i])
+  let mitte: Pt
+  if (n % 2 === 0) {
+    const f = shapes[k - 1].frontPts
+    mitte = f[f.length - 1]
+  } else {
+    // ungerade Modulzahl: Mitte im mittleren Modul (gebogen: mittlerer Punkt der 8 Teilstücke)
+    const f = shapes[k].frontPts
+    mitte =
+      f.length > 2 ? f[(f.length - 1) / 2] : { x: (f[0].x + f[1].x) / 2, y: (f[0].y + f[1].y) / 2 }
+    heading += deg2rad(angles[k]) / 2
+  }
+  const c = { x: mitte.x - Math.sin(heading) * r, y: mitte.y + Math.cos(heading) * r }
+  let max = 0
+  // von außen nach innen: Am Rand liegt die Form am weitesten daneben – die Suche bricht früh ab
+  for (let j = 0; j < n; j++) {
+    const f = shapes[j % 2 === 0 ? j / 2 : n - 1 - (j - 1) / 2].frontPts
+    if (f.length === 2) max = Math.max(max, streckeAbweichung(f[0], f[1], c, r))
+    else for (const p of f) max = Math.max(max, Math.abs(Math.hypot(p.x - c.x, p.y - c.y) - r))
+    if (max > grenze) return max
+  }
+  return max
+}
+
+/** Module, die bis zum Halbkreis auf einen Kreis mit Radius `r` passen */
+export function moduleBisHalbkreis(r: number): number {
+  return Math.floor((Math.PI * r) / MODULE_W + 1e-9)
+}
+
+export interface RadiusFit {
+  /** alle baubaren Formen dieser Bogenlänge, flachste zuerst (arcOptions) */
+  options: ArcResult[]
+  /** gebaute Zeile: die mit der kleinsten Abweichung vom Kreis */
+  index: number
+  /** größter Abstand ihrer Vorderkante vom Kreis in m (kreisAbweichung) */
+  abweichung: number
+  /** Gesamtwinkel des echten Kreisbogens in Grad (Bogenlänge der Module / Radius) */
+  ideal: number
+  /** Wunsch außerhalb der Liste: flacher als 2,5° in Summe oder mehr als ein Halbkreis */
+  outside: 'flacher' | 'tiefer' | null
+}
+
+const radiusCache = new Map<string, RadiusFit>()
+
+/**
+ * Kreissegment aus Bogenlänge (auf ganze Module gerundet) und Radius (F30). Genau baubar ist ein
+ * Kreis nur mit gleichem Winkel je Modul; sonst wird die Form gebaut, deren Vorderkante am
+ * wenigsten neben dem Kreis liegt – nicht die mit dem nächsten mittleren Radius (5 m bei 6 m:
+ * 2,6 cm statt 9,8 cm). Gesucht wird über ALLE Formen: Mit geraden Modulen außen (flacher als
+ * 2,5° je Modul) und bei ungerader Modulzahl liegt die beste Form weit vom Idealwinkel entfernt,
+ * und die Abweichung hat dazwischen Nebenminima. null = kein Ergebnis (Radius unter 0,637 m oder
+ * keine Zahl, keine Form mit dieser Bogenlänge). Läuft auch in der Rechner-PWA – rein halten.
+ */
+export function fitRadius(arcLen: number, radius: number): RadiusFit | null {
+  if (!Number.isFinite(arcLen) || !radiusBaubar(radius)) return null
+  const mods = Math.round(arcLen / MODULE_W)
+  const options = arcOptions(mods)
+  if (!options.length) return null
+  const key = `${mods}|${radius}`
+  const hit = radiusCache.get(key)
+  if (hit) return hit
+  let index = 0
+  let abweichung = Infinity
+  options.forEach((o, i) => {
+    const d = kreisAbweichung(o.dist.angles, radius, abweichung)
+    // gleich weit daneben: die flachere (wie die Liste der Stichhöhen)
+    if (d < abweichung - 1e-9) {
+      index = i
+      abweichung = d
+    }
+  })
+  const ideal = rad2deg((mods * MODULE_W) / radius)
+  // außerhalb erst ab einer halben 2,5°-Stufe – knapp darüber ist die letzte Zeile die nächste
+  const outside =
+    ideal < options[0].totalDeg - 1.25
+      ? 'flacher'
+      : ideal > options[options.length - 1].totalDeg + 1.25
+        ? 'tiefer'
+        : null
+  const fit: RadiusFit = { options, index, abweichung, ideal, outside }
+  if (radiusCache.size >= 16) radiusCache.delete(radiusCache.keys().next().value as string)
+  radiusCache.set(key, fit)
+  return fit
+}
+
+/** Zahl wie im Werkzeug: höchstens drei Nachkommastellen, Komma, ohne Nullen am Ende */
+const zahl = (n: number): string => String(Math.round(n * 1000) / 1000).replace('.', ',')
+
+/** Hinweis bei einem Radius unter dem kleinsten des Moduls – App und PWA gleich */
+export const RADIUS_ZU_KLEIN = `Kleiner als der kleinste Radius des uS2+ (${zahl(RADIUS_MIN)} m).`
+
+/** Abweichung vom Kreis zum Anzeigen: „± 2,6 cm“, ab einem Meter „± 1,23 m“; unter 0,5 mm „genau“ */
+export function abweichungText(m: number): string {
+  const mm = Math.round(m * 1000)
+  if (mm === 0) return 'genau'
+  if (m >= 1) return `± ${m.toFixed(2).replace('.', ',')} m`
+  return `± ${String(mm / 10).replace('.', ',')}${mm % 10 === 0 ? ',0' : ''} cm`
+}
+
+/**
+ * Hinweis, wenn der Radius nicht passt: mehr als ein Halbkreis (gebaut wird der Halbkreis) oder
+ * flacher als die flachste Form. null = keiner. Text für App und PWA gleich.
+ */
+export function radiusHinweis(fit: RadiusFit, radius: number): string | null {
+  if (fit.outside === 'tiefer') {
+    const bogen = fit.options[0].arcLen
+    return `Mit ${zahl(radius)} m Radius sind ${zahl(bogen)} m mehr als ein Halbkreis (${Math.round(fit.ideal)}°) – gebaut wird der Halbkreis. Bis dahin passen ${moduleBisHalbkreis(radius)} Module.`
+  }
+  if (fit.outside === 'flacher') {
+    const n = fit.options[0].mods
+    return `Flacher geht es mit ${n} ${n === 1 ? 'Modul' : 'Modulen'} nicht – gebaut wird die flachste Form (2,5°).`
+  }
+  return null
+}
+
 /**
  * Stichhöhe einer Zeile als Text fürs Eingabefeld: drei Nachkommastellen, mehr nur, wo zwei
  * Zeilen so nah liegen, dass der kurze Text die Nachbarzeile träfe (bei 12 Modulen 175° und

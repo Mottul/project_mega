@@ -1,18 +1,20 @@
 // Curving-Rechner (uS2+): Kreissegment und Vollkreis vor Ort rechnen und ansehen – ein kleines
 // Werkzeug nach Muster 2 (docs/PLAN.md), in der App im eigenen Fenster und in der Handy-PWA.
-// Eine Karte: oben fest die Antwort, die Draufsicht in fester Höhe und die Winkel je Modul,
-// darunter die Eingaben und die Liste der baubaren Stichhöhen – wer am Handy tippt, sieht über
-// dem Feld, was gebaut wird („→ 0,509 m“). Ab 768 px Breite dieselbe Karte in zwei Spalten.
-// Gerechnet wird in math.ts mit dem Kern des LED-Wall-Konfigurators (dieselben Formen).
+// Eine Karte: im Kopf die Form, oben fest die Antwort, die Draufsicht in fester Höhe und die
+// Winkel je Modul, darunter die Eingaben und die Liste der baubaren Stichhöhen – wer am Handy
+// tippt, sieht über dem Feld, was gebaut wird („→ 0,509 m“, beim Radius „→ ± 2,6 cm“). Ab 768 px
+// Breite dieselbe Karte in zwei Spalten. Gerechnet wird in math.ts mit dem Kern des
+// LED-Wall-Konfigurators (dieselben Formen).
 
 import { useId, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
+import { Alert } from '@renderer/components/ui/alert'
 import { Card } from '@renderer/components/ui/card'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { Segmented } from '@renderer/components/ui/segmented'
 import { useElementSize } from '@renderer/lib/useElementSize'
 import { cn } from '@renderer/lib/utils'
 import { CIRCLE_TABLE } from '../led-wall/data'
-import { sagInputFor, type ArcFit } from '../led-wall/math'
+import { abweichungText, sagInputFor, type ArcFit } from '../led-wall/math'
 import { topDownMarkup } from '../led-wall/topdown'
 import { CalcPage, FieldBlock, NumInput, fmt, parseNum } from '../_calc/ui'
 import { useCalcFields, type CalcSpec } from '../_calc/useCalcFields'
@@ -31,28 +33,34 @@ const FORMEN: { value: Form; label: string }[] = [
 ]
 const VORGABEN: { value: Vorgabe; label: string }[] = [
   { value: 'sehne', label: 'Sehne' },
-  { value: 'bogen', label: 'Bogenlänge' }
+  { value: 'bogen', label: 'Bogenlänge' },
+  { value: 'radius', label: 'Radius' }
 ]
 
-/** Gemerkt (K4): Form, Vorgabe, Breite (Bogenlänge bzw. Sehne), Stichhöhe und der Vollkreis */
+/** Gemerkt (K4): Form, Vorgabe, Breite (Bogenlänge bzw. Sehne), Stichhöhe, Radius, Vollkreis */
 const FELDER = {
   form: { vorgabe: 'segment', erlaubt: FORMEN.map((f) => f.value) },
   vorgabe: { vorgabe: 'bogen', erlaubt: VORGABEN.map((v) => v.value) },
   breite: '6',
   stich: '0,5',
+  radius: '5',
   // 30° je Modul: zwölf Module wie die 6 m ab Werk
   kreis: { vorgabe: '2', erlaubt: CIRCLE_TABLE.map((_, i) => String(i)) }
 } satisfies CalcSpec<string>
 
-const CARD_HINT =
-  'Curving für das uS2+: 0,5 m je Modul, Winkel im 2,5°-Raster, höchstens 45° je Modul. Gerechnet wie im LED-Wall-Konfigurator – dieselben Formen; Builder und Squircle gibt es dort.'
 const FORM_HINT =
-  'Segment: ein Bogen aus Breite und Stichhöhe. Kreis: Vollkreis mit gleichem Winkel je Modul.'
+  'Segment: ein Bogen aus Breite und Stichhöhe oder Radius. Kreis: Vollkreis mit gleichem Winkel je Modul.'
+// die Form steht ohne eigenes ⓘ im Kopf – ihre Erklärung hier
+const CARD_HINT = `Curving für das uS2+: 0,5 m je Modul, Winkel im 2,5°-Raster, höchstens 45° je Modul. Gerechnet wie im LED-Wall-Konfigurator – dieselben Formen; Builder und Squircle gibt es dort. ${FORM_HINT}`
 const VORGABE_HINT =
-  'Was die Breite meint. Sehne: gerade gemessen – gesucht wird der größte Bogen, der in Sehne × Stichhöhe passt. Bogenlänge: die LED-Fläche entlang der Kurve, also eine feste Zahl von Modulen – zur Stichhöhe gibt es dann nur bestimmte baubare Werte.'
+  'Was vorgegeben ist. Sehne: die Breite gerade gemessen – gesucht wird der größte Bogen, der in Sehne × Stichhöhe passt. Bogenlänge: die LED-Fläche entlang der Kurve, also eine feste Zahl von Modulen – zur Stichhöhe gibt es dann nur bestimmte baubare Werte. Radius: Bogenlänge und Radius – gebaut wird die Form, die am wenigsten neben dem Kreis liegt.'
 const RADIUS_HINT =
   'Radius des Kreises mit gleicher Bogenlänge und gleichem Gesamtwinkel. Die Winkel liegen im 2,5°-Raster, die größeren mittig: Bei flachen Bögen stehen außen gerade Module (6 m bei 0,25 m Stichhöhe: 3 × 0° · 5 × 2,5° · 4 × 0°) – dort ist die Form kein Kreisbogen und der Radius nur ein Anhalt.'
 const KREIS_RADIUS_HINT = 'Radius des Vollkreises: Umfang (Zahl der Module × 0,5 m) ÷ 2π.'
+const VORGABE_RADIUS_HINT =
+  'Der vorgegebene Radius; daneben, wie weit die Vorderkante der gebauten Form höchstens neben dem Kreis liegt – die Wandmitte auf dem Kreis, die Enden laufen auseinander. „genau“: gleicher Winkel je Modul, ein echter Kreisbogen.'
+const RADIUS_FELD_HINT =
+  'Radius des Kreises, auf dem die Wand stehen soll. Genau baubar ist er nur mit gleichem Winkel je Modul (2,865 m: 10° je Modul); sonst wird die Form gebaut, die am wenigsten danebenliegt – „→“ zeigt, wie weit. Kleinster Radius 0,637 m (45° je Modul), höchstens ein Halbkreis.'
 
 /** Maß mit drei festen Stellen – so stehen die Zahlen der Liste sauber untereinander */
 const m3 = (n: number): string =>
@@ -70,30 +78,50 @@ export function CurvingCalc(): JSX.Element {
   // gemerkte Wahl ist geprüft (nur Werte aus FORMEN/VORGABEN)
   const form = f.v.form as Form
   const vorgabe = f.v.vorgabe as Vorgabe
+  const radius = parseNum(f.v.radius)
   const r = curving({
     form,
     vorgabe,
     breite: parseNum(f.v.breite),
     stich: parseNum(f.v.stich),
+    radius,
     kreis: Number(f.v.kreis)
   })
   const a = r.antwort
-  const bogen = vorgabe === 'bogen'
+  const bogen = vorgabe !== 'sehne'
+  const kreisFit = r.kreisFit
 
   return (
     <CalcPage className="max-w-5xl" onReset={f.changed ? f.reset : undefined}>
       {/* Kopf wie bei SectionCard, nur „uS2+“ in seiner Schreibweise – nicht in Großbuchstaben */}
       <Card className="p-4 sm:p-5">
+        {/* Die Form klein im Kopf (F30): So passt „Vorgabe“ mit drei Knöpfen in eine Zeile */}
         <div className="flex items-center gap-2">
           <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
             Curving · <span className="normal-case">uS2+</span>
           </h2>
           <InfoTip text={CARD_HINT} label="Erklärung zu „Curving · uS2+“" />
+          <div className="ml-auto" data-info-name="Form" data-info={FORM_HINT}>
+            <Segmented
+              label="Form"
+              size="sm"
+              value={form}
+              options={FORMEN}
+              onChange={(v) => f.set('form', v)}
+            />
+          </div>
         </div>
         <div className="mt-4 grid gap-x-6 gap-y-3 md:grid-cols-2">
           {/* Antwort, Draufsicht und Winkel: oben, fest – darunter verrutscht nichts */}
           <div className="flex min-w-0 flex-col gap-3">
-            <Antwort a={a} />
+            <Antwort
+              a={a}
+              vorgabe={
+                form === 'segment' && vorgabe === 'radius'
+                  ? { radius, abweichung: kreisFit?.abweichung ?? null }
+                  : null
+              }
+            />
             <Draufsicht a={a} />
             <div className="flex min-h-5 flex-wrap items-baseline gap-x-3 text-sm">
               <span className="text-muted-foreground">Winkel je Modul</span>
@@ -108,33 +136,16 @@ export function CurvingCalc(): JSX.Element {
 
           {/* Unter dem Strich die Eingaben */}
           <div className="min-w-0 space-y-3 border-t border-border pt-3 md:border-t-0 md:pt-0">
-            <div className="flex flex-wrap gap-3">
-              {/* allein (Kreis) so breit wie ihr Text, wie in der Skizze – nicht über die Zeile */}
-              <div className={cn('min-w-fit', form === 'segment' ? 'flex-auto' : 'flex-none')}>
-                <FieldBlock label="Form" hint={FORM_HINT}>
-                  <Segmented
-                    label="Form"
-                    value={form}
-                    options={FORMEN}
-                    onChange={(v) => f.set('form', v)}
-                  />
-                </FieldBlock>
-              </div>
-              {form === 'segment' && (
-                <div className="min-w-fit flex-auto">
-                  <FieldBlock label="Vorgabe" hint={VORGABE_HINT}>
-                    <Segmented
-                      label="Vorgabe"
-                      value={vorgabe}
-                      options={VORGABEN}
-                      onChange={(v) => f.set('vorgabe', v)}
-                    />
-                  </FieldBlock>
-                </div>
-              )}
-            </div>
             {form === 'segment' ? (
               <>
+                <FieldBlock label="Vorgabe" hint={VORGABE_HINT}>
+                  <Segmented
+                    label="Vorgabe"
+                    value={vorgabe}
+                    options={VORGABEN}
+                    onChange={(v) => f.set('vorgabe', v)}
+                  />
+                </FieldBlock>
                 {/* Die Stichhöhe etwas breiter: Über ihr steht „→ 0,509 m“ neben der Beschriftung,
                     schon mit der Schrift des iPhones zu eng für eine halbe Breite. Die Bogenlänge
                     nie schmaler als ihre Beschriftung (320 px). */}
@@ -150,19 +161,37 @@ export function CurvingCalc(): JSX.Element {
                     onChange={(v) => f.set('breite', v)}
                     invalid={r.invalid.includes('breite')}
                   />
-                  <ZahlBlock
-                    label={bogen ? 'Stichhöhe' : 'Stichhöhe max.'}
-                    hint={
-                      bogen
-                        ? 'Wie tief der Bogen werden soll – von der Sehne zur Bogenmitte. Gebaut wird die baubare Stichhöhe, die am nächsten liegt („→“).'
-                        : 'Wie tief der Bogen höchstens werden darf – von der Sehne zur Bogenmitte. Gesucht wird der größte Bogen: die meisten Module, dann der größte Winkel.'
-                    }
-                    wert={bogen ? gebaut(r) : undefined}
-                    value={f.v.stich}
-                    onChange={(v) => f.set('stich', v)}
-                    invalid={r.invalid.includes('stich')}
-                  />
+                  {vorgabe === 'radius' ? (
+                    <ZahlBlock
+                      label="Radius"
+                      hint={RADIUS_FELD_HINT}
+                      wert={kreisFit ? `→ ${abweichungText(kreisFit.abweichung)}` : undefined}
+                      value={f.v.radius}
+                      onChange={(v) => f.set('radius', v)}
+                      invalid={r.invalid.includes('radius')}
+                    />
+                  ) : (
+                    <ZahlBlock
+                      label={bogen ? 'Stichhöhe' : 'Stichhöhe max.'}
+                      hint={
+                        bogen
+                          ? 'Wie tief der Bogen werden soll – von der Sehne zur Bogenmitte. Gebaut wird die baubare Stichhöhe, die am nächsten liegt („→“).'
+                          : 'Wie tief der Bogen höchstens werden darf – von der Sehne zur Bogenmitte. Gesucht wird der größte Bogen: die meisten Module, dann der größte Winkel.'
+                      }
+                      wert={bogen ? gebaut(r) : undefined}
+                      value={f.v.stich}
+                      onChange={(v) => f.set('stich', v)}
+                      invalid={r.invalid.includes('stich')}
+                    />
+                  )}
                 </div>
+                {/* Beim Radius keine Liste – er legt die Form fest; hier steht der Grenzfall */}
+                {r.hinweis && (
+                  // rot, wenn nichts gebaut wird (Radius zu klein), sonst gelb: gebaut wird der Rand
+                  <Alert tone={a ? 'warning' : 'danger'} className="[text-wrap:pretty]">
+                    {r.hinweis}
+                  </Alert>
+                )}
                 {r.liste && (
                   <StichListe
                     fit={r.liste}
@@ -187,8 +216,19 @@ function gebaut(r: CurvingErgebnis): string | undefined {
   return `→ ${m3(a.stich)} m${r.rand ? ` · ${r.rand}` : ''}`
 }
 
-/** Die Antwort: Module und Gesamtwinkel groß, rechts der Radius; darunter drei Werte */
-function Antwort({ a }: { a: CurvingAntwort | null }): JSX.Element {
+/**
+ * Die Antwort: Module und Gesamtwinkel groß, rechts der Radius; darunter drei Werte. Bei der
+ * Vorgabe Radius steht dort der vorgegebene Radius und darunter, wie weit die Form danebenliegt –
+ * in einer eigenen Zeile: Neben dem Radius bräche „12 Module · 180°  R 1,5 m ± 45,3 cm“ am Handy
+ * um, und die Felder darunter rutschten beim Tippen.
+ */
+function Antwort({
+  a,
+  vorgabe
+}: {
+  a: CurvingAntwort | null
+  vorgabe: { radius: number | null; abweichung: number | null } | null
+}): JSX.Element {
   const flaeche = a ? `${m2(a.flaecheB)} × ${m2(a.flaecheT)} m` : '–'
   const werte: [string, string][] =
     a?.form === 'kreis'
@@ -220,12 +260,24 @@ function Antwort({ a }: { a: CurvingAntwort | null }): JSX.Element {
           {kopf}
         </span>
         <span className="inline-flex items-center gap-1.5 text-primary">
-          <span data-testid="curving-radius" className="text-xl font-bold tabular-nums">
-            R {a ? m3(a.r) : '–'}
-            {a && <span className="ml-1 text-xs font-normal text-primary/70">m</span>}
+          <span className="flex flex-col items-end">
+            <span data-testid="curving-radius" className="text-xl font-bold tabular-nums">
+              R {a ? (vorgabe?.radius != null ? fmt(vorgabe.radius, 3) : m3(a.r)) : '–'}
+              {a && <span className="ml-1 text-xs font-normal text-primary/70">m</span>}
+            </span>
+            {vorgabe && (
+              <span
+                data-testid="curving-abweichung"
+                className="whitespace-nowrap text-xs font-semibold tabular-nums"
+              >
+                {a && vorgabe.abweichung != null ? abweichungText(vorgabe.abweichung) : '–'}
+              </span>
+            )}
           </span>
           <InfoTip
-            text={a?.form === 'kreis' ? KREIS_RADIUS_HINT : RADIUS_HINT}
+            text={
+              a?.form === 'kreis' ? KREIS_RADIUS_HINT : vorgabe ? VORGABE_RADIUS_HINT : RADIUS_HINT
+            }
             label="Erklärung zum Radius"
           />
         </span>
@@ -351,7 +403,7 @@ function ListBox({
   children
 }: {
   boxRef?: Ref<HTMLDivElement>
-  className: string
+  className?: string
   children: ReactNode
 }): JSX.Element {
   return (
@@ -371,7 +423,7 @@ function ListBox({
  * Alle baubaren Stichhöhen der Bogenlänge, flachste zuerst (wie im Konfigurator); die gewählte
  * ist markiert, ein Tipp übernimmt eine Zeile. Beim Öffnen steht die markierte Zeile in der
  * Mitte, und sie rückt ins Bild, wenn eine Eingabe eine Zeile außerhalb wählt – sonst bleibt
- * die Liste, wo man sie hingescrollt hat. Knapp vier Zeilen am Handy, acht im breiten Fenster.
+ * die Liste, wo man sie hingescrollt hat. Gut drei Zeilen am Handy, acht im breiten Fenster.
  */
 function StichListe({
   fit,
@@ -408,7 +460,8 @@ function StichListe({
         </span>
       }
     >
-      <ListBox boxRef={listRef} className="h-[8.0625rem] md:h-[13.5rem]">
+      {/* 11,5 px niedriger, seit die Form im Kopf steht (F30): Der Kopf wuchs am Handy um so viel */}
+      <ListBox boxRef={listRef} className="h-[7.34375rem] md:h-[13.5rem]">
         <div
           ref={headRef}
           aria-hidden
@@ -455,7 +508,7 @@ function StichListe({
   )
 }
 
-/** Die acht Vollkreise statt der Felder; am Handy so hoch wie Felder und Liste des Segments */
+/** Die acht Vollkreise statt der Felder, alle ohne Scrollen */
 function KreisListe({
   gewaehlt,
   onPick
@@ -474,7 +527,8 @@ function KreisListe({
         </span>
       }
     >
-      <ListBox className="max-h-[12.5625rem] md:max-h-none">
+      {/* ohne eigene Höhe: Seit die Form im Kopf steht, passen alle acht am Handy */}
+      <ListBox>
         <div role="radiogroup" aria-label="Vollkreis">
           {CIRCLE_TABLE.map((c, i) => {
             const on = i === sel

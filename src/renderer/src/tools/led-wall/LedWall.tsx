@@ -118,6 +118,7 @@ export function LedWall(): JSX.Element {
         curveMode: s.curveMode,
         segSag: s.segSag,
         segWidth: s.segWidth,
+        segRadius: s.segRadius,
         builderSegs: s.builderSegs,
         sqD: s.sqD,
         sqCorner: s.sqCorner,
@@ -131,6 +132,7 @@ export function LedWall(): JSX.Element {
       s.curveMode,
       s.segSag,
       s.segWidth,
+      s.segRadius,
       s.builderSegs,
       s.sqD,
       s.sqCorner,
@@ -152,6 +154,10 @@ export function LedWall(): JSX.Element {
       ? {
           modeLabel: CURVE_MODE_LABELS[curve.mode],
           mods: curve.mods,
+          radius:
+            curve.radiusFit && curve.radius != null
+              ? { wert: curve.radius, abweichung: curve.radiusFit.abweichung }
+              : null,
           angles: curve.angles,
           footprintW: curve.footprintW,
           footprintD: curve.footprintD,

@@ -184,7 +184,7 @@ ohne Tastatur):
 | Projektionsverhältnis | passt: 522 px (vor K6 556; mit beiden Karten offen 654) | Leinwand 424 offen, Objektiv 50 zugeklappt (vor K6 337 und 171) | – (vor K6 Seitenverhältnis (6)) | K6 erledigt (26. November 2026) |
 | DMX-Dip-Schalter | passt | eine (287; vor K3 mit der Zeile „Adresse“ 389) | – | nichts |
 | Kreisrechner | passt | eine (267) | – | nichts |
-| Curving-Rechner | passt genau: 657 px (28. November 2026) | eine (625) | – (die Liste der baubaren Stichhöhen scrollt in sich, knapp vier Zeilen) | neu mit G14 (29. November 2026) |
+| Curving-Rechner | passt genau: 657 px (28. November 2026; seit F30 mit der Form im Kopf wieder 657, gemessen mit Fingerbedienung) | eine (625) | – (die Liste der baubaren Stichhöhen scrollt in sich, seit F30 gut drei Zeilen) | neu mit G14 (29. November 2026), Vorgabe Radius mit F30 (19. Dezember 2026) |
 | Betrachtungsabstand & Schrift | passt: 636 px (6. Dezember 2026; beide Karten offen 954) | Abstand 538 offen, Schrift 50 zugeklappt (offen 368) | – | neu mit G1 (6. Dezember 2026) |
 
 **Wo die Antwort steht:** In jeder Karte mit eigener Antwort steht das hervorgehobene Ergebnis
@@ -1871,7 +1871,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
 | Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; Mängel B23 bis B25 |
-| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase) und der neue Betrachtungsabstand (G1); iPhone alles bis auf die Kopfzeile |
+| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
 | Mini-Manual und LED-Wall | ⏳ | alles |
@@ -1972,6 +1972,12 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   trifft der Finger die Zeile (28 px), und steht ihre Stichhöhe danach im Feld? In „Stichhöhe“
   tippen: Bleibt „→ 0,509 m“ über der Tastatur sichtbar? Draufsicht und Winkel je Modul lesbar
   (auch hell, auch draußen)?
+- ⏳ **Seit F30, Curving-Rechner mit Radius** (iPhone und Android)**:** „Segment | Kreis“ steht
+  klein im Kopf der Karte – trifft der Daumen die beiden Knöpfe? Passt die Seite ab Werk weiter
+  ohne Scrollen (die Liste ist 11,5 px niedriger, gut drei Zeilen)? Vorgabe „Radius“, 6 m und
+  5 m: „12 Module · 65°“, darunter „± 2,6 cm“. In „Radius“ tippen: Bleibt „→ ± 2,6 cm“ über der
+  Tastatur sichtbar? 1,5 m: Hinweis zum Halbkreis gelb; 0,5 m: rot ohne Ergebnis. Am Bau: Liegt
+  eine so gebaute Wand mit dem Maßband so nah am Kreis wie angezeigt?
 - ⏳ **Seit G1, Betrachtungsabstand & Schrift** (iPhone und Android)**:** Passt die Seite ab Werk
   ohne Scrollen? In „Hinterster Platz“ tippen: Bleibt „Großbuchstaben mindestens …“ über der
   Tastatur sichtbar? An einer echten Wand: Stimmt „Bild wirkt geschlossen ab“ mit dem Eindruck
@@ -2160,8 +2166,8 @@ Reihenfolge, Namen und Höhen, nicht, ob man es findet):
 
 ## Entscheidungen
 
-Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In Klammern steht jeweils der Vorschlag; er
-gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
+Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In
+Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
 stimmen:
 
 1. **Reihenfolge** – entschieden am 6. Dezember 2026 („Ja, wie im Plan“): die Etappen wie in der
@@ -2217,6 +2223,11 @@ stimmen:
     Schublade keine Reiter bekommt, weil man in der Show mehrere Bereiche zugleich braucht. (Ja,
     streichen; B27 behält ziehbare Breite, eingerückte abhängige Optionen und den Punkt bei
     Abweichung von der Vorgabe, Pilot am Video-Player.)
+20. **Curving aus Radius und Bogenlänge** (F30) – entschieden am 19. Dezember 2026 an der Skizze
+    `docs/bilder/curving-radius.svg` („1–4 wie vorgeschlagen“): in beiden Werkzeugen, ein dritter
+    Knopf „Radius“ unter „Vorgabe“ (im Rechner die Form im Kopf der Karte), gebaut wird die Form
+    mit der kleinsten Abweichung vom Kreis (in cm angezeigt), nicht über den Halbkreis hinaus
+    (mit Hinweis). Umgesetzt mit F30 (siehe Erledigt).
 
 Entschieden – damit nichts neu gefragt wird:
 
@@ -2410,6 +2421,20 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Curving aus Radius und Bogenlänge (F30, 19. Dezember, gewünscht am selben
+  Tag; Skizze `docs/bilder/curving-radius.svg`, Entscheidung Nr. 20 „1–4 wie vorgeschlagen“).
+  Im LED-Wall-Konfigurator und im Curving-Rechner ein dritter Knopf „Radius“ unter „Vorgabe“:
+  Bogenlänge und Radius; gebaut wird unter allen Formen der Bogenlänge die, deren Vorderkante am
+  wenigsten neben dem Kreis liegt (Wandmitte auf dem Kreis, gemessen an der gebauten Form;
+  `fitRadius` und `kreisAbweichung` in `led-wall/math.ts`). 6 m und 5 m: 65° mit 2,6 cm statt
+  70° mit 9,8 cm (nächster mittlerer Radius). Gesucht wird über alle Formen – an 4785 Fällen lag
+  die beste bis zu 18 Stufen vom Idealwinkel, mit Nebenminima –, mit Abbruch, sobald eine Form
+  schlechter ist, und Zwischenspeicher. Grenzen: unter 0,637 m keine Form (rot), über den
+  Halbkreis der Halbkreis mit Hinweis, flacher als 2,5° die flachste Form. Projektdatei Version 8
+  (`segWidth: 'radius'`, `segRadius` fehlt für 5 m – Prüfsummen bleiben). Im Rechner steht die
+  Form klein im Kopf der Karte, die Liste wurde 11,5 px niedriger (Seite am Handy weiter 657 px),
+  die acht Vollkreise passen ohne Scrollen; die Abweichung steht unter dem Radius, weil sie
+  daneben die Antwort umbrach.
 - **Dezember 2026:** Modul-Knöpfe der LED-Wall groß (B28, 19. Dezember; Skizze
   `docs/bilder/led-wall-modul-knoepfe.svg`, Vorschlag A freigegeben, den Auswahlkreis auf die
   Frage „Wie ist ersichtlich, dass das zum Klicken ist?“). Je Modul ein Knopf über zwei Zeilen im

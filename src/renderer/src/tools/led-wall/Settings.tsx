@@ -20,13 +20,23 @@ import type { WallMetrics } from './compute'
 import {
   GRID_SIDE_MAX,
   pickConfig,
+  SEG_RADIUS_VORGABE,
   WALL_NAME_MAX,
   type FiberConfig,
   type FiberRedundancy
 } from './config'
 import { CURVE_MODE_LABELS } from './curve'
 import { CIRCLE_TABLE, MODULE_W, MODULES } from './data'
-import { sagInputFor, type ArcFit, type BuilderSegment } from './math'
+import {
+  abweichungText,
+  radiusBaubar,
+  RADIUS_ZU_KLEIN,
+  radiusHinweis,
+  sagInputFor,
+  type ArcFit,
+  type BuilderSegment,
+  type RadiusFit
+} from './math'
 import {
   DEFAULT_PROCESSOR,
   faserAusLager,
@@ -35,7 +45,7 @@ import {
   PROCESSORS,
   resolveProcessor
 } from './processors'
-import { plannedWalls, useLedWall, type BuildMode, type CurveMode } from './store'
+import { plannedWalls, useLedWall, type BuildMode, type CurveMode, type SegWidth } from './store'
 import { NumCommit, UnitInput } from './ui'
 
 export const BUILD_LABELS: Record<BuildMode, string> = {
@@ -118,7 +128,8 @@ function WallPanel({ d }: { d: WallMetrics }): JSX.Element {
   // Breite frei nur, wo sie das Curving treibt (Segment/Squircle) bzw. bei flachen Modulen;
   // bei Vollkreis und Builder ergibt sie sich aus den Modulen
   const widthEditable = !curve || curve.drivesWidth != null
-  const byArc = curve?.mode === 'segment' && segWidth === 'arc'
+  // Bogenlänge auch beim Radius: Er legt mit ihr die Form fest
+  const byArc = curve?.mode === 'segment' && segWidth != null
   const widthLabel =
     curve?.mode === 'segment' ? (byArc ? 'Breite (Bogenlänge)' : 'Breite (Sehne)') : 'Breite'
   const widthHint = byArc
@@ -532,7 +543,7 @@ function CurvingPanel({ d }: { d: WallMetrics }): JSX.Element {
       <Field
         group
         label="Form"
-        hint="uS2+: 0° bis 45° je Modul in 2,5°-Schritten. Vollkreis: gleicher Winkel je Modul. Kreissegment: Bogen aus Breite (Sehne oder Bogenlänge) und Stichhöhe. Builder: freie Folge gerader und gebogener Abschnitte. Squircle: Rechteck mit runden 90°-Ecken."
+        hint="uS2+: 0° bis 45° je Modul in 2,5°-Schritten. Vollkreis: gleicher Winkel je Modul. Kreissegment: Bogen aus Breite (Sehne oder Bogenlänge) und Stichhöhe oder aus Bogenlänge und Radius. Builder: freie Folge gerader und gebogener Abschnitte. Squircle: Rechteck mit runden 90°-Ecken."
       >
         <Segmented
           label="Curving-Form"
@@ -590,9 +601,10 @@ function CircleInputs(): JSX.Element {
   )
 }
 
-const SEG_WIDTH_OPTIONS: { value: 'chord' | 'arc'; label: string }[] = [
+const SEG_WIDTH_OPTIONS: { value: 'chord' | SegWidth; label: string }[] = [
   { value: 'chord', label: 'Sehne' },
-  { value: 'arc', label: 'Bogenlänge' }
+  { value: 'arc', label: 'Bogenlänge' },
+  { value: 'radius', label: 'Radius' }
 ]
 
 /** Maß mit drei festen Nachkommastellen – so stehen die Zahlen der Liste sauber untereinander */
@@ -601,10 +613,13 @@ const m3 = (n: number): string => n.toFixed(3).replace('.', ',')
 function SegmentInputs({ d }: { d: WallMetrics }): JSX.Element {
   const segSag = useLedWall((s) => s.segSag)
   const segWidth = useLedWall((s) => s.segWidth)
+  const segRadius = useLedWall((s) => s.segRadius)
   const set = useLedWall((s) => s.set)
   const arc = d.curve?.arc ?? null
   const fit = d.curve?.arcFit ?? null
   const byArc = segWidth === 'arc'
+  const byRadius = segWidth === 'radius'
+  const radiusFit = d.curve?.radiusFit ?? null
   const edge = fit?.outside
     ? fit.outside === 'tiefer'
       ? fit.options[fit.options.length - 1]
@@ -615,16 +630,38 @@ function SegmentInputs({ d }: { d: WallMetrics }): JSX.Element {
       <Field
         group
         label="Vorgabe"
-        hint="Was die Breite der Wand meint. Sehne: gerade gemessen – gesucht wird der größte Bogen, der in Breite × Stichhöhe passt. Bogenlänge: die LED-Fläche entlang der Kurve, also eine feste Zahl von Modulen – zur Stichhöhe gibt es dann nur bestimmte baubare Werte."
+        hint="Was vorgegeben ist. Sehne: die Breite gerade gemessen – gesucht wird der größte Bogen, der in Breite × Stichhöhe passt. Bogenlänge: die LED-Fläche entlang der Kurve, also eine feste Zahl von Modulen – zur Stichhöhe gibt es dann nur bestimmte baubare Werte. Radius: Bogenlänge und Radius – gebaut wird die Form, die am wenigsten neben dem Kreis liegt."
       >
         <Segmented
           label="Vorgabe des Kreissegments"
-          value={byArc ? 'arc' : 'chord'}
+          value={segWidth ?? 'chord'}
           options={SEG_WIDTH_OPTIONS}
-          onChange={(v) => set({ segWidth: v === 'arc' ? 'arc' : undefined })}
+          onChange={(v) => set({ segWidth: v === 'chord' ? undefined : v })}
         />
       </Field>
-      {byArc ? (
+      {byRadius ? (
+        <div className="flex items-end gap-3">
+          <Field
+            label="Radius"
+            hint="Radius des Kreises, auf dem die Wand stehen soll. Genau baubar ist er nur mit gleichem Winkel je Modul (2,865 m: 10° je Modul); sonst wird die Form gebaut, die am wenigsten danebenliegt – „baubar“ zeigt, wie weit (Wandmitte auf dem Kreis). Kleinster Radius 0,637 m (45° je Modul), höchstens ein Halbkreis."
+            className="w-1/2 shrink-0"
+          >
+            <UnitInput
+              value={segRadius ?? SEG_RADIUS_VORGABE}
+              unit="m"
+              onChange={(v) => set({ segRadius: v })}
+            />
+          </Field>
+          {arc && radiusFit && (
+            <p className="min-w-0 pb-2 text-xs text-muted-foreground" data-testid="segment-baubar">
+              baubar:{' '}
+              <span className="font-semibold tabular-nums text-primary">
+                {abweichungText(radiusFit.abweichung)} · {num(arc.totalDeg, 1)}°
+              </span>
+            </p>
+          )}
+        </div>
+      ) : byArc ? (
         <div className="flex items-end gap-3">
           <Field
             label="Stichhöhe"
@@ -650,7 +687,9 @@ function SegmentInputs({ d }: { d: WallMetrics }): JSX.Element {
           <UnitInput value={segSag} unit="m" onChange={(v) => set({ segSag: v })} />
         </Field>
       )}
-      {byArc && fit && fit.index < 0 ? (
+      {byRadius ? (
+        <RadiusAlert radius={d.curve?.radius ?? null} fit={radiusFit} />
+      ) : byArc && fit && fit.index < 0 ? (
         <Alert tone="warning">Stichhöhe eingeben oder eine Zeile der Liste wählen.</Alert>
       ) : (
         !arc && <Alert tone="warning">Keine passende Konfiguration für Breite und Stichhöhe.</Alert>
@@ -683,6 +722,24 @@ function SegmentInputs({ d }: { d: WallMetrics }): JSX.Element {
       </Button>
     </>
   )
+}
+
+/**
+ * Hinweis bei der Vorgabe Radius (F30), Texte wie im Curving-Rechner: rot, wenn nichts gebaut
+ * wird, gelb, wenn die Form am Rand liegt (Halbkreis, flachste Form).
+ */
+function RadiusAlert({
+  radius,
+  fit
+}: {
+  radius: number | null
+  fit: RadiusFit | null
+}): JSX.Element | null {
+  if (radius == null) return <Alert tone="warning">Radius eingeben.</Alert>
+  if (!radiusBaubar(radius)) return <Alert tone="danger">{RADIUS_ZU_KLEIN}</Alert>
+  if (!fit) return <Alert tone="warning">Keine passende Konfiguration für Breite und Radius.</Alert>
+  const hinweis = radiusHinweis(fit, radius)
+  return hinweis ? <Alert tone="warning">{hinweis}</Alert> : null
 }
 
 const ROW_GRID = 'grid grid-cols-[0.5rem_1fr_1fr_1fr_2.75rem] items-center gap-x-2 px-2'

@@ -15,6 +15,15 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
+    datum: '2026-12-19',
+    punkte: [
+      'Curving-Rechner: Unter „Vorgabe“ gibt es jetzt „Radius“. Gib Bogenlänge und Radius ein.',
+      'Gebaut wird die Form, die am wenigsten neben dem Kreis liegt.',
+      'Neben dem Radius steht, wie weit die Wand höchstens danebenliegt („± 2,6 cm“) oder „genau“.',
+      'Segment und Kreis wählst du jetzt oben rechts in der Karte.'
+    ]
+  },
+  {
     datum: '2026-12-06',
     punkte: [
       'Neu: Betrachtungsabstand & Schrift – ab wann eine LED-Wand geschlossen wirkt und wie groß Schrift für die letzte Reihe sein muss.',
