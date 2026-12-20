@@ -14,18 +14,11 @@ import { Segmented } from '@renderer/components/ui/segmented'
 import { useElementSize } from '@renderer/lib/useElementSize'
 import { cn } from '@renderer/lib/utils'
 import { CIRCLE_TABLE } from '../led-wall/data'
-import { abweichungText, sagInputFor, type ArcFit } from '../led-wall/math'
+import { abweichungText, sagInputFor, type ArcFit, type WinkelGruppe } from '../led-wall/math'
 import { topDownMarkup } from '../led-wall/topdown'
 import { CalcPage, FieldBlock, NumInput, fmt, parseNum } from '../_calc/ui'
 import { useCalcFields, type CalcSpec } from '../_calc/useCalcFields'
-import {
-  curving,
-  type CurvingAntwort,
-  type CurvingErgebnis,
-  type Form,
-  type Vorgabe,
-  type WinkelGruppe
-} from './math'
+import { curving, type CurvingAntwort, type CurvingErgebnis, type Form, type Vorgabe } from './math'
 
 const FORMEN: { value: Form; label: string }[] = [
   { value: 'segment', label: 'Segment' },
@@ -303,17 +296,12 @@ function Antwort({
  * Draufsicht wie im Konfigurator (Sehne und Stichhöhe), in fester Höhe: am Handy 96 px, im
  * breiten Fenster die übrige Höhe der linken Spalte. Tiefe Bögen werden schmaler, darunter
  * verrutscht nichts. Die Zeichnung liegt absolut im Rahmen – sie bestimmt seine Höhe nicht mit
- * (sonst schaukelten Rahmen und Zeichnung sich hoch). Die Winkel am Modul nur, wenn alle
- * hineinpassen; sie stehen ohnehin in der Zeile darunter.
+ * (sonst schaukelten Rahmen und Zeichnung sich hoch). Passen die Winkel nicht einzeln, stehen
+ * sie je Gruppe da, am Handy oft gar nicht – sie stehen ohnehin in der Zeile darunter (B29).
  */
 function Draufsicht({ a }: { a: CurvingAntwort | null }): JSX.Element {
   const [ref, size] = useElementSize<HTMLDivElement>()
-  const platz = {
-    fill: true,
-    maxPx: size.width,
-    maxHeightPx: size.height,
-    angleLabelsIfRoom: true
-  }
+  const platz = { fill: true, maxPx: size.width, maxHeightPx: size.height }
   const svg =
     a && size.width > 0 && size.height > 0
       ? topDownMarkup(

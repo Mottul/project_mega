@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { abweichungText, calcArc, RADIUS_ZU_KLEIN } from '../led-wall/math'
+import { abweichungText, calcArc, RADIUS_ZU_KLEIN, winkelGruppen } from '../led-wall/math'
 import { CIRCLE_TABLE } from '../led-wall/data'
-import { BREITE_MAX, curving, winkelGruppen, type CurvingEingabe } from './math'
+import { BREITE_MAX, curving, type CurvingEingabe } from './math'
 
 /** Ab Werk: Kreissegment aus 6 m Bogenlänge, Stichhöhe 0,5 m (Radius 5 m für die Vorgabe Radius) */
 const ab: CurvingEingabe = {
@@ -256,15 +256,6 @@ describe('winkelGruppen (Winkel je Modul von links nach rechts)', () => {
       { anzahl: 5, winkel: 2.5 },
       { anzahl: 4, winkel: 0 }
     ])
-  })
-
-  it('gleiche Nachbarn zusammen, leer bleibt leer', () => {
-    expect(winkelGruppen([5, 5, 7.5, 5])).toEqual([
-      { anzahl: 2, winkel: 5 },
-      { anzahl: 1, winkel: 7.5 },
-      { anzahl: 1, winkel: 5 }
-    ])
-    expect(winkelGruppen([])).toEqual([])
   })
 
   it('höchstens drei Gruppen für jede Form der Liste (die Zeile bricht nicht um)', () => {

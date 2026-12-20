@@ -788,7 +788,16 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
     Pixeln), Maßketten in Metern und Pixeln; Ground-Stack auf seinen Standfüßen mit einer Person
     (1,80 m) zum Größenvergleich, fliegend an der Traverse.
   - **Draufsicht** (nur uS2+): die Curving-Form in voller Größe mit Radius, Modulen je Reihe,
-    Bogen, belegter Grundfläche B × T, Gewicht je Reihe und Winkelverteilung.
+    Bogen, belegter Grundfläche B × T, Gewicht je Reihe und Winkelverteilung. In der Zeichnung
+    überlappt keine Beschriftung eine andere, ein Modul oder eine Linie – dieselbe Zeichnung im
+    PDF und im Curving-Rechner: Die Winkel stehen außerhalb der Kurve (hinter der Wand),
+    waagrecht lesbar; passen sie nicht einzeln nebeneinander, steht je Gruppe gleicher Winkel
+    eine Beschriftung („40 × 1°“, „5 × 2,5°“). Beim Kreissegment ist die Stichhöhe eine
+    Maßlinie rechts neben der Wand wie in einer technischen Zeichnung (Hilfslinien vom Scheitel
+    und von der Sehne, Pfeile, daneben „h: 0,509 m“), „Sehne: … m“ steht unter der Sehne. Der
+    Rand wächst mit der Schrift, nicht mit der Wand – auch bei 20 m Breite wird nichts
+    abgeschnitten. Wird es eng, fällt zuerst „↓ Publikum“ weg, dann die Winkel (sie stehen in der
+    Winkelverteilung darunter); die Wand bleibt mindestens halb so groß wie ohne sie.
   - **Signal** und **Strom:** zeichenbare Pläne mit farbcodierten Ketten – Modul anklicken weist
     es der gewählten Kette zu, Spalten- und Zeilenköpfe ganze Linien; die Ketten-Knöpfe zählen
     ihre Module, die Zellen wachsen mit dem Platz.
@@ -886,8 +895,10 @@ Konfigurator noch nicht.
   vorgegebene Radius und darunter, wie weit die Form höchstens danebenliegt („± 2,6 cm“ oder
   „genau“) – in einer eigenen Zeile, damit die Antwort beim Tippen nicht umbricht.
 - **Draufsicht** wie im Konfigurator mit Sehne und Stichhöhe, in fester Höhe (am Handy 96 px):
-  Tiefe Bögen werden schmaler, darunter verrutscht nichts. Die Winkel am Modul nur, wenn alle
-  hineinpassen (bei 12 Modulen weder am Handy noch im Fenster); sie stehen ohnehin in der Zeile
+  Tiefe Bögen werden schmaler, darunter verrutscht nichts. Keine Beschriftung überlappt (wie im
+  Konfigurator): Winkel außerhalb der Kurve, bei 12 Modulen am Handy und im Fenster je Gruppe
+  („5 × 2,5°“ · „2 × 5°“ · „5 × 2,5°“), die Stichhöhe als Maßlinie rechts neben der Wand; ist
+  selbst dafür kein Platz, fallen die Winkel weg. Sie stehen ohnehin in der Zeile
   **Winkel je Modul**, von links nach rechts in Gruppen („5 × 2,5° · 2 × 5° · 5 × 2,5°“).
 - **Eingaben unter dem Strich:** die Vorgabe (Sehne | Bogenlänge | Radius, ab Werk Bogenlänge)
   als Knopfgruppe, darunter Bogenlänge bzw. Sehne und Stichhöhe nebeneinander. Über

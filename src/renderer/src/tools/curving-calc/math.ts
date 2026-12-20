@@ -17,7 +17,9 @@ import {
   radiusHinweis,
   type ArcFit,
   type ArcResult,
-  type RadiusFit
+  type RadiusFit,
+  type WinkelGruppe,
+  winkelGruppen
 } from '../led-wall/math'
 
 export type Form = 'segment' | 'kreis'
@@ -33,12 +35,6 @@ export type CurvingFeld = 'breite' | 'stich' | 'radius'
  * dauerte eine Sehne am Handy Sekunden, und eine Wand dieser Größe gibt es nicht.
  */
 export const BREITE_MAX = ARC_MODS_MAX * MODULE_W
-
-/** Gleiche Winkel nebeneinander, von links nach rechts („5 × 2,5°“) */
-export interface WinkelGruppe {
-  anzahl: number
-  winkel: number
-}
 
 interface Gemeinsam {
   mods: number
@@ -94,18 +90,6 @@ export interface CurvingErgebnis {
   kreisFit: RadiusFit | null
   /** Vorgabe Radius: Hinweis im Grenzfall (zu klein, mehr als ein Halbkreis, zu flach) */
   hinweis: string | null
-}
-
-/** Gleiche Nachbarn zusammenfassen. `distributeAngles` vergibt höchstens zwei Winkel in drei
- *  Gruppen (die größeren mittig) – die Zeile im Rechner bricht deshalb nicht um. */
-export function winkelGruppen(angles: number[]): WinkelGruppe[] {
-  const out: WinkelGruppe[] = []
-  for (const winkel of angles) {
-    const last = out[out.length - 1]
-    if (last && last.winkel === winkel) last.anzahl++
-    else out.push({ anzahl: 1, winkel })
-  }
-  return out
 }
 
 function segmentAntwort(a: ArcResult): CurvingAntwort {

@@ -21,10 +21,11 @@ export function pwaSources(root: string, calcIds: string[]): string[] {
     `${ui}/tools/_tone`,
     ...calcIds.map((id) => `${ui}/tools/${id}`),
     `${ui}/tools/types.ts`,
-    // Rechenkern und Draufsicht des LED-Wall-Konfigurators (Curving-Rechner) – nur diese drei,
+    // Rechenkern und Draufsicht des LED-Wall-Konfigurators (Curving-Rechner) – nur diese vier,
     // der Konfigurator selbst braucht die Programmbrücke
     `${ui}/tools/led-wall/math.ts`,
     `${ui}/tools/led-wall/topdown.ts`,
+    `${ui}/tools/led-wall/beschriftung.ts`,
     `${ui}/tools/led-wall/data.ts`,
     `${ui}/components/ui`,
     `${ui}/components/ErrorBoundary.tsx`,

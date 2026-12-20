@@ -21,7 +21,8 @@ import {
   sagInputFor,
   segsToAngles,
   type ArcResult,
-  type RadiusFit
+  type RadiusFit,
+  winkelGruppen
 } from './math'
 import { MODULE_D, MODULE_W, MODULES } from './data'
 
@@ -81,6 +82,17 @@ describe('distributeAngles (2,5°-Raster, Bump mittig)', () => {
   it('0° oder 0 Module → keine Biegung', () => {
     expect(distributeAngles(0, 4)).toEqual({ angles: [0, 0, 0, 0], achieved: 0 })
     expect(distributeAngles(90, 0)).toEqual({ angles: [], achieved: 0 })
+  })
+})
+
+describe('winkelGruppen (gleiche Winkel nebeneinander, von links nach rechts)', () => {
+  it('gleiche Nachbarn zusammen, leer bleibt leer', () => {
+    expect(winkelGruppen([5, 5, 7.5, 5])).toEqual([
+      { anzahl: 2, winkel: 5 },
+      { anzahl: 1, winkel: 7.5 },
+      { anzahl: 1, winkel: 5 }
+    ])
+    expect(winkelGruppen([])).toEqual([])
   })
 })
 

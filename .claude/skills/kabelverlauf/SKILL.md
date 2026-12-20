@@ -19,6 +19,7 @@ Einspeisepunkt, keine Automatik.
 | Raster mit Verlauf-Leiste, Zeichnen, Pfeil-Overlay, Spiegelung | `led-wall/CableGrid.tsx` |
 | Reiter Signal / Strom / Signal + Strom, Umschalter Vorne/Hinten | `led-wall/LedWall.tsx` (`Drawing`) |
 | PDF-Doku (rein, getestet), Druckvorschau | `led-wall/printHtml.ts` + `printHtml.test.ts`, `PrintDialog` in `led-wall/LedWall.tsx` |
+| Curving-Draufsicht für Arbeitsfläche, PDF und Curving-Rechner (eine Zeichnung, in px), Beschriftungen als Kästen | `led-wall/topdown.ts` + `topdown.test.ts`, `led-wall/beschriftung.ts`, Matrix aus Formen und Größen in `topdownMatrix.test.ts` |
 | Prozessoren (Handbuch-Werte), Karte je Modul, Vorbelegung, Gruppen, Port-Vergabe, Lasten, Warnungen | `led-wall/processors.ts` + `processors.test.ts` |
 | Schublade „Prozessor“, Karte „Signal“ | `led-wall/Settings.tsx` (`ProcessorPanel`), `led-wall/LedWall.tsx` (`SignalCard`) |
 | Strom: Last je Kette und Kreis, Phasen-Vorschlag und -Bilanz, Warnungen | `led-wall/power.ts` + `power.test.ts` |
@@ -57,6 +58,13 @@ Einspeisepunkt, keine Automatik.
 - **Ketten zählen nur über `chainCells`/`chainCounts`/`chainStats`** – früher gab es vier Kopien
   (Raster, Kopfzeile, PDF-Legende, Packliste).
 - Fremde Schlüssel in `sigMeta` mit `Object.hasOwn` lesen (`constructor` aus einer Datei).
+- **Curving-Draufsicht** (`topDownMarkup`, B29): Beschriftungen sind Kästen, eine neue gehört in
+  `plane()` und durchläuft dieselbe Überlappungsprüfung – nie nachträglich ins Markup. Ein
+  Ausweich-Schritt (z. B. Winkel über die Hilfslinie am Scheitel) braucht etwas mehr Abstand als
+  die Prüfung (`luft + 1,5`), sonst landet er genau auf ihrer Grenze und die Stufe fällt weg.
+  `<path>` sind nur die Module (`e2e/layout.mjs` zählt sie), Pfeile `<polygon>`. Vor einer
+  Änderung am Markup `e2e/layout.mjs` nach `locator('path')`/`svg` durchsuchen – es läuft nur in
+  der CI.
 - **Prozessor-Grenzen** (`led-wall/processors.ts`): Werte nur aus den Handbüchern, Quelle je
   Prozessor im Code; Grenze je Port = kleinerer Wert aus Prozessor und Empfangskarte (`CARDS`
   je Modul; ohne bekannte Karte nur der Prozessor). Neue Prozessoren in `PROCESSORS` samt

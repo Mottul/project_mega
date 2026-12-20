@@ -28,6 +28,17 @@ starten. Ist die Skizze höher als der Bildschirm, kürzt Electron das unsichtba
 `nativeTheme.themeSource`, Systemschriften gehen. Am 19. Dezember 2026 (F30) scheiterte
 `capturePage` auch bei einer Skizze unter Bildschirmhöhe wieder mit „UnknownVizError“: gleich den
 Weg über die Leinwand nehmen, er braucht kein Bild des Fensters und lief jedes Mal.
+Prüfbild einer **Matrix** aus Fällen (B29: acht Formen × fünf Größen der Curving-Zeichnung): Das
+Skript setzt EINE SVG aus verschachtelten `<svg>` zusammen – je Zelle die echte Grafik, ihr
+`style` ersetzt durch `x`, `y`, `width` und `height` in der Größe, die der Browser ihr gäbe
+(Breite = min(Kasten, `max-width`), Höhe aus der `viewBox`), dazu Rahmen und Beschriftung der
+Zeilen; 2700 × 2400 px liefen über die Leinwand in einem Prozess. Ausschnitte zum Nachsehen
+vergrößert `nativeImage.createFromPath(...).crop(...).resize(...)`. Vorher und nachher mit
+demselben Skript – das Vorher-Bild zeigt den Befund, bevor gefragt und gebaut wird. Der echte
+PDF-Weg lässt sich ebenso still prüfen: `printHtml.ts` bündeln (esbuild mit `alias` für
+`@shared` und `@renderer`, `jsx: 'automatic'`), das HTML in ein verstecktes Fenster laden,
+`printToPDF` speichern und die Seiten mit dem Read-Werkzeug ansehen (`capturePage` scheiterte
+dabei wieder einmal von dreien mit „UnknownVizError“, `printToPDF` nie).
 
 Umbau einer Oberfläche, die es schon gibt (Schubladen in B35): Statt zu zeichnen, den Vorschlag im
 Fenster der gebauten App nachstellen – ein Wegwerf-Skript mit `launchApp` stellt im DOM um

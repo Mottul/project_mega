@@ -41,8 +41,8 @@ Leitbild und Teil K.
   Handy als „Neue Version bereit“; was man dort sieht, gehört auch in „Was ist neu“ (siehe
   „Version und ‚Was ist neu‘“).
 - **Rechenkern eines großen Werkzeugs mitnehmen** (Curving-Rechner, G14): Er nimmt `math.ts`,
-  `topdown.ts` und `data.ts` aus `tools/led-wall/` statt eines zweiten Kerns – die drei Dateien
-  stehen einzeln in `src/pwa/build/sources.ts` (nie der ganze Ordner, der Konfigurator braucht
+  `topdown.ts`, `beschriftung.ts` (seit B29) und `data.ts` aus `tools/led-wall/` statt eines
+  zweiten Kerns – die Dateien stehen einzeln in `src/pwa/build/sources.ts` (nie der ganze Ordner, der Konfigurator braucht
   `api`), oben in jeder ein Satz, dass sie auch in der PWA laufen. Was der Rechner selbst
   entscheidet (Antwort je Form, Gruppen der Winkel, `invalid`), steht in seinem eigenen `math.ts`.
   Eine Änderung am gemeinsamen Kern wirkt in Konfigurator und Rechner zugleich (F20: `calcArc`
@@ -184,7 +184,12 @@ Leitbild und Teil K.
   committen) starten, Fenster auf 393 × 710, dann `scrollHeight` gegen `clientHeight` des
   Scrollbereichs (`.pwa-safe-bottom.overflow-y-auto`) je Zustand vergleichen – Knöpfe per
   `click()` aus JavaScript, Felder mit dem nativen `value`-Setter (siehe „Prüfen“). Dort ist der
-  Zeiger grob: das ist der Fall am Handy, das E2E misst mit der Maus (niedriger).
+  Zeiger grob: das ist der Fall am Handy, das E2E misst mit der Maus (niedriger). Ob ein Teil die
+  Höhe mitbestimmt (etwas absolut Gelegtes wie die Draufsicht ragt sonst unbemerkt in
+  `scrollHeight`), zeigt ein Gegenversuch: das Element per `style.display = 'none'` ausblenden
+  und `scrollHeight` vergleichen. Am 20. Dezember 2026 (B29) war der Curving-Rechner mit „Kreis“
+  660 statt 657 px hoch – mit und ohne Zeichnung, also nicht die Zeichnung (B36). Während einer
+  Größenänderung misst `useElementSize` kurz den alten Platz: nach dem Umstellen kurz warten.
 - **Höhe vorab rechnen** (für eine Skizze, G14): Unter der Kopfzeile (53 px) bleiben 657 px, in
   der Breite 327 px für den Inhalt einer Karte. Es kosten: `CalcPage` oben und unten je 16, eine
   `SectionCard` ohne Inhalt 66,5 (Rand, `p-4`, Titel 16,5, `mt-4`), ein `FoldCard`-Kopf 50, eine
