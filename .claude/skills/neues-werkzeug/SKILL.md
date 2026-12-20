@@ -87,11 +87,15 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      Aufträge des Video-Generators): als letztes Kind der `WorkArea` und ein Raster ohne seinen
      Bereich, solange es fehlt (`vgenRaster` in `video-generator/layout.ts`); ein Bild über
      Bedienelementen in einem Rahmen, der nur schrumpft (`video-generator/Rahmen.tsx`, wie die
-     Bühne des Players). Abnahme nach `e2e/player-layout.mjs` bzw.
-     `e2e/video-generator-layout.mjs` (kein Scrollen bei 1024 × 600 – dort schwebt die Schublade,
-     auch offen –, 1366 × 768 auch mit angehefteter Schublade, 1920 × 1080; Wichtiges im Bild;
-     schmal eine Spalte). Werkzeuge, die man wie ein Dokument liest (Listen, Formulare), scrollen
-     weiter als Seite.
+     Bühne des Players); ein Feld, das nur eine Vorschau zeigt und mit ihr die ganze Höhe füllt
+     (Testbild): `Pane` mit `scroll={false}`, darin ein Rahmen `flex-1 min-h-0` mit
+     `container-type: size` und die Zeichenfläche per Container-Einheiten – in der Stufe
+     `schmal` bekommt der Rahmen das Seitenverhältnis als Höhe (`useStufe`), sonst wäre er 0 hoch
+     (`test-patterns/PatternPreview.tsx`). Abnahme nach `e2e/player-layout.mjs`,
+     `e2e/video-generator-layout.mjs` bzw. `e2e/testpattern.mjs` (kein Scrollen bei 1024 × 600 –
+     dort schwebt die Schublade, auch offen –, 1366 × 768 auch mit angehefteter Schublade,
+     1920 × 1080; Wichtiges im Bild; schmal eine Spalte). Werkzeuge, die man wie ein Dokument
+     liest (Listen, Formulare), scrollen weiter als Seite.
    - **Bild-Ausgabe auf einen Monitor** (wie Testbild, Player, Timer): in der Leiste
      `useOutputTarget()` + `OutputControls` (`components/OutputControl.tsx`: Monitore und „Als
      Fenster“, Starten/Beenden, „Monitor wechseln“), im main `createOutputWindow()`

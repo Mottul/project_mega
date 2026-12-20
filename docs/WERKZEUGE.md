@@ -496,6 +496,14 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
 
 ### Testbildgenerator
 
+- **Arbeitsfläche** nach dem Muster des Video-Players: zwei Felder, die **Vorschau** links über
+  die ganze Höhe, der **Export** als schmales Feld rechts daneben (PNG speichern, darunter Video
+  mit Format, Sekunden, fps und „Video exportieren“). Die Vorschau hält das Seitenverhältnis der
+  eingestellten Auflösung und wird so groß, wie ihr Feld es erlaubt (bei 1024 × 600 682 × 384 px,
+  bei 1920 × 1080 1498 × 843 px); in ihrem Kopf steht die Auflösung von Ausgabe und Export. Die
+  Seite scrollt nicht – bei 1024 × 600, 1366 × 768 (auch mit angehefteter Schublade) und
+  1920 × 1080 liegen Vorschau und Export ganz im Fenster. In schmalen Fenstern (unter 760 px
+  Breite) steht der Export unter der Vorschau.
 - **Muster:** Gitter/Module (2-px-Linien genau auf der Modulgrenze: letztes Pixel des einen,
   erstes des nächsten Moduls – bei Pixelfehlern ist klar, welches Modul betroffen ist), Geometrie, Farbbalken, Graustufen, Siemensstern, Konvergenz.
 - **Mapping-Testbild** zum Einrichten von Beamern, Mappings und LED-Wänden. Jedes Element hat

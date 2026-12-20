@@ -97,9 +97,10 @@ den Transport nicht mehr.
   `ablage`). Vorbild für das Raster eines Werkzeugs: `video-player/layout.ts`, mit einem Feld,
   das nur manchmal da ist (Aufträge): `video-generator/layout.ts`; für ein Feld mit
   Liste: `video-player/Playlist.tsx`; mit Kacheln, Suche und einer Auftragsliste als Fuß:
-  `video-player/Library.tsx`; für die Abnahme: `e2e/player-layout.mjs` und
-  `e2e/video-generator-layout.mjs`. Anleitung im Skill `neues-werkzeug`, Lehren im Skill
-  `review-checkliste` („Raster und SVG“).
+  `video-player/Library.tsx`; für ein Feld, das nur eine Vorschau zeigt und mit ihr die ganze
+  Höhe füllt: `test-patterns/PatternPreview.tsx`; für die Abnahme: `e2e/player-layout.mjs`,
+  `e2e/video-generator-layout.mjs` und `e2e/testpattern.mjs`. Anleitung im Skill
+  `neues-werkzeug`, Lehren im Skill `review-checkliste` („Raster und SVG“).
 - **Nicht für Dokumente:** Werkzeuge, die man von oben nach unten liest – Video-Konverter,
   Medien-Info, Packliste, YouTube-Downloader, Handbücher, Netzwerk-Scanner –, scrollen weiter
   als Seite.
@@ -115,7 +116,7 @@ ist.
 | Video-Player | passt · passt (Stufe `mittel`, vorher `schmal`) | passt · passt | passt · passt | Vorbild |
 | Video-Generator (12 Bilder) | passt · passt (vorher +732 · +732) | passt · passt (vorher +490 · +639) | passt · passt (vorher +169 · +318) | erledigt (W1, 25. November 2026) |
 | Stage-Timer (8 Abschnitte à 5 min) | +114 · +114 (am 14.11. +142 · +771) | passt · passt | passt · passt | **W2** |
-| Testbildgenerator | +124 · +124 (vorher +143) | +57 · +57 | passt · passt | **W3** |
+| Testbildgenerator | passt · passt (vorher +124 · +124, am 14.11. +143) | passt · passt (vorher +57 · +57) | passt · passt | erledigt (W3, 20. Dezember 2026) |
 | NovaStar-Steuerung | +96 · +96 (vorher +112) | passt · passt | passt · passt | **W4** |
 | Mini-Manual (leere Anleitung) | +404 · +404 (vorher +817) | +196 · +196 | passt · passt | **W5** |
 | LED-Wall-Konfigurator | +46 · +46 (vorher +1009) | passt · passt | passt · passt | später W6 |
@@ -276,7 +277,7 @@ alles andere lässt sich vorziehen.
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
-| **2 – Muster übertragen** | W2 → W3 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen vier große Werkzeuge (den Video-Generator hat W1 umgebaut, die Rechner passen seit K6 aufs Handy) |
+| **2 – Muster übertragen** | W2 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen drei große Werkzeuge (den Video-Generator hat W1 umgebaut, den Testbildgenerator W3, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B29, B30, B32 bis B35 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B29, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
@@ -295,7 +296,6 @@ Reihenfolge des Gewinns. Je Werkzeug ein Pull Request.
 | Paket | Werkzeug | Seite zu hoch um (Schublade zu: 1024 · 1366 · 1920) | Größe | Braucht |
 | ----- | -------- | --------------------------------------------------- | ----- | ------- |
 | **W2** | Stage-Timer | 114 px · passt · passt (8 Abschnitte) | M | Skizze |
-| **W3** | Testbildgenerator | 124 · 57 px · passt | S–M | – |
 | **W4** | NovaStar-Steuerung – wird ein kleines Werkzeug (nur App) statt einer Arbeitsfläche | 96 px · passt · passt | S–M | – |
 | **W5** | Mini-Manual | 404 · 196 px · passt (leer) | M | erst ansehen, Skizze |
 | **W6** | LED-Wall-Konfigurator auf `Pane` | 46 px · passt · passt | M | nur wenn sich der Baustein bewährt |
@@ -307,7 +307,7 @@ Für jedes W-Paket gilt:
    Seite nicht scrollt, gibt es nichts zu tun.
 2. **W2 und W5 beginnen mit einer Skizze** der Felder in den Stufen `breit` und `mittel` (SVG
    in `docs/bilder/`, wie die Bilder des Players und des Video-Generators) und der Freigabe durch
-   Matthias. Bei W3 und W4 genügt die Beschreibung hier.
+   Matthias. Bei W4 genügt die Beschreibung hier.
 3. **Raster als reines Modul** neben dem Werkzeug, mit Test – wie `video-player/layout.ts`. Die
    Felder stehen in jeder Stufe in derselben Reihenfolge; keine Höhen in Pixeln; kein `sm:` oder
    `lg:` für den Aufbau der Felder (die richten sich nach dem Fenster).
@@ -341,19 +341,6 @@ einfügen) – in dieser Reihenfolge, sonst wird zweimal umgebaut.
 Befehl `setSegments`; bei 1024 × 600 und 1366 × 768 (auch angeheftet) scrollt `tool-main` nicht;
 Vorschau, Start/Pause und die ersten vier Abschnitte liegen im Fenster; `goto` auf den letzten
 Abschnitt – seine Zeile ist sichtbar.
-
-### W3 – Testbildgenerator
-
-**Heute:** `TestPatterns.tsx` zeigt die Vorschau in voller Spaltenbreite und darunter die Karte
-„Export“. Die Seite ist bei 1024 × 600 um 124 px, bei 1366 × 768 um 57 px zu hoch – „Export“
-liegt unter dem Rand.
-
-**So:** zwei Felder. **Vorschau** füllt die Höhe und hält das Seitenverhältnis der Ausgabe (Kasten
-per Container-Einheiten wie die Vorschau der Bühne in `Stage.tsx`). **Export** als schmales Feld
-rechts daneben (`breit`, `mittel`) bzw. darunter (`schmal`).
-
-**Abnahme:** `e2e/testpattern.mjs`: kein Scrollen bei den drei Größen; Breite durch Höhe der
-Vorschau entspricht der eingestellten Ausgabe (16 : 9 und 32 : 9 prüfen).
 
 ### W4 – NovaStar-Steuerung als kleines Werkzeug
 
@@ -1882,6 +1869,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
 | Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
 | Seit B35: Schubladen in Gruppen, seit B28 die Modul-Knöpfe | ⏳ | alle fünf Punkte |
+| Seit W3: Testbildgenerator als Arbeitsfläche | ⏳ | beide Punkte |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2164,6 +2152,15 @@ Reihenfolge, Namen und Höhen, nicht, ob man es findet):
   stehen)? Im Video-Generator „Nach vorn“, „Nach hinten“ und „Entfernen“ im „⋯“ des Storyboards
   finden (Alt+←/→ und Entf gehen weiter).
 
+⏳ **Seit W3, Testbildgenerator als Arbeitsfläche** (20. Dezember 2026; das E2E prüft Maße und
+Seitenverhältnis, nicht den Eindruck):
+
+- ⏳ **Am Laptop (1366 × 768, auch mit angehefteter Schublade):** Vorschau und Export ohne
+  Scrollen? Ein Video exportieren (MP4 und HAP Q) – stehen Fortschritt und der gespeicherte Pfad
+  lesbar im schmalen Feld „Export“?
+- ⏳ **Breite LED-Wand** (z. B. 3840 × 1080 oder „Aus LED-Wall“): Die Vorschau wird flach und
+  steht mittig in ihrem Feld – passt das so, oder stört die leere Fläche darüber und darunter?
+
 ## Entscheidungen
 
 Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In
@@ -2421,6 +2418,17 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Testbildgenerator als Arbeitsfläche (W3, 20. Dezember; nach der
+  Beschreibung im Plan, ohne Skizze). Zwei Felder nach Muster 1: links die **Vorschau** über die
+  ganze Höhe im Seitenverhältnis der Ausgabe (Zeichenfläche per Container-Einheiten im Rahmen, der
+  das Feld füllt; die Auflösung steht im Kopf des Felds), rechts der **Export** als schmales Feld
+  (ein Viertel der Breite, 280 bis 360 px; PNG, darunter Video), unter 760 px Breite darunter.
+  Raster in `test-patterns/layout.ts`. Gemessen in der gebauten App (`e2e/testpattern.mjs`,
+  Vorgabe 1920 × 1080): vorher war die Seite bei 1024 × 600 um 124 px (Schublade zu und
+  angeheftet) und bei 1366 × 768 um 57 px zu hoch, „Export“ lag unter dem Rand, 1920 × 1080
+  passte; nachher scrollt sie bei keiner der drei Größen, auch angeheftet. Die Vorschau ist bei
+  1024 × 600 682 × 384 px, bei 1366 × 768 969 × 545, bei 1920 × 1080 1498 × 843; 3840 × 1080
+  (32 : 9) bei 1366 × 768 969 × 272.
 - **Dezember 2026:** Curving aus Radius und Bogenlänge (F30, 19. Dezember, gewünscht am selben
   Tag; Skizze `docs/bilder/curving-radius.svg`, Entscheidung Nr. 20 „1–4 wie vorgeschlagen“).
   Im LED-Wall-Konfigurator und im Curving-Rechner ein dritter Knopf „Radius“ unter „Vorgabe“:

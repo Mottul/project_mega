@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Film, Image as ImageIcon, LayoutGrid, Ratio } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
-import { Card } from '@renderer/components/ui/card'
 import { Input } from '@renderer/components/ui/input'
 import { NumberField } from '@renderer/components/ui/number-field'
 import { Progress } from '@renderer/components/ui/progress'
@@ -9,6 +8,7 @@ import { Select } from '@renderer/components/ui/select'
 import { OutputControls, useOutputTarget } from '@renderer/components/OutputControl'
 import { AufloesungFeld } from '@renderer/components/AufloesungFeld'
 import { VorlagenMenu } from '@renderer/components/VorlagenMenu'
+import { Pane, WorkArea } from '@renderer/components/WorkArea'
 import {
   BarDivider,
   PanelGroup,
@@ -28,6 +28,7 @@ import {
 } from '@shared/types'
 import { PATTERN_OPTIONS, SOLID_OPTIONS, moduleCells, renderToCanvas } from './patterns'
 import { PatternPreview } from './PatternPreview'
+import { TESTBILD_RASTER } from './layout'
 import { MappingSettings } from './MappingSettings'
 import { ToneSection, ToneToggle, useTestTone } from './TestTone'
 import { toneSummary } from '../_tone/plan'
@@ -475,90 +476,103 @@ export function TestPatterns(): JSX.Element {
         </>
       }
       main={
-        <div className="mx-auto max-w-4xl space-y-6 p-6">
-          <div>
+        // Zwei Felder nach Muster 1 im Leitbild (W3): Die Vorschau füllt die Höhe, der Export
+        // steht schmal daneben – vorher lag „Export“ bei 1024 × 600 und 1366 × 768 unter dem Rand.
+        // Raster je Stufe in layout.ts; die Felder stehen immer in dieser Reihenfolge.
+        <WorkArea raster={TESTBILD_RASTER}>
+          <Pane
+            area="vorschau"
+            title="Vorschau"
+            count={`Ausgabe und Export in voller Auflösung: ${config.width} × ${config.height}`}
+            testId="feld-vorschau"
+            scroll={false}
+            kappen={false}
+          >
             <PatternPreview config={config} />
-            <p className="mt-3 text-center text-xs text-muted-foreground">
-              Vorschau · Ausgabe & Export erfolgen in voller Auflösung ({config.width} ×{' '}
-              {config.height})
-            </p>
-          </div>
+          </Pane>
 
-          {/* Export */}
-          <Card className="space-y-4 p-5">
-            <h2 className="font-medium">Export</h2>
-            <div className="flex flex-wrap items-end gap-3">
+          <Pane area="export" title="Export" testId="feld-export" kappen={false}>
+            <div className="space-y-4">
               <Button
                 variant="secondary"
+                className="w-full"
                 onClick={() => void savePng()}
                 disabled={busy !== null || isSync}
               >
                 <ImageIcon className="size-4" /> PNG speichern
               </Button>
-              <div className="mx-2 h-9 w-px bg-border" />
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Video</span>
-                <Select
-                  value={vidFormat}
-                  onChange={(e) => setVidFormat(e.target.value as PatternVideoFormat)}
-                >
-                  <option value="mp4">MP4 (H.264)</option>
-                  <option value="hap_q">HAP Q (.mov)</option>
-                </Select>
-              </label>
-              {!isCycle && (
+
+              <div className="space-y-3 border-t border-border pt-4">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium">Sekunden</span>
-                  <NumberField
-                    value={vidSeconds}
-                    min={1}
-                    max={3600}
-                    className="w-24"
-                    onCommit={setVidSeconds}
-                  />
+                  <span className="text-sm font-medium">Video</span>
+                  <Select
+                    value={vidFormat}
+                    onChange={(e) => setVidFormat(e.target.value as PatternVideoFormat)}
+                  >
+                    <option value="mp4">MP4 (H.264)</option>
+                    <option value="hap_q">HAP Q (.mov)</option>
+                  </Select>
                 </label>
-              )}
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">fps</span>
-                <NumberField
-                  value={vidFps}
-                  min={1}
-                  max={60}
-                  className="w-20"
-                  onCommit={setVidFps}
-                />
-              </label>
-              <Button onClick={() => void exportVideo()} disabled={busy !== null || isSync}>
-                <Film className="size-4" /> {isCycle ? 'Loop exportieren' : 'Video exportieren'}
-              </Button>
-            </div>
-
-            {isSync && (
-              <p className="text-xs text-muted-foreground">
-                AV-Sync läuft nur live: Vollbild starten und „Ton“ einschalten – Blitz und Piep
-                kommen zu jeder vollen Sekunde.
-              </p>
-            )}
-
-            {isCycle && (
-              <p className="text-xs text-muted-foreground">
-                Pixelcheck-Loop: {config.cycleColors.length} Farben · Gesamtdauer{' '}
-                {config.cycleColors.length * config.cycleSeconds}s. Auch als „Vollbild anzeigen"
-                live am Monitor.
-              </p>
-            )}
-
-            {videoProgress !== null && (
-              <div>
-                <Progress value={videoProgress} />
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Video wird erzeugt … {Math.round(videoProgress * 100)}%
-                </p>
+                <div className="flex flex-wrap items-end gap-3">
+                  {!isCycle && (
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-sm font-medium">Sekunden</span>
+                      <NumberField
+                        value={vidSeconds}
+                        min={1}
+                        max={3600}
+                        className="w-24"
+                        onCommit={setVidSeconds}
+                      />
+                    </label>
+                  )}
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-sm font-medium">fps</span>
+                    <NumberField
+                      value={vidFps}
+                      min={1}
+                      max={60}
+                      className="w-20"
+                      onCommit={setVidFps}
+                    />
+                  </label>
+                </div>
+                <Button
+                  className="w-full"
+                  onClick={() => void exportVideo()}
+                  disabled={busy !== null || isSync}
+                >
+                  <Film className="size-4" /> {isCycle ? 'Loop exportieren' : 'Video exportieren'}
+                </Button>
               </div>
-            )}
-            {note && <p className="break-all text-xs text-muted-foreground">{note}</p>}
-          </Card>
-        </div>
+
+              {isSync && (
+                <p className="text-xs text-muted-foreground">
+                  AV-Sync läuft nur live: Vollbild starten und „Ton“ einschalten – Blitz und Piep
+                  kommen zu jeder vollen Sekunde.
+                </p>
+              )}
+
+              {isCycle && (
+                <p className="text-xs text-muted-foreground">
+                  Pixelcheck-Loop: {config.cycleColors.length} Farben · Gesamtdauer{' '}
+                  {config.cycleColors.length * config.cycleSeconds}s. Auch als „Vollbild anzeigen"
+                  live am Monitor.
+                </p>
+              )}
+
+              {videoProgress !== null && (
+                <div>
+                  <Progress value={videoProgress} />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Video wird erzeugt … {Math.round(videoProgress * 100)}%
+                  </p>
+                </div>
+              )}
+              {note && <p className="break-all text-xs text-muted-foreground">{note}</p>}
+            </div>
+          </Pane>
+        </WorkArea>
       }
     />
   )
