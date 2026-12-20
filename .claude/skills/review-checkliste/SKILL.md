@@ -213,6 +213,12 @@ Aus dem Umbau des Video-Players auf die Arbeitsfläche (P1/P2, 13.11.2026):
   nur schrumpft (`flex-shrink`, `min-h-…`), der Kasten darin per Container-Einheiten
   (`width: min(100cqw, calc(100cqh * w / h))` mit dem Verhältnis der Wand); freier Platz bleibt
   unten.
+- **Eine Zeichenfläche, die ihr Seitenverhältnis halten soll, bekommt keinen `border`.** Mit
+  `box-sizing: border-box` (Tailwind-Vorgabe) gilt `aspect-ratio` für den Kasten samt Rand; der
+  Inhalt ist 2 px schmaler und niedriger, das Bild darin leicht verzerrt – nachgerechnet bei
+  32 : 9 in 969 × 272 px 0,7 %, unter der Prüfgrenze von `e2e/testpattern.mjs` (1 %). Rand als
+  `ring-1 ring-border` (Schatten, zählt nicht zur Größe), Muster `test-patterns/PatternPreview.tsx`
+  (W3, 20.12.2026).
 - **Ein Test, der am alten Stand absichtlich scheitert, ist kein eigener Pull Request.** Er
   machte die CI rot. Test und Umbau in einen Pull Request, als zwei Commits; das Skript erst mit
   dem Umbau in `e2e/run.mjs` eintragen.
