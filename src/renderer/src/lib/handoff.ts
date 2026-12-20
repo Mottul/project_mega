@@ -1,8 +1,10 @@
 // Kleiner, nicht persistierter Übergabe-Speicher: ein Tool legt einen Wert ab,
 // ein anderes übernimmt ihn beim Öffnen. So kann der Netzwerk-Scanner „diese IP
-// im NovaStar-Tool verwenden" anbieten und die Medien-Info Dateien samt Prüfprofil an
-// den Video-Konverter geben (und zurück), ohne die Tools direkt zu koppeln.
-// Gilt pro Fenster (jedes Fenster hat seinen eigenen Renderer-Zustand).
+// in der OSC-Steuerung verwenden" anbieten (deren NovaStar-Teil) und die Medien-Info Dateien
+// samt Prüfprofil an den Video-Konverter geben (und zurück), ohne die Tools direkt zu koppeln.
+// Gilt pro Fenster (jedes Fenster hat seinen eigenen Renderer-Zustand) – für ein kleines Werkzeug
+// im eigenen Fenster taugt er daher nicht: Die NovaStar-Steuerung bekommt die IP seit W4 über
+// ihren Store (tools/novastar/store.ts).
 
 import { create } from 'zustand'
 

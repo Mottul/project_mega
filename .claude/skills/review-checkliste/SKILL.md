@@ -480,6 +480,13 @@ Aus dem Review von Phase 0 (16. Oktober 2026, alle mit Test oder E2E-Schritt bel
   synchron.
 - **macOS beendet die App mit dem letzten Fenster nicht** – Tests, die auf das Ende warten,
   dort anders prüfen (Fensterzahl).
+- **Ein Werkzeug zieht in ein eigenes Fenster – wer schickt ihm etwas?** Der Übergabe-Speicher
+  `lib/handoff.ts` lebt je Fenster (zustand ohne Persistenz). Als die NovaStar-Steuerung ein
+  kleines Werkzeug wurde (W4, 20. Dezember 2026), hätte „IP im NovaStar-Tool verwenden“ im
+  Netzwerk-Scanner die IP ins Leere geschrieben und per `navigate('/tool/novastar')` auch noch
+  das Hauptfenster zum Startbildschirm umgeleitet. Bei jedem Umzug nach Aufrufern suchen
+  (`grep` nach der Route und der id); Übergabe über den gemerkten Store des Ziels mit
+  `flushStore` vor `api.openToolWindow`.
 
 ## Ton im Fenster (Testton, 13. November 2026)
 

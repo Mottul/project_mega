@@ -1933,6 +1933,12 @@ try {
           )
           await expectCount(ipFeld(), 0, 'IP-Feld trotz Verbindung')
           await assertFits(w, id)
+          // gemessen fürs Protokoll: am 20. Dezember 2026 auf einem Laptop mit 552 px
+          // Arbeitsfläche 520 × 509 px (Platz bis 513)
+          const fenster = await winInfo(id)
+          console.log(
+            `    NovaStar verbunden: Fenster ${fenster.content.join(' × ')} px, Arbeitsfläche ${fenster.areaHeight} px hoch`
+          )
           // ohne Scrollen: Die Seite scrollt nicht, Helligkeit, Blackout und ein Preset liegen
           // ganz im Fenster
           const ueber = await w
@@ -1951,7 +1957,6 @@ try {
               `${name} nicht ganz im Fenster (${JSON.stringify(box)}, Fenster ${hoehe} px)`
             )
           }
-          console.log(`    NovaStar verbunden: Fenster ${(await winInfo(id)).content[1]} px hoch`)
           // Helligkeit 40 %: Register 0x02000001 mit 102 (40 % von 255), der Wert steht daneben.
           // Wie eine Nutzereingabe über Reacts Setter, dann input (wie in testton.mjs)
           await helligkeit().evaluate((el) => {

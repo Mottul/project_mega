@@ -117,7 +117,7 @@ ist.
 | Video-Generator (12 Bilder) | passt · passt (vorher +732 · +732) | passt · passt (vorher +490 · +639) | passt · passt (vorher +169 · +318) | erledigt (W1, 25. November 2026) |
 | Stage-Timer (8 Abschnitte à 5 min) | +114 · +114 (am 14.11. +142 · +771) | passt · passt | passt · passt | **W2** |
 | Testbildgenerator | passt · passt (vorher +124 · +124, am 14.11. +143) | passt · passt (vorher +57 · +57) | passt · passt | erledigt (W3, 20. Dezember 2026) |
-| NovaStar-Steuerung | +96 · +96 (vorher +112) | passt · passt | passt · passt | **W4** |
+| NovaStar-Steuerung | vorher +96 · +96 (am 14.11. +112) | vorher passt · passt | vorher passt · passt | erledigt (W4, 20. Dezember 2026): kleines Werkzeug nach Muster 2, Maße dort |
 | Mini-Manual (leere Anleitung) | +404 · +404 (vorher +817) | +196 · +196 | passt · passt | **W5** |
 | LED-Wall-Konfigurator | +46 · +46 (vorher +1009) | passt · passt | passt · passt | später W6 |
 | ATEM-Steuerung (Probebetrieb, Mini Extreme) | passt · passt | passt · passt | passt · passt | nichts: links scrollt die Seite in sich, die Spalte „Übergang“ steht |
@@ -140,7 +140,8 @@ ist.
 ### Muster 2: Kleines Werkzeug
 
 **Vorbild:** Testtongenerator und RTA (November 2026). **Für:** die dreizehn kleinen Werkzeuge im
-eigenen Fenster und in der Handy-PWA – und jedes neue. Vor dem Umbau zeigte der RTA am Handy beim
+eigenen Fenster und in der Handy-PWA, Show-Check und NovaStar-Steuerung nur im Fenster der App –
+und jedes neue. Vor dem Umbau zeigte der RTA am Handy beim
 ersten Öffnen über 1.800 px; im Testtongenerator blieben neben der Beschriftung kaum 150 px für
 die Bedienelemente.
 
@@ -187,6 +188,7 @@ ohne Tastatur):
 | Kreisrechner | passt | eine (267) | – | nichts |
 | Curving-Rechner | passt genau: 657 px (28. November 2026; seit F30 mit der Form im Kopf wieder 657, gemessen mit Fingerbedienung) | eine (625) | – (die Liste der baubaren Stichhöhen scrollt in sich, seit F30 gut drei Zeilen) | neu mit G14 (29. November 2026), Vorgabe Radius mit F30 (19. Dezember 2026) |
 | Betrachtungsabstand & Schrift | passt: 636 px (6. Dezember 2026; beide Karten offen 954) | Abstand 538 offen, Schrift 50 zugeklappt (offen 368) | – | neu mit G1 (6. Dezember 2026) |
+| NovaStar-Steuerung (nur App: Fenster 520 px breit, Höhe mit Kopfzeile) | verbunden 509 px, getrennt 584, beide Karten offen 737 (20. Dezember 2026; verbunden passt es auch auf einen Laptop mit 552 px Arbeitsfläche) | Verbindung 50 (getrennt 125), Bedienung 238, Ausblenden und Roh-Befehl je 50 zugeklappt (offen 150 und 178) | – (Presets als Knopfgruppe 1–8) | neu mit W4 (20. Dezember 2026), vorher eine Seite im Hauptfenster |
 
 **Wo die Antwort steht:** In jeder Karte mit eigener Antwort steht das hervorgehobene Ergebnis
 über den Feldern – in der Stromlast seit K5 (vorher endete „Max. Geräte“ bei 757 px von 710), in
@@ -277,7 +279,7 @@ alles andere lässt sich vorziehen.
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
-| **2 – Muster übertragen** | W2 → W4 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen drei große Werkzeuge (den Video-Generator hat W1 umgebaut, den Testbildgenerator W3, die Rechner passen seit K6 aufs Handy) |
+| **2 – Muster übertragen** | W2 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen zwei große Werkzeuge (den Video-Generator hat W1 umgebaut, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B29, B30, B32 bis B35 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B29, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
@@ -296,7 +298,6 @@ Reihenfolge des Gewinns. Je Werkzeug ein Pull Request.
 | Paket | Werkzeug | Seite zu hoch um (Schublade zu: 1024 · 1366 · 1920) | Größe | Braucht |
 | ----- | -------- | --------------------------------------------------- | ----- | ------- |
 | **W2** | Stage-Timer | 114 px · passt · passt (8 Abschnitte) | M | Skizze |
-| **W4** | NovaStar-Steuerung – wird ein kleines Werkzeug (nur App) statt einer Arbeitsfläche | 96 px · passt · passt | S–M | – |
 | **W5** | Mini-Manual | 404 · 196 px · passt (leer) | M | erst ansehen, Skizze |
 | **W6** | LED-Wall-Konfigurator auf `Pane` | 46 px · passt · passt | M | nur wenn sich der Baustein bewährt |
 
@@ -307,7 +308,7 @@ Für jedes W-Paket gilt:
    Seite nicht scrollt, gibt es nichts zu tun.
 2. **W2 und W5 beginnen mit einer Skizze** der Felder in den Stufen `breit` und `mittel` (SVG
    in `docs/bilder/`, wie die Bilder des Players und des Video-Generators) und der Freigabe durch
-   Matthias. Bei W4 genügt die Beschreibung hier.
+   Matthias.
 3. **Raster als reines Modul** neben dem Werkzeug, mit Test – wie `video-player/layout.ts`. Die
    Felder stehen in jeder Stufe in derselben Reihenfolge; keine Höhen in Pixeln; kein `sm:` oder
    `lg:` für den Aufbau der Felder (die richten sich nach dem Fenster).
@@ -341,31 +342,6 @@ einfügen) – in dieser Reihenfolge, sonst wird zweimal umgebaut.
 Befehl `setSegments`; bei 1024 × 600 und 1366 × 768 (auch angeheftet) scrollt `tool-main` nicht;
 Vorschau, Start/Pause und die ersten vier Abschnitte liegen im Fenster; `goto` auf den letzten
 Abschnitt – seine Zeile ist sichtbar.
-
-### W4 – NovaStar-Steuerung als kleines Werkzeug
-
-**Heute:** `Novastar.tsx` stapelt drei Karten: „Helligkeit“, „Presets / Szenen“ und „Roh-Befehl
-(erweitert)“. Bei 1024 × 600 ist die Seite um 96 px zu hoch. Die Leiste „Prozessor“ trägt
-Verbinden, Blackout, Einfrieren und Fade to Black; IP, Port und das Ausblenden stehen in der
-Schublade.
-
-**So (entschieden am 6. Dezember 2026, statt der Arbeitsfläche):** ein kleines Werkzeug im eigenen
-Fenster nach [Muster 2](#muster-2-kleines-werkzeug) – es steht neben der Show wie ein
-Bedienfeld. Oben, was man im Betrieb greift: Verbinden mit IP (zugeklappt, sobald verbunden),
-Helligkeit als großer Schieber mit Wert, Blackout, Einfrieren und Fade to Black als Knöpfe (rot
-nur, solange sie wirken). Darunter die Presets als Knopfgruppe. Zugeklappt: Ausblenden (Dauer,
-Ziel-Helligkeit) und der Roh-Befehl (Feld, Prüfsumme, „Senden“). Die Verbindung lebt wie heute im
-main, das Fenster läuft verdeckt weiter (`background: true`).
-
-**Nicht in der Handy-PWA:** Die Steuerung braucht den main-Prozess (TCP 5200) und damit `api`.
-Dafür gibt es seit G3 (Show-Check) die Kennung `nurApp` in `SMALL_TOOLS`
-(`shared/toolWindows.ts`): Eintrag mit `nurApp: true`, dann fehlt das Werkzeug in der PWA
-(`pwaToolIds`), und es darf `api` nutzen.
-
-**Abnahme:** `e2e/layout.mjs`: Das Fenster öffnet klein, die Höhe folgt dem Inhalt, Verbinden
-(Schein-Prozessor auf 127.0.0.1), Helligkeit, Blackout und ein Preset ohne Scrollen; der
-Roh-Befehl lässt sich aufklappen und senden wie bisher. `src/pwa/tools.test.ts`: NovaStar fehlt in
-der PWA.
 
 ### W5 – Mini-Manual
 
@@ -401,12 +377,13 @@ Das [Muster 2](#muster-2-kleines-werkzeug) haben seit K6 alle Rechner, seit K4 m
 die Eingaben, seit K9 fällt am Handy quer die Kopfzeile weg, seit K10 hat der RTA ein
 Querformat (siehe [Erledigt](#erledigt--nicht-neu-planen)). Offen ist zurzeit kein K-Paket. Was
 für jedes weitere kleine Werkzeug gilt, steht unter den Regeln, Ideen unter „Später möglich“.
-Zwölf Werkzeuge stehen in `SMALL_TOOLS` (`src/shared/toolWindows.ts`):
+Fünfzehn Werkzeuge stehen in `SMALL_TOOLS` (`src/shared/toolWindows.ts`):
 Kreisrechner, DMX-Dip-Schalter, Projektionsverhältnis, Audio-Delay & SPL, RTA, Testtongenerator,
 Beamer-Lumen, Timecode-Rechner, Stromlast, Kameraobjektiv, Rigging-Last, Curving-Rechner (seit
-G14, 29. November 2026). Jedes öffnet sich im
-eigenen kleinen Fenster (Höhe folgt dem Inhalt, schmal bis 320 px) und läuft unverändert in der PWA
-(`src/pwa/tools.ts`). Zehn davon sind Formulare aus den Bausteinen in `tools/_calc/ui.tsx`; um sie
+G14, 29. November 2026), Betrachtungsabstand (G1) und – nur in der App, weil sie den main brauchen –
+Show-Check (G3) und NovaStar-Steuerung (W4). Jedes öffnet sich im
+eigenen kleinen Fenster (Höhe folgt dem Inhalt, schmal bis 320 px); die übrigen dreizehn laufen
+unverändert in der PWA (`src/pwa/tools.ts`). Zehn davon sind Formulare aus den Bausteinen in `tools/_calc/ui.tsx`; um sie
 geht es hier. Gerechnet wird je Rechner in einem geprüften Kern neben der Komponente (`math.ts` mit
 Test, beim Kameraobjektiv `optics.ts`, beim Timecode `tc.ts`) – jede Änderung an einer Formel
 beginnt dort. Der Curving-Rechner rechnet mit dem Kern des LED-Wall-Konfigurators und entscheidet
@@ -887,8 +864,9 @@ am Gerät: Code scannen, Stream läuft in VLC.
 
 **Heute:** Es gibt fünf Arten von Zahlenfeldern: `NumberField` und `DecimalField`
 (Ordner `components/ui`), `NumField`/`NumInput` der Rechner (`tools/_calc/ui.tsx`), `NumCommit`
-der LED-Wall (`tools/led-wall/ui.tsx`) und sechs rohe `type="number"` (NovaStar, NovaStar-Teil der
-OSC-Steuerung, Packliste). In den ersten vier tun die Pfeiltasten nichts, in den rohen zählen sie
+der LED-Wall (`tools/led-wall/ui.tsx`) und zwei rohe `type="number"` (NovaStar-Teil der
+OSC-Steuerung, Packliste; die vier der NovaStar-Steuerung sind seit W4 `NumberField` und
+`DecimalField`). In den ersten vier tun die Pfeiltasten nichts, in den rohen zählen sie
 ohne Komma und ohne die Grenzen der App. Rechnen geht nirgends – wer eine halbe Modulbreite oder
 ein Drittel von 1920 braucht, rechnet im Kopf.
 
@@ -950,7 +928,10 @@ wenigstens der Name – wie die Info-Ansicht unten links in MadMapper oder Ablet
 Die Info-Zeile zeigt fett den Namen und den ersten Satz der Erklärung des Elements unter der Maus
 oder im Tab-Fokus (`components/InfoZeile.tsx`, Suche in `lib/infoZeile.ts`), fließend über
 höchstens zwei Zeilen. Den Namen hat fast alles; eine Erklärung nur, wo es schon einen `hint`
-(ⓘ), einen `title` oder eine Beschreibung gibt – viele Knöpfe und Felder haben keine.
+(ⓘ), einen `title` oder eine Beschreibung gibt – viele Knöpfe und Felder haben keine. Der Kopf
+einer zuklappbaren Karte (`FoldCard` in `tools/_calc/ui.tsx`) nennt Titel und Kurzfassung ohne
+Abstand als Namen („Roh-BefehlPrüfsumme wird angehängt“, gesehen bei W4 am 20. Dezember 2026) –
+er braucht `data-info-name` mit dem Titel.
 
 **So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung, beginnend mit
 Video-Player und Stage-Timer: an Feldern als `hint` (dann auch hinter dem ⓘ), an Knöpfen und
@@ -1325,7 +1306,7 @@ Paket aus (Heute, So, Abnahme) und lässt es freigeben.
 | **F7** | OSC-Steuerung | „Restzeit aus OSC-Position“: Anzeige-Modus, der aus der eingehenden MadMapper-Position (0–1) und einer eingetragenen Clip-Dauer die Restzeit als mm:ss errechnet – MadMapper liefert nur die Position. Die Restzeit des eigenen Video-Players kann die Anzeige schon |
 | **F8** | OSC-Steuerung | OSC-Trigger aus anderen Werkzeugen: Jingle-Player, Stage-Timer und Video-Player senden OSC |
 | **F9** | OSC-Steuerung | Weitere Bedienelemente: Auto-Center-Fader/Wippe (federt in die Mitte zurück – Jog, PTZ, Speed), Tap-Tempo/BPM, Set-Wechsel-Knopf, Farbregler wahlweise vertikal |
-| **F10** | NovaStar-Steuerung | Testbild; Ist-Zustand vom Gerät lesen (heute zeigt die Oberfläche den zuletzt gesendeten Stand); weitere Modelle (VX-Serie, MCTRL) |
+| **F10** | NovaStar-Steuerung | Testbild; Ist-Zustand vom Gerät lesen (heute zeigt die Oberfläche den zuletzt gesendeten Stand – seit W4 beginnt sie nach dem Schließen des kleinen Fensters wieder bei 100 %, die Verbindung bleibt); weitere Modelle (VX-Serie, MCTRL) |
 | **F11** | Video-Player | Logo-Overlay (PNG mit Alpha; Größe, Position, Deckkraft – als Ebene, nicht eingebacken) |
 | **F12** | Video-Player | Playlist beim Start von selbst laden und abspielen, Loop und Zufall über einen Neustart merken – heute heißt es nach dem Einschalten „Playlist antippen“ |
 | **F13** | Video-Konverter | ProRes auf der GPU auch unter Windows/Linux (ffmpegs neuer `prores_ks_vulkan`) prüfen; ProRes 4444 mit Alpha über VideoToolbox freigeben, sobald auf einem Mac bestätigt (heute geht Transparenz bewusst über die CPU) |
@@ -1341,7 +1322,7 @@ Was heute zwischen den Werkzeugen übergeben wird, steht in
 
 | Punkt | Inhalt |
 | ----- | ------ |
-| **V1** | **Übergabe-Speicher verallgemeinern.** Heute gibt es nur einen NovaStar-IP-Slot; deshalb setzt „IP in der OSC-Steuerung verwenden“ nur die NovaStar-IP, nicht das OSC-Ziel. Ein Slot „Wert + Zielwerkzeug“ ist die Grundlage für alles Weitere – auch für „In der ATEM-Steuerung verwenden“ im Netzwerk-Scanner (bis dahin sucht B12 den Mischer selbst) und für „In den LED-Wall-Konfigurator übernehmen“ im Curving-Rechner (entschieden am 28. November 2026: erst mit V1) |
+| **V1** | **Übergabe-Speicher verallgemeinern.** Heute gibt es nur einen NovaStar-IP-Slot (gilt nur im selben Fenster; die NovaStar-Steuerung bekommt die IP seit W4 über ihren gemerkten Stand); deshalb setzt „IP in der OSC-Steuerung verwenden“ nur die NovaStar-IP, nicht das OSC-Ziel. Ein Slot „Wert + Zielwerkzeug“ ist die Grundlage für alles Weitere – auch für „In der ATEM-Steuerung verwenden“ im Netzwerk-Scanner (bis dahin sucht B12 den Mischer selbst) und für „In den LED-Wall-Konfigurator übernehmen“ im Curving-Rechner (entschieden am 28. November 2026: erst mit V1) |
 | **V2** | **LED-Wall → Stromlast und Rigging:** Gewicht und Stromaufnahme sind schon berechnet |
 | **V3** | **Packliste aus mehr Quellen:** Rigging (Anschlagmittel je Bridle), Stromlast (Kabel und Verteiler je Kreis), ATEM (Mischer, Kabel, Tally) |
 | **V4** | **Show-Profil:** Wandauflösung, Geräte-IPs, NovaStar- und OSC-Ziele und Packliste werkzeugübergreifend speichern und als „Event“ laden. Grundlage ist die Projektdatei `.mottul` (ein Abschnitt je Werkzeug, heute LED-Wall und Anleitung). Der Weg: F2 (weitere Abschnitte), dann MM5 („Event öffnen …“) |
@@ -1870,6 +1851,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
 | Seit B35: Schubladen in Gruppen, seit B28 die Modul-Knöpfe | ⏳ | alle fünf Punkte |
 | Seit W3: Testbildgenerator als Arbeitsfläche | ⏳ | beide Punkte |
+| Seit W4: NovaStar-Steuerung als kleines Werkzeug | ⏳ | alle vier Punkte, mit echtem Prozessor |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2161,6 +2143,22 @@ Seitenverhältnis, nicht den Eindruck):
 - ⏳ **Breite LED-Wand** (z. B. 3840 × 1080 oder „Aus LED-Wall“): Die Vorschau wird flach und
   steht mittig in ihrem Feld – passt das so, oder stört die leere Fläche darüber und darunter?
 
+⏳ **Seit W4, NovaStar-Steuerung als kleines Werkzeug** (20. Dezember 2026; das E2E prüft mit einem
+Schein-Prozessor auf 127.0.0.1 Maße und die gesendeten Bytes, nicht die Wand):
+
+- ⏳ **Mit echtem Prozessor** (NovaPro UHD Jr): verbinden, Helligkeit ziehen, Blackout, Einfrieren
+  und Fade to Black ein und aus, ein Preset abrufen – reagiert die Wand jedes Mal, und sind die
+  Knöpfe nur rot, solange es wirkt? Während „Fade to Black“ das Fenster verdecken – blendet es
+  ohne Stocken weiter?
+- ⏳ **Neben der Show:** Fenster schließen und wieder öffnen – steht „verbunden“ noch da (die
+  Verbindung hält die App)? Die Anzeige beginnt dann wieder bei 100 %, Blackout steht aus (sie
+  zeigt nur, was dieses Fenster zuletzt gesendet hat): Stört das im Betrieb? Wenn ja, wird daraus
+  ein Paket (F10, Ist-Zustand vom Gerät).
+- ⏳ **Netzwerk-Scanner:** beim Prozessor „IP im NovaStar-Tool verwenden“ – öffnet sich das kleine
+  Fenster mit der IP im Feld, und bleibt der Scanner offen? Auch, wenn das Fenster schon offen ist.
+- ⏳ **Laptop:** verbunden ohne Scrollen (gemessen 509 px Inhalt bei 552 px Arbeitsfläche)? Getrennt
+  reicht der Platz dort nicht ganz (584 px), dann scrollen die zugeklappten Karten unten.
+
 ## Entscheidungen
 
 Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In
@@ -2418,6 +2416,18 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** NovaStar-Steuerung als kleines Werkzeug (W4, 20. Dezember; entschieden am
+  6. Dezember statt einer Arbeitsfläche, ohne Skizze). Eigenes Fenster nach Muster 2, nur in der
+  App (`nurApp` und `background` in `SMALL_TOOLS`, die Verbindung bleibt im main): oben
+  „Verbindung“ (IP und Port, verbunden eine Zeile mit „Trennen“), eine Karte mit der Helligkeit als
+  großem Schieber, Blackout, Einfrieren und Fade to Black (rot nur, solange sie wirken) und den
+  Presets 1–8 als Knopfgruppe (bis 26 über die Nummer), zugeklappt „Ausblenden“ und „Roh-Befehl“.
+  IP, Port und Ausblenden merkt ein Store mit Fenster-Abgleich (`tools/novastar/store.ts`);
+  darüber übergibt jetzt auch der Netzwerk-Scanner die IP, denn der Übergabe-Speicher gilt nur je
+  Fenster. Gemessen: vorher war die Seite im Hauptfenster bei 1024 × 600 um 96 px zu hoch
+  (1366 × 768 passte); nachher ein Fenster 520 px breit, Inhalt verbunden 509 px, getrennt 584,
+  beide Karten offen 737 – verbunden passt es auch auf einen Laptop mit 552 px Arbeitsfläche.
+  Abnahme in `e2e/layout.mjs` mit einem Schein-Prozessor auf 127.0.0.1 (Bytes je Befehl).
 - **Dezember 2026:** Testbildgenerator als Arbeitsfläche (W3, 20. Dezember; nach der
   Beschreibung im Plan, ohne Skizze). Zwei Felder nach Muster 1: links die **Vorschau** über die
   ganze Höhe im Seitenverhältnis der Ausgabe (Zeichenfläche per Container-Einheiten im Rahmen, der
