@@ -592,17 +592,34 @@ Frei belegbares Steuerpult, das OSC an MadMapper & Co. sendet.
 
 ### NovaStar-Steuerung
 
-Steuert NovaStar-LED-Prozessoren (NovaPro UHD Jr & Co.) über TCP 5200 – Vorabversion.
+Steuert NovaStar-LED-Prozessoren (NovaPro UHD Jr & Co.) über TCP 5200 – Vorabversion. Ein kleines
+Werkzeug im eigenen Fenster, das neben der Show steht wie ein Bedienfeld (seit W4, Dezember 2026;
+vorher eine Seite im Hauptfenster, bei 1024 × 600 um 96 px zu hoch). Nur in der App, nicht in der
+Handy-PWA: Die Verbindung hält der Hauptprozess, sie bleibt bestehen, wenn das Fenster zugeht.
+Verdeckt läuft das Fenster ungedrosselt weiter, damit das Ausblenden nicht stockt.
 
-- **Leiste „Prozessor“:** Verbinden/Trennen, Blackout, Einfrieren und Fade to Black. Sie ist rot,
-  solange eine Verbindung besteht – dann wirkt jeder Klick sofort auf der Wand. In der Schublade
-  Dauer und Ziel-Helligkeit des Ausblendens (Ablauf), darunter IP und Port (Erweitert, ab Werk
-  offen: ohne IP lässt sich nicht verbinden).
-- Helligkeit, Fade-to-Black (weiche Rampe, als Umschalter mit Ziel-Helligkeit), Blackout und
-  Freeze (ein gemeinsamer Anzeigemodus) sowie Preset-/Szenen-Abruf.
+- **Verbindung** oben: Prozessor-IP und Port (ab Werk 5200) mit „Verbinden“ (auch mit Enter).
+  Verbunden schrumpft die Karte auf eine Zeile mit der Adresse und „Trennen“; ein Fehler steht
+  als rote Meldung darunter. IP und Port bleiben gemerkt.
+- **Bedienung** in einer Karte: Helligkeit als großer Schieber mit dem Wert in Prozent, darunter
+  **Blackout**, **Einfrieren** und **Fade to Black** als Knöpfe – rot nur, solange sie auf der
+  Wand wirken. Blackout und Einfrieren teilen sich am Gerät einen Anzeigemodus (nur eines
+  gleichzeitig); Fade to Black ist eine weiche Rampe und blendet beim zweiten Klick wieder auf.
+  Darunter die **Presets** 1 bis 8 als Knopfgruppe (das zuletzt abgerufene ist gedrückt), alle
+  bis 26 über die Nummer und „Abrufen“. Ohne Verbindung ist alles gesperrt.
+- **Zugeklappt:** „Ausblenden“ (Dauer und Ziel-Helligkeit des Wieder-Aufblendens, leer = der Wert
+  davor; zugeklappt steht die Kurzfassung „2 s · zurück auf den letzten Wert“) und „Roh-Befehl“
+  (Hex-Feld, Prüfsumme anhängen, „Senden“). Was offen ist, bleibt gemerkt.
+- **Platz:** verbunden 520 × 509 px, getrennt 584 px hoch, beide Karten offen 737 px (Fenster
+  einschließlich Kopfzeile, gemessen am 20. Dezember 2026) – verbunden passt es auch auf einen
+  Laptop mit 552 px Arbeitsfläche.
+- Die Anzeige zeigt den zuletzt gesendeten Stand, nicht den des Geräts; nach dem Schließen des
+  Fensters beginnt sie wieder bei 100 %.
 - Eigener, abhängigkeitsfreier Paket-Codec (Header 0x55AA + Prüfsumme); die Befehlsbytes sind
   gegen das Bitfocus-Companion-Modul abgeglichen, die Prüfsummen per Unit-Test gesichert.
 - Roh-Befehl-Sender für andere Modelle.
+- Die IP lässt sich im Netzwerk-Scanner übernehmen: Das Fenster öffnet sich (oder kommt nach vorn)
+  mit der IP im Feld, der Scanner bleibt offen.
 - Auch als Widgets in der OSC-Steuerung nutzbar – und damit am Handy.
 
 ### ATEM-Steuerung
@@ -1536,7 +1553,7 @@ Testsignale fürs Einmessen, Kanäle prüfen und Proben – im eigenen kleinen F
 Alle dreizehn kleinen Werkzeuge – Kreis, Projektionsverhältnis, Kameraobjektiv, Beamer-Lumen,
 DMX-Dip-Schalter, Stromlast, Audio-Delay, RTA, Testtongenerator, Rigging-Last, Timecode,
 Curving-Rechner und Betrachtungsabstand – gibt es zusätzlich (nicht den Show-Check, der den Rechner
-selbst ausliest) als
+selbst ausliest, und nicht die NovaStar-Steuerung, die per TCP mit dem Prozessor spricht) als
 eigenständige Web-App „MottulBox“ ohne die übrige Mottulbox: https://mottul.github.io/project_mega/ im
 Browser öffnen, über „Installieren“ bzw.
 „Zum Home-Bildschirm“ als App ablegen, danach läuft sie **offline**. Dieselben Rechner wie am
@@ -1590,8 +1607,8 @@ ist bisher nur die Kopfzeile unter der Statusleiste geprüft.
   kürzeste Stück, das reicht, über 100 m die kleinste Kombination aus 100-m-Stücken plus Rest
   (150 m = 100 + 50 m, dazu LC-LC-Kupplungen für die Stöße). Multimode und Fasern ohne Länge
   stehen als Zeile zum Ausfüllen da.
-- **Netzwerk-Scanner → NovaStar:** IP eines Geräts in die NovaStar-Steuerung bzw. die
-  NovaStar-Kacheln der OSC-Steuerung übernehmen.
+- **Netzwerk-Scanner → NovaStar:** IP eines Geräts in die NovaStar-Steuerung (öffnet ihr kleines
+  Fenster, der Scanner bleibt offen) bzw. die NovaStar-Kacheln der OSC-Steuerung übernehmen.
 - **Netzwerk-Scanner → Manuals-Bibliothek:** das gemeldete Modell eines Geräts, sonst seinen
   Hersteller als Handbuch-Suche.
 - **Video-Konverter / YouTube-Downloader → Video-Player:** „In Player-Bibliothek übernehmen“ an

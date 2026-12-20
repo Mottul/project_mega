@@ -33,9 +33,16 @@ describe('toolWindowSize', () => {
     expect(pwaToolIds()).toContain('timecode')
   })
 
-  it('nur RTA und Testtongenerator laufen im Hintergrund ungedrosselt', () => {
+  it('die NovaStar-Steuerung ist ein kleines Werkzeug nur in der App (W4, braucht TCP 5200)', () => {
+    expect(isSmallTool('novastar')).toBe(true)
+    expect(pwaToolIds()).not.toContain('novastar')
+  })
+
+  it('nur RTA, Testtongenerator und NovaStar laufen im Hintergrund ungedrosselt', () => {
     expect(runsInBackground('rta')).toBe(true)
     expect(runsInBackground('tone-generator')).toBe(true)
+    // blendet weich aus (Takt 50 ms) – gedrosselt käme ein Schritt nur noch je Sekunde
+    expect(runsInBackground('novastar')).toBe(true)
     expect(runsInBackground('timecode')).toBe(false)
     expect(runsInBackground('video-player')).toBe(false)
     expect(runsInBackground('toString')).toBe(false)

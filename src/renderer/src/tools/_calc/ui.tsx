@@ -577,6 +577,7 @@ export function Slider({
   onChange,
   label,
   id,
+  disabled,
   className
 }: {
   value: number
@@ -587,6 +588,8 @@ export function Slider({
   /** Name für Vorlesewerkzeuge (z. B. „Pegel in dBFS“) */
   label: string
   id?: string
+  /** gesperrt, solange es nichts zu steuern gibt (NovaStar ohne Verbindung) */
+  disabled?: boolean
   className?: string
 }): JSX.Element {
   return (
@@ -598,8 +601,12 @@ export function Slider({
       max={max}
       step={step}
       value={value}
+      disabled={disabled}
       onChange={(e) => onChange(Number(e.target.value))}
-      className={cn('h-8 w-full cursor-pointer accent-[hsl(var(--primary))]', className)}
+      className={cn(
+        'h-8 w-full cursor-pointer accent-[hsl(var(--primary))] disabled:cursor-not-allowed disabled:opacity-50',
+        className
+      )}
     />
   )
 }
@@ -658,14 +665,15 @@ export function RangeField({
 /**
  * Schnellwahl: kleine Knöpfe, die einen Wert setzen; der gerade gewählte ist gedrückt. `fill`:
  * eine Reihe über die ganze Breite, gleich breit und im Aussehen einer Knopfgruppe – passt zu
- * `Segmented` darüber oder darunter.
+ * `Segmented` darüber oder darunter. `disabled` sperrt alle Knöpfe (gedimmt wie `Segmented`).
  */
 export function QuickPick<T extends string | number>({
   label,
   value,
   options,
   onPick,
-  fill
+  fill,
+  disabled
 }: {
   /** Name der Gruppe für Vorlesewerkzeuge */
   label: string
@@ -673,14 +681,20 @@ export function QuickPick<T extends string | number>({
   options: { value: T; label: string }[]
   onPick: (v: T) => void
   fill?: boolean
+  disabled?: boolean
 }): JSX.Element {
   if (fill) {
     return (
-      <div role="group" aria-label={label} className={cn(segmentGroupClass, 'flex gap-0.5')}>
+      <div
+        role="group"
+        aria-label={label}
+        className={cn(segmentGroupClass, 'flex gap-0.5', disabled && 'opacity-50')}
+      >
         {options.map((o) => (
           <button
             key={String(o.value)}
             type="button"
+            disabled={disabled}
             aria-pressed={value === o.value}
             onClick={() => onPick(o.value)}
             className={cn(
@@ -701,6 +715,7 @@ export function QuickPick<T extends string | number>({
           key={String(o.value)}
           size="sm"
           variant={value === o.value ? 'secondary' : 'outline'}
+          disabled={disabled}
           aria-pressed={value === o.value}
           onClick={() => onPick(o.value)}
           className="tabular-nums [@media(pointer:coarse)]:h-9"

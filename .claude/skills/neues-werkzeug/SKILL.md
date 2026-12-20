@@ -149,8 +149,9 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      in der Leiste (der Ton des Testbilds heißt „Ton“ wie sein Schalter). Kein Abschnitt steht
      außerhalb einer Gruppe. Neues Werkzeug mit Schublade: Eintrag in `SCHUBLADEN` von
      `e2e/schublade-gruppen.mjs` (Gruppen und Abschnitte ab Werk) und seinen Namen in `NAMEN`.
-     Eine Verbindung (IP, Port) gehört nach „Erweitert“, zugeklappt – nur wenn ohne sie nichts
-     geht (NovaStar), offen, und das steht als Kommentar daneben.
+     Eine Verbindung (IP, Port) gehört nach „Erweitert“, zugeklappt. Bedient ein Werkzeug nur ein
+     Gerät und kann ohne Verbindung nichts, wird es besser ein kleines Werkzeug mit der Verbindung
+     oben (NovaStar seit W4, siehe unten bei `nurApp`).
    - **Gespeicherte Stände** (Vorlagen, Presets, Jobs) nie als Abschnitt mit Knöpfen in der
      Schublade, sondern als Menü „Vorlagen ▾“ in der Leiste: `VorlagenMenu` aus
      `components/VorlagenMenu.tsx` mit `vorlagen` (`id`, `name`, `info`, `title`), `onLaden`,
@@ -206,7 +207,21 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      Handy). Braucht es den main (liest den Rechner aus, steuert ein Gerät), bekommt es
      `nurApp: true` in `SMALL_TOOLS` und fehlt in der PWA – Vorbild `tools/show-check/` (lädt
      beim Öffnen über `api`, die Zeilen kommen später: im E2E vor `assertFits` auf sie warten wie
-     `openSmall` in `e2e/layout.mjs`).
+     `openSmall` in `e2e/layout.mjs`). **Steuert es ein Gerät**, Vorbild `tools/novastar/` (W4):
+     Die Verbindung lebt im main und überdauert das Fenster; `background: true`, damit eine Rampe
+     verdeckt nicht stockt. Oben eine Karte „Verbindung“ (Felder und „Verbinden“, auch per Enter;
+     verbunden eine Zeile mit Adresse und „Trennen“, so hoch wie eine zugeklappte Karte),
+     darunter die Bedienung, ohne Verbindung gesperrt (`Slider` und `QuickPick` haben
+     `disabled`). Zustandsknöpfe mit `aria-pressed`, `destructive` nur, solange es auf dem Gerät
+     wirkt. Adresse und Einstellungen in einem eigenen Store (`tools/novastar/store.ts` mit
+     Prüfung beim Laden). Eine Übergabe aus einem anderen Werkzeug (Netzwerk-Scanner → IP) geht
+     NICHT über `lib/handoff.ts` – der gilt nur im selben Fenster –, sondern: in den Store
+     schreiben, `flushStore(store)`, `api.openToolWindow(id)`; ein schon offenes Fenster
+     übernimmt per `syncAcrossWindows`, das Feld per `useDraft` erst, wenn es nicht fokussiert
+     ist. Im E2E ein Schein-Gerät auf 127.0.0.1 (`scheinProzessor` in `e2e/layout.mjs`) und die
+     Bytes je Befehl prüfen. Höhe messen, nicht schätzen: Auf einem Laptop mit 552 px
+     Arbeitsfläche bleiben dem Inhalt 513 px – NovaStar passt verbunden (509 mit Kopfzeile)
+     erst, nachdem Abstände, Knopfhöhe und eine Linie gefallen waren.
    - Bausteine aus `components/ui`, Eingabefelder mit Puffer (`useDraft`, `TextField`,
      `NumberField`; für Inhalte, die leer sein dürfen und eine Vorschau live mitziehen sollen,
      `TextArea`/`LiveInput` aus `components/ui/textarea`), Auswahllisten nur als `<Select>` (Größe `sm` in Leisten, `xs` in dichten

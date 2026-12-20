@@ -64,7 +64,9 @@ import { geraeteZeile, handbuchSuche } from './anzeige'
 import { toast } from '@renderer/lib/toast'
 import { toolPageClass } from '@renderer/lib/toolPage'
 import { useHandoff } from '@renderer/lib/handoff'
+import { flushStore } from '@renderer/lib/persistStorage'
 import { flag, usePersistentState } from '@renderer/lib/usePersistentState'
+import { useNovastar } from '../novastar/store'
 import { deviceKey, useNetLabels } from './store'
 
 // Anzeige-Namen für bekannte Ports (Spiegel der main-Seite, nur zur Darstellung).
@@ -233,9 +235,14 @@ export function NetScan(): JSX.Element {
             : ''
     window.open(`${https && !d.ports.includes(80) ? 'https' : 'http'}://${d.ip}${port}`, '_blank')
   }
+  // Die NovaStar-Steuerung läuft im eigenen kleinen Fenster (W4): Der Übergabe-Speicher gilt nur
+  // je Fenster, deshalb geht die IP über ihren Store – sofort gespeichert, damit das neue Fenster
+  // sie beim Öffnen liest (ein offenes übernimmt sie über syncAcrossWindows). Der Scanner bleibt
+  // dabei offen.
   function openInNovastar(ip: string): void {
-    useHandoff.getState().setNovastarHost(ip)
-    navigate('/tool/novastar')
+    useNovastar.getState().set({ host: ip })
+    flushStore(useNovastar)
+    void api.openToolWindow('novastar')
   }
   function openInOsc(ip: string): void {
     useHandoff.getState().setNovastarHost(ip)

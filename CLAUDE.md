@@ -70,7 +70,7 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
 - **Rechner-PWA** (`src/pwa/`, `vite.pwa.config.ts`): die kleinen Werkzeuge zusätzlich als
   Web-App fürs Handy, gleiche Module ohne Electron (Liste `src/pwa/tools.ts` = `SMALL_TOOLS`
   ohne `nurApp`, `pwaToolIds`). Rechner dürfen daher weder `api` noch Einstellungen noch Toasts
-  nutzen – der PWA-Build bricht sonst ab; ein kleines Werkzeug, das den main braucht (Show-Check),
+  nutzen – der PWA-Build bricht sonst ab; ein kleines Werkzeug, das den main braucht (Show-Check, NovaStar),
   trägt `nurApp: true` und fehlt in der PWA; Meldungen als `Alert` in der Seite. Ihr CSS nimmt Tailwind-Klassen nur aus
   `src/pwa/build/sources.ts` (neue Abhängigkeit dort eintragen, der Build meldet sie). Was man
   am Handy sieht, bekommt einen Eintrag in „Was ist neu“ (`src/pwa/neuigkeiten.ts`). Handy
@@ -83,7 +83,7 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   über `index.ts` (`ToolModule`) in `tools/registry.ts`; Kategorien/Labels in
   `tools/types.ts`. Lazy geladen über den Launcher (`/tool/:id`).
 - **Zustand:** zustand-Stores je Tool; persistierte Stores (OSC, Jingle, LED-Wall, Packliste,
-  Mini-Manual, Netzwerk-Scanner, Medien-Info, Video-Konverter, RTA, Testtongenerator) nutzen `debouncedStorage()` aus
+  Mini-Manual, Netzwerk-Scanner, Medien-Info, Video-Konverter, RTA, Testtongenerator, NovaStar) nutzen `debouncedStorage()` aus
   `@renderer/lib/persistStorage` (NIE die synchrone Default-Storage – Tipp-Lag), tragen
   eine `version` (migrierbar) und rufen `syncAcrossWindows(store)` (Fenster-Abgleich).
 - **Eingabefelder mit Puffer:** immer `useDraft()` aus `@renderer/lib/useDraft`

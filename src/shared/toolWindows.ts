@@ -51,9 +51,11 @@ const TWO_COLUMNS = 880
  * Breite je kleinem Werkzeug; die Höhe misst das Fenster selbst (fitHeight). `background`: läuft
  * weiter, auch wenn sein Fenster verdeckt ist (RTA misst, Testtongenerator spielt) – das Fenster
  * wird im Hintergrund nicht gedrosselt, sonst stünde die Messung still (Leq, Max) und der
- * Planungstakt des Tons käme nur noch einmal je Sekunde (Metronom, Pulse).
+ * Planungstakt des Tons käme nur noch einmal je Sekunde (Metronom, Pulse); die NovaStar-Steuerung
+ * blendet in Schritten von 50 ms aus, gedrosselt käme ein Schritt je Sekunde.
  * `nurApp`: braucht den main-Prozess (`api`) und fehlt daher in der Handy-PWA (Show-Check liest
- * den Rechner aus); alle übrigen laufen dort mit denselben Modulen und dürfen kein `api` nutzen.
+ * den Rechner aus, NovaStar spricht TCP 5200); alle übrigen laufen dort mit denselben Modulen und
+ * dürfen kein `api` nutzen.
  */
 export const SMALL_TOOLS: Readonly<
   Record<string, { width: number; background?: boolean; nurApp?: boolean }>
@@ -71,7 +73,8 @@ export const SMALL_TOOLS: Readonly<
   rigging: { width: TWO_COLUMNS },
   'curving-calc': { width: TWO_COLUMNS },
   'viewing-distance': { width: TWO_COLUMNS },
-  'show-check': { width: TWO_COLUMNS, nurApp: true }
+  'show-check': { width: TWO_COLUMNS, nurApp: true },
+  novastar: { width: ONE_COLUMN, background: true, nurApp: true }
 }
 
 /** Die kleinen Werkzeuge, die auch in der Handy-PWA laufen (alle außer „nur App“) */

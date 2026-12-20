@@ -11,6 +11,8 @@ describe('Werkzeuge der Rechner-PWA', () => {
     expect(findPwaTool('timecode')?.id).toBe('timecode')
     expect(findPwaTool('video-player')).toBeUndefined()
     expect(findPwaTool('show-check')).toBeUndefined()
+    // braucht den main (TCP 5200), steht deshalb mit „nur App“ in SMALL_TOOLS (W4)
+    expect(findPwaTool('novastar')).toBeUndefined()
     expect(findPwaTool(undefined)).toBeUndefined()
   })
 })
