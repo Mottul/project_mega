@@ -72,6 +72,25 @@ export function distributeAngles(totalDeg: number, numModules: number): AngleDis
   return { angles, achieved: angles.reduce((s, a) => s + a, 0) }
 }
 
+/** Gleiche Winkel nebeneinander, von links nach rechts („5 × 2,5°“) */
+export interface WinkelGruppe {
+  anzahl: number
+  winkel: number
+}
+
+/** Gleiche Nachbarn zusammenfassen – für die Zeile unter der Zeichnung im Curving-Rechner und
+ *  für die Beschriftung je Gruppe in der Draufsicht, wenn die Winkel einzeln nicht passen.
+ *  `distributeAngles` vergibt höchstens zwei Winkel in drei Gruppen (die größeren mittig). */
+export function winkelGruppen(angles: number[]): WinkelGruppe[] {
+  const out: WinkelGruppe[] = []
+  for (const winkel of angles) {
+    const last = out[out.length - 1]
+    if (last && last.winkel === winkel) last.anzahl++
+    else out.push({ anzahl: 1, winkel })
+  }
+  return out
+}
+
 export interface Pt {
   x: number
   y: number

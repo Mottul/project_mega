@@ -280,7 +280,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | W2 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen zwei große Werkzeuge (den Video-Generator hat W1 umgebaut, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B29, B30, B32 bis B35 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B29, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B30, B32 bis B36 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B36 vom 20. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -447,12 +447,12 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B24** | Video-Player: Bühne fest 450 px breit | S | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | B24, Skizze |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
-| **B29** | Curving-Zeichnung: keine Beschriftung überlappt – Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie, Ränder in Pixeln (App, PDF, Curving-Rechner) | M | – |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
+| **B36** | Curving: Vollkreis im PDF nicht höher als die Seite, Curving-Rechner mit Kreis am Handy ohne Scrollen | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -783,68 +783,6 @@ Neustart; Rand auf 600 px ziehen – zwei Spalten, die Arbeitsfläche bleibt in 
 ein geänderter Wert zeigt den Punkt, „Auf Vorgabe zurück“ nimmt ihn weg. Am Gerät: Ist es
 übersichtlicher? Skizze vor dem Bau.
 
-### B29 – Curving-Zeichnung: keine Beschriftung überlappt
-
-Gilt für die Draufsicht im LED-Wall-Konfigurator (Reiter „Draufsicht“ der Arbeitsfläche), im PDF
-und im Curving-Rechner (App und PWA) – es ist dieselbe Zeichnung.
-
-**Heute:** `led-wall/topdown.ts` schreibt den Winkel mitten auf jedes Modul, die Stichhöhe neben
-ihre Maßlinie im Bogen. Bei kleiner Stichhöhe überlappt „h: … m“ die Wand und ist kaum lesbar
-(Abnahme am 6. Dezember 2026). Dieselbe Zeichnung steht in der App, im PDF und im
-Curving-Rechner (PWA).
-
-Nachgestellt am 17. Dezember 2026 (Prüfbild mit dem echten `topDownMarkup` in sechs Formen und
-vier Größen – Arbeitsfläche 560 × 240, PDF 470 px breit, Curving-Rechner 400 × 180 und am Handy
-327 × 96), dazu kommen drei Befunde:
-
-- **Viele oder kleine Module:** Die Winkel stoßen aneinander und überdecken die Wand – 12 × 2,5°
-  und 40 × 1° sind in App und PDF nur noch ein Band aus Ziffern, beim Vollkreis (36 × 10°)
-  ebenso. Ob die Winkel passen (`angleLabelsIfRoom`), prüft nur der Curving-Rechner, und er lässt
-  sie dann ganz weg.
-- **Rand in Metern, Schrift in Pixeln:** Der Rand um die Zeichnung ist fest 0,3 m (unten
-  0,54 m), die Schrift 13–14 px. Bei breiten Wänden schrumpft der Rand am Bildschirm, und
-  „Sehne: … m“ wird unten abgeschnitten (40 × 1°, Sehne 19,5 m: im PDF und im Curving-Rechner).
-  Beim Vollkreis stößt „↓ Publikum“ an die Winkel der untersten Module.
-- **Curving-Rechner, kleine Zeichnung:** Dort steht „h: … m“ auch über den Winkeln (8 × 10°,
-  gerade Module mit 8 × 5° in der Mitte) – die Prüfung sieht nur die Länge eines Moduls, nicht
-  die anderen Beschriftungen. Am Handy ist die Zeichnung nur 96 px hoch.
-
-Die Gegenrichtung (konkav) gibt es nur in der freien Form, und die zeichnet weder Sehne noch
-Stichhöhe – dort zählen nur die Winkel.
-
-**So (Skizze vom 6. Dezember 2026, „So wie im Vorschlag“):**
-
-- Der Winkel steht mittig am Modul außerhalb der Kurve (hinter der Wand), um einen festen
-  Abstand in Bildschirm-Pixeln entlang der Normalen der Vorderkante versetzt; waagrecht lesbar.
-- Die Stichhöhe wird eine seitliche Maßlinie wie in einer technischen Zeichnung: Hilfslinien vom
-  Scheitel und von der Sehne nach außen über das Ende der Wand hinaus, dazwischen die Maßlinie
-  mit Pfeilen, daneben „h“ und der Wert. Überlappt bei keiner Stichhöhe die Wand.
-- Die Ränder der Zeichnung (`pad`) wachsen um den Platz für Winkel und Maßlinie; „Sehne“ und
-  „↓ Publikum“ bleiben, wo sie sind. `angleLabelsIfRoom` (Curving-Rechner) prüft weiter, ob die
-  Winkel nebeneinander passen.
-
-**Dazu (17. Dezember 2026, Vorschlag):**
-
-- **Winkel zusammenfassen statt stapeln:** Passen die Winkel nicht nebeneinander, steht je Gruppe
-  gleicher Winkel eine Beschriftung („12 × 2,5°“) mittig an ihrer Gruppe, außerhalb der Kurve –
-  in App und PDF ebenso wie im Rechner (die Gruppen rechnet `winkelGruppen` in
-  `curving-calc/math.ts` schon für die Zeile unter der Zeichnung; dafür nach `led-wall/`
-  holen). Passt auch das nicht (Handy), fallen sie weg wie heute.
-- **Rand aus der Schrift rechnen:** Der Platz um die Wand kommt in Pixeln (Schriftgröße plus
-  Abstand, je Seite nur, wo etwas steht) und wird über den Maßstab in Meter umgerechnet – nichts
-  wird mehr abgeschnitten, auch nicht bei 20 m Breite.
-- **Eine Prüfung für alle Beschriftungen:** Winkel, „h“, „Sehne“ und „↓ Publikum“ als Kästen
-  (Breite aus der Zeichenzahl wie in `anglesFit`) – keiner überlappt einen anderen oder ein
-  Modul. Geht es nicht, entfällt zuerst „↓ Publikum“, dann die Winkel (sie stehen im Rechner in
-  der Zeile darunter, im Konfigurator und im PDF in der „Winkelverteilung“ unter der Zeichnung).
-
-**Abnahme:** Tests in `led-wall/` über eine Matrix aus Formen (12 × 2,5°, 12 × 7,5°, 8 × 10°,
-40 × 1°, gerade Module mit gebogener Mitte, Vollkreis, Bogen ohne Sehne) und Größen (560 × 240,
-PDF 470 und 620, 400 × 180, 327 × 96): Kein Kasten überlappt einen anderen oder ein Modul, alle
-liegen in der Zeichnung; Winkel außerhalb der Modulpolygone, Maßlinie neben der Wand. Prüfbild der
-Matrix vorher und nachher (still mit Electron, Skill `neues-werkzeug`); Bild im PDF; im
-Curving-Rechner bei 393 px passt die Seite weiter genau; am Handy nachsehen.
-
 ### B30 – Stream fürs Heimnetz: QR-Code der Adresse
 
 **Heute:** Der Bereich „Stream fürs Heimnetz“ in Video-Player und Stage-Timer zeigt die Adressen
@@ -975,6 +913,23 @@ die [Abnahme am Gerät](#abnahmen-am-gerät); danach den Entwurf in `docs/WERKZE
 
 **Abnahme:** je Schritt ein E2E-Schritt (Gruppen in fester Reihenfolge, drei Ausgaben mit denselben
 Namen in jedem Werkzeug), die Messwerte aus dem Entwurf vorher und nachher, Abnahme am Gerät.
+
+### B36 – Curving: Vollkreis im PDF, Curving-Rechner mit Kreis am Handy
+
+Zwei kleine Befunde beim Prüfen von B29 (20. Dezember 2026), beide schon vorher so:
+
+- **Vollkreis im PDF:** Die Draufsicht hat dort nur eine Breite (470 px hoch, 620 px quer), keine
+  Höhe – ein Vollkreis ist so hoch wie breit. Im Querformat (620 × 633 px, vor B29 661 px hoch)
+  passt er nicht mehr unter Kopf und Daten und rutscht allein auf Seite 2. **So:** im PDF auch eine Höhe
+  vorgeben (`maxHeightPx` an `topDownMarkup` in `druckAuftrag` von `LedWall.tsx`), etwa 320 px
+  quer und 420 px hoch; der Kreis wird kleiner, die Winkel stehen dann je Gruppe („36 × 10°“).
+- **Curving-Rechner, Form „Kreis“ am Handy:** Bei 393 × 710 ist der Inhalt 660 px hoch, Platz
+  sind 657 – die Seite scrollt um 3 px (mit „Segment“ passt sie genau). Die Zeichnung ist es
+  nicht (ohne sie ebenso 660 px); vermutlich die acht Vollkreise unter dem Strich. **So:**
+  nachmessen (Skill `rechner-pwa`, „Höhe prüfen“) und die 3 px dort holen, wo es nicht auffällt.
+
+**Abnahme:** PDF quer mit Vollkreis – eine Seite bis „Signalverkabelung“; `e2e/layout.mjs`
+misst den Curving-Rechner auch mit „Kreis“ (657 px).
 
 ## D – Rückgängig
 
@@ -1852,6 +1807,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit B35: Schubladen in Gruppen, seit B28 die Modul-Knöpfe | ⏳ | alle fünf Punkte |
 | Seit W3: Testbildgenerator als Arbeitsfläche | ⏳ | beide Punkte |
 | Seit W4: NovaStar-Steuerung als kleines Werkzeug | ⏳ | alle vier Punkte, mit echtem Prozessor |
+| Seit B29: Curving-Zeichnung ohne Überlappung | ⏳ | Handy (iPhone und Android), Konfigurator und PDF |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2159,6 +2115,19 @@ Schein-Prozessor auf 127.0.0.1 Maße und die gesendeten Bytes, nicht die Wand):
 - ⏳ **Laptop:** verbunden ohne Scrollen (gemessen 509 px Inhalt bei 552 px Arbeitsfläche)? Getrennt
   reicht der Platz dort nicht ganz (584 px), dann scrollen die zugeklappten Karten unten.
 
+⏳ **Seit B29, Curving-Zeichnung ohne Überlappung** (20. Dezember 2026; die Tests prüfen 40 Fälle
+aus Form und Größe mit geschätzter Schriftbreite, nicht die echte Schrift am Gerät):
+
+- ⏳ **Curving-Rechner am Handy** (iPhone und Android, hell und dunkel): Ab Werk stehen über der
+  Wand „5 × 2,5°“, „2 × 5°“, „5 × 2,5°“, rechts die Maßlinie mit „h: 0,509 m“, darunter
+  „Sehne: 5,893 m“ – alles lesbar, nichts abgeschnitten, auch mit der breiteren Schrift des
+  iPhone? Mit „Kreis“ „12 × 30°“ unter dem Kreis?
+- ⏳ **LED-Wall-Konfigurator, Draufsicht:** ein flaches Segment (12 Module, 0,4 m Stichhöhe) und
+  eine 20 m breite Wand – stehen die Winkel einzeln bzw. „40 × 1°“ über der Wand, und ist die
+  Maßlinie als Stichhöhe zu erkennen? Die Winkel rechts vom Scheitel stehen über der Hilfslinie,
+  manche dadurch etwas höher als ihre Nachbarn: stört das?
+- ⏳ **PDF** hoch und quer mit Segment: Draufsicht wie am Bildschirm, „Sehne“ ganz zu sehen?
+
 ## Entscheidungen
 
 Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In
@@ -2241,7 +2210,9 @@ Entschieden – damit nichts neu gefragt wird:
      Akzentfarbe (B31, umgesetzt am 8. Dezember 2026 zusammen mit B26).
   4. NovaStar wird ein kleines Werkzeug im eigenen Fenster, nur in der App (W4).
   5. Name und Kunde im Kopf der Projektdatei, kein app-weites Projekt (F27).
-  6. Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie (B29).
+  6. Curving-Zeichnung: Winkel außerhalb der Kurve, Stichhöhe als seitliche Maßlinie (B29,
+     umgesetzt am 20. Dezember 2026 – dazu am selben Tag die drei Vorschläge vom 17. Dezember
+     angenommen: Winkel je Gruppe, Rand aus der Schrift, eine Prüfung für alle Beschriftungen).
   7. QR-Code für den Stream (B30).
   8. Die vier weiteren Vorschläge („Alle vier“) als Pakete: Show-Modus (F28), Zahlenfelder wie in
      Profi-Software (B32), Strg+K auch für Befehle (B33), Arbeitsplätze (F29).
@@ -2416,6 +2387,22 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Curving-Zeichnung ohne Überlappung (B29, 20. Dezember; Skizze vom
+  6. Dezember, dazu am 20. Dezember am Prüfbild die drei Vorschläge vom 17. Dezember angenommen).
+  Eine Zeichnung (`led-wall/topdown.ts`) für Draufsicht, PDF und Curving-Rechner, jetzt in
+  Bildschirm-Pixeln gebaut: Der Maßstab wird gesucht, bis Wand und Beschriftungen in den Platz
+  passen – der Rand kommt aus der Schrift, „Sehne: 19,596 m“ wird bei 20 m nicht mehr
+  abgeschnitten. Winkel außerhalb der Kurve (an der Kante weg vom Krümmungsmittelpunkt, entlang der
+  Normalen versetzt), die Stichhöhe als Maßlinie rechts neben der Wand; Winkel, die die
+  Hilfslinie am Scheitel kreuzen würden, rücken darüber. Alle Beschriftungen sind Kästen
+  (`led-wall/beschriftung.ts`: Breite aus den Zeichen, Überlappung mit Kästen, Modulen und
+  Linien); es gilt die erste Stufe ohne Überlappung: Winkel einzeln, je Gruppe (`winkelGruppen`
+  jetzt in `led-wall/math.ts`), dann ohne „↓ Publikum“, zuletzt ohne Winkel – und nur, solange die
+  Wand mindestens halb so groß bleibt wie ohne Beschriftung. `angleLabelsIfRoom` entfällt.
+  Prüfbild der Matrix vorher (Winkel als Ziffernband, „Sehne“ abgeschnitten, „h“ über den Winkeln)
+  und nachher; `led-wall/topdownMatrix.test.ts` liest das fertige SVG über acht Formen und fünf
+  Größen (vorher 133 von 274 Prüfungen rot). Am Handy (393 × 710) passt der Curving-Rechner mit
+  „Segment“ weiter genau (657 px). Neu dabei: B36.
 - **Dezember 2026:** NovaStar-Steuerung als kleines Werkzeug (W4, 20. Dezember; entschieden am
   6. Dezember statt einer Arbeitsfläche, ohne Skizze). Eigenes Fenster nach Muster 2, nur in der
   App (`nurApp` und `background` in `SMALL_TOOLS`, die Verbindung bleibt im main): oben

@@ -37,49 +37,112 @@ describe('topDownMarkup: Beschriftungen mit Komma (B15)', () => {
 
   it('Sehne und Stichhöhe behalten drei Stellen, auch mit Nullen am Ende', () => {
     const t = beschriftungen(
-      topDownMarkup([5, 5], { showChord: true, chordLabel: 2.5, sagLabel: 0.1 })
+      topDownMarkup([5, 5], {
+        showChord: true,
+        chordHorizontal: true,
+        chordLabel: 2.5,
+        sagLabel: 0.1
+      })
     )
     expect(t).toContain('Sehne: 2,500 m')
     expect(t).toContain('h: 0,100 m')
   })
 })
 
-describe('topDownMarkup: Winkel am Modul nur, wenn alle hineinpassen (Curving-Rechner)', () => {
+describe('topDownMarkup: Winkel einzeln, je Gruppe oder gar nicht (B29)', () => {
   const fit = fitArcLength(6, 0.5)
   if (!fit) throw new Error('kein Kreissegment')
   const o = fit.options[fit.index]
-  // wie im Curving-Rechner: ganze Breite, feste Höhe
-  const opts = {
+  const segment = {
     showChord: true,
     chordHorizontal: true,
     chordLabel: o.ca,
-    sagLabel: o.sa,
-    fill: true,
-    maxHeightPx: 96
+    sagLabel: o.sa
   }
-  const winkel = (svg: string): string[] => beschriftungen(svg).filter((t) => /^[\d,]+°$/.test(t))
+  const winkel = (svg: string): string[] => beschriftungen(svg).filter((t) => /°$/.test(t))
+  const kreis = Array(36).fill(10)
 
-  it('12 Module am Handy (327 px, je 25 px) und im Fenster (380 px): keine Winkel', () => {
-    for (const maxPx of [327, 380]) {
-      const svg = topDownMarkup(o.dist.angles, { ...opts, maxPx, angleLabelsIfRoom: true })
-      expect(winkel(svg), `${maxPx} px`).toEqual([])
-      // Sehne und Stichhöhe bleiben
+  it('12 Module in der Arbeitsfläche und im PDF: jeder Winkel einzeln', () => {
+    const einzeln = ['2,5°', '2,5°', '2,5°', '2,5°', '2,5°', '5°', '5°']
+    for (const opts of [{ fill: true, maxPx: 560, maxHeightPx: 240 }, { maxPx: 470 }]) {
+      const svg = topDownMarkup(o.dist.angles, { ...segment, ...opts })
+      expect(winkel(svg)).toEqual([...einzeln, '2,5°', '2,5°', '2,5°', '2,5°', '2,5°'])
+    }
+  })
+
+  it('dieselben 12 Module im Curving-Rechner (327 und 400 px): je Gruppe gleicher Winkel', () => {
+    for (const [maxPx, maxHeightPx] of [
+      [327, 96],
+      [400, 180]
+    ]) {
+      const svg = topDownMarkup(o.dist.angles, { ...segment, fill: true, maxPx, maxHeightPx })
+      expect(winkel(svg), `${maxPx} px`).toEqual(['5 × 2,5°', '2 × 5°', '5 × 2,5°'])
+      // Sehne und Stichhöhe fallen nie weg
       expect(beschriftungen(svg)).toContain('Sehne: 5,893 m')
       expect(beschriftungen(svg)).toContain('h: 0,509 m')
     }
   })
 
-  it('genug Platz je Modul: alle Winkel wie ohne Option', () => {
-    const wenige = topDownMarkup([5, 7.5, 7.5, 5], { maxPx: 327, angleLabelsIfRoom: true })
-    expect(winkel(wenige)).toEqual(['5°', '7,5°', '7,5°', '5°'])
-    expect(wenige).toBe(topDownMarkup([5, 7.5, 7.5, 5], { maxPx: 327 }))
+  it('genug Platz je Modul: alle Winkel einzeln', () => {
+    expect(winkel(topDownMarkup([5, 7.5, 7.5, 5], { maxPx: 327 }))).toEqual([
+      '5°',
+      '7,5°',
+      '7,5°',
+      '5°'
+    ])
   })
 
-  it('ohne Option ist das Markup gleich wie heute (Konfigurator und PDF)', () => {
-    const svg = topDownMarkup(o.dist.angles, { ...opts, maxPx: 327 })
-    expect(winkel(svg)).toHaveLength(12)
-    expect(topDownMarkup(o.dist.angles, { ...opts, maxPx: 327, angleLabelsIfRoom: false })).toBe(
-      svg
-    )
+  it('wird es enger, fällt zuerst „↓ Publikum“ weg, dann die Winkel', () => {
+    const texte = (h: number): string[] =>
+      beschriftungen(topDownMarkup(kreis, { fill: true, maxPx: 327, maxHeightPx: h }))
+    expect(texte(240)).toEqual(['36 × 10°', '↓ Publikum'])
+    expect(texte(60)).toEqual(['36 × 10°'])
+    expect(texte(30)).toEqual([])
+  })
+
+  it('die Beschriftungen machen die Wand höchstens halb so groß', () => {
+    // Kreis in 60 px Höhe: mit „Publikum“ bliebe er ein Punkt, ohne ist er 37 px groß
+    const svg = topDownMarkup(kreis, { fill: true, maxPx: 327, maxHeightPx: 60 })
+    const ohne = topDownMarkup(kreis, {
+      fill: true,
+      maxPx: 327,
+      maxHeightPx: 60,
+      audienceLabel: false
+    })
+    expect(svg).toBe(ohne)
+  })
+})
+
+describe('topDownMarkup: gezeichnet in Bildschirm-Pixeln (B29)', () => {
+  it('Breite der Zeichnung = Platz, Schrift in px, egal wie breit die Wand ist', () => {
+    for (const n of [8, 40]) {
+      const svg = topDownMarkup(Array(n).fill(1), {
+        fill: true,
+        maxPx: 400,
+        maxHeightPx: 180,
+        showChord: true,
+        chordHorizontal: true,
+        chordLabel: 1,
+        sagLabel: 1
+      })
+      const [, , w] = (/viewBox="([^"]+)"/.exec(svg)?.[1] ?? '').split(' ').map(Number)
+      expect(w).toBeGreaterThan(399)
+      expect(w).toBeLessThanOrEqual(400)
+      expect(svg).toContain('max-width:400px')
+      expect(svg).toContain('font-size="14"')
+    }
+  })
+
+  it('<path> sind nur die Module, die Pfeile der Maßlinie <polygon> (das E2E zählt Pfade)', () => {
+    const svg = topDownMarkup(Array(12).fill(5), {
+      maxPx: 560,
+      showChord: true,
+      chordHorizontal: true,
+      chordLabel: 5.893,
+      sagLabel: 0.509
+    })
+    expect(svg.match(/<path /g)).toHaveLength(12)
+    expect(svg.match(/<polygon /g)).toHaveLength(2)
+    expect(svg).toContain('h: 0,509 m')
   })
 })

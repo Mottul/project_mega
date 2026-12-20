@@ -15,6 +15,14 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
+    datum: '2026-12-20',
+    punkte: [
+      'Curving-Rechner: In der Zeichnung überdeckt keine Beschriftung mehr die Wand oder eine andere.',
+      'Die Winkel stehen über der Wand, bei wenig Platz zusammengefasst („5 × 2,5°“).',
+      'Die Stichhöhe ist eine Maßlinie rechts neben der Wand, „Sehne“ wird nicht mehr abgeschnitten.'
+    ]
+  },
+  {
     datum: '2026-12-19',
     punkte: [
       'Curving-Rechner: Unter „Vorgabe“ gibt es jetzt „Radius“. Gib Bogenlänge und Radius ein.',
