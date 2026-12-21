@@ -15,6 +15,7 @@ const all = [
   'info-zeile',
   'schublade-gruppen',
   'timer',
+  'timer-layout',
   'player',
   'player-layout',
   'osc',

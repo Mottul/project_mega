@@ -10,14 +10,10 @@
 // ganze Liste an: auf einer Zeile davor, sonst am Ende.
 //
 // Der laufende Eintrag bleibt im sichtbaren Teil der Liste: Wechselt er, rückt die Liste nach –
-// nur die Liste. Ohne `container: 'nearest'` schiebt scrollIntoView auch die Bereiche darum mit
-// (gemessen); in der Stufe schmal liefe die Bühne bei jedem Titelwechsel aus dem Bild. Nicht,
-// während die Maus über der Liste arbeitet oder gezogen wird: Die Zeilen rückten sonst unter dem
-// Zeiger weg, und ein Klick auf ✕ träfe einen anderen Eintrag. Nachgeholt wird, sobald die Hand
-// weg ist – oder die Maus drei Sekunden still über der Liste liegt (in der Show bleibt sie dort
-// gern liegen; die Liste folgte sonst nie mehr).
+// nur die Liste, und nicht, solange die Hand an ihr ist (lib/useNachruecken.ts, derselbe Baustein
+// wie bei den Abschnitten des Stage-Timers).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -29,25 +25,17 @@ import {
   Save,
   X
 } from 'lucide-react'
-import { Pane } from '@renderer/components/WorkArea'
+import { KOPF_KNOPF, Pane } from '@renderer/components/WorkArea'
 import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Menu, MenuItem } from '@renderer/components/ui/menu'
 import { Griff, useSortable } from '@renderer/components/ui/sortable'
 import { api } from '@renderer/lib/api'
+import { useNachruecken } from '@renderer/lib/useNachruecken'
 import { cn } from '@renderer/lib/utils'
 import type { MediaItem, PlayerState, SavedPlaylist } from '@shared/types'
 import { fmtTime } from './format'
 import { danachIndex, gesamtdauer, zeilenSchluessel, zielPlatz } from './layout'
-
-/** Knöpfe im Kopf des Felds: niedrig genug, dass der Kopf 40 px hoch bleibt */
-const KOPF_KNOPF = 'h-6 gap-1 px-1.5 text-muted-foreground hover:text-foreground'
-
-/** So lange nach der letzten Mausbewegung über der Liste rückt sie nicht von selbst nach */
-const RUHE_MS = 3000
-
-/** Nur die Liste scrollen. `container` kennt Chromium seit Version 140, lib.dom noch nicht. */
-const NUR_IN_DER_LISTE = { block: 'nearest', container: 'nearest' } as ScrollIntoViewOptions
 
 /** Das Feld „Playlist“: Kopf mit Anzahl, Gesamtdauer, „Speichern“ und „⋯“; Reiter, Liste */
 export function PlaylistFeld({
@@ -280,53 +268,8 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
     if (to >= 0 && to !== from) void cmd({ type: 'move', from, to })
   })
 
-  // Die Hand an der Liste: Die Maus bewegt sich darüber (`bewegt`: Zeitpunkt, 0 = nicht über der
-  // Liste) oder ein Ziehen läuft (auch aus der Bibliothek). Eine Maus, die nur über der Liste
-  // liegen bleibt, hält das Nachrücken nicht auf – nach RUHE_MS rückt die Liste trotzdem nach.
-  // `offen`: Der laufende Eintrag hat gewechselt, die Liste ist noch nicht nachgerückt.
-  const hand = useRef({ bewegt: 0, x: -1, y: -1, zieht: false, offen: false, timer: 0 })
-  const holeHeran = useCallback((): void => {
-    const h = hand.current
-    window.clearTimeout(h.timer)
-    const ruhe = h.bewegt ? RUHE_MS - (Date.now() - h.bewegt) : 0
-    if (h.zieht || ruhe > 0) {
-      h.offen = true
-      if (!h.zieht) h.timer = window.setTimeout(holeHeran, ruhe + 50)
-      return
-    }
-    h.offen = false
-    listeRef.current
-      ?.querySelector<HTMLElement>(':scope > [aria-current="true"]')
-      ?.scrollIntoView(NUR_IN_DER_LISTE)
-  }, [])
-
   // Neuer laufender Eintrag – auch derselbe Platz mit einem anderen Medium (Playlist geladen)
-  const aktuell = schluessel[pstate.index] ?? ''
-  useLayoutEffect(() => holeHeran(), [pstate.index, aktuell, holeHeran])
-
-  useEffect(() => {
-    const h = hand.current
-    const an = (): void => {
-      hand.current.zieht = true
-    }
-    // Nach einem Ziehen (oder spätestens beim nächsten Klick, falls das Ende nicht ankam)
-    const aus = (): void => {
-      if (!hand.current.zieht) return
-      hand.current.zieht = false
-      if (hand.current.offen) holeHeran()
-    }
-    window.addEventListener('dragstart', an)
-    window.addEventListener('dragend', aus)
-    window.addEventListener('drop', aus)
-    window.addEventListener('pointerdown', aus)
-    return () => {
-      window.clearTimeout(h.timer)
-      window.removeEventListener('dragstart', an)
-      window.removeEventListener('dragend', aus)
-      window.removeEventListener('drop', aus)
-      window.removeEventListener('pointerdown', aus)
-    }
-  }, [holeHeran])
+  const hand = useNachruecken(listeRef, `${pstate.index}:${schluessel[pstate.index] ?? ''}`)
 
   // Pfeil-Knöpfe: Die Zeile, die nach unten wandert, setzt React neu ins DOM, ihr Knopf verliert
   // dabei den Fokus. Ist der Platz im main umgesetzt, bekommt ihn derselbe Knopf zurück.
@@ -384,20 +327,7 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
       className="min-h-0 flex-1 select-none space-y-1 overflow-auto"
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
-      onPointerMove={(e) => {
-        // Nur echte Bewegung: Chromium schickt nach Änderungen an der Seite (die Restzeit tickt)
-        // Mausereignisse ohne neue Lage – sonst gälte eine ruhende Maus nie als ruhend
-        const h = hand.current
-        if (e.clientX === h.x && e.clientY === h.y) return
-        h.x = e.clientX
-        h.y = e.clientY
-        h.bewegt = Date.now()
-      }}
-      onPointerLeave={() => {
-        hand.current.bewegt = 0
-        hand.current.x = hand.current.y = -1
-        if (hand.current.offen) holeHeran()
-      }}
+      {...hand}
     >
       {liste.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">

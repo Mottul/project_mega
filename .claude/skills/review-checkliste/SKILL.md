@@ -255,7 +255,8 @@ wo nicht anders gesagt):
   einen anderen Eintrag. Nachholen, sobald die Hand weg ist (`pointerleave`, `dragend`/`drop`, zur
   Sicherheit beim nächsten `pointerdown`, falls das Ende eines Ziehens nicht ankam). Aber nicht an
   „Maus ist darüber“ hängen: In der Show bleibt sie dort liegen, die Liste folgte nie mehr (aus dem
-  eigenen Review) – zählen die letzten 3 s Bewegung (`pointermove`).
+  eigenen Review) – zählen die letzten 3 s Bewegung (`pointermove`). Seit W2 ein Baustein für
+  alle Listen: `lib/useNachruecken.ts` – nicht nachbauen.
 - **Eine Rückfrage gilt für den Stand, nach dem sie fragt.** „Playlist leeren (3 Einträge)?“ – lädt
   währenddessen das Handy eine andere Playlist, leerte „clear“ die neue. Nach der Antwort den Stand
   im main mit dem gefragten vergleichen und bei Abweichung neu fragen.
@@ -328,6 +329,27 @@ Aus dem Video-Generator als Arbeitsfläche (W1, 25.11.2026; gemessen in der geba
   das Storyboard neu um, und das gewählte Element lag unter dem Rand. Nach der Wahl und bei jeder
   Größenänderung (`ResizeObserver`) `scrollIntoView` mit `container: 'nearest'` – nicht während
   eines Ziehens, sonst rückte die Kachel unter dem Zeiger weg.
+
+Aus dem Stage-Timer als Arbeitsfläche (W2, 21.12.2026; gemessen in der gebauten App):
+
+- **Eine Liste mit Eingabefeldern rückt nicht nach, solange getippt wird.** Die Abschnitte des
+  Timers schalten von selbst weiter („automatisch weiter“), während jemand einen Titel ändert –
+  ohne Sperre liefe das Feld unter dem Cursor aus dem Bild. `useNachruecken` wartet, solange ein
+  `input`, `textarea` oder `select` der Liste den Fokus hat (ein Knopf zählt nicht – sonst folgte
+  die Playlist nach einem Klick auf einen Titel nie mehr), und holt es beim `blur` nach: erst im
+  nächsten Takt prüfen, ob der Fokus in ein anderes Feld der Liste gewandert ist.
+- **Eine feste Spalte braucht eigene Grenzen der Stufen.** Neben der 450 px breiten Bühne blieben
+  bei der Vorgabe (`mittel` ab 760 px) für die Liste 274 px – zu wenig für Nummer, Redner, Titel,
+  Dauer, Pfeile und ✕. Grenzen aus dem Inhalt nachrechnen und an `WorkArea` geben (`grenzen`,
+  `TIMER_GRENZEN` in `stage-timer/layout.ts`: `mittel` ab 900), Test der Stufen je Fenstergröße
+  aus dem E2E daneben.
+- **Ein Knopf, der nur ein Symbol zeigt, trägt seinen Namen im `aria-label`.** Mit den Knöpfen wie
+  im Player verlor Start/Pause seinen Text; ein E2E, das Knöpfe über `textContent` sucht, fand
+  ihn nicht mehr. Im E2E über die Rolle und den Namen suchen (`getByRole('button', { name })`),
+  das trägt beides.
+- **Ob eine Knopfzeile in eine Zeile passt, messen, nicht schätzen.** Geschätzt waren 708 px (die
+  alten Knöpfe mit Text); gemessen braucht die Zeile wie im Player 373 px – sie passt in die
+  424 px der festen Bühne, und die Vorschau bekommt bei 1024 × 600 die Höhe einer Zeile mehr.
 
 ## Einstellungen und gemerkte Stände
 
