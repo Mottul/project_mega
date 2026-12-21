@@ -246,7 +246,8 @@ Playlist-Player für LED-Wände und Beamer.
   der laufende Eintrag selbst, am Ende ohne Loop keiner. **Der laufende Eintrag bleibt im Bild:**
   Wechselt der Titel, rückt die Liste nach (nur die Liste, die Bühne bleibt stehen) – nicht,
   während die Maus über der Liste bewegt oder gezogen wird, damit nichts unter dem Zeiger
-  wegrückt; das holt sie nach, sobald die Maus geht oder drei Sekunden still liegt. **Umsortieren** am Griff ziehen, auch während es läuft;
+  wegrückt; das holt sie nach, sobald die Maus geht oder drei Sekunden still liegt (dieselbe
+  Regel wie bei den Abschnitten des Stage-Timers). **Umsortieren** am Griff ziehen, auch während es läuft;
   mit der Tastatur über die Pfeil-Knöpfe, die erscheinen, sobald ein Eintrag den Tastaturfokus
   hat. Medien aus der Bibliothek auf eine Zeile ziehen setzt sie davor ein, auf die freie Fläche
   ans Ende. Dasselbe Medium darf mehrmals in der Liste stehen: Beim Umsortieren, Einfügen und
@@ -413,6 +414,24 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
 
 ### Stage-Timer & Uhr
 
+- **Aufbau:** zwei Felder wie beim Video-Player. Links die **Bühne**, fest 450 px breit, damit die
+  Vorschau in jedem Fenster gleich groß ist (424 × 239 px; bei 1024 × 600 wird sie kleiner, die
+  Knöpfe bleiben darunter): Timer oder Uhr, Vorschau, Transport, „Danach: …“ und die Nachricht an
+  die Bühne. Rechts die **Abschnitte** über den Rest der Breite. Die Seite scrollt nicht, nur die
+  Liste der Abschnitte (bei 1024 × 600 stehen acht ganz im Bild). Ist die Arbeitsfläche schmaler
+  als 900 px, steht die Bühne über den Abschnitten und die Fläche scrollt. Im Modus „Uhr“ bleibt
+  nur die Bühne, am selben Platz. Wechselt der Aufbau (Schublade auf, Fenster schmaler), baut
+  nichts neu auf – auch ein Feld, in das man gerade tippt, behält den Fokus.
+- **Transport** wie in der Bühne des Players: in der Mitte ⏮ · Start/Pause · ⏭ (voriger und
+  nächster Abschnitt), links −1 min und +1 min, rechts ↺ (Abschnitt von vorn) und ■ (Stopp:
+  zurück zum ersten Abschnitt) – die Namen stehen im Tooltip. Darunter **„Danach: …“** mit dem
+  nächsten Abschnitt (Titel · Redner), nach dem letzten „Ende“.
+- **Abschnitte:** im Kopf Anzahl und Gesamtdauer („8 · 40:00“) und „Hinzufügen“. Jede Zeile:
+  Nummer (▶ beim laufenden Abschnitt; ein Klick springt hin), Redner, Titel, Dauer, Pfeile zum
+  Verschieben und ✕. **Der laufende Abschnitt bleibt im Bild:** Schaltet der Timer weiter, auch
+  von selbst, rückt die Liste nach (nur die Liste) – nicht, während die Maus über der Liste bewegt
+  wird oder in einem Feld der Liste getippt wird; das holt sie nach, sobald die Maus geht, drei
+  Sekunden still liegt oder das Feld verlassen ist.
 - **Timer oder Uhr** wählt die Knopfgruppe über der Vorschau; die Schublade stellt nur noch ein
   (Inhalt: Anzeige; Ablauf: Ablauf und Farben, nur als Timer; Ausgaben: NDI, Stream fürs
   Heimnetz und „Handy & Browser“ – Port, Steuerseite und Bühnenanzeige in einem Bereich, ein und

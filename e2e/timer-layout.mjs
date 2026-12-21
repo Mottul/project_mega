@@ -7,7 +7,8 @@
 // stimmt; Vorschau, Start/Pause und die ersten vier Abschnitte liegen im Fenster und im sichtbaren
 // Teil ihrer Liste. Der laufende Abschnitt bleibt sichtbar: `goto` auf den letzten – seine Zeile
 // liegt im sichtbaren Teil der Liste; nicht, solange die Maus über der Liste arbeitet (wie die
-// Playlist des Players). Im Modus „Uhr“ ein Feld. Bei 700 × 600 eine Spalte, Bühne vor
+// Playlist des Players) oder in einem ihrer Felder getippt wird. Im Modus „Uhr“ ein Feld. Bei
+// 700 × 600 eine Spalte, Bühne vor
 // Abschnitten; ein Wechsel der Stufe baut Vorschau und Felder der Liste nicht neu auf.
 //
 // Gemessen am Stand vor dem Umbau (21. Dezember 2026): siehe docs/PLAN.md, W2 unter „Erledigt“.
@@ -92,9 +93,10 @@ const mass = () =>
     const zeilen = [...document.querySelectorAll('button[title="Zu diesem Abschnitt springen"]')]
       .map((b) => b.parentElement)
       .map((z) => ({ rect: rect(z), bereich: rect(bereichVon(z)) }))
+    // Start/Pause: früher mit Text, seit W2 ein Symbol wie im Player – der Name steht im aria-label
     const start =
       [...(main?.querySelectorAll('button') ?? [])].find((b) =>
-        /^(Start|Pause)$/.test(b.textContent?.trim() ?? '')
+        /^(Start|Pause)$/.test((b.getAttribute('aria-label') ?? b.textContent ?? '').trim())
       ) ?? null
     return {
       fenster: { w: innerWidth, h: innerHeight },
@@ -274,6 +276,47 @@ const schritte = [
         )
       } finally {
         await w.mouse.move(1, 1)
+        await timer({ type: 'setSegments', segments: abschnitte() })
+        await timer({ type: 'goto', index: 0 })
+      }
+    }
+  ],
+  [
+    'Wer in einer Zeile tippt, dem rückt die Liste nichts weg – erst nach dem Verlassen des Felds (1024 × 600, 16 Abschnitte)',
+    async () => {
+      await fenster(1024, 600)
+      await timer({ type: 'setSegments', segments: abschnitte(16) })
+      assert.ok(await waitFor(async () => (await mass()).zeilen.length === 16), 'keine 16 Zeilen')
+      const letzter = 15
+      const redner = w.getByTestId('feld-abschnitte').locator('input[placeholder="Redner"]').first()
+      // Die Maus bleibt weg: Hier hält nur das Feld mit dem Fokus die Liste an
+      await w.mouse.move(1, 1)
+      try {
+        await timer({ type: 'goto', index: 0 })
+        assert.ok(await waitFor(() => sichtbar(0), 5_000), 'erster Abschnitt nicht sichtbar')
+        await redner.focus()
+        // Der Timer schaltet weiter (wie mit „automatisch weiter“): Länger als die 3 s Ruhe der
+        // Maus – es ist der Fokus, der hält
+        await timer({ type: 'goto', index: letzter })
+        await sleep(3_500)
+        assert.ok(!(await sichtbar(letzter)), 'die Liste ist unter dem Cursor nachgerückt')
+        assert.ok(await sichtbar(0), 'die Zeile, in der getippt wird, ist aus dem Bild gelaufen')
+        // Ins nächste Feld derselben Liste: weiter angehalten
+        await w.keyboard.press('Tab')
+        assert.equal(
+          await w.evaluate(() => document.activeElement?.getAttribute('placeholder')),
+          'Titel / Beitrag'
+        )
+        await sleep(300)
+        assert.ok(!(await sichtbar(letzter)), 'nach Tab ins nächste Feld nachgerückt')
+        // Feld verlassen: Die Liste holt den laufenden Abschnitt nach
+        await w.evaluate(() => document.activeElement?.blur())
+        assert.ok(
+          await waitFor(() => sichtbar(letzter), 5_000),
+          `nach dem Verlassen nicht nachgeholt: ${JSON.stringify(await zeile(letzter))}`
+        )
+      } finally {
+        await w.evaluate(() => document.activeElement?.blur())
         await timer({ type: 'setSegments', segments: abschnitte() })
         await timer({ type: 'goto', index: 0 })
       }

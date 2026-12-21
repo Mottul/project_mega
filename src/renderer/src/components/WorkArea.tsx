@@ -25,6 +25,9 @@ import {
 
 const StufeCtx = createContext<Stufe>('breit')
 
+/** Knöpfe im Kopf eines Felds (`actions`): niedrig genug, dass der Kopf 40 px hoch bleibt */
+export const KOPF_KNOPF = 'h-6 gap-1 px-1.5 text-muted-foreground hover:text-foreground'
+
 /** Stufe der umgebenden Arbeitsfläche – für Felder, deren Inhalt sich anpasst (Bühne). */
 export function useStufe(): Stufe {
   return useContext(StufeCtx)

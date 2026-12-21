@@ -87,19 +87,23 @@ den Transport nicht mehr.
   Sonst baut React beim Öffnen der Schublade alles neu auf – im Player lüde das laufende Video
   neu.
 - **Ein Feld für das, was läuft** („Bühne“): Vorschau im Seitenverhältnis der Ausgabe, darunter
-  groß, was läuft, wie lange noch und was danach kommt. Sie bekommt den Platz, der übrig ist.
+  groß, was läuft, wie lange noch und was danach kommt. Sie bekommt den Platz, der übrig ist –
+  im Stage-Timer seit W2 fest 450 px breit, wie es für den Player beschlossen ist (B24).
 - **Abstände 12 px,** keine Höhen in Pixeln: Raster und `flex` mit `min-h-0` lösen es, gemessen
   wird nur für die Stufe.
 - **Bausteine:** `components/WorkArea.tsx` (`WorkArea`, `Pane`, `useStufe`),
   `components/workAreaRaster.ts` (Stufen und Raster, rein und getestet) und
   `components/ui/menu.tsx` (das Menü „⋯“; seine Liste hängt am `<body>`, weil ein Feld abschneidet,
   was über seinen Rand ragt), `lib/useDateiAblage.ts` (Dateien ins ganze Feld ziehen, `Pane` mit
-  `ablage`). Vorbild für das Raster eines Werkzeugs: `video-player/layout.ts`, mit einem Feld,
-  das nur manchmal da ist (Aufträge): `video-generator/layout.ts`; für ein Feld mit
-  Liste: `video-player/Playlist.tsx`; mit Kacheln, Suche und einer Auftragsliste als Fuß:
+  `ablage`), `lib/useNachruecken.ts` (die laufende Zeile einer Liste im Blick halten, ohne der
+  Hand etwas wegzuziehen). Vorbild für das Raster eines Werkzeugs: `video-player/layout.ts`, mit einem Feld,
+  das nur manchmal da ist (Aufträge): `video-generator/layout.ts`, mit fester Bühne und eigenen
+  Grenzen der Stufen: `stage-timer/layout.ts`; für ein Feld mit
+  Liste: `video-player/Playlist.tsx`, mit Eingabefeldern in den Zeilen: `stage-timer/Abschnitte.tsx`;
+  mit Kacheln, Suche und einer Auftragsliste als Fuß:
   `video-player/Library.tsx`; für ein Feld, das nur eine Vorschau zeigt und mit ihr die ganze
   Höhe füllt: `test-patterns/PatternPreview.tsx`; für die Abnahme: `e2e/player-layout.mjs`,
-  `e2e/video-generator-layout.mjs` und `e2e/testpattern.mjs`. Anleitung im Skill
+  `e2e/video-generator-layout.mjs`, `e2e/testpattern.mjs` und `e2e/timer-layout.mjs`. Anleitung im Skill
   `neues-werkzeug`, Lehren im Skill `review-checkliste` („Raster und SVG“).
 - **Nicht für Dokumente:** Werkzeuge, die man von oben nach unten liest – Video-Konverter,
   Medien-Info, Packliste, YouTube-Downloader, Handbücher, Netzwerk-Scanner –, scrollen weiter
@@ -115,7 +119,7 @@ ist.
 | -------- | -------------------- | -------------------- | --------------------- | ----- |
 | Video-Player | passt · passt (Stufe `mittel`, vorher `schmal`) | passt · passt | passt · passt | Vorbild |
 | Video-Generator (12 Bilder) | passt · passt (vorher +732 · +732) | passt · passt (vorher +490 · +639) | passt · passt (vorher +169 · +318) | erledigt (W1, 25. November 2026) |
-| Stage-Timer (8 Abschnitte à 5 min) | +114 · +114 (am 14.11. +142 · +771) | passt · passt | passt · passt | **W2** |
+| Stage-Timer (8 Abschnitte à 5 min) | passt · passt (vorher +168 · +168, Uhr +112; am 14.11. +142 · +771) | passt · passt | passt · passt | erledigt (W2, 21. Dezember 2026) |
 | Testbildgenerator | passt · passt (vorher +124 · +124, am 14.11. +143) | passt · passt (vorher +57 · +57) | passt · passt | erledigt (W3, 20. Dezember 2026) |
 | NovaStar-Steuerung | vorher +96 · +96 (am 14.11. +112) | vorher passt · passt | vorher passt · passt | erledigt (W4, 20. Dezember 2026): kleines Werkzeug nach Muster 2, Maße dort |
 | Mini-Manual (leere Anleitung) | +404 · +404 (vorher +817) | +196 · +196 | passt · passt | **W5** |
@@ -239,7 +243,7 @@ Regeln, die für jedes Paket gelten:
   ein eigener Entwurf (`docs/PLAN-<THEMA>.md`), bevor Code entsteht. Der Entwurf hält fest, wie
   gebaut wird; Stand, Reihenfolge und Entscheidungen bleiben hier.
 - **Größere Änderungen an der Bedienung eines Show-Werkzeugs** beginnen mit einer Skizze und der
-  Freigabe durch Matthias, nicht mit Code – das gilt für W2, W5 und die ATEM-Steuerung.
+  Freigabe durch Matthias, nicht mit Code – das gilt für W5 und die ATEM-Steuerung.
 
 Stolpersteine aus der bisherigen Arbeit:
 
@@ -279,7 +283,7 @@ alles andere lässt sich vorziehen.
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
-| **2 – Muster übertragen** | W2 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen zwei große Werkzeuge (den Video-Generator hat W1 umgebaut, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy) |
+| **2 – Muster übertragen** | W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollt noch ein großes Werkzeug (den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy) |
 | **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
@@ -297,7 +301,6 @@ Reihenfolge des Gewinns. Je Werkzeug ein Pull Request.
 
 | Paket | Werkzeug | Seite zu hoch um (Schublade zu: 1024 · 1366 · 1920) | Größe | Braucht |
 | ----- | -------- | --------------------------------------------------- | ----- | ------- |
-| **W2** | Stage-Timer | 114 px · passt · passt (8 Abschnitte) | M | Skizze |
 | **W5** | Mini-Manual | 404 · 196 px · passt (leer) | M | erst ansehen, Skizze |
 | **W6** | LED-Wall-Konfigurator auf `Pane` | 46 px · passt · passt | M | nur wenn sich der Baustein bewährt |
 
@@ -306,7 +309,7 @@ Für jedes W-Paket gilt:
 1. **Erst messen, mit Inhalt,** bei 1024 × 600, 1366 × 768 und 1920 × 1080, Schublade zu und
    angeheftet – und die Messung als E2E-Schritt festhalten, der am alten Stand scheitert. Wo die
    Seite nicht scrollt, gibt es nichts zu tun.
-2. **W2 und W5 beginnen mit einer Skizze** der Felder in den Stufen `breit` und `mittel` (SVG
+2. **W5 beginnt mit einer Skizze** der Felder in den Stufen `breit` und `mittel` (SVG
    in `docs/bilder/`, wie die Bilder des Players und des Video-Generators) und der Freigabe durch
    Matthias.
 3. **Raster als reines Modul** neben dem Werkzeug, mit Test – wie `video-player/layout.ts`. Die
@@ -319,29 +322,6 @@ Für jedes W-Paket gilt:
    mit angehefteter Schublade); das Wichtige liegt ganz im Fenster; Listen scrollen in sich; bei
    700 × 600 eine Spalte, die scrollt; der Wechsel der Stufe baut nichts neu auf (Marke am
    Element, wie am `<video>` des Players).
-
-### W2 – Stage-Timer
-
-**Heute:** `StageTimer.tsx` legt zwei Spalten in ein Raster ohne Höhe
-(`minmax(0, min(38%, 34rem)) 1fr`, Rand 24 px): links Vorschau, Steuerung und Nachricht an die
-Bühne, rechts die Abschnitte; unter 820 px Breite eine Spalte. Die Seite scrollt als Ganzes. Mit
-acht Abschnitten ist sie bei 1024 × 600 um 114 px zu hoch (nach B8 gemessen), mit offener
-Schublade ebenso – sie schwebt dort. Ab 1366 × 768 passt es, auch angeheftet.
-
-**So:** zwei Felder. **Bühne:** Vorschau, Transport mit der Restzeit, Nachricht an die Bühne; so
-hoch wie ihr Inhalt. **Abschnitte:** Kopf mit Anzahl und Gesamtdauer, die Liste scrollt in sich;
-der laufende Abschnitt bleibt sichtbar (wie in der Playlist des Players: `scrollIntoView` mit
-`container: 'nearest'`, nicht, während die Maus über der Liste arbeitet). `breit` und `mittel`
-nebeneinander, die Bühne höchstens 38 % breit wie heute; `schmal` Bühne über Abschnitten. Im
-Modus „Uhr“ ein Feld.
-
-**Danach:** E1 für `StageTimer.tsx` (837 Zeilen) und F3 (Schnellstart, bis Uhrzeit, Ablauf
-einfügen) – in dieser Reihenfolge, sonst wird zweimal umgebaut.
-
-**Abnahme:** neue Schritte in `e2e/timer.mjs` oder ein eigenes Skript: acht Abschnitte über den
-Befehl `setSegments`; bei 1024 × 600 und 1366 × 768 (auch angeheftet) scrollt `tool-main` nicht;
-Vorschau, Start/Pause und die ersten vier Abschnitte liegen im Fenster; `goto` auf den letzten
-Abschnitt – seine Zeile ist sichtbar.
 
 ### W5 – Mini-Manual
 
@@ -715,7 +695,9 @@ Bildschirmen nimmt die Vorschau Playlist und Bibliothek den Platz.
 **So:** In „breit“ und „mittel“ ist die Bühne fest 450 px breit (entschieden am 6. Dezember 2026);
 Playlist und Bibliothek teilen sich den Rest („mittel“ geht ab 760 px weiter auf: 450 + 310). In
 „schmal“ bleibt sie so breit wie die Spalte. Vorher am Fenster nachmessen, ob Ton, Transport und
-Modi in 450 px sauber stehen (heute zwei Zeilen in einer schmalen Bühne).
+Modi in 450 px sauber stehen (heute zwei Zeilen in einer schmalen Bühne). Der Stage-Timer hat die
+Breite seit W2 (`BUEHNE_BREITE` in `stage-timer/layout.ts`): Dort stehen ±1 min, Transport und
+Zurücksetzen in 424 px Innenbreite in einer Zeile (gemessen 373 px nötig).
 
 **Abnahme:** `layout.test.ts`; E2E misst die Bühne bei 1280 und 1920 px Fensterbreite (450 px)
 und dass die Vorschau dabei nicht neu lädt. Am Gerät: passt die Steuerung?
@@ -987,7 +969,7 @@ Ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 | ----- | ------ | ----- | ------- |
 | **F1** | Sicherung und Umzug auf einen anderen Rechner | L | eigener Entwurf nötig |
 | **F2** | Show-Datei: OSC, Jingle, Timer, Packliste in der `.mottul` | M je Werkzeug | – |
-| **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | besser nach W2 |
+| **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | – |
 | **F4** | Steuer-Schnittstelle dokumentieren | S | – |
 | **F22** | Netzwerk-Scanner, Stufe 2: PJLink-Suche, Art-Net, Allen & Heath, Brompton-Prozessoren | M | Mitschnitte vom Gerät |
 | **F23** | Notfall-Knopf: alle Ausgaben schwarz, alles stumm | M | Skizze (Fragen entschieden) |
@@ -1024,7 +1006,7 @@ Show-Profil (V4); „Event öffnen …“ folgt mit MM5.
 
 Drei unabhängige Pakete:
 
-- **Schnellstart (S):** Im leeren Timer Knöpfe „5 · 10 · 15 · 20 · 30 min“ – ein Klick legt
+- **Schnellstart (S):** Im leeren Feld „Abschnitte“ Knöpfe „5 · 10 · 15 · 20 · 30 min“ – ein Klick legt
   einen Abschnitt an und macht ihn startbereit. Heute muss man erst einen Abschnitt anlegen und
   die Zeit eintippen.
 - **Bis Uhrzeit (M):** ein Abschnitt, der auf eine Uhrzeit herunterzählt („Beginn 20:00“).
@@ -1531,16 +1513,16 @@ Versionen aus `package-lock.json`.
 
 ### E1 – Große Komponenten teilen
 
-Fünf Dateien tragen zu viel in einer Komponente: `VideoConverter.tsx` (1106 Zeilen, 6
+Vier Dateien tragen zu viel in einer Komponente: `VideoConverter.tsx` (1106 Zeilen, 6
 Funktionen), `MediaInfo.tsx` (1008), `led-wall/Settings.tsx` (921),
-`video-generator/Inspector.tsx` (915), `StageTimer.tsx` (837). Vorbild ist `VideoPlayer.tsx`,
+`video-generator/Inspector.tsx` (915). Vorbild ist `VideoPlayer.tsx`,
 das so von 1.765 auf unter 300 Zeilen kam; `Rta.tsx` ist erledigt (siehe
-[Erledigt](#erledigt--nicht-neu-planen)).
+[Erledigt](#erledigt--nicht-neu-planen)), `StageTimer.tsx` hat W2 mit dem Umbau geteilt (von 774
+auf 413 Zeilen: Bühne, Abschnitte und Eingabefelder in eigenen Dateien).
 
 **So:** Skill `aufraeumen` (Helfer `teilen.mjs`, Pixelvergleich `pixel.mjs`): je Datei ein Pull
 Request, **ohne sichtbare Änderung** – das E2E des Werkzeugs und der Pixelvergleich vor und
-nach dem Umbau sind die Abnahme. `StageTimer.tsx` erst nach dem Umbau auf die Arbeitsfläche
-(Paket W2) – sonst wird zweimal umgebaut.
+nach dem Umbau sind die Abnahme.
 
 ### E2 – `shared/types.ts` nach Bereichen teilen
 
@@ -1810,6 +1792,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
 | Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
 | Seit B35: Schubladen in Gruppen, seit B28 die Modul-Knöpfe | ⏳ | alle fünf Punkte |
+| Seit W2: Stage-Timer als Arbeitsfläche | ⏳ | alle drei Punkte |
 | Seit W3: Testbildgenerator als Arbeitsfläche | ⏳ | beide Punkte |
 | Seit W4: NovaStar-Steuerung als kleines Werkzeug | ⏳ | alle vier Punkte, mit echtem Prozessor |
 | Seit B29: Curving-Zeichnung ohne Überlappung | ⏳ | Handy (iPhone und Android), Konfigurator und PDF |
@@ -2096,6 +2079,19 @@ Reihenfolge, Namen und Höhen, nicht, ob man es findet):
   stehen)? Im Video-Generator „Nach vorn“, „Nach hinten“ und „Entfernen“ im „⋯“ des Storyboards
   finden (Alt+←/→ und Entf gehen weiter).
 
+⏳ **Seit W2, Stage-Timer als Arbeitsfläche** (21. Dezember 2026; das E2E prüft Maße, dass der
+laufende Abschnitt sichtbar bleibt und dass beim Wechsel der Stufe nichts neu aufbaut – nicht den
+Eindruck):
+
+- ⏳ **Am Laptop (1366 × 768 und 1024 × 600, auch mit angehefteter Schublade):** Bühne und
+  Abschnitte ohne Scrollen? Ist die Vorschau bei 1024 × 600 (293 × 165 px) groß genug, um Restzeit
+  und Nachricht zu lesen?
+- ⏳ **Knöpfe wie im Player:** Findet man ↺ (Abschnitt von vorn) und ■ (Stopp) ohne die
+  Beschriftung von vorher, und trifft man ⏮, Start/Pause und ⏭ sicher?
+- ⏳ **In der Show:** Den Timer mit „Automatisch nächster Abschnitt“ laufen lassen und dabei in
+  einer Zeile tippen – bleibt das Feld stehen, und rückt die Liste danach zum laufenden Abschnitt?
+  Modus „Uhr“: Die Bühne steht links, rechts bleibt die Fläche frei – stört das?
+
 ⏳ **Seit W3, Testbildgenerator als Arbeitsfläche** (20. Dezember 2026; das E2E prüft Maße und
 Seitenverhältnis, nicht den Eindruck):
 
@@ -2211,6 +2207,15 @@ stimmen:
     (mit Hinweis). Umgesetzt mit F30 (siehe Erledigt).
 
 Entschieden – damit nichts neu gefragt wird:
+
+- **Stage-Timer als Arbeitsfläche** (W2, 21. Dezember 2026, an den Skizzen
+  `docs/bilder/stage-timer-layout-breit.svg`, `docs/bilder/stage-timer-layout-mittel.svg`,
+  `docs/bilder/stage-timer-layout-schmal.svg` und einem Vergleich
+  zweier Varianten): Die Bühne ist fest 450 px breit wie beim Player (B24) – die Vorschau soll in
+  jedem Fenster gleich groß sein, ihre größte Größe wie dort. Die Nachricht an die Bühne bleibt in
+  der Bühne (nicht als eigenes Feld unter den Abschnitten, dann wäre die Vorschau auch bei
+  1024 × 600 voll groß, die Liste aber nur vier Zeilen hoch). Mit der Zeile „Danach: …“. Knöpfe
+  und Symbole wie beim Player, damit alles einheitlich ist.
 
 - **Einstellungen der Werkzeuge und Rahmen der Info-Zeile** (10. Dezember 2026, an der
   Vergleichsseite „Schubladen vorher und nachher“ mit echten Aufnahmen): B35 alle neun Vorschläge
@@ -2404,6 +2409,25 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Stage-Timer als Arbeitsfläche (W2, 21. Dezember; Skizzen
+  `docs/bilder/stage-timer-layout-breit.svg`, `docs/bilder/stage-timer-layout-mittel.svg` und
+  `docs/bilder/stage-timer-layout-schmal.svg`, freigegeben am
+  selben Tag, siehe Entscheidungen). Zwei Felder nach Muster 1: links die **Bühne**, fest 450 px
+  breit (Timer oder Uhr, Vorschau 16 : 9, Transport wie im Player – ⏮ · Start/Pause · ⏭, links
+  ±1 min, rechts ↺ und ■, in 424 px eine Zeile –, „Danach: …“, Nachricht an die Bühne), rechts die
+  **Abschnitte** (Kopf mit Anzahl, Gesamtdauer und „Hinzufügen“; die Liste scrollt in sich und
+  hält den laufenden Abschnitt im Bild). Zwei Spalten erst ab 900 px Breite der Arbeitsfläche
+  (`TIMER_GRENZEN`: neben der festen Bühne braucht die Liste gut 400 px), darunter untereinander;
+  im Modus „Uhr“ nur die Bühne am selben Platz. Raster in `stage-timer/layout.ts`. Das Nachrücken
+  der Playlist ist jetzt ein gemeinsamer Baustein (`lib/useNachruecken.ts`), der zusätzlich
+  wartet, solange in einem Feld der Liste getippt wird; die Knöpfe im Kopf eines Felds heißen
+  `KOPF_KNOPF` (`components/WorkArea.tsx`). Gemessen in der gebauten App (`e2e/timer-layout.mjs`,
+  acht Abschnitte à 5 min, frisches Profil): vorher war die Seite bei 1024 × 600 um 168 px zu hoch
+  (Schublade zu und angeheftet – seit B35 steht „Timer | Uhr“ in einer eigenen Zeile, daher mehr
+  als die 114 px vom November), im Modus „Uhr“ um 112 px; 1366 × 768 und 1920 × 1080 passten. Am
+  alten Stand scheiterten 11 von 18 Schritten. Nachher scrollt die Seite bei keiner Größe; die
+  Vorschau ist bei 1366 × 768 (auch angeheftet) und 1920 × 1080 424 × 239 px, bei 1024 × 600
+  293 × 165; alle acht Abschnitte stehen ganz im Bild (eine Zeile 42 statt 50 px hoch).
 - **Dezember 2026:** Curving: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy (B36,
   21. Dezember; zwei Befunde von B29), dazu der Name zuklappbarer Karten in der Info-Zeile
   (Vermerk bei B34 aus W4). **PDF:** Die Draufsicht hat dort auch eine Höhe, quer 280 px und hoch

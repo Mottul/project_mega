@@ -95,8 +95,13 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      nie; ein Feld, das so hoch wie sein Inhalt sein soll, bekommt `kappen={false}`. Im Kopf
      eines Felds (`actions`) höchstens zwei niedrige Knöpfe (`h-6`, sonst wächst der Kopf über
      40 px) und das Menü „⋯“ aus `components/ui/menu.tsx`; eine Knopfgruppe im Kopf als
-     `Segmented` mit `size="sm"` (so hoch wie `h-6`). Vorbild für ein Feld mit Liste
-     (Griff, Pfeil-Knöpfe, laufender Eintrag bleibt sichtbar): `video-player/Playlist.tsx`; für
+     `Segmented` mit `size="sm"` (so hoch wie `h-6`; Knöpfe mit `KOPF_KNOPF` aus
+     `components/WorkArea.tsx`). Vorbild für ein Feld mit Liste
+     (Griff, Pfeil-Knöpfe, laufender Eintrag bleibt sichtbar): `video-player/Playlist.tsx`, mit
+     Eingabefeldern in den Zeilen `stage-timer/Abschnitte.tsx` – die laufende Zeile hält
+     `lib/useNachruecken.ts` im Bild (nicht nachbauen); eine Bühne mit fester Breite und eigenen
+     Grenzen der Stufen (`grenzen` an `WorkArea`): `stage-timer/layout.ts`, ihre Knöpfe wie im
+     Player (Symbole, Name im `aria-label`): `stage-timer/Buehne.tsx`; für
      ein Feld mit Kacheln nach Platz (`repeat(auto-fill, minmax(…, 1fr))`), Suche, die beim
      Scrollen stehen bleibt, Dateien ins ganze Feld ziehen (`Pane` mit `ablage` aus
      `lib/useDateiAblage.ts`; ein Ziel im Feld, das selbst annimmt, ruft `preventDefault()` und
@@ -110,7 +115,7 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      `container-type: size` und die Zeichenfläche per Container-Einheiten – in der Stufe
      `schmal` bekommt der Rahmen das Seitenverhältnis als Höhe (`useStufe`), sonst wäre er 0 hoch
      (`test-patterns/PatternPreview.tsx`). Abnahme nach `e2e/player-layout.mjs`,
-     `e2e/video-generator-layout.mjs` bzw. `e2e/testpattern.mjs` (kein Scrollen bei 1024 × 600 –
+     `e2e/video-generator-layout.mjs`, `e2e/testpattern.mjs` bzw. `e2e/timer-layout.mjs` (kein Scrollen bei 1024 × 600 –
      dort schwebt die Schublade, auch offen –, 1366 × 768 auch mit angehefteter Schublade,
      1920 × 1080; Wichtiges im Bild; schmal eine Spalte). Werkzeuge, die man wie ein Dokument
      liest (Listen, Formulare), scrollen weiter als Seite.
