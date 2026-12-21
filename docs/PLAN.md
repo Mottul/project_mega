@@ -280,7 +280,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | W2 → W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollen zwei große Werkzeuge (den Video-Generator hat W1 umgebaut, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B30, B32 bis B36 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B36 vom 20. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -452,7 +452,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
-| **B36** | Curving: Vollkreis im PDF nicht höher als die Seite, Curving-Rechner mit Kreis am Handy ohne Scrollen | S | – |
+| **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -866,10 +866,7 @@ wenigstens der Name – wie die Info-Ansicht unten links in MadMapper oder Ablet
 Die Info-Zeile zeigt fett den Namen und den ersten Satz der Erklärung des Elements unter der Maus
 oder im Tab-Fokus (`components/InfoZeile.tsx`, Suche in `lib/infoZeile.ts`), fließend über
 höchstens zwei Zeilen. Den Namen hat fast alles; eine Erklärung nur, wo es schon einen `hint`
-(ⓘ), einen `title` oder eine Beschreibung gibt – viele Knöpfe und Felder haben keine. Der Kopf
-einer zuklappbaren Karte (`FoldCard` in `tools/_calc/ui.tsx`) nennt Titel und Kurzfassung ohne
-Abstand als Namen („Roh-BefehlPrüfsumme wird angehängt“, gesehen bei W4 am 20. Dezember 2026) –
-er braucht `data-info-name` mit dem Titel.
+(ⓘ), einen `title` oder eine Beschreibung gibt – viele Knöpfe und Felder haben keine.
 
 **So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung, beginnend mit
 Video-Player und Stage-Timer: an Feldern als `hint` (dann auch hinter dem ⓘ), an Knöpfen und
@@ -914,22 +911,30 @@ die [Abnahme am Gerät](#abnahmen-am-gerät); danach den Entwurf in `docs/WERKZE
 **Abnahme:** je Schritt ein E2E-Schritt (Gruppen in fester Reihenfolge, drei Ausgaben mit denselben
 Namen in jedem Werkzeug), die Messwerte aus dem Entwurf vorher und nachher, Abnahme am Gerät.
 
-### B36 – Curving: Vollkreis im PDF, Curving-Rechner mit Kreis am Handy
+### B37 – Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ in einer Zeile
 
-Zwei kleine Befunde beim Prüfen von B29 (20. Dezember 2026), beide schon vorher so:
+**Heute** (gemessen bei B36 am 21. Dezember 2026 im Browser-Bereich, 393 × 710, grober Zeiger):
+Mit „Kreis“ stehen im Kopf der Antwort „12 Module · je 30°“ (20 px fett) und rechts
+„R 0,955 m ⓘ“, Platz sind 301 px. Mit Segoe UI (Windows, ähnlich Roboto unter Android) brauchen
+die acht Vollkreise 268 bis 295 px – alles in einer Zeile, die Seite ist 651,5 px hoch. Mit
+Tahoma, nachgestellt für die breitere Schrift SF von macOS und iPhone, brauchen sechs der acht
+302 bis 320 px (nur 45° und 40° passen): Der Radius rückt in eine zweite Zeile, die Seite wird
+679,5 px hoch und scrollt um 23 px. Ob SF wirklich so breit ist, zeigt erst das iPhone. Mit einem
+Scrollbalken (Browser am Rechner, Fenster der App: 10 px) fehlen auch mit Segoe bei
+„16 Module · je 22,5°“ 4 px – das kommt nur vor, wenn die Seite ohnehin scrollt.
 
-- **Vollkreis im PDF:** Die Draufsicht hat dort nur eine Breite (470 px hoch, 620 px quer), keine
-  Höhe – ein Vollkreis ist so hoch wie breit. Im Querformat (620 × 633 px, vor B29 661 px hoch)
-  passt er nicht mehr unter Kopf und Daten und rutscht allein auf Seite 2. **So:** im PDF auch eine Höhe
-  vorgeben (`maxHeightPx` an `topDownMarkup` in `druckAuftrag` von `LedWall.tsx`), etwa 320 px
-  quer und 420 px hoch; der Kreis wird kleiner, die Winkel stehen dann je Gruppe („36 × 10°“).
-- **Curving-Rechner, Form „Kreis“ am Handy:** Bei 393 × 710 ist der Inhalt 660 px hoch, Platz
-  sind 657 – die Seite scrollt um 3 px (mit „Segment“ passt sie genau). Die Zeichnung ist es
-  nicht (ohne sie ebenso 660 px); vermutlich die acht Vollkreise unter dem Strich. **So:**
-  nachmessen (Skill `rechner-pwa`, „Höhe prüfen“) und die 3 px dort holen, wo es nicht auffällt.
+Nebenbei: Mit „Segment“ steht nach jeder geänderten Eingabe „Zurücksetzen“ unter der Karte; nach
+derselben Rechnung (Knopf 32 px, Abstand 16) ist die Seite dann 705 px hoch, nur der Knopf liegt
+unter dem Rand. Nichts geplant – Antwort, Draufsicht, Felder und Liste bleiben sichtbar.
 
-**Abnahme:** PDF quer mit Vollkreis – eine Seite bis „Signalverkabelung“; `e2e/layout.mjs`
-misst den Curving-Rechner auch mit „Kreis“ (657 px).
+**So:** erst am iPhone nachsehen ([Abnahme](#abnahmen-am-gerät) „Seit B36“). Bricht der Kopf dort
+um: (Vorschlag: mit „Kreis“ im Kopf nur „12 Module“ – der Winkel je Modul steht direkt darunter in
+der Zeile „Winkel je Modul 12 × 30°“ und in der markierten Zeile der Liste.) Das weicht von der
+Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) – erst bestätigen.
+
+**Abnahme:** im Browser-Bereich mit `*{font-family:Tahoma !important}` alle acht Vollkreise
+höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
+unter Windows).
 
 ## D – Rückgängig
 
@@ -1808,6 +1813,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit W3: Testbildgenerator als Arbeitsfläche | ⏳ | beide Punkte |
 | Seit W4: NovaStar-Steuerung als kleines Werkzeug | ⏳ | alle vier Punkte, mit echtem Prozessor |
 | Seit B29: Curving-Zeichnung ohne Überlappung | ⏳ | Handy (iPhone und Android), Konfigurator und PDF |
+| Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 
@@ -2128,6 +2134,17 @@ aus Form und Größe mit geschätzter Schriftbreite, nicht die echte Schrift am 
   manche dadurch etwas höher als ihre Nachbarn: stört das?
 - ⏳ **PDF** hoch und quer mit Segment: Draufsicht wie am Bildschirm, „Sehne“ ganz zu sehen?
 
+⏳ **Seit B36, Vollkreis im PDF und Curving-Rechner mit „Kreis“ am Handy** (21. Dezember 2026; das
+PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter Windows):
+
+- ⏳ **PDF quer mit Vollkreis** aus dem LED-Wall-Konfigurator (uS2+, „Vollkreis“, z. B. 36 × 10°):
+  Steht alles bis zur „Winkelverteilung je Modul“ auf Seite 1, und beginnt „Signalverkabelung“
+  oben auf Seite 2? Ist der kleinere Kreis (höchstens 280 px hoch) mit „36 × 10°“ darunter gut
+  lesbar? Hochformat: Kreis höchstens 420 px.
+- ⏳ **Curving-Rechner am Handy**, Form „Kreis“ (darunter steht dann „Zurücksetzen“): Unter Android
+  ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
+  „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
+
 ## Entscheidungen
 
 Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In
@@ -2387,6 +2404,23 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Curving: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy (B36,
+  21. Dezember; zwei Befunde von B29), dazu der Name zuklappbarer Karten in der Info-Zeile
+  (Vermerk bei B34 aus W4). **PDF:** Die Draufsicht hat dort auch eine Höhe, quer 280 px und hoch
+  420 px (`maxHeightPx` in `druckAuftrag` von `LedWall.tsx`). Still per `printToPDF` gemessen
+  (A4, Ränder wie `htmlToPdf`): Mit 320 px, wie im Plan geschätzt, blieb „Winkelverteilung je
+  Modul“ schon bei 36 × 10° allein unten auf Seite 1, die Winkel auf Seite 2; mit 280 px stehen
+  bei 24, 36, 72 und 120 Modulen (bis drei Reihen Winkel) Kreis und Winkel auf Seite 1,
+  „Signalverkabelung“ oben auf Seite 2. Vorher rutschte der Kreis quer allein auf Seite 2 (drei
+  Seiten statt zwei). **Curving-Rechner:** Ursache der 3 px war nicht die Liste, sondern
+  „Zurücksetzen“: Mit „Kreis“ weicht die Form vom Beispielwert ab, der Knopf (32 px + 16 Abstand)
+  kam unter die Karte, die Kreis-Ansicht selbst ist 45 px niedriger als „Segment“. Die acht
+  Zeilen der Vollkreise sind mit grobem Zeiger 27 statt 28 px hoch – die Seite 651,5 px statt
+  660. `e2e/layout.mjs` misst „Kreis“ mit grobem Zeiger wie am Handy (CDP
+  `Emulation.setTouchEmulationEnabled`; mit der Maus lag die Seite auch am alten Stand darunter),
+  nur unter Windows – mit breiterer Schrift bricht der Kopf der Antwort um, daraus B37.
+  **Info-Zeile:** Der Kopf einer `FoldCard` trägt `data-info-name` mit dem Titel; vorher stand
+  dort „Roh-BefehlPrüfsumme wird angehängt“ (Test in `tools/_calc/ui.test.ts` am echten Markup).
 - **Dezember 2026:** Curving-Zeichnung ohne Überlappung (B29, 20. Dezember; Skizze vom
   6. Dezember, dazu am 20. Dezember am Prüfbild die drei Vorschläge vom 17. Dezember angenommen).
   Eine Zeichnung (`led-wall/topdown.ts`) für Draufsicht, PDF und Curving-Rechner, jetzt in

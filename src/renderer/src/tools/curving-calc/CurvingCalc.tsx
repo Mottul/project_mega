@@ -377,6 +377,12 @@ function ZahlBlock({
 
 /** Zeile einer Liste: höher für den Finger */
 const ZEILE = 'py-1 [@media(pointer:coarse)]:py-1.5'
+/**
+ * Zeile der Vollkreise: 1 px niedriger für den Finger (27 statt 28 px). Mit „Kreis“ weicht die
+ * Form vom Beispielwert ab, unter der Karte steht dann „Zurücksetzen“ – am Handy war die Seite
+ * damit 660 px hoch, Platz sind 657 (B36). Acht Zeilen geben 8 px, sichtbar ist der eine nicht.
+ */
+const KREIS_ZEILE = 'py-1 [@media(pointer:coarse)]:py-[5.5px]'
 const STICH_RASTER = 'grid grid-cols-[0.5rem_1fr_1fr_1fr_2.75rem] items-center gap-x-2 px-2'
 
 /** Punkt einer Zeile: gefüllt, wenn gewählt */
@@ -529,7 +535,7 @@ function KreisListe({
                 onClick={() => onPick(i)}
                 className={cn(
                   'grid w-full grid-cols-[0.5rem_1fr_1fr_auto] items-center gap-x-3 px-2 text-left text-xs tabular-nums transition-colors',
-                  ZEILE,
+                  KREIS_ZEILE,
                   on ? 'bg-primary/10 font-semibold text-primary' : 'hover:bg-muted/50'
                 )}
               >

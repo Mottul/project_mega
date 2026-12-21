@@ -15,6 +15,12 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
+    datum: '2026-12-21',
+    punkte: [
+      'Curving-Rechner: Mit „Kreis“ passt die Seite jetzt ganz aufs Handy, auch „Zurücksetzen“ darunter.'
+    ]
+  },
+  {
     datum: '2026-12-20',
     punkte: [
       'Curving-Rechner: In der Zeichnung überdeckt keine Beschriftung mehr die Wand oder eine andere.',

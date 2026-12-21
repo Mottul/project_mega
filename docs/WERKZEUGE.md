@@ -52,7 +52,8 @@ Jedes Werkzeug ist gleich aufgebaut:
   Info-Ansicht in MadMapper. Ein langer Satz läuft in gleicher Schrift auf eine zweite Zeile, die
   Kopfzeile wächst dabei nicht; eine feine Linie trennt die Zeile vom Titel davor. Die ganze Erklärung bleibt hinter dem ⓘ. Mit Tab schreibt auch der
   Fokus hinein; auf leerer Fläche und hinter einem offenen Dialog bleibt sie leer. Auf dem
-  Startbildschirm zeigt sie die Beschreibung jeder Kachel, auch der kleinen. Abschalten lässt sie
+  Startbildschirm zeigt sie die Beschreibung jeder Kachel, auch der kleinen; beim Kopf einer
+  zuklappbaren Karte nennt sie deren Titel. Abschalten lässt sie
   sich nicht – sie belegt nur Platz, der sonst leer wäre.
 - **Ausgaben** (Testbild, Video-Player, Stage-Timer) verhalten sich gleich: In der Auswahl stehen
   die Monitore und **„Als Fenster“** – dann öffnet sich statt des Vollbilds ein normales Fenster
@@ -877,7 +878,9 @@ daraus folgt – auf dem Laptop (ab etwa 1366 × 768) ohne Scrollen.
     Eingabe gelten 5 m. Draufsicht und PDF zeigen alle drei Vorgaben gleich; die Kennzahl „Radius“
     zeigt beim Radius den vorgegebenen und die Abweichung („5 m · ± 2,6 cm“), das PDF ebenso in der
     Zeile unter „Curving“.
-- **PDF-Projektdoku** inklusive Draufsicht, Winkeln und Verkabelungsplänen.
+- **PDF-Projektdoku** inklusive Draufsicht, Winkeln und Verkabelungsplänen. Die Draufsicht ist
+  dort höchstens 280 px (quer) bzw. 420 px (hoch) hoch: Ein Vollkreis steht mit der
+  Winkelverteilung auf der ersten Seite, die Verkabelung beginnt auf der zweiten.
 
 ### Curving-Rechner (uS2+)
 
@@ -917,7 +920,8 @@ Konfigurator noch nicht.
 - Fehleingaben rot; ohne gültige Stichhöhe „–“ und keine Draufsicht, die Liste bleibt zum
   Wählen. Breiten über 500 m (das größte Raster des Konfigurators) rechnet er nicht.
 - Am Handy (393 × 710) füllt die Karte die Höhe genau und scrollt nicht, nur die Liste (gut
-  drei Zeilen). Im Fenster der App 880 px breit dieselbe Karte in zwei Spalten: links Antwort,
+  drei Zeilen). Mit „Kreis“ passt auch „Zurücksetzen“ darunter (die Form weicht dann vom
+  Beispielwert ab). Im Fenster der App 880 px breit dieselbe Karte in zwei Spalten: links Antwort,
   Draufsicht über die übrige Höhe und Winkel, rechts Eingaben und Liste mit acht Zeilen (rund
   510 px hoch); schmaler als 768 px eine Spalte wie am Handy. Gemerkt werden Form, Vorgabe,
   Breite, Stichhöhe, Radius und der Vollkreis.

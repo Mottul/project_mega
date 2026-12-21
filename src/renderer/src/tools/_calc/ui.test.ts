@@ -139,18 +139,19 @@ describe('FoldCard in der Info-Zeile', () => {
 
   it('nennt den Titel als Namen, nicht Titel und Kurzfassung zusammengeklebt', () => {
     const html = renderToStaticMarkup(
-      createElement(
-        FoldCard,
-        { id: 'test:roh', title: 'Roh-Befehl', summary: 'Prüfsumme wird angehängt' },
-        'Inhalt'
-      )
+      createElement(FoldCard, {
+        id: 'test:roh',
+        title: 'Roh-Befehl',
+        summary: 'Prüfsumme wird angehängt',
+        children: 'Inhalt'
+      })
     )
     expect(beschreibe(kopf(html))).toEqual({ name: 'Roh-Befehl', text: null })
   })
 
   it('auch ohne Kurzfassung der Titel', () => {
     const html = renderToStaticMarkup(
-      createElement(FoldCard, { id: 'test:anzeige', title: 'Anzeige' }, 'Inhalt')
+      createElement(FoldCard, { id: 'test:anzeige', title: 'Anzeige', children: 'Inhalt' })
     )
     expect(beschreibe(kopf(html))).toEqual({ name: 'Anzeige', text: null })
   })

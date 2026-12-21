@@ -64,7 +64,11 @@ Einspeisepunkt, keine Automatik.
   die Prüfung (`luft + 1,5`), sonst landet er genau auf ihrer Grenze und die Stufe fällt weg.
   `<path>` sind nur die Module (`e2e/layout.mjs` zählt sie), Pfeile `<polygon>`. Vor einer
   Änderung am Markup `e2e/layout.mjs` nach `locator('path')`/`svg` durchsuchen – es läuft nur in
-  der CI.
+  der CI. Im PDF hat die Draufsicht Breite UND Höhe (`maxPx`/`maxHeightPx` in `druckAuftrag` von
+  `LedWall.tsx`: quer 620 × 280, hoch 470 × 420, B36): Ein Vollkreis ist so hoch wie breit und
+  rutschte quer allein auf Seite 2. Die Höhe ist am echten PDF gemessen – darunter müssen noch
+  bis drei Reihen „Winkelverteilung je Modul“ auf Seite 1 passen (120 × 3°); wer Kopf oder
+  Tabellen über der Draufsicht wachsen lässt, misst neu (Skill `neues-werkzeug`, PDF-Weg).
 - **Prozessor-Grenzen** (`led-wall/processors.ts`): Werte nur aus den Handbüchern, Quelle je
   Prozessor im Code; Grenze je Port = kleinerer Wert aus Prozessor und Empfangskarte (`CARDS`
   je Modul; ohne bekannte Karte nur der Prozessor). Neue Prozessoren in `PROCESSORS` samt
