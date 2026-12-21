@@ -5,8 +5,13 @@
 //   Schublade           Projekt, Kapitel an/ab, Handy (Online-Fassung)
 //   Arbeitsfläche       gewähltes Kapitel | Prüflisten „Was fehlt noch“ und „Vor dem Export“
 //                       (zuklappbar, B35) über der Vorschau (dieselbe Seite wie im PDF)
+//
+// Das Formular ist ein Dokument und scrollt als Seite (W5 entfallen). Damit beim Bearbeiten eines
+// langen Kapitels nichts wegscrollt, was man dabei braucht (B38): Die Leiste der Kapitel klebt
+// oben, die Spalte rechts klebt darunter und ist höchstens so hoch wie der Rest des Fensters –
+// Prüflisten und Kopf stehen, nur das Blatt scrollt in sich.
 
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { OnlinePublish, PdfExportResult } from '@shared/types'
 import { ChevronLeft, ChevronRight, Library, Sparkles } from 'lucide-react'
 import { PrintButton, PrintDialog, type DruckAuftrag } from '@renderer/components/PrintDialog'
@@ -21,6 +26,7 @@ import { api } from '@renderer/lib/api'
 import { useProjectFile } from '@renderer/lib/projectFile'
 import { useSettings } from '@renderer/lib/settings'
 import { toast } from '@renderer/lib/toast'
+import { useElementSize } from '@renderer/lib/useElementSize'
 import { useElementWidth } from '@renderer/lib/useElementWidth'
 import { flag, usePersistentState, type Codec } from '@renderer/lib/usePersistentState'
 import { DEFAULT_FIRMENPROFIL } from '@shared/types'
@@ -82,6 +88,13 @@ const auswahlCodec: Codec<Auswahl> = {
 
 const dateiname = (s: string): string => s.replace(/[^\wäöüÄÖÜß -]+/g, '').trim()
 
+/** Abstand der klebenden Spalte zum unteren Rand (wie das Polster `p-4` der Seite) */
+const RAND_UNTEN = 16
+/** So viel Blatt bleibt mindestens, wenn die Prüflisten lang werden (sie scrollen dann in sich) */
+const BLATT_MIN = 200
+/** Kopf „Vorschau · Stufe …“ mit „Kapitel | Seiten“ und die beiden Abstände in der Spalte */
+const KOPF_PLATZ = 56
+
 const ONLINE_GRUND: Record<Extract<OnlinePublish, { ok: false }>['reason'], string> = {
   'nicht-eingerichtet': 'Die Online-Ablage ist nicht eingerichtet (App-Menü → Online-Ablage).',
   'nicht-erreichbar':
@@ -115,6 +128,19 @@ export function MiniManual(): JSX.Element {
   const q = useLedWallQuelle()
   const [measure, width] = useElementWidth<HTMLDivElement>()
   const breit = width >= 1000
+  // Höhe des sichtbaren Bereichs (tool-main scrollt) und der klebenden Leiste der Kapitel: Daraus
+  // folgt, wie hoch die Spalte rechts höchstens sein darf. Die Leiste „Anleitung“ bricht bei
+  // 1024 × 600 um – deshalb gemessen statt aus 100vh gerechnet.
+  const [sichtRef, sicht] = useElementSize<HTMLElement>()
+  const [leisteRef, leiste] = useElementSize<HTMLDivElement>()
+  const seiteRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      measure(el)
+      sichtRef(el?.closest<HTMLElement>('[data-testid="tool-main"]') ?? null)
+    },
+    [measure, sichtRef]
+  )
+  const spalteMax = sicht.height > 0 ? sicht.height - leiste.height - RAND_UNTEN : 0
 
   const lern = wahl === 'lern'
   const stufe: Stufe = lern ? 3 : (Number(wahl) as Stufe)
@@ -325,7 +351,7 @@ export function MiniManual(): JSX.Element {
       }
       aside={<Schublade auswahl={auswahl} waehle={setAuswahl} />}
       main={
-        <div ref={measure} className="space-y-4 p-4">
+        <div ref={seiteRef} className="space-y-4 p-4">
           {istFrisch(a) && !einstiegWeg && (
             <div
               className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/40 bg-primary/5 px-4 py-3"
@@ -354,7 +380,12 @@ export function MiniManual(): JSX.Element {
               }}
             />
           )}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* klebt oben (B38): über die ganze Breite (-mx-4) und mit Hintergrund, sonst schiene
+              das Formular darunter durch; z-10 bleibt unter der schwebenden Schublade (z-30) */}
+          <div
+            ref={leisteRef}
+            className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-2 bg-background px-4 py-2"
+          >
             <Button
               variant="ghost"
               size="icon"
@@ -398,9 +429,28 @@ export function MiniManual(): JSX.Element {
             <div className="min-w-0">
               <KapitelEditor id={auswahl} q={q} />
             </div>
-            <div className={breit ? 'sticky top-0 space-y-2' : 'space-y-2'}>
-              <Prueflisten punkte={punkte} waehle={setAuswahl} />
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            {/* Nebeneinander klebt die Spalte unter der Leiste und ist höchstens so hoch wie der
+                Rest des Fensters: Prüflisten und Kopf stehen, das Blatt scrollt in sich. Eine
+                höhere Spalte zeigte am Ende eines langen Kapitels nur ihr Ende (B38). */}
+            <div
+              className={breit ? 'sticky flex flex-col gap-2' : 'space-y-2'}
+              style={
+                breit
+                  ? { top: leiste.height, maxHeight: spalteMax > 0 ? spalteMax : undefined }
+                  : undefined
+              }
+            >
+              <div
+                className={breit ? 'shrink-0 overflow-y-auto' : undefined}
+                style={
+                  breit && spalteMax > 0
+                    ? { maxHeight: Math.max(96, spalteMax - KOPF_PLATZ - BLATT_MIN) }
+                    : undefined
+                }
+              >
+                <Prueflisten punkte={punkte} waehle={setAuswahl} />
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span>Vorschau · {lern ? 'Lernausgabe' : `Stufe ${stufeLabel(stufe)}`}</span>
                 <Segmented
                   label="Art der Vorschau"
@@ -418,7 +468,14 @@ export function MiniManual(): JSX.Element {
                   footer={druck.footer}
                   zielNr={zielNr}
                   zielTitel={auswahl === 'deckblatt' ? '' : kapitelDef(auswahl).titel}
+                  fuellen={breit}
                 />
+              ) : breit ? (
+                // stabile Rinne: Sonst änderte die Scroll-Leiste die Breite, damit den Zoom des
+                // Blatts und seine Höhe – und damit wieder, ob sie gebraucht wird
+                <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+                  <Vorschau css={seite.css} html={seite.html} />
+                </div>
               ) : (
                 <Vorschau css={seite.css} html={seite.html} />
               )}

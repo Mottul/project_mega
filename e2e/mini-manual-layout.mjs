@@ -256,9 +256,16 @@ const mass = () =>
       main: scroll(q('[data-testid="tool-main"]')),
       mainRect: rect(q('[data-testid="tool-main"]')),
       vorschau: { rect: rect(vorschau), sichtbar: sichtbar(vorschau) },
+      // Seitenansicht: die Liste der Seiten und das Ganze (Zeile „N Seiten wie im PDF“ darüber)
       seiten: {
         rect: rect(q('[data-testid="mini-manual-seiten"]')),
-        sichtbar: sichtbar(q('[data-testid="mini-manual-seiten"]'))
+        sichtbar: sichtbar(q('[data-testid="mini-manual-seiten"]')),
+        ganz: sichtbar(q('[data-testid="mini-manual-seiten"]')?.parentElement ?? null),
+        // ragt eine Seite seitlich heraus, bekommt die Liste eine waagrechte Scroll-Leiste
+        quer: (() => {
+          const l = q('[data-testid="mini-manual-seiten"]')
+          return l ? l.scrollWidth - l.clientWidth : null
+        })()
       },
       kopf: teil('[role="group"][aria-label="Art der Vorschau"]'),
       pruef: teil('[data-testid="prueflisten"]'),
@@ -442,14 +449,21 @@ const schritte = [
         await shot('1024x600-zu-seitenansicht')
         const m = await mass()
         messwerte.push(
-          `Seitenansicht 1024 × 600 am letzten Schritt: Seiten ${Math.round(m.seiten.sichtbar?.h ?? 0)} px sichtbar, Kopf ${ganz(m.kopf) ? 'sichtbar' : 'weg'}, Prüflisten ${ganz(m.pruef) ? 'sichtbar' : 'weg'}`
+          `Seitenansicht 1024 × 600 am letzten Schritt: ${Math.round(m.seiten.ganz?.h ?? 0)} px unter dem Kopf, davon Seiten ${Math.round(m.seiten.sichtbar?.h ?? 0)} px, Kopf ${ganz(m.kopf) ? 'sichtbar' : 'weg'}, Prüflisten ${ganz(m.pruef) ? 'sichtbar' : 'weg'}`
         )
         assert.ok(ganz(m.kopf), `Kopf der Vorschau nicht ganz im Bild: ${JSON.stringify(m.kopf)}`)
         assert.ok(ganz(m.pruef), `Prüflisten nicht ganz im Bild: ${JSON.stringify(m.pruef)}`)
+        // wie beim Blatt: mindestens 200 px unter dem Kopf (hier mit der Zeile „N Seiten wie im
+        // PDF“), der untere Rand der Liste im Bild – sie scrollt in sich, nicht mit der Seite
         assert.ok(
-          (m.seiten.sichtbar?.h ?? 0) >= VORSCHAU_MIN,
-          `Seiten nur ${Math.round(m.seiten.sichtbar?.h ?? 0)} px sichtbar: ${JSON.stringify(m.seiten)}`
+          (m.seiten.ganz?.h ?? 0) >= VORSCHAU_MIN,
+          `Seitenansicht nur ${Math.round(m.seiten.ganz?.h ?? 0)} px sichtbar: ${JSON.stringify(m.seiten)}`
         )
+        assert.ok(
+          m.seiten.rect && m.seiten.sichtbar && m.seiten.sichtbar.h >= m.seiten.rect.h - 1,
+          `Liste der Seiten ragt aus dem Bild: ${JSON.stringify(m.seiten)}`
+        )
+        assert.ok(m.seiten.quer === 0, `Seiten breiter als die Liste: ${JSON.stringify(m.seiten)}`)
       } finally {
         await art.getByRole('button', { name: 'Kapitel', exact: true }).click()
       }
