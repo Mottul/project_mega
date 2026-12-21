@@ -166,7 +166,12 @@ export function LedWall(): JSX.Element {
             chordHorizontal: curve.mode === 'segment',
             chordLabel: curve.arc?.ca ?? null,
             sagLabel: curve.arc?.sa ?? null,
-            maxPx: s.pdfLandscape ? 620 : 470
+            maxPx: s.pdfLandscape ? 620 : 470,
+            // auch eine Höhe: Ein Vollkreis ist so hoch wie breit und rutschte quer allein auf
+            // Seite 2 (B36). 280 px lassen quer bis zu drei Reihen „Winkelverteilung“ unter ihm
+            // auf Seite 1 (120 × 3°, gemessen per printToPDF), mit 320 blieb sie schon bei
+            // 36 × 10° nicht mehr bei der Zeichnung
+            maxHeightPx: s.pdfLandscape ? 280 : 420
           })
         }
       : null

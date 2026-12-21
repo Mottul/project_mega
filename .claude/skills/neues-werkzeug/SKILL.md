@@ -38,7 +38,14 @@ demselben Skript – das Vorher-Bild zeigt den Befund, bevor gefragt und gebaut 
 PDF-Weg lässt sich ebenso still prüfen: `printHtml.ts` bündeln (esbuild mit `alias` für
 `@shared` und `@renderer`, `jsx: 'automatic'`), das HTML in ein verstecktes Fenster laden,
 `printToPDF` speichern und die Seiten mit dem Read-Werkzeug ansehen (`capturePage` scheiterte
-dabei wieder einmal von dreien mit „UnknownVizError“, `printToPDF` nie).
+dabei wieder einmal von dreien mit „UnknownVizError“, `printToPDF` nie). Optionen wie
+`services/pdf/htmlToPdf.ts` (A4, Ränder 0,4 Zoll). Ob etwas noch auf Seite 1 passt, misst das
+Skript ohne Hinsehen (B36): Fenster so breit wie die Seite ohne Ränder (A4 quer 1046 px, hoch
+717; `useContentSize`, Scrollbalken per `overflow: hidden` aus – er nahm sonst 15 px Breite),
+Unterkante des letzten Elements per `getBoundingClientRect` gegen die Seitenhöhe (quer 717,
+hoch 1046 px), dazu die Seitenzahl aus dem PDF (`/Type /Page` zählen). So zeigte sich, dass die
+geschätzten 320 px für den Vollkreis quer nicht reichten (280). Auch hier je Datei ein Prozess:
+Das zweite `loadFile` im selben Prozess lief am 21. Dezember 2026 wieder ins Leere.
 
 Umbau einer Oberfläche, die es schon gibt (Schubladen in B35): Statt zu zeichnen, den Vorschlag im
 Fenster der gebauten App nachstellen – ein Wegwerf-Skript mit `launchApp` stellt im DOM um

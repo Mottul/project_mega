@@ -205,8 +205,11 @@ export function FoldCard({
   return (
     <Card className="overflow-hidden">
       <h2>
+        {/* `data-info-name`: Die Info-Zeile nähme sonst den ganzen Text des Knopfs – Titel und
+            Kurzfassung ohne Abstand („Roh-BefehlPrüfsumme wird angehängt“) */}
         <button
           type="button"
+          data-info-name={title}
           aria-expanded={open}
           aria-controls={open ? bodyId : undefined}
           onClick={() => setGemerkt((g) => !(g ?? abWerk))}

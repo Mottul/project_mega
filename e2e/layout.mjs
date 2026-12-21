@@ -77,6 +77,30 @@ async function mitBreite(id, breite) {
   assert.equal((await winInfo(id)).content[0], breite)
   return w
 }
+/** Höhe des Inhalts eines kleinen Werkzeugs (ohne Kopfzeile), aufgerundet – am Handy sind
+ *  unter der Kopfzeile 657 px Platz (393 × 710) */
+function seitenHoehe(w) {
+  return w.evaluate(() =>
+    Math.ceil(
+      document.querySelector('[data-testid=tool-content]').firstElementChild.getBoundingClientRect()
+        .height
+    )
+  )
+}
+/** `fn` mit grobem Zeiger wie am Handy (`pointer: coarse`): Zeilen und Knopfgruppen der Rechner
+ *  sind dann höher als mit der Maus. Per CDP wie die Geräte-Emulation der DevTools, danach
+ *  wieder die Maus (B36). */
+async function mitGrobemZeiger(w, fn) {
+  const cdp = await app.context().newCDPSession(w)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+  try {
+    assert.ok(await w.evaluate(() => matchMedia('(pointer: coarse)').matches), 'Zeiger nicht grob')
+    return await fn()
+  } finally {
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+    await cdp.detach()
+  }
+}
 /** Die Rechner merken sich die Eingaben (K4): Wer Werte verstellt, holt am Ende die
  *  Beispielwerte zurück – spätere Schritte erwarten den Auslieferungszustand. Der Knopf muss da
  *  sein (der Schritt hat etwas geändert) und danach verschwinden. */
@@ -1679,13 +1703,7 @@ try {
         // eine Spalte wie am Handy: höchstens 657 px hoch, die Liste scrollt in sich
         w = await mitBreite(id, 393)
         await assertFits(w, id)
-        const hoehe = await w.evaluate(() =>
-          Math.ceil(
-            document
-              .querySelector('[data-testid=tool-content]')
-              .firstElementChild.getBoundingClientRect().height
-          )
-        )
+        const hoehe = await seitenHoehe(w)
         // Die Grenze des Handys gilt mit Schriften wie dort: Segoe UI (Windows, ähnlich Roboto)
         // und SF (macOS wie am iPhone). Die Schrift des Linux-Runners ist breiter als jede
         // Handy-Schrift – dort brechen Antwort, Knopfgruppen und Winkelzeile um (787 px in der
@@ -1782,6 +1800,23 @@ try {
           8,
           'Vollkreise'
         )
+        // am Handy ohne Scrollen (B36): Mit „Kreis“ weicht die Form vom Beispielwert ab, unter
+        // der Karte steht „Zurücksetzen“ – am alten Stand 660 px. Gemessen mit grobem Zeiger wie
+        // am Handy: Mit der Maus sind die acht Zeilen je 4 px niedriger, die Seite läge auch am
+        // alten Stand darunter. Nur unter Windows: Mit breiterer Schrift (Tahoma, nachgestellt
+        // für SF unter macOS und am iPhone) bricht der Kopf der Antwort um, 28 px höher (B37).
+        if (process.platform === 'win32') {
+          await expectCount(
+            w.getByRole('button', { name: 'Zurücksetzen', exact: true }),
+            1,
+            '„Zurücksetzen“ mit Kreis'
+          )
+          let kreisHoehe = 0
+          await mitGrobemZeiger(w, () =>
+            waitFor(async () => (kreisHoehe = await seitenHoehe(w)) <= 657, 5_000)
+          )
+          assert.ok(kreisHoehe <= 657, `Kreis bei 393 px ${kreisHoehe} px hoch`)
+        }
 
         // gemerkt: Fenster zu und wieder auf – der Kreis ist noch gewählt
         await closeToolWindow(id)

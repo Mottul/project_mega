@@ -184,11 +184,25 @@ Leitbild und Teil K.
   committen) starten, Fenster auf 393 × 710, dann `scrollHeight` gegen `clientHeight` des
   Scrollbereichs (`.pwa-safe-bottom.overflow-y-auto`) je Zustand vergleichen – Knöpfe per
   `click()` aus JavaScript, Felder mit dem nativen `value`-Setter (siehe „Prüfen“). Dort ist der
-  Zeiger grob: das ist der Fall am Handy, das E2E misst mit der Maus (niedriger). Ob ein Teil die
+  Zeiger grob: das ist der Fall am Handy, das E2E misst mit der Maus (niedriger). Soll das E2E
+  eine Höhe wie am Handy prüfen, schaltet es den groben Zeiger per CDP ein (`mitGrobemZeiger` in
+  `e2e/layout.mjs`: `Emulation.setTouchEmulationEnabled` macht `pointer: coarse` und
+  `hover: none` wahr, still in einem versteckten Electron-Fenster nachgeprüft) – mit der Maus lag
+  der Curving-Rechner mit „Kreis“ auch am alten Stand unter 657 px. Ob ein Teil die
   Höhe mitbestimmt (etwas absolut Gelegtes wie die Draufsicht ragt sonst unbemerkt in
   `scrollHeight`), zeigt ein Gegenversuch: das Element per `style.display = 'none'` ausblenden
   und `scrollHeight` vergleichen. Am 20. Dezember 2026 (B29) war der Curving-Rechner mit „Kreis“
-  660 statt 657 px hoch – mit und ohne Zeichnung, also nicht die Zeichnung (B36). Während einer
+  660 statt 657 px hoch – mit und ohne Zeichnung, also nicht die Zeichnung. Die Ursache (B36)
+  zeigten die Höhen aller Kinder der Seite: **„Zurücksetzen“** (32 px + 16 Abstand) erscheint,
+  sobald eine Eingabe vom Beispielwert abweicht – auch eine Knopfgruppe wie die Form. Also auch
+  mit geänderten Eingaben messen, nicht nur ab Werk. `scrollHeight` ist nie kleiner als
+  `clientHeight`: Wie viel Luft bleibt, zeigt die Höhe der Seite selbst
+  (`getBoundingClientRect` des Elements mit `mx-auto`). Vorsicht mit dem **Scrollbalken** im
+  Browser-Bereich (10 px, `main.css`): Scrollt die Seite, wird sie schmaler, ein Kopf, der knapp
+  passte, bricht um und macht sie noch höher – bei „16 Module · je 22,5°“ sah das wie ein eigener
+  Fehler aus. Am Handy liegt der Balken über dem Inhalt; Breiten deshalb erst messen, wenn die
+  Seite nicht scrollt. Ändert eine Datei nichts im Browser-Bereich (alte Klasse am Element),
+  `location.reload()` – das HMR kam dort einmal nicht an. Während einer
   Größenänderung misst `useElementSize` kurz den alten Platz: nach dem Umstellen kurz warten.
 - **Höhe vorab rechnen** (für eine Skizze, G14): Unter der Kopfzeile (53 px) bleiben 657 px, in
   der Breite 327 px für den Inhalt einer Karte. Es kosten: `CalcPage` oben und unten je 16, eine
@@ -218,7 +232,10 @@ Leitbild und Teil K.
   Browser-Bereich mit breiterer Schrift nachmessen (eingefügter Stil `*{font-family:Tahoma
   !important}` ≈ macOS, `Verdana` ≈ Linux-Runner) und knappe Zeilen so bauen, dass sie mit Tahoma
   noch passen: Werte so breit wie ihr Text statt in gleichen Spalten, das Feld mit dem längeren
-  Kopf breiter. Eine Höhengrenze im E2E gilt nur unter Windows und macOS.
+  Kopf breiter. Eine Höhengrenze im E2E gilt nur unter Windows und macOS. Ausnahme bisher: der
+  Curving-Rechner mit „Kreis“ nur unter Windows – mit Tahoma braucht der Kopf der Antwort
+  („12 Module · je 30°“ und „R 0,955 m“) 302 bis 320 px von 301 und bricht um (B37, am 21.
+  Dezember 2026 offen, erst am iPhone nachsehen).
 - **Tastaturen:** `inputMode="decimal"` hat am iPhone kein Minus (WebKit-Fehler 193825) – Felder
   mit negativen Werten bekommen `signed` (`NumField` öffnet dann die volle Tastatur,
   `inputMode="text"`; Audio-Delay: Temperatur). Eingaben nur aus Ziffern bekommen `digits`
