@@ -107,7 +107,8 @@ den Transport nicht mehr.
   `neues-werkzeug`, Lehren im Skill `review-checkliste` („Raster und SVG“).
 - **Nicht für Dokumente:** Werkzeuge, die man von oben nach unten liest – Video-Konverter,
   Medien-Info, Packliste, YouTube-Downloader, Handbücher, Netzwerk-Scanner –, scrollen weiter
-  als Seite.
+  als Seite. Ebenso das Formular des Mini-Manuals: Seine Vorschau klebt daneben und bleibt beim
+  Bearbeiten im Bild, deshalb ist W5 entfallen (siehe [Erledigt](#erledigt--nicht-neu-planen)).
 
 **Gemessen am 14. November 2026** in der gebauten App mit frischem Profil: um wie viele Pixel
 die Seite höher ist als die sichtbare Arbeitsfläche. „zu“ und „an“ heißt: Schublade zugeklappt
@@ -122,7 +123,7 @@ ist.
 | Stage-Timer (8 Abschnitte à 5 min) | passt · passt (vorher +168 · +168, Uhr +112; am 14.11. +142 · +771) | passt · passt | passt · passt | erledigt (W2, 21. Dezember 2026) |
 | Testbildgenerator | passt · passt (vorher +124 · +124, am 14.11. +143) | passt · passt (vorher +57 · +57) | passt · passt | erledigt (W3, 20. Dezember 2026) |
 | NovaStar-Steuerung | vorher +96 · +96 (am 14.11. +112) | vorher passt · passt | vorher passt · passt | erledigt (W4, 20. Dezember 2026): kleines Werkzeug nach Muster 2, Maße dort |
-| Mini-Manual (leere Anleitung) | +404 · +404 (vorher +817) | +196 · +196 | passt · passt | **W5** |
+| Mini-Manual (langes Kapitel, 30 Schritte; am 21. Dezember 2026) | +2346 · +2346 (leer am 14.11.: +404) | +2114 · +2138 (leer: +196) | +1802 · +1802 (leer: passt) | entfallen (W5, 21. Dezember 2026): Das Formular scrollt als Seite, die Vorschau klebt daneben und bleibt im Bild; die Leiste der Kapitel scrollt weg – [B38](#b38--mini-manual-leiste-der-kapitel-und-kopf-der-vorschau-bleiben-im-bild) |
 | LED-Wall-Konfigurator | +46 · +46 (vorher +1009) | passt · passt | passt · passt | später W6 |
 | ATEM-Steuerung (Probebetrieb, Mini Extreme) | passt · passt | passt · passt | passt · passt | nichts: links scrollt die Seite in sich, die Spalte „Übergang“ steht |
 | Jingle-Player (acht leere Pads), OSC-Steuerung (Vorgabe) | passt · passt | passt · passt | passt · passt | nichts |
@@ -243,7 +244,7 @@ Regeln, die für jedes Paket gelten:
   ein eigener Entwurf (`docs/PLAN-<THEMA>.md`), bevor Code entsteht. Der Entwurf hält fest, wie
   gebaut wird; Stand, Reihenfolge und Entscheidungen bleiben hier.
 - **Größere Änderungen an der Bedienung eines Show-Werkzeugs** beginnen mit einer Skizze und der
-  Freigabe durch Matthias, nicht mit Code – das gilt für W5 und die ATEM-Steuerung.
+  Freigabe durch Matthias, nicht mit Code – das gilt etwa für die ATEM-Steuerung.
 
 Stolpersteine aus der bisherigen Arbeit:
 
@@ -283,8 +284,8 @@ alles andere lässt sich vorziehen.
 | Etappe | Pakete | Warum an dieser Stelle |
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
-| **2 – Muster übertragen** | W5 | Der Show-Check (G3) als erstes Paket ist erledigt (10. Dezember 2026). Der größte Gewinn in der Bedienung: Gemessen scrollt noch ein großes Werkzeug (den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy) |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
+| **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B30, B32 bis B35, B37, B38 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 und B38 vom 21. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -301,7 +302,6 @@ Reihenfolge des Gewinns. Je Werkzeug ein Pull Request.
 
 | Paket | Werkzeug | Seite zu hoch um (Schublade zu: 1024 · 1366 · 1920) | Größe | Braucht |
 | ----- | -------- | --------------------------------------------------- | ----- | ------- |
-| **W5** | Mini-Manual | 404 · 196 px · passt (leer) | M | erst ansehen, Skizze |
 | **W6** | LED-Wall-Konfigurator auf `Pane` | 46 px · passt · passt | M | nur wenn sich der Baustein bewährt |
 
 Für jedes W-Paket gilt:
@@ -309,38 +309,16 @@ Für jedes W-Paket gilt:
 1. **Erst messen, mit Inhalt,** bei 1024 × 600, 1366 × 768 und 1920 × 1080, Schublade zu und
    angeheftet – und die Messung als E2E-Schritt festhalten, der am alten Stand scheitert. Wo die
    Seite nicht scrollt, gibt es nichts zu tun.
-2. **W5 beginnt mit einer Skizze** der Felder in den Stufen `breit` und `mittel` (SVG
-   in `docs/bilder/`, wie die Bilder des Players und des Video-Generators) und der Freigabe durch
-   Matthias.
-3. **Raster als reines Modul** neben dem Werkzeug, mit Test – wie `video-player/layout.ts`. Die
+2. **Raster als reines Modul** neben dem Werkzeug, mit Test – wie `video-player/layout.ts`. Die
    Felder stehen in jeder Stufe in derselben Reihenfolge; keine Höhen in Pixeln; kein `sm:` oder
    `lg:` für den Aufbau der Felder (die richten sich nach dem Fenster).
-4. **Nur Anordnung und Anzeige.** Zustand, Befehle und Schublade bleiben, wie sie sind; was man
+3. **Nur Anordnung und Anzeige.** Zustand, Befehle und Schublade bleiben, wie sie sind; was man
    einmal einstellt und heute in der Arbeitsfläche steht, darf in die Schublade wandern – ohne
    neue Optionen.
-5. **Abnahme wie beim Player:** `tool-main` scrollt nicht bei den drei Größen (1366 × 768 auch
+4. **Abnahme wie beim Player:** `tool-main` scrollt nicht bei den drei Größen (1366 × 768 auch
    mit angehefteter Schublade); das Wichtige liegt ganz im Fenster; Listen scrollen in sich; bei
    700 × 600 eine Spalte, die scrollt; der Wechsel der Stufe baut nichts neu auf (Marke am
    Element, wie am `<video>` des Players).
-
-### W5 – Mini-Manual
-
-**Heute:** `MiniManual.tsx` zeigt ab 1000 px Breite das Formular des Kapitels und daneben die
-Vorschau, die beim Scrollen der Seite oben haften bleibt (`sticky`); darunter stehen beide
-untereinander. Schon eine leere Anleitung ist bei 1366 × 768 um 196 px, bei 1024 × 600 um 404 px
-zu hoch. Das Formular ist ein Dokument und darf scrollen – die Frage ist, ob die Vorschau dabei
-immer sichtbar bleibt.
-
-**Erst ansehen:** mit einer gefüllten Anleitung (Vorlage aus `e2e/mini-manual.mjs`) bei den drei
-Größen prüfen, ob die Vorschau beim Bearbeiten eines langen Kapitels im Bild bleibt und ob die
-Leiste der Kapitel erreichbar ist. Bleibt sie es, entfällt das Paket.
-
-**So, falls nötig:** zwei Felder – „Kapitel“ (scrollt in sich) und „Vorschau“ (bleibt stehen,
-Art der Vorschau im Kopf); `schmal`: Vorschau hinter einem Umschalter im Kopf statt unter dem
-Formular.
-
-**Abnahme:** `e2e/mini-manual.mjs`: Beim Scrollen im Kapitel bleibt die Vorschau im Fenster;
-`tool-main` scrollt nicht bei 1366 × 768.
 
 ### W6 – LED-Wall-Konfigurator auf `Pane`
 
@@ -433,6 +411,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
+| **B38** | Mini-Manual: Leiste der Kapitel und Kopf der Vorschau bleiben beim Bearbeiten eines langen Kapitels im Bild | S | Vorschlag bestätigen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -918,6 +897,30 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
 
+### B38 – Mini-Manual: Leiste der Kapitel und Kopf der Vorschau bleiben im Bild
+
+**Heute** (gemessen bei W5 am 21. Dezember 2026 mit `e2e/mini-manual-layout.mjs`, Kapitel „Ein-
+und Ausschalten“ mit 30 Schritten, am letzten Schritt): Das Formular scrollt als Seite, 1802 bis
+2346 px über das Fenster hinaus. Rechts klebt die Spalte mit den Prüflisten, dem Kopf
+„Vorschau · Stufe …“ mit „Kapitel | Seiten“ und dem Blatt (`sticky` in `MiniManual.tsx`). Sie ist
+höher als das Fenster (das Blatt allein 629 px bei 1024 × 600, 838 px bei 1366 × 768): Mitten im
+Kapitel sieht man ihren Anfang, am Ende ihr Ende – dann sind Prüflisten und Kopf weg. Die Leiste
+der Kapitel (Auswahl und Pfeile) steht über dem Formular und scrollt mit: Wer am Ende eines langen
+Kapitels arbeitet, scrollt 1500 bis 2000 px zurück, um das Kapitel zu wechseln, oder öffnet die
+Schublade.
+
+Nebenbei: Bei 1024 × 600 bricht die Leiste „Anleitung“ in zwei Zeilen um („Bausteine“ rutscht nach
+unten), der Arbeitsfläche bleiben 452 statt 498 px. Nichts geplant.
+
+**So:** (Vorschlag: Die Leiste der Kapitel klebt oben über dem Formular, mit Hintergrund. Die
+rechte Spalte wird höchstens so hoch wie der sichtbare Bereich – Prüflisten und Kopf stehen, nur
+das Blatt scrollt in sich, wie heute schon die Seitenansicht mit ihrer Höhe aus dem Fenster.) Kein
+Umbau auf `WorkArea`; die Seite scrollt weiter.
+
+**Abnahme:** `e2e/mini-manual-layout.mjs` verlangt am letzten Schritt bei allen sechs Fenstern die
+Leiste der Kapitel und den Kopf der Vorschau ganz im Bild (heute überall weg), die Vorschau weiter
+mit mindestens 200 px; Messwerte vorher und nachher.
+
 ## D – Rückgängig
 
 **Heute:** Kein Editor der App kennt Strg+Z – weder die OSC-Fläche noch der Kabelverlauf, das
@@ -1322,7 +1325,11 @@ Glasfaser, Tastenfeld-Editor und die Übernahme aus Jingle-Player, OSC-Steuerung
 - **Im Betrieb nachsehen** (halten nichts auf): Redundanz-Paare 5 → 6 und 7 → 8 am Tessera S8;
   Empfangskarte und Prozessor des rX3ioBF – beides unter
   [Abnahmen am Gerät](#abnahmen-am-gerät).
-- **Die Oberfläche** (Formular und Vorschau) ist Paket W5.
+- **Die Oberfläche** (Formular und Vorschau) bleibt eine Seite: W5 ist entfallen, weil die
+  Vorschau neben dem Formular klebt und beim Bearbeiten im Bild bleibt (siehe
+  [Erledigt](#erledigt--nicht-neu-planen)). Dass die Leiste der Kapitel und der Kopf der Vorschau
+  dabei wegscrollen, behebt
+  [B38](#b38--mini-manual-leiste-der-kapitel-und-kopf-der-vorschau-bleiben-im-bild).
 
 ### VG – Video-Generator
 
@@ -2409,6 +2416,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Mini-Manual als Arbeitsfläche – entfallen (W5, 21. Dezember; Matthias:
+  „W5 streichen“). Erst angesehen, wie das Paket es verlangte: eine gefüllte Anleitung mit einem
+  langen Kapitel („Ein- und Ausschalten“, neun Blöcke, 30 Schritte), bearbeitet am letzten
+  Schritt, bei 1024 × 600, 1366 × 768 und 1920 × 1080, Schublade zu und angeheftet
+  (`e2e/mini-manual-layout.mjs`). Die Seite ist 1802 bis 2346 px zu hoch, die Vorschau bleibt
+  aber überall im Bild: Das Werkzeug stellt Formular und Vorschau ab 1000 px Breite nebeneinander
+  – gemessen mit Innenabstand, also auch bei 1024 × 600 und bei 1366 × 768 mit angehefteter
+  Schublade (340 px) –, und die Spalte der Vorschau klebt (`sticky`). Am letzten Schritt sichtbar:
+  452 von 629 px (1024 × 600), 660 von 838 px und angeheftet 512 von 631 px (1366 × 768), 972 von
+  1176 px und angeheftet 872 von 967 px (1920 × 1080). Gegenprobe ohne `sticky`: 0 px, sechs von
+  sieben Schritten rot. Das Formular bleibt ein Dokument, das als Seite scrollt (Leitbild, „Nicht
+  für Dokumente“). Dass die Leiste der Kapitel dabei wegscrollt, behebt
+  [B38](#b38--mini-manual-leiste-der-kapitel-und-kopf-der-vorschau-bleiben-im-bild).
 - **Dezember 2026:** Stage-Timer als Arbeitsfläche (W2, 21. Dezember; Skizzen
   `docs/bilder/stage-timer-layout-breit.svg`, `docs/bilder/stage-timer-layout-mittel.svg` und
   `docs/bilder/stage-timer-layout-schmal.svg`, freigegeben am

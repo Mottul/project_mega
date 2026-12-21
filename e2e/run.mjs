@@ -29,6 +29,7 @@ const all = [
   'pdf',
   'fotos',
   'mini-manual',
+  'mini-manual-layout',
   'shutdown',
   'ndi',
   'stream',
