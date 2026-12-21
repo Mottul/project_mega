@@ -411,7 +411,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B38** | Mini-Manual: Leiste der Kapitel und Kopf der Vorschau bleiben beim Bearbeiten eines langen Kapitels im Bild | S | Vorschlag bestätigen |
+| **B38** | Mini-Manual: Leiste der Kapitel und Kopf der Vorschau bleiben beim Bearbeiten eines langen Kapitels im Bild | S | freigegeben 21.12.2026 |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -912,10 +912,10 @@ Schublade.
 Nebenbei: Bei 1024 × 600 bricht die Leiste „Anleitung“ in zwei Zeilen um („Bausteine“ rutscht nach
 unten), der Arbeitsfläche bleiben 452 statt 498 px. Nichts geplant.
 
-**So:** (Vorschlag: Die Leiste der Kapitel klebt oben über dem Formular, mit Hintergrund. Die
-rechte Spalte wird höchstens so hoch wie der sichtbare Bereich – Prüflisten und Kopf stehen, nur
-das Blatt scrollt in sich, wie heute schon die Seitenansicht mit ihrer Höhe aus dem Fenster.) Kein
-Umbau auf `WorkArea`; die Seite scrollt weiter.
+**So** (freigegeben am 21. Dezember 2026: „Ja, kleines Paket“): Die Leiste der Kapitel klebt oben
+über dem Formular, mit Hintergrund. Die rechte Spalte wird höchstens so hoch wie der sichtbare
+Bereich – Prüflisten und Kopf stehen, nur das Blatt scrollt in sich, wie heute schon die
+Seitenansicht mit ihrer Höhe aus dem Fenster. Kein Umbau auf `WorkArea`; die Seite scrollt weiter.
 
 **Abnahme:** `e2e/mini-manual-layout.mjs` verlangt am letzten Schritt bei allen sechs Fenstern die
 Leiste der Kapitel und den Kopf der Vorschau ganz im Bild (heute überall weg), die Vorschau weiter

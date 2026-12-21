@@ -1,17 +1,20 @@
-// Mini-Manual: Bleibt die Vorschau beim Bearbeiten eines langen Kapitels im Bild? (docs/PLAN.md,
-// Messung zu W5 – das Paket ist entfallen, weil sie es tut: Das Formular scrollt als Seite, die
-// Spalte mit der Vorschau klebt daneben.) Eine gefüllte Anleitung (Projekt, zwei Geräte, ein
-// langes Kapitel „Ein- und Ausschalten“ mit neun Blöcken und 30 Schritten) kommt über den
-// gespeicherten Stand des Stores (localStorage, beim Laden geprüft wie jeder andere Stand).
+// Mini-Manual: Was bleibt beim Bearbeiten eines langen Kapitels im Bild? (docs/PLAN.md: Messung
+// zu W5 – entfallen, weil die Vorschau neben dem Formular klebt –, Abnahme von B38.) Eine
+// gefüllte Anleitung (Projekt, zwei Geräte, ein langes Kapitel „Ein- und Ausschalten“ mit neun
+// Blöcken und 30 Schritten) kommt über den gespeicherten Stand des Stores (localStorage, beim
+// Laden geprüft wie jeder andere Stand).
 //
 // Bei 1024 × 600, 1366 × 768 und 1920 × 1080, Schublade zu und angeheftet: Wer am Ende des langen
-// Kapitels tippt (letzter Schritt im Blick), sieht weiter mindestens 200 px der Vorschau –
-// „sichtbar“ heißt: im Fenster und in jedem Vorfahren, der abschneidet. Gemessen und ausgegeben,
-// aber nicht verlangt: um wie viel die Seite zu hoch ist und ob die Leiste der Kapitel (Auswahl
-// mit den Pfeilen) dabei im Bild bleibt – sie tut es heute nicht (Paket B38).
+// Kapitels tippt (letzter Schritt im Blick), sieht weiter mindestens 200 px der Vorschau, ihren
+// Kopf mit „Kapitel | Seiten“, die Prüflisten und die Leiste der Kapitel (Auswahl mit den
+// Pfeilen) – die klebt oben am Rand der Seite, nichts schaut über ihr hervor, nichts verdeckt
+// sie. „Sichtbar“ heißt: im Fenster und in jedem Vorfahren, der abschneidet. Dasselbe in der
+// Seitenansicht (das Handbuch als PDF) bei 1024 × 600. Bei 700 × 600 steht die Vorschau unter
+// dem Formular, die Leiste klebt auch dort. Ausgegeben wird, um wie viel die Seite zu hoch ist –
+// das Formular ist ein Dokument und scrollt als Seite.
 //
-// Still: Kein Schritt öffnet ein Ausgabefenster, druckt oder spielt Ton (die Seitenansicht, die im
-// main ein PDF erzeugt, bleibt aus).
+// Still: Kein Schritt öffnet ein Ausgabefenster, druckt oder spielt Ton (die Seitenansicht
+// erzeugt ihr PDF in einem versteckten Fenster des main).
 
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
@@ -222,22 +225,47 @@ const mass = () =>
       return b
     }
     const vorschau = q('[data-testid="mini-manual-vorschau"]')
+    const teil = (sel) => {
+      const el = q(sel)
+      if (!el) return { sel, rect: null, sichtbar: null, oben: false }
+      // liegt das Element obenauf? (nicht von etwas verdeckt, das darüber scrollt)
+      const r = el.getBoundingClientRect()
+      const x = r.left + r.width / 2
+      const y = r.top + r.height / 2
+      const treffer = y >= 0 && y < innerHeight ? document.elementFromPoint(x, y) : null
+      return {
+        sel,
+        rect: rect(el),
+        sichtbar: sichtbar(el),
+        oben: !!treffer && el.contains(treffer)
+      }
+    }
     // die Leiste der Kapitel: Auswahl und die beiden Pfeile
     const leiste = [
       'select[aria-label="Kapitel"]',
       'button[aria-label="Voriges Kapitel"]',
       'button[aria-label="Nächstes Kapitel"]'
-    ].map((sel) => {
-      const el = q(sel)
-      return { sel, rect: rect(el), sichtbar: sichtbar(el) }
-    })
+    ].map(teil)
+    // die Zeile, die sie trägt (die Pfeile stehen direkt darin): Klebt sie, dann am oberen Rand
+    // von tool-main
+    const zeile = q('button[aria-label="Voriges Kapitel"]')?.parentElement ?? null
     const feld = [...document.querySelectorAll('textarea, input')].find((e) => e.value === letzter)
     return {
       fenster: { w: innerWidth, h: innerHeight },
       inhalt: scroll(q('[data-testid="tool-content"]')),
       main: scroll(q('[data-testid="tool-main"]')),
+      mainRect: rect(q('[data-testid="tool-main"]')),
       vorschau: { rect: rect(vorschau), sichtbar: sichtbar(vorschau) },
+      seiten: {
+        rect: rect(q('[data-testid="mini-manual-seiten"]')),
+        sichtbar: sichtbar(q('[data-testid="mini-manual-seiten"]'))
+      },
+      kopf: teil('[role="group"][aria-label="Art der Vorschau"]'),
+      pruef: teil('[data-testid="prueflisten"]'),
       leiste,
+      leisteZeile: rect(zeile),
+      leisteHintergrund:
+        !!zeile && !/^(transparent|rgba\(.*,\s*0\))$/.test(getComputedStyle(zeile).backgroundColor),
       feld: { rect: rect(feld), sichtbar: sichtbar(feld) },
       // so hoch ist, was um das Feld herum scrollt (am alten Stand die ganze Seite)
       kapitel: scroll(bereichVon(feld))
@@ -265,6 +293,27 @@ async function zumLetztenSchritt() {
 
 /** Mindestens so viel der Vorschau muss beim Tippen zu sehen sein */
 const VORSCHAU_MIN = 200
+
+/** Ein Teil der Seite ist ganz zu sehen (im Fenster und in jedem abschneidenden Vorfahren) */
+const ganz = (t) =>
+  !!t?.rect && !!t.sichtbar && t.sichtbar.h >= t.rect.h - 1 && t.sichtbar.w >= t.rect.w - 1
+
+/**
+ * Die Leiste der Kapitel klebt (`sticky`-Prüfung aus dem Skill electron-e2e): ganz im Bild, ihre
+ * Zeile am oberen Rand von tool-main – nichts schaut darüber hervor –, mit eigenem Hintergrund
+ * (sonst schiene das Formular durch) und, wo nichts Schwebendes darüber liegt, obenauf.
+ */
+function leisteKlebt(m, frei) {
+  for (const t of m.leiste) {
+    assert.ok(ganz(t), `Leiste der Kapitel nicht ganz im Bild: ${JSON.stringify(t)}`)
+    if (frei) assert.ok(t.oben, `Leiste der Kapitel verdeckt: ${JSON.stringify(t)}`)
+  }
+  assert.ok(
+    m.leisteZeile && m.mainRect && Math.abs(m.leisteZeile.top - m.mainRect.top) <= 1,
+    `Leiste klebt nicht am oberen Rand: Zeile ${JSON.stringify(m.leisteZeile)}, tool-main ${JSON.stringify(m.mainRect)}`
+  )
+  assert.ok(m.leisteHintergrund, 'Leiste der Kapitel ohne Hintergrund – das Formular scheint durch')
+}
 
 const FENSTER = [
   [1024, 600, false],
@@ -352,11 +401,79 @@ const schritte = [
         )
       }
     ]
-  })
+  }),
+  ...FENSTER.map(([breite, hoehe, offen]) => {
+    const name = `${breite} × ${hoehe}, Schublade ${offen ? 'angeheftet' : 'zu'}`
+    return [
+      `${name}: am Ende des langen Kapitels bleiben Leiste der Kapitel, Kopf der Vorschau und Prüflisten im Bild (B38)`,
+      async () => {
+        await fenster(breite, hoehe, offen)
+        await zumLetztenSchritt()
+        const m = await mass()
+        messwerte.push(
+          `${name}, am letzten Schritt: Leiste der Kapitel ${m.leiste.every(ganz) ? 'sichtbar' : 'weg'}, Kopf der Vorschau ${ganz(m.kopf) ? 'sichtbar' : 'weg'}, Prüflisten ${ganz(m.pruef) ? 'sichtbar' : 'weg'}`
+        )
+        // Unter 1100 px schwebt die offene Schublade über den linken 340 px – dort liegt die
+        // Leiste darunter, wie alles andere links in der Arbeitsfläche
+        leisteKlebt(m, !(offen && breite < SCHWEBT_UNTER))
+        for (const [was, t] of [
+          ['Kopf der Vorschau (Kapitel | Seiten)', m.kopf],
+          ['Prüflisten', m.pruef]
+        ]) {
+          assert.ok(ganz(t), `${was} nicht ganz im Bild: ${JSON.stringify(t)}`)
+          assert.ok(t.oben, `${was} verdeckt: ${JSON.stringify(t)}`)
+        }
+      }
+    ]
+  }),
+  [
+    'Seitenansicht (1024 × 600): Kopf und Prüflisten bleiben, die Seiten scrollen in sich',
+    async () => {
+      await fenster(1024, 600)
+      const art = w.getByRole('group', { name: 'Art der Vorschau' })
+      await art.getByRole('button', { name: 'Seiten', exact: true }).click()
+      try {
+        // gedruckt wird nach einer Pause im main (verstecktes Fenster)
+        assert.ok(
+          await waitFor(async () => (await w.getByTestId('pdf-seite').count()) >= 1, 30_000),
+          'keine Seite erstellt'
+        )
+        await zumLetztenSchritt()
+        await shot('1024x600-zu-seitenansicht')
+        const m = await mass()
+        messwerte.push(
+          `Seitenansicht 1024 × 600 am letzten Schritt: Seiten ${Math.round(m.seiten.sichtbar?.h ?? 0)} px sichtbar, Kopf ${ganz(m.kopf) ? 'sichtbar' : 'weg'}, Prüflisten ${ganz(m.pruef) ? 'sichtbar' : 'weg'}`
+        )
+        assert.ok(ganz(m.kopf), `Kopf der Vorschau nicht ganz im Bild: ${JSON.stringify(m.kopf)}`)
+        assert.ok(ganz(m.pruef), `Prüflisten nicht ganz im Bild: ${JSON.stringify(m.pruef)}`)
+        assert.ok(
+          (m.seiten.sichtbar?.h ?? 0) >= VORSCHAU_MIN,
+          `Seiten nur ${Math.round(m.seiten.sichtbar?.h ?? 0)} px sichtbar: ${JSON.stringify(m.seiten)}`
+        )
+      } finally {
+        await art.getByRole('button', { name: 'Kapitel', exact: true }).click()
+      }
+    }
+  ],
+  [
+    '700 × 600: Vorschau unter dem Formular, die Leiste der Kapitel klebt auch hier',
+    async () => {
+      await fenster(700, 600)
+      await zumLetztenSchritt()
+      await shot('700x600-letzter-schritt')
+      const m = await mass()
+      // eine Spalte: Die Vorschau steht unter dem letzten Schritt
+      assert.ok(
+        m.vorschau.rect && m.feld.rect && m.vorschau.rect.top >= m.feld.rect.bottom,
+        `Vorschau nicht unter dem Formular: ${JSON.stringify({ v: m.vorschau.rect, f: m.feld.rect })}`
+      )
+      leisteKlebt(m, true)
+    }
+  ]
 ]
 
 try {
-  await runSteps('Mini-Manual: Vorschau beim Bearbeiten (Messung zu W5)', schritte)
+  await runSteps('Mini-Manual: was beim Bearbeiten im Bild bleibt (W5, B38)', schritte)
 } finally {
   console.log('Messwerte:')
   for (const z of messwerte) console.log(`  · ${z}`)
