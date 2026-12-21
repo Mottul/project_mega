@@ -1411,7 +1411,13 @@ sonst kommt ein Hinweis), dazu die **Handy-Fassung** (eine HTML-Datei).
   Kapitel sind vorgeschlagen: ohne Wand fallen LED-Wall und Verkabelung weg, mit einem Bedienfeld
   kommt das Kapitel dazu, mit einem Zuspieler „Software“. Jeder Schritt wirkt sofort – **Später**
   schließt, ohne etwas zu verlieren; **Fertig** führt ins Kapitel „Ein- und Ausschalten“.
-- **Vorschau** neben dem Formular: dieselbe Seite wie im PDF, Kapitel für Kapitel. Umschaltbar
+- **Vorschau** neben dem Formular (ab 1000 px Breite des Werkzeugs, also auch bei 1024 × 600 und
+  mit angehefteter Schublade; darunter unter dem Formular): Das Formular scrollt als Seite. Die
+  Leiste der Kapitel (Auswahl und Pfeile) klebt oben, daneben klebt die Spalte mit Prüflisten,
+  Kopf und Vorschau – höchstens so hoch wie das Fenster: Prüflisten und Kopf stehen, nur das Blatt
+  scrollt in sich (sehr lange Prüflisten auch, damit mindestens 200 px Blatt bleiben). So bleibt
+  beim Bearbeiten auch eines langen Kapitels alles im Bild, was man dabei braucht (geprüft in
+  `e2e/mini-manual-layout.mjs`). Sie zeigt dieselbe Seite wie im PDF, Kapitel für Kapitel. Umschaltbar
   auf **Seiten**: das echte Handbuch-PDF der gewählten Stufe (derselbe Druck wie beim Export,
   mit Fußzeile) Seite für Seite – so sieht man, wo umbrochen wird; die Ansicht springt zur Seite,
   auf der das gewählte Kapitel beginnt. Erstellt wird es nach einer kurzen Pause im Tippen.

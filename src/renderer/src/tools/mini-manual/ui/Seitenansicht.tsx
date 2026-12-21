@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react'
 import { api } from '@renderer/lib/api'
 import { pdfjs, type Pdfjs } from '@renderer/lib/pdfjs'
 import { useElementWidth } from '@renderer/lib/useElementWidth'
+import { cn } from '@renderer/lib/utils'
 
 const PAUSE_MS = 1200
 
@@ -33,13 +34,19 @@ export function Seitenansicht({
   html,
   footer,
   zielNr,
-  zielTitel
+  zielTitel,
+  fuellen = false
 }: {
   html: string
   footer: string
   /** Nummer und Titel des Kapitels, zu dem gescrollt wird; null = Deckblatt (Seite 1) */
   zielNr: number | null
   zielTitel: string
+  /**
+   * Füllt den Rest einer Spalte, die ihre Höhe vorgibt (neben dem Formular, B38); sonst ist die
+   * Liste höchstens so hoch wie das Fenster abzüglich Kopf und Leisten.
+   */
+  fuellen?: boolean
 }): JSX.Element {
   const [measure, width] = useElementWidth<HTMLDivElement>()
   const liste = useRef<HTMLDivElement | null>(null)
@@ -78,7 +85,10 @@ export function Seitenansicht({
                 const c = document.createElement('canvas')
                 c.width = Math.floor(vp.width)
                 c.height = Math.floor(vp.height)
-                c.style.width = `${width}px`
+                // so breit wie Platz in der Liste ist (ohne ihre Scroll-Leiste und ihr Polster),
+                // die Höhe folgt dem Seitenverhältnis – mit der gemessenen Breite des Ganzen ragte
+                // die Seite unter der Leiste hindurch, die Liste bekam eine waagrechte Leiste
+                c.style.width = '100%'
                 c.className = 'block rounded-sm border border-border bg-white shadow-sm'
                 await page.render({ canvas: c, canvasContext: c.getContext('2d')!, viewport: vp })
                   .promise
@@ -115,8 +125,11 @@ export function Seitenansicht({
   }, [html, footer, width, zielNr, zielTitel])
 
   return (
-    <div ref={measure} className="w-full space-y-2">
-      <div className="flex h-5 items-center gap-2 text-xs text-muted-foreground">
+    <div
+      ref={measure}
+      className={fuellen ? 'flex min-h-0 w-full flex-1 flex-col gap-2' : 'w-full space-y-2'}
+    >
+      <div className="flex h-5 shrink-0 items-center gap-2 text-xs text-muted-foreground">
         {stand === 'laedt' && (
           <>
             <Loader2 className="size-3.5 animate-spin" /> Seiten werden erstellt …
@@ -129,7 +142,10 @@ export function Seitenansicht({
       </div>
       <div
         ref={liste}
-        className="relative max-h-[calc(100vh-220px)] space-y-4 overflow-auto pr-1"
+        className={cn(
+          'relative space-y-4 overflow-auto pr-1',
+          fuellen ? 'min-h-0 flex-1' : 'max-h-[calc(100vh-220px)]'
+        )}
         data-testid="mini-manual-seiten"
       />
     </div>

@@ -306,6 +306,20 @@ Aus der Bibliothek des Video-Players (P5, 15.11.2026; im Bild oder im E2E gesehe
   `ablage`). Der Rahmen liegt mit `pointer-events-none` über dem Feld, sonst änderte er selbst, was
   unter dem Zeiger liegt.
 
+Aus dem Mini-Manual (B38, 21.12.2026; im E2E gemessen, `e2e/mini-manual-layout.mjs`):
+
+- **Eine klebende Spalte, die höher ist als der sichtbare Bereich, klebt nur scheinbar.** `sticky`
+  hält sie, solange es geht – mitten im Formular sieht man ihren Anfang, am Ende ihr Ende. Kopf
+  und Umschalter darüber waren am Ende eines langen Kapitels weg, ein Test „Vorschau sichtbar“
+  blieb trotzdem grün. Abhilfe: `maxHeight` aus der gemessenen Höhe des scrollenden Bereichs
+  (nicht `100vh` – Leisten brechen um), Kopf `shrink-0`, nur das Blatt scrollt in sich; im Test
+  jedes Teil der Spalte einzeln auf „ganz sichtbar“ prüfen.
+- **Was erst sichtbar wird, wenn ein Rand ins Bild kommt.** Die Seiten der Seitenansicht waren
+  so breit wie das ganze Feld (gemessene Breite), die Liste mit senkrechter Scroll-Leiste also
+  zu schmal – die waagrechte Leiste lag unter dem Fenster, bis die Liste in die Spalte passte.
+  Inhalt in einer scrollenden Liste `width: 100%` statt einer gemessenen Pixelbreite; das E2E
+  prüft `scrollWidth - clientWidth === 0`.
+
 Aus dem Video-Generator als Arbeitsfläche (W1, 25.11.2026; gemessen in der gebauten App):
 
 - **Eine `auto`-Zeile im Raster bekommt ihre Höhe vor jeder `fr`-Zeile.** So rechnet CSS Grid:

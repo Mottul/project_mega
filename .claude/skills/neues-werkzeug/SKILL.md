@@ -118,7 +118,17 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      `e2e/video-generator-layout.mjs`, `e2e/testpattern.mjs` bzw. `e2e/timer-layout.mjs` (kein Scrollen bei 1024 × 600 –
      dort schwebt die Schublade, auch offen –, 1366 × 768 auch mit angehefteter Schublade,
      1920 × 1080; Wichtiges im Bild; schmal eine Spalte). Werkzeuge, die man wie ein Dokument
-     liest (Listen, Formulare), scrollen weiter als Seite.
+     liest (Listen, Formulare), scrollen weiter als Seite. Braucht ein solches Formular eine
+     Vorschau, die beim Bearbeiten im Bild bleibt: zwei Spalten, die Spalte der Vorschau klebt
+     (Muster `mini-manual/MiniManual.tsx`; deshalb entfiel W5). Vor einem Umbau auf `WorkArea`
+     erst messen, ob das nicht schon genügt (`e2e/mini-manual-layout.mjs`). Eine klebende Spalte
+     höchstens so hoch wie der sichtbare Bereich machen (`maxHeight` aus der gemessenen Höhe von
+     `tool-main`, `useElementSize` – nicht aus `100vh`: die Leiste bricht bei 1024 × 600 um),
+     Kopf und Umschalter `shrink-0`, nur das Blatt scrollt in sich; sonst sieht man mitten im
+     Formular nur ihren Anfang, am Ende nur ihr Ende (B38). Eine Leiste über dem Formular
+     (Auswahl des Kapitels) klebt mit `sticky top-0 z-10 -mx-4 bg-background` darüber – über
+     die ganze Breite, mit Hintergrund, unter der schwebenden Schublade (z-30); die Spalte
+     daneben klebt dann mit `top` = Höhe der Leiste.
    - **Bild-Ausgabe auf einen Monitor** (wie Testbild, Player, Timer): in der Leiste
      `useOutputTarget()` + `OutputControls` (`components/OutputControl.tsx`: Monitore und „Als
      Fenster“, Starten/Beenden, „Monitor wechseln“), im main `createOutputWindow()`
