@@ -11,6 +11,7 @@ import { NumberField } from '@renderer/components/ui/number-field'
 import { Select } from '@renderer/components/ui/select'
 import { LiveInput, TextArea } from '@renderer/components/ui/textarea'
 import { api } from '@renderer/lib/api'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { cn } from '@renderer/lib/utils'
 import { entferne, ersetze, verschiebe } from '../aktionen'
 import {
@@ -282,7 +283,7 @@ function Tastenfeld({
           size="icon"
           className="size-7 text-muted-foreground hover:text-danger"
           disabled={b.seiten.length <= 1}
-          onClick={() => void seiteWeg()}
+          onClick={() => ohneDoppelklick(() => void seiteWeg())}
           aria-label="Seite entfernen"
           title="Seite entfernen"
         >

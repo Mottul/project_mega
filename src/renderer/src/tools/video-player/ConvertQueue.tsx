@@ -12,6 +12,7 @@ import { X } from 'lucide-react'
 import { TrotzdemJetzt } from '@renderer/components/TrotzdemJetzt'
 import { Progress } from '@renderer/components/ui/progress'
 import { api } from '@renderer/lib/api'
+import { useLoeschSperre } from '@renderer/lib/doppelklick'
 import type { ConvertJob } from '@shared/types'
 
 /** Aufträge des Player-Imports, nach ihrer id */
@@ -68,6 +69,8 @@ const ZEILE = 'flex h-6 items-center gap-2'
 /** Die Liste für den Fuß des Felds: Kopfzeile, darunter höchstens drei Aufträge hoch */
 export function ConvertQueue({ auftraege }: { auftraege: ImportAuftraege }): JSX.Element {
   const { aktive, fehler, erledigt, erledigteEntfernen } = auftraege
+  // Ein abgebrochener Auftrag verschwindet, der nächste rückt nach – auch, wenn einer fertig wird
+  const abbrechen = useLoeschSperre(aktive.map((j) => j.id).join())
   return (
     <div data-testid="import-liste" className="flex min-h-0 w-full min-w-0 flex-col text-xs">
       <div className="flex shrink-0 items-center justify-between gap-2 text-muted-foreground">
@@ -119,7 +122,7 @@ export function ConvertQueue({ auftraege }: { auftraege: ImportAuftraege }): JSX
             <button
               type="button"
               className="shrink-0 text-muted-foreground hover:text-foreground"
-              onClick={() => void api.player.convertCancel(j.id)}
+              onClick={() => abbrechen(() => void api.player.convertCancel(j.id))}
               aria-label={`Import von „${j.title}“ abbrechen`}
               title="Abbrechen"
             >

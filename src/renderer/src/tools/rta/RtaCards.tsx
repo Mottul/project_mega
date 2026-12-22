@@ -10,6 +10,7 @@ import { Button } from '@renderer/components/ui/button'
 import { Checkbox } from '@renderer/components/ui/checkbox'
 import { Segmented } from '@renderer/components/ui/segmented'
 import { TextField } from '@renderer/components/ui/text-field'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { cn } from '@renderer/lib/utils'
 import { FieldBlock, FoldCard, fmt, NumField, parseNum, SelectField, trimNum } from '../_calc/ui'
 import type { Averaging, MeterSpeed, PeakMode } from './analysis'
@@ -306,7 +307,7 @@ export function ReferenceCard({
                 className="size-8 text-muted-foreground hover:text-danger"
                 title="Löschen"
                 aria-label={`${r.name} löschen`}
-                onClick={() => removeReference(r.id)}
+                onClick={() => ohneDoppelklick(() => removeReference(r.id))}
               >
                 <Trash2 className="size-4" />
               </Button>

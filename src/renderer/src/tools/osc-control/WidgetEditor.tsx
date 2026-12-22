@@ -7,6 +7,7 @@ import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { NumberField } from '@renderer/components/ui/number-field'
 import { Select } from '@renderer/components/ui/select'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { cn } from '@renderer/lib/utils'
 import { useDraft } from '@renderer/lib/useDraft'
 import {
@@ -148,7 +149,7 @@ function ItemsEditor({ w }: { w: OscWidget }): JSX.Element {
           <button
             type="button"
             title="Eintrag entfernen"
-            onClick={() => remove(i)}
+            onClick={() => ohneDoppelklick(() => remove(i))}
             className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:text-danger"
           >
             <Trash2 className="size-3.5" />
@@ -195,7 +196,7 @@ function TextMeterMappings({ w }: { w: OscWidget }): JSX.Element {
           <button
             type="button"
             title="Zuordnung entfernen"
-            onClick={() => remove(i)}
+            onClick={() => ohneDoppelklick(() => remove(i))}
             className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:text-danger"
           >
             <Trash2 className="size-3.5" />

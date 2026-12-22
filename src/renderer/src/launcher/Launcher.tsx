@@ -20,6 +20,7 @@ import { KopfzeileFrei } from '@renderer/components/InfoZeile'
 import { useAppUpdate } from '@renderer/components/app/useAppUpdate'
 import { StartVersion, UpdateKnopf, WasIstNeuDialog } from '@renderer/components/app/WasIstNeu'
 import { api } from '@renderer/lib/api'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
 import { APP_NAME } from '@shared/brand'
 import { isSmallTool } from '@shared/toolWindows'
@@ -167,7 +168,10 @@ export function Launcher(): JSX.Element {
       onOpen={() =>
         isSmallTool(tool.id) ? void api.openToolWindow(tool.id) : navigate(`/tool/${tool.id}`)
       }
-      onToggleFavorite={() => prefs.toggle(tool.id)}
+      // In den Favoriten rückt danach die nächste Kachel nach, unter „Alle“ bleibt diese stehen
+      onToggleFavorite={() =>
+        extras.inFavorites ? ohneDoppelklick(() => prefs.toggle(tool.id)) : prefs.toggle(tool.id)
+      }
     />
   )
 

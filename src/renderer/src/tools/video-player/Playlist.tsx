@@ -31,6 +31,7 @@ import { Button } from '@renderer/components/ui/button'
 import { Menu, MenuItem } from '@renderer/components/ui/menu'
 import { Griff, useSortable } from '@renderer/components/ui/sortable'
 import { api } from '@renderer/lib/api'
+import { useLoeschSperre } from '@renderer/lib/doppelklick'
 import { useNachruecken } from '@renderer/lib/useNachruecken'
 import { cn } from '@renderer/lib/utils'
 import type { MediaItem, PlayerState, SavedPlaylist } from '@shared/types'
@@ -253,9 +254,6 @@ export function PlaylistTabs({
   )
 }
 
-/** So lange nimmt ✕ nach einem Klick und nach jeder neuen Reihenfolge nichts an (wie am Handy) */
-const X_SPERRE_MS = 300
-
 /** Die laufende Playlist – füllt das Feld unter den Reitern und scrollt in sich */
 export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
   const cmd = api.player.command
@@ -309,24 +307,12 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
     void cmd({ type: 'move', from: i, to })
   }
 
-  // Doppelklick auf ✕: Die Liste rückt nach wenigen Millisekunden nach, dann liegt das ✕ des
-  // nächsten Titels unter dem Zeiger. Darum nimmt kurz keines etwas an – nach einem Klick und nach
-  // jeder neuen Reihenfolge, auch einer vom Handy. `mediaId` schützt nur, solange hier noch die
-  // alte Liste steht; danach nennt der zweite Klick ja schon den nächsten Titel. Verglichen wird
-  // die ganze Folge: Steht derselbe Titel zweimal hintereinander, sieht die Zeile nach dem
-  // Nachrücken aus wie vorher. Ein neuer Stand mit derselben Liste (Loop, Ton) sperrt nicht.
-  const xGesperrtSeit = useRef(0)
-  const folge = schluessel.join()
-  useLayoutEffect(() => {
-    xGesperrtSeit.current = performance.now()
-  }, [folge])
-
-  function entferne(i: number): void {
-    const jetzt = performance.now()
-    if (jetzt - xGesperrtSeit.current < X_SPERRE_MS) return
-    xGesperrtSeit.current = jetzt
-    void cmd({ type: 'remove', index: i, mediaId: liste[i].id })
-  }
+  // Ein Doppelklick auf ✕ entfernt nur einen Titel; die Reihenfolge ändert sich auch vom Handy.
+  // Ein neuer Stand mit derselben Liste (Loop, Ton) sperrt nicht. `mediaId` schützt nur, solange
+  // hier noch die alte Liste steht – danach nennt der zweite Klick ja schon den nächsten Titel.
+  const loeschen = useLoeschSperre(schluessel.join())
+  const entferne = (i: number): void =>
+    loeschen(() => void cmd({ type: 'remove', index: i, mediaId: liste[i].id }))
 
   // Medien aus der Bibliothek: auf einer Zeile davor, sonst ans Ende. Zeilen, die gerade zum
   // Sortieren gezogen werden, halten das Ereignis selbst an (sortable.tsx) – es kommt nur einmal

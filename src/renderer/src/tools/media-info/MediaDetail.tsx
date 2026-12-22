@@ -16,6 +16,7 @@ import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
 import { api } from '@renderer/lib/api'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { toast } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import type { MediaInfo, MediaVideoTrack } from '@shared/types'
@@ -311,7 +312,8 @@ export function MediaDetail({
   const profile = useMediaInfoPrefs((s) => s.profile)
   // Aktionen direkt aus dem Store holen (kein Abo -> kein Re-Render bei jeder Änderung)
   const reanalyze = (): void => useMediaInfo.getState().reanalyze([entry.path])
-  const remove = (): void => useMediaInfo.getState().remove(entry.path)
+  // danach steht die nächste Datei hier, mit demselben Knopf an derselben Stelle
+  const remove = (): void => ohneDoppelklick(() => useMediaInfo.getState().remove(entry.path))
 
   if (
     entry.status === 'error' ||

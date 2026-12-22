@@ -42,6 +42,7 @@ import { Field } from '@renderer/components/ui/field'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { Alert } from '@renderer/components/ui/alert'
 import { api } from '@renderer/lib/api'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { useKiosk } from '@renderer/launcher/kiosk'
 import { useHandoff } from '@renderer/lib/handoff'
 import { useSettings } from '@renderer/lib/settings'
@@ -1113,7 +1114,7 @@ function InputRow({
         )}
         <button
           className="text-muted-foreground hover:text-foreground"
-          onClick={onRemove}
+          onClick={() => ohneDoppelklick(onRemove)}
           aria-label="Entfernen"
           title="Entfernen"
         >
