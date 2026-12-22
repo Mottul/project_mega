@@ -195,8 +195,8 @@ export function applyCommand(cmd: PlayerCommand): void {
     }
     case 'remove': {
       if (cmd.index < 0 || cmd.index >= state.playlist.length) break
-      // Das Handy nennt den Titel, den es zeigt. Steht an dem Platz inzwischen ein anderer
-      // (doppelter Tipp, am Rechner umsortiert), war der nicht gemeint
+      // Handy und Playlist nennen den Titel, den sie zeigen. Steht an dem Platz inzwischen ein
+      // anderer (doppelter Tipp, woanders umsortiert), war der nicht gemeint
       if (cmd.mediaId !== undefined && cmd.mediaId !== state.playlist[cmd.index].id) break
       const removingCurrent = cmd.index === state.index
       state.playlist.splice(cmd.index, 1)

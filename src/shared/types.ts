@@ -918,7 +918,7 @@ export type PlayerCommand =
   | { type: 'seek'; positionSec: number }
   | { type: 'add'; mediaIds: string[]; at?: number }
   | { type: 'replace'; mediaIds: string[] } // Playlist atomar ersetzen (nahtloser Wechsel)
-  | { type: 'remove'; index: number; mediaId?: string } // mediaId (Handy): nur, wenn es dort steht
+  | { type: 'remove'; index: number; mediaId?: string } // mit mediaId nur, wenn es dort steht
   | { type: 'move'; from: number; to: number }
   | { type: 'clear' }
   | { type: 'setLoop'; loop: LoopMode }

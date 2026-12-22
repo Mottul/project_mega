@@ -100,7 +100,7 @@ einen Test **mit** und **ohne** Schrägstrich.
   den nächsten Eintrag, und zwar mit richtiger Kennung. Die Kennung im Befehl fing deshalb nur den
   Fall „Netz langsamer als der Doppeltipp“; bei 20 bis 50 ms Laufzeit stand die neue Liste schon
   nach 25 bis 55 ms da (B40, 22.12.2026). Erst messen, wie schnell das neue Bild kommt, dann die
-  Abhilfe wählen – dasselbe Muster hat das ✕ der Playlist am Rechner (B41).
+  Abhilfe wählen. Mit der Maus gilt dasselbe (B41, unten bei der Playlist des Video-Players).
 
 - **„Im selben Netz“ schließt Websites ein, die dort in einem Browser offen sind.** Die
   Fernsteuerungen nahmen einen blinden POST jeder fremden Seite an (10.11.2026, in der gebauten
@@ -293,6 +293,14 @@ wo nicht anders gesagt):
   „Maus ist darüber“ hängen: In der Show bleibt sie dort liegen, die Liste folgte nie mehr (aus dem
   eigenen Review) – zählen die letzten 3 s Bewegung (`pointermove`). Seit W2 ein Baustein für
   alle Listen: `lib/useNachruecken.ts` – nicht nachbauen.
+- **Ein Doppelklick auf ✕ trifft zwei Einträge** (B41, 22.12.2026, mit echten Mausklicks gemessen):
+  6 bis 30 ms nach dem Klick ist die Liste nachgerückt, und unter dem Zeiger liegt das ✕ des
+  nächsten Titels – bei 80, 150 und 250 ms Abstand waren jedes Mal zwei weg. Die Kennung im Befehl
+  hilft nicht, der zweite Klick nennt ja schon den nächsten. Deshalb nimmt ✕ nach einem Klick und
+  nach jeder neuen Reihenfolge 0,3 s nichts an (`entferne` in `video-player/Playlist.tsx`);
+  verglichen wird die ganze Folge der Kennungen, nicht eine Zeile (A A B). Im Review bei jeder Liste
+  mit ✕ oder Papierkorb ohne Rückfrage fragen: Was trifft der zweite Klick? Im Stage-Timer und in
+  der Packliste sind es noch zwei (gemessen, Paket B43).
 - **Eine Rückfrage gilt für den Stand, nach dem sie fragt.** „Playlist leeren (3 Einträge)?“ – lädt
   währenddessen das Handy eine andere Playlist, leerte „clear“ die neue. Nach der Antwort den Stand
   im main mit dem gefragten vergleichen und bei Abweichung neu fragen.

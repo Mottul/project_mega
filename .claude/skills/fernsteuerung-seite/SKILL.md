@@ -87,7 +87,8 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    vergleichen: bei A A B sieht die erste Zeile danach gleich aus), nicht bei jedem Stand – sonst
    sperrt jede Lautstärke-Änderung mit. Uhr ist `performance.now()` (`Date.now()` springt, wenn das
    Handy die Zeit stellt); ein gesperrtes ✕ darf nicht als Tipp auf die Zeile dahinter zählen
-   (Sprung).
+   (Sprung). Die Playlist am Rechner hält es genauso (`entferne` in `video-player/Playlist.tsx`,
+   B41): Dauer und Regel an beiden Stellen gleich halten.
 7. **Mehrere offene Fenster:** Befehle gehen nur an das Fenster, dessen Stand das Handy zeigt –
    nichts doppelt ausführen.
 8. **Nur Geräte im Netz steuern, keine Websites:** Jeder Server entsteht über `createRemoteHost`

@@ -4,10 +4,10 @@
 // Playlists als Reiter und die laufende Liste – nur sie scrollt. Der Zustand bleibt im main
 // (api.player.command), das Fenster spiegelt ihn.
 //
-// Eine Zeile: Griff, Nummer bzw. ▶, Miniatur, Titel, „Danach“ am nächsten Eintrag, Dauer, ✕.
-// Umsortiert wird am Griff (components/ui/sortable.tsx) oder mit den Pfeil-Knöpfen, die mit dem
-// Tastaturfokus in der Zeile erscheinen. Medien aus der Bibliothek (text/x-media-id) nimmt die
-// ganze Liste an: auf einer Zeile davor, sonst am Ende.
+// Eine Zeile: Griff, Nummer bzw. ▶, Miniatur, Titel, „Danach“ am nächsten Eintrag, Dauer, ✕ (ein
+// Doppelklick entfernt nur einen Titel). Umsortiert wird am Griff (components/ui/sortable.tsx) oder
+// mit den Pfeil-Knöpfen, die mit dem Tastaturfokus in der Zeile erscheinen. Medien aus der
+// Bibliothek (text/x-media-id) nimmt die ganze Liste an: auf einer Zeile davor, sonst am Ende.
 //
 // Der laufende Eintrag bleibt im sichtbaren Teil der Liste: Wechselt er, rückt die Liste nach –
 // nur die Liste, und nicht, solange die Hand an ihr ist (lib/useNachruecken.ts, derselbe Baustein
@@ -253,6 +253,9 @@ export function PlaylistTabs({
   )
 }
 
+/** So lange nimmt ✕ nach einem Klick und nach jeder neuen Reihenfolge nichts an (wie am Handy) */
+const X_SPERRE_MS = 300
+
 /** Die laufende Playlist – füllt das Feld unter den Reitern und scrollt in sich */
 export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
   const cmd = api.player.command
@@ -304,6 +307,25 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
     if (to < 0 || to >= liste.length) return
     fokus.current = { key: schluessel[i], von: i, richtung, zeit: Date.now() }
     void cmd({ type: 'move', from: i, to })
+  }
+
+  // Doppelklick auf ✕: Die Liste rückt nach wenigen Millisekunden nach, dann liegt das ✕ des
+  // nächsten Titels unter dem Zeiger. Darum nimmt kurz keines etwas an – nach einem Klick und nach
+  // jeder neuen Reihenfolge, auch einer vom Handy. `mediaId` schützt nur, solange hier noch die
+  // alte Liste steht; danach nennt der zweite Klick ja schon den nächsten Titel. Verglichen wird
+  // die ganze Folge: Steht derselbe Titel zweimal hintereinander, sieht die Zeile nach dem
+  // Nachrücken aus wie vorher. Ein neuer Stand mit derselben Liste (Loop, Ton) sperrt nicht.
+  const xGesperrtSeit = useRef(0)
+  const folge = schluessel.join()
+  useLayoutEffect(() => {
+    xGesperrtSeit.current = performance.now()
+  }, [folge])
+
+  function entferne(i: number): void {
+    const jetzt = performance.now()
+    if (jetzt - xGesperrtSeit.current < X_SPERRE_MS) return
+    xGesperrtSeit.current = jetzt
+    void cmd({ type: 'remove', index: i, mediaId: liste[i].id })
   }
 
   // Medien aus der Bibliothek: auf einer Zeile davor, sonst ans Ende. Zeilen, die gerade zum
@@ -408,7 +430,7 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
               <button
                 type="button"
                 className="shrink-0 text-muted-foreground hover:text-foreground"
-                onClick={() => void cmd({ type: 'remove', index: i })}
+                onClick={() => entferne(i)}
                 aria-label="Entfernen"
                 title="Aus der Playlist entfernen"
               >

@@ -21,7 +21,9 @@
 // die Vorschau lädt dabei nicht neu); Ton, Transport und Modi stehen ganz darin. Seit B23 schwebt
 // die angeheftete Schublade, sobald die Arbeitsfläche neben ihr unter „mittel“ fiele (unter
 // 1120 px): Von 1200 auf 1000 px in 10-px-Schritten nie „schmal“. Seit B39 überdeckt sich auch in
-// der Stufe schmal nichts, wo der Platz für eine Zeile knapp wird (588 und 540 px).
+// der Stufe schmal nichts, wo der Platz für eine Zeile knapp wird (588 und 540 px). Seit B41
+// entfernt ein Doppelklick auf das ✕ einer Zeile nur einen Titel: Die Liste rückt nach wenigen
+// Millisekunden nach, der zweite Klick träfe das ✕ des nächsten.
 // Braucht das gebündelte ffmpeg (Import); ohne wird übersprungen.
 
 import assert from 'node:assert/strict'
@@ -329,6 +331,63 @@ const danachZeilen = () =>
         .filter((i) => i >= 0),
     ZEILEN
   )
+
+/**
+ * Das ✕ der ersten Zeile anklicken, sobald die Liste neu gezeichnet ist und `rows` Zeilen hat.
+ * Was sie ändert: ohne `cmd` ein erster Klick auf dieselbe Stelle (Doppelklick, der zweite
+ * frühestens nach `abstand` ms), sonst der Befehl – so kommt eine Änderung vom Handy an. Alles in
+ * der Seite: Über Playwright hätte jeder Klick seine eigene Laufzeit. Liefert den Titel, dessen ✕
+ * der Klick traf, und wie lange die neue Liste da schon stand (ms).
+ */
+const klickSobaldNeu = ({ cmd, rows, abstand = 0 }) =>
+  page.evaluate(
+    async ([sel, cmd, rows, abstand]) => {
+      const x = '[aria-label="Entfernen"]'
+      const r = document.querySelector(`${sel} ${x}`).getBoundingClientRect()
+      const klick = () => {
+        const knopf = document
+          .elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+          ?.closest(x)
+        const zeile = knopf?.closest(sel)
+        const getroffen = zeile?.querySelector('.truncate').textContent ?? 'kein ✕'
+        knopf?.click()
+        return getroffen
+      }
+      const liste = document.querySelector('[data-testid="playlist-liste"]')
+      const neu = new Promise((fertig) => {
+        new MutationObserver(() => {
+          if (liste.children.length === rows) fertig(performance.now())
+        }).observe(liste, { childList: true, subtree: true })
+        setTimeout(() => fertig(null), 5_000)
+      })
+      const start = performance.now()
+      if (cmd) void window.api.player.command(cmd)
+      else klick()
+      const da = await neu
+      if (da === null) return { getroffen: 'nichts, die Liste hat sich nicht geändert' }
+      // Den Rest warten, ohne die Seite freizugeben: Ein setTimeout käme auf einem ausgelasteten
+      // CI-Rechner auch einmal erst, wenn die Sperre (0,3 s) schon vorbei ist
+      while (performance.now() - start < abstand);
+      const seit = Math.round(performance.now() - da)
+      return { getroffen: klick(), seit }
+    },
+    [ZEILEN, cmd ?? null, rows, abstand]
+  )
+/**
+ * Playlist und laufender Titel, sobald höchstens `rows` Einträge übrig sind, gelesen 0,4 s
+ * später: Zählte ein zweiter Klick doch, fehlt dann einer mehr – und das ✕ nimmt wieder etwas an.
+ */
+async function nachDemEntfernen(rows) {
+  const weg = await waitFor(async () => (await titel()).length <= rows, 5_000, 50)
+  assert.ok(weg, `es sind noch ${(await titel()).length} Einträge, erwartet ${rows}`)
+  await sleep(400)
+  const s = await stand()
+  return {
+    titel: s.playlist.map((m) => m.title),
+    laeuft: s.playlist[s.index]?.title,
+    seekSeq: s.seekSeq
+  }
+}
 
 /**
  * Von Hand ziehen, in Schritten (Skill electron-e2e: nicht `dragTo`): drücken, ein Stück bewegen
@@ -1038,6 +1097,71 @@ try {
           await reihenfolge([alt[1], alt[2], alt[0], ...alt.slice(3)], 'zweimal nach unten')
           await laeuftDurch(vor, 'nach den Pfeil-Knöpfen')
         } finally {
+          await playlistWieVorher()
+        }
+      }
+    ],
+    [
+      'Playlist: Doppelklick auf das ✕ (80 ms) entfernt einen Titel, nicht zwei – es geht genau einen weiter; ein Klick nach 0,4 s entfernt den nächsten',
+      async () => {
+        await fenster(1366, 768)
+        try {
+          // Der laufende Titel wird entfernt: Zählte der zweite Klick, spränge die Ausgabe gleich
+          // noch einmal weiter. Angehalten, sonst rückte ein kurzer Clip von selbst weiter
+          await befehl({ type: 'goto', index: 0 })
+          await befehl({ type: 'pause' })
+          await sleep(400)
+          const alt = await titel()
+          const { seekSeq } = await stand()
+          const nach = (weg) => ({
+            titel: alt.slice(weg),
+            laeuft: alt[weg],
+            seekSeq: seekSeq + weg
+          })
+
+          const zweiter = await klickSobaldNeu({ rows: alt.length - 1, abstand: 80 })
+          // sonst prüfte der Schritt nichts: Dort liegt jetzt das ✕ des nächsten Titels
+          assert.equal(zweiter.getroffen, alt[1])
+          assert.deepEqual(
+            await nachDemEntfernen(alt.length - 1),
+            nach(1),
+            `zweiter Klick ${zweiter.seit} ms nach dem Nachrücken der Liste`
+          )
+
+          await zeilen()
+            .first()
+            .getByRole('button', { name: 'Entfernen' })
+            .click({ timeout: 5_000 })
+          assert.deepEqual(await nachDemEntfernen(alt.length - 2), nach(2))
+        } finally {
+          await playlistWieVorher()
+        }
+      }
+    ],
+    [
+      'Playlist: Rückt die Liste von selbst nach (am Handy entfernt), nimmt das ✕ kurz nichts an, auch bei zweimal demselben Titel; ein neuer Stand mit derselben Liste sperrt es nicht',
+      async () => {
+        await fenster(1366, 768)
+        const [a, b, c] = (await stand()).playlist.map((m) => m.id)
+        try {
+          // Zweimal derselbe Titel vorn: Die erste Zeile sieht nach dem Entfernen aus wie vorher
+          await befehl({ type: 'replace', mediaIds: [a, a, b, c] })
+          await befehl({ type: 'goto', index: 3 })
+          await befehl({ type: 'pause' })
+          assert.ok(await waitFor(async () => (await zeilen().count()) === 4, 5_000))
+          await sleep(400)
+          const alt = await titel()
+
+          const gesperrt = await klickSobaldNeu({ cmd: { type: 'remove', index: 0 }, rows: 3 })
+          assert.equal(gesperrt.getroffen, alt[1])
+          assert.deepEqual((await nachDemEntfernen(3)).titel, alt.slice(1))
+
+          // Loop „Eines“ setzt die Marke „Danach“ um und lässt die Reihenfolge, wie sie ist
+          const frei = await klickSobaldNeu({ cmd: { type: 'setLoop', loop: 'one' }, rows: 3 })
+          assert.equal(frei.getroffen, alt[1])
+          assert.deepEqual((await nachDemEntfernen(2)).titel, alt.slice(2))
+        } finally {
+          await befehl({ type: 'setLoop', loop: 'all' })
           await playlistWieVorher()
         }
       }
