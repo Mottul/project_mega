@@ -213,9 +213,9 @@ Jedes Werkzeug ist gleich aufgebaut:
   gelöscht wird und der nächste Eintrag sofort nachrückt: Playlist und Import-Liste des
   Video-Players, Abschnitte des Stage-Timers, Packliste, Mini-Manual, Video-Konverter, Musik im
   Video-Generator, Medien-Info, Builder im LED-Wall-Konfigurator, OSC-Steuerung, RTA, Kontakte im
-  Firmenprofil und die Favoriten auf dem Startbildschirm. Nach einem Klick nimmt dort 0,3 Sekunden
+  Firmenprofil und die Sterne auf dem Startbildschirm. Nach einem Klick nimmt dort 0,3 Sekunden
   lang kein ✕ etwas an; mehrere Einträge nacheinander zu entfernen geht weiter, etwa drei pro
-  Sekunde.
+  Sekunde. Auch „Abbrechen“ im YouTube-Downloader trifft nur einen Download.
 - **Nur einmal gestartet:** Ein zweiter Start (Doppelklick, während die Mottulbox schon läuft)
   öffnet keine zweite App, sondern holt das Hauptfenster der laufenden nach vorn – auch aus der
   Taskleiste. Zwei Programme auf denselben Einstellungen überschrieben sie sich sonst gegenseitig.
@@ -1224,8 +1224,9 @@ Downloads laufen oder warten), Format und Zielordner (unter „Erweitert“, zug
 „Mottulbox“ unter Programme.
 
 - Video (MP4) oder Audio (MP3/M4A) mit Auflösungsdeckel; Warteschlange mit Fortschritt, Tempo und
-  Restzeit (zwei Downloads parallel, „Alle abbrechen“); Muxing über das gebündelte ffmpeg. Ein
-  fertiges Video geht mit „In Player-Bibliothek übernehmen“ direkt an den Video-Player.
+  Restzeit (die neuesten oben, zwei Downloads parallel, „Alle abbrechen“); Muxing über das
+  gebündelte ffmpeg. Ein fertiges Video geht mit „In Player-Bibliothek übernehmen“ direkt an den
+  Video-Player.
 - **Playlists werden erkannt:** Jede Adresse wird vor dem Laden geprüft. Ein Video startet sofort,
   eine Playlist zeigt ihre Einträge mit Dauer zur Auswahl – „Alle/Keine“, Umschalt-Klick für
   Bereiche; private oder gelöschte Einträge sind gesperrt, Unter-Playlists (z. B. Kanal-Reiter)

@@ -294,9 +294,12 @@ wo nicht anders gesagt):
   nie Namen oder Werte: Ein Feld übernimmt sie beim Verlassen, also beim Drücken auf ✕, und genau
   dieser Klick zählte dann nicht (Gegenprobe im Stage-Timer). Nie je Zeile sperren – der zweite
   Klick trifft eine andere Zeile, die vom ersten nichts weiß. Im Review bei jeder Liste mit ✕ oder
-  Papierkorb ohne Rückfrage fragen: Was trifft der zweite Klick? Vor B43 waren es in 22 Listen zwei
-  Einträge, und zwei davon (Medien-Info, Import-Liste des Players) zeigten es erst, wenn die Liste
-  lang genug war, um in sich zu scrollen.
+  Papierkorb ohne Rückfrage fragen: Was trifft der zweite Klick? Vor B43 waren es an 24 Stellen zwei
+  Einträge. Zwei davon (Medien-Info, Import-Liste des Players) zeigten es erst, wenn die Liste lang
+  genug war, um in sich zu scrollen; der Stern unter „Alle“ erst, wenn darüber eine ganze Reihe
+  Favoriten wegfiel. Und die Reihenfolge muss schon beim Öffnen stimmen: Der YouTube-Downloader
+  ordnete seine Liste erst mit der ersten Meldung – das war der Abbruch selbst, und der zweite Klick
+  brach einen anderen Download ab. Dort half keine Sperre, sondern gleich zu sortieren.
 - **Eine Rückfrage gilt für den Stand, nach dem sie fragt.** „Playlist leeren (3 Einträge)?“ – lädt
   währenddessen das Handy eine andere Playlist, leerte „clear“ die neue. Nach der Antwort den Stand
   im main mit dem gefragten vergleichen und bei Abweichung neu fragen.
