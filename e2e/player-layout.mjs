@@ -17,6 +17,10 @@
 // angeheftet, Papierkorb mit Rückfrage.
 // Seit die Schublade in Fenstern unter 1100 px schwebt: bei 1024 × 600 mit offener Schublade die
 // Stufe „mittel“ wie ohne (vorher „schmal“), der Wechsel zum Schweben baut nichts neu auf.
+// Seit B24 ist die Bühne in breit und mittel fest 450 px breit (bei 1280 und 1920 px gemessen,
+// die Vorschau lädt dabei nicht neu); Ton, Transport und Modi stehen ganz darin. Seit B23 schwebt
+// die angeheftete Schublade, sobald die Arbeitsfläche neben ihr unter „mittel“ fiele (unter
+// 1120 px): Von 1200 auf 1000 px in 10-px-Schritten nie „schmal“.
 // Braucht das gebündelte ffmpeg (Import); ohne wird übersprungen.
 
 import assert from 'node:assert/strict'
@@ -104,8 +108,15 @@ async function playerNeu() {
   await page.getByTestId('tool-bar').waitFor({ timeout: 10_000 })
 }
 
-/** Unter dieser Fensterbreite schwebt die Schublade immer, auch wenn „angeheftet“ gemerkt ist */
-const SCHWEBT_UNTER = 1100
+/**
+ * Unter dieser Fensterbreite schwebt die Schublade immer, auch wenn „angeheftet“ gemerkt ist:
+ * Seit B23 hängt die Grenze an der Arbeitsfläche – Schublade (360 px) + Grenze „mittel“ (760 px).
+ * Darunter bliebe neben ihr zu wenig für zwei Spalten.
+ */
+const SCHWEBT_UNTER = 360 + 760
+
+/** Breite der Bühne in den Stufen breit und mittel (B24, wie im Stage-Timer) */
+const BUEHNE_BREITE = 450
 
 /**
  * Schublade öffnen (angeheftet) oder schließen – wie ein Nutzer über den Knopf in der Kopfleiste.
@@ -210,6 +221,57 @@ function allesImBild(m) {
     )
   })
 }
+
+/** Breite eines Felds aus `mass()` – `null`, wenn es fehlt */
+const feldBreite = (m, name) => {
+  const f = m.felder.find((x) => x.name === name)
+  return f ? Math.round(f.rect.right - f.rect.left) : null
+}
+
+/**
+ * Neu aufgebaut oder nicht? Eine Marke ans `<video>` der Vorschau hängen und später nachsehen, ob
+ * sie noch da ist – ein neu aufgebautes Element lüde das laufende Video neu (Skill electron-e2e).
+ */
+const markieren = () =>
+  page.evaluate(() => {
+    const v = document.querySelector('[data-testid="vorschau"] video')
+    if (!v) return false
+    v.__marke = 1
+    return true
+  })
+const nochDa = () =>
+  page.evaluate(() => document.querySelector('[data-testid="vorschau"] video')?.__marke === 1)
+
+/**
+ * Bedienelemente der Bühne: Ton (Stumm, Lautstärke, Anzeige), Transport (Zurück, Play/Pause,
+ * Weiter), Modi (Loop, Zufall, ⓘ) – Rechteck je Element und das der Bühne
+ */
+const bedienung = () =>
+  page.evaluate(() => {
+    const feld = document.querySelector('[data-testid="feld-buehne"]')
+    const r = (el) => {
+      const b = el.getBoundingClientRect()
+      return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }
+    }
+    const per = (sel) => feld.querySelector(sel)
+    const knoepfe = {
+      stumm: per('button[aria-label="Stummschalten"], button[aria-label="Ton einschalten"]'),
+      lautstaerke: per('input[aria-label="Lautstärke"]'),
+      ton: per('[data-testid="ton"]'),
+      zurueck: per('button[aria-label="Zurück"]'),
+      play: per('button[aria-label="Play"], button[aria-label="Pause"]'),
+      weiter: per('button[aria-label="Weiter"]'),
+      loop: per('button[aria-label^="Loop"]'),
+      zufall: per('button[aria-label="Zufall"]'),
+      kuerzel: per('button[aria-label="Tastenkürzel"]')
+    }
+    return {
+      feld: r(feld),
+      elemente: Object.fromEntries(
+        Object.entries(knoepfe).map(([name, el]) => [name, el ? r(el) : null])
+      )
+    }
+  })
 
 /** Text eines Elements der Bühne (leer, wenn es fehlt) */
 const buehne = (testId) =>
@@ -444,17 +506,6 @@ try {
       'Wechsel der Stufe baut die laufende Wiedergabe nicht neu auf (breit → mittel → schmal → breit)',
       async () => {
         await fenster(1366, 768)
-        const markieren = () =>
-          page.evaluate(() => {
-            const v = document.querySelector('[data-testid="vorschau"] video')
-            if (!v) return false
-            v.__marke = 1
-            return true
-          })
-        const nochDa = () =>
-          page.evaluate(
-            () => document.querySelector('[data-testid="vorschau"] video')?.__marke === 1
-          )
         assert.ok(await markieren(), 'kein <video> in der Vorschau')
         for (const [w, h, offen] of [
           [1366, 768, true],
@@ -466,6 +517,95 @@ try {
           await fenster(w, h, offen)
           assert.ok(await nochDa(), `nach ${w} × ${h} ist die Engine neu aufgebaut`)
         }
+      }
+    ],
+    [
+      `Bühne fest ${BUEHNE_BREITE} px breit bei 1280 und 1920 px (B24), die Vorschau lädt dabei nicht neu`,
+      async () => {
+        await fenster(1280, 800)
+        assert.ok(await markieren(), 'kein <video> in der Vorschau')
+        const falsch = []
+        for (const [w, h, offen, erwartet] of [
+          [1280, 800, false, 'breit'],
+          [1920, 1080, false, 'breit'],
+          [1920, 1080, true, 'breit'],
+          [1366, 768, true, 'mittel'],
+          [1024, 600, false, 'mittel'],
+          [1280, 800, false, 'breit']
+        ]) {
+          await fenster(w, h, offen)
+          const m = await mass()
+          const b = feldBreite(m, 'feld-buehne')
+          if (m.stufe !== erwartet || Math.abs(b - BUEHNE_BREITE) > 1)
+            falsch.push(`${w} × ${h}${offen ? ' angeheftet' : ''}: Stufe ${m.stufe}, Bühne ${b} px`)
+          assert.ok(await nochDa(), `nach ${w} × ${h} ist die Vorschau neu geladen`)
+        }
+        await fenster(1366, 768)
+        assert.deepEqual(falsch, [], `Bühne nicht ${BUEHNE_BREITE} px breit`)
+      }
+    ],
+    [
+      'Bühne: Ton, Transport und Modi ganz im Feld, nichts überdeckt sich (1280, 1024 × 600, schmal)',
+      async () => {
+        for (const [w, h] of [
+          [1280, 800],
+          [1024, 600],
+          [700, 600]
+        ]) {
+          await fenster(w, h)
+          const { feld, elemente } = await bedienung()
+          const liste = Object.entries(elemente)
+          for (const [name, r] of liste) {
+            assert.ok(r, `${w} × ${h}: ${name} fehlt`)
+            assert.ok(
+              innen(r, feld) && r.right - r.left > 0,
+              `${w} × ${h}: ${name} nicht ganz in der Bühne: ${JSON.stringify(r)}`
+            )
+          }
+          // je zwei Elemente: kein gemeinsames Rechteck (1 px Spiel für Kanten)
+          for (let i = 0; i < liste.length; i++)
+            for (let j = i + 1; j < liste.length; j++) {
+              const [na, a] = liste[i]
+              const [nb, b] = liste[j]
+              const ueber =
+                Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+              assert.ok(!ueber, `${w} × ${h}: ${na} und ${nb} überdecken sich`)
+            }
+        }
+        await fenster(1366, 768)
+      }
+    ],
+    [
+      `Schmalerziehen mit angehefteter Schublade, 1200 → 1000 px in 10-px-Schritten: nie „schmal“, unter ${SCHWEBT_UNTER} px schwebt sie (B23)`,
+      async () => {
+        await fenster(1200, 768, true)
+        const lade = page.getByTestId('settings-drawer')
+        const falsch = []
+        try {
+          for (let w = 1200; w >= 1000; w -= 10) {
+            await page.setViewportSize({ width: w, height: 768 })
+            const angeheftet = String(w >= SCHWEBT_UNTER)
+            // matchMedia und ResizeObserver ziehen ein Bild später nach
+            await waitFor(
+              async () => (await lade.getAttribute('data-pinned')) === angeheftet,
+              2_000
+            )
+            await sleep(150)
+            const m = await mass()
+            const pinned = await lade.getAttribute('data-pinned')
+            const breite = await page
+              .getByTestId('arbeitsflaeche')
+              .evaluate((el) => Math.round(el.getBoundingClientRect().width))
+            if (m.stufe === 'schmal' || pinned !== angeheftet)
+              falsch.push(
+                `${w} px: Stufe ${m.stufe}, angeheftet ${pinned}, Arbeitsfläche ${breite} px`
+              )
+          }
+        } finally {
+          await fenster(1366, 768)
+        }
+        assert.deepEqual(falsch, [], 'beim Schmalerziehen')
       }
     ],
     [
