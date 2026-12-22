@@ -27,6 +27,28 @@ export function stufe(breite: number, hoehe: number, g: Grenzen = GRENZEN): Stuf
   return breite >= g.breit ? 'breit' : 'mittel'
 }
 
+/**
+ * Breite der Bühne – des Felds „was läuft“ – in den Stufen breit und mittel (B24, entschieden am
+ * 6. Dezember 2026), im Video-Player und im Stage-Timer gleich: Die Vorschau ist in jedem Fenster
+ * gleich groß, Listen bekommen, was übrig bleibt. In der Stufe schmal so breit wie die Spalte.
+ */
+export const BUEHNE_BREITE = 450
+
+/** Ohne Arbeitsfläche aus Feldern schwebt die angeheftete Schublade unter dieser Fensterbreite */
+export const SCHWEBT_UNTER = 1100
+
+/**
+ * Fensterbreite, unter der die angeheftete Schublade schwebt (ToolShell). Mit einer Arbeitsfläche
+ * aus Feldern (`mittel` = ihre Grenze zur Stufe mittel): sobald die Arbeitsfläche neben der
+ * Schublade darunter fiele – sonst stünde beim Schmalerziehen kurz alles untereinander, bevor sie
+ * schwebt (B23). Ränder kommen nicht dazu: Zwischen Fenster und Arbeitsfläche liegt nur die
+ * Schublade (ihr Strich zählt zu ihrer Breite), und die Arbeitsfläche misst sich samt ihres
+ * Innenrands. Ohne Arbeitsfläche (`null`) bleibt es bei 1100 px.
+ */
+export function schwebtUnter(schublade: number, mittel: number | null): number {
+  return mittel === null ? SCHWEBT_UNTER : schublade + mittel
+}
+
 /** CSS-Raster einer Stufe; `areas` je Zeile die Namen der Felder (grid-template-areas). */
 export interface Raster<F extends string = string> {
   columns: string

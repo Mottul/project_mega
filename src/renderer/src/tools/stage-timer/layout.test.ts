@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { stufe } from '@renderer/components/workAreaRaster'
+import { BUEHNE_BREITE, schwebtUnter, stufe } from '@renderer/components/workAreaRaster'
 import type { TimerSegment } from '@shared/types'
 import {
-  BUEHNE_BREITE,
   TIMER_GRENZEN,
   TIMER_RASTER,
   UHR_RASTER,
@@ -65,7 +64,7 @@ describe('TIMER_RASTER', () => {
 
 describe('TIMER_GRENZEN', () => {
   // Fenstergrößen aus e2e/timer-layout.mjs: Arbeitsfläche = Fenster (Schublade zu oder
-  // schwebend unter 1100 px) bzw. Fenster − 360 px (angeheftete Schublade)
+  // schwebend unter 1260 px, siehe unten) bzw. Fenster − 360 px (angeheftete Schublade)
   it.each([
     [1024, 498, 'mittel'],
     [1366, 666, 'breit'],
@@ -80,6 +79,16 @@ describe('TIMER_GRENZEN', () => {
   it('neben der Bühne bleiben an der Grenze zu mittel mindestens 400 px für die Liste', () => {
     // Rand der Arbeitsfläche 2 × 12 px, Abstand zwischen den Feldern 12 px
     expect(TIMER_GRENZEN.mittel - 24 - 12 - BUEHNE_BREITE).toBeGreaterThanOrEqual(400)
+  })
+
+  it('angeheftete Schublade (360 px) schwebt unter 1260 px – sonst stünde alles untereinander', () => {
+    // B23: Die Arbeitsfläche meldet ToolShell ihre eigene Grenze, nicht die des Players
+    const grenze = schwebtUnter(360, TIMER_GRENZEN.mittel)
+    expect(grenze).toBe(1260)
+    for (let fenster = 1300; fenster >= 1000; fenster -= 10) {
+      const arbeitsflaeche = fenster >= grenze ? fenster - 360 : fenster
+      expect(stufe(arbeitsflaeche, 666, TIMER_GRENZEN), `Fenster ${fenster}`).not.toBe('schmal')
+    }
   })
 })
 

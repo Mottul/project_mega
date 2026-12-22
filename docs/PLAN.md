@@ -79,20 +79,23 @@ den Transport nicht mehr.
 - **Drei Stufen aus dem gemessenen Platz,** nicht aus der Fensterbreite: `breit` (ab 1180 px),
   `mittel` (ab 760 px), `schmal` (darunter oder niedriger als 420 px: eine Spalte, die
   Arbeitsfläche scrollt). So stimmt es auch mit angehefteter Schublade und im eigenen Fenster:
-  1024 × 600 ergibt `mittel` (Arbeitsfläche 1024 × 498) – auch mit offener Schublade, denn in
-  Fenstern unter 1100 px Breite schwebt sie über der Arbeitsfläche (`ToolShell.tsx`);
+  1024 × 600 ergibt `mittel` (Arbeitsfläche 1024 × 498) – auch mit offener Schublade, denn sie
+  schwebt über der Arbeitsfläche, sobald diese neben ihr unter die Grenze `mittel` fiele
+  (`ToolShell.tsx`, seit B23: Schublade + Grenze, beim Player 360 + 760 = 1120 px);
   1366 × 768 ergibt `breit` (1366 × 666), angeheftet `mittel` (1006 × 666); 1920 × 1080 ist
   immer `breit`.
 - **Die Felder stehen in jeder Stufe in derselben Reihenfolge,** nur ihr Platz im Raster wechselt.
   Sonst baut React beim Öffnen der Schublade alles neu auf – im Player lüde das laufende Video
   neu.
 - **Ein Feld für das, was läuft** („Bühne“): Vorschau im Seitenverhältnis der Ausgabe, darunter
-  groß, was läuft, wie lange noch und was danach kommt. Sie bekommt den Platz, der übrig ist –
-  im Stage-Timer seit W2 fest 450 px breit, wie es für den Player beschlossen ist (B24).
+  groß, was läuft, wie lange noch und was danach kommt. In `breit` und `mittel` fest 450 px breit
+  (`BUEHNE_BREITE`; Stage-Timer seit W2, Video-Player seit B24), in `schmal` so breit wie die
+  Spalte – die übrigen Felder teilen sich den Rest.
 - **Abstände 12 px,** keine Höhen in Pixeln: Raster und `flex` mit `min-h-0` lösen es, gemessen
   wird nur für die Stufe.
 - **Bausteine:** `components/WorkArea.tsx` (`WorkArea`, `Pane`, `useStufe`),
-  `components/workAreaRaster.ts` (Stufen und Raster, rein und getestet) und
+  `components/workAreaRaster.ts` (Stufen, Raster, Breite der Bühne und ab wann die Schublade
+  schwebt – rein und getestet) und
   `components/ui/menu.tsx` (das Menü „⋯“; seine Liste hängt am `<body>`, weil ein Feld abschneidet,
   was über seinen Rand ragt), `lib/useDateiAblage.ts` (Dateien ins ganze Feld ziehen, `Pane` mit
   `ablage`), `lib/useNachruecken.ts` (die laufende Zeile einer Liste im Blick halten, ohne der
@@ -133,7 +136,10 @@ ist.
   einem 1024 px breiten Fenster nur 664 px – daher die großen Zahlen, die in der Spalte „an“ in
   Klammern stehen. Seit B8 schwebt sie in Fenstern unter 1100 px Breite über der Arbeitsfläche,
   auch wenn sie angeheftet ist; „angeheftet“ bleibt gemerkt und gilt wieder, sobald das Fenster
-  breiter ist. Bei 1024 × 600 gleicht die Spalte „an“ deshalb der Spalte „zu“.
+  breiter ist. Bei 1024 × 600 gleicht die Spalte „an“ deshalb der Spalte „zu“. Seit B23 hängt
+  die Grenze bei Werkzeugen mit Arbeitsfläche an deren Stufe: Die Schublade schwebt, sobald die
+  Arbeitsfläche neben ihr unter `mittel` fiele (Player, Testbild, Video-Generator unter 1120 px,
+  Stage-Timer unter 1260 px); ohne Arbeitsfläche bleibt es bei 1100 px.
 - **So wurde gemessen:** Playwright über `e2e/harness.mjs`, je Werkzeug und Fenstergröße
   `scrollHeight` gegen `clientHeight` des Bereichs `data-testid="tool-main"`. Inhalte: im
   Stage-Timer acht Abschnitte (Befehl `setSegments`; seit dem 17. November je 5 min mit kurzem
@@ -285,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B22, B25, B27, B30, B32 bis B35, B37, B39 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B39 vom 22. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -401,9 +407,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B20** | Tastenkürzel-Übersicht in der App | M | – |
 | **B21** | Handy-Steuerseiten: tote Verbindung auch bei Player, Jingle und OSC erkennen | S | – |
 | **B22** | ⓘ am Handy: Blase läuft beim Wischen mit | S | – |
-| **B23** | Arbeitsfläche: kein Zwischenschritt „untereinander“ beim Schmalerziehen | S | – |
-| **B24** | Video-Player: Bühne fest 450 px breit | S | – |
-| **B25** | Video-Player: Vorschau ausblendbar | M | B24, Skizze |
+| **B25** | Video-Player: Vorschau ausblendbar | M | Skizze |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
@@ -411,6 +415,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
+| **B39** | Bühne des Players: Ton überdeckt in einer Zeile den Knopf „Zurück“ (nur noch in der Stufe „schmal“) | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -645,41 +650,6 @@ mit `gestureSourceType: 'touch'`): ⓘ antippen, wischen – die Blase ist noch 
 ihrem ⓘ; ein Tipp daneben schließt sie, ein Mausklick daneben auch. Am Handy (iPhone und
 Android): ⓘ antippen, scrollen – sie läuft mit; daneben tippen – weg.
 
-### B23 – Arbeitsfläche: kein Zwischenschritt „untereinander“ beim Schmalerziehen
-
-**Heute:** Die angeheftete Schublade schwebt erst unter 1100 px Fensterbreite (`SCHWEBT_UNTER`
-in `components/ToolShell.tsx`), die Arbeitsfläche wechselt aber schon unter 760 px auf „schmal“
-(`GRENZEN` in `components/workAreaRaster.ts`). Neben einer Schublade von 360 px bleiben zwischen
-etwa 1100 und 1130 px Fensterbreite weniger als 760 px: Im Video-Player rutschen Playlist und
-Bibliothek kurz unter Vorschau und Steuerung, bevor die Schublade schwebt (Abnahme am
-6. Dezember 2026). Betrifft jedes Werkzeug mit `WorkArea` und angehefteter Schublade; bei
-breiteren Schubladen (Jingle 400 px) ist der Bereich größer.
-
-**So:** Die Schublade schwebt, sobald die Arbeitsfläche neben ihr unter die Grenze „mittel“
-fiele – die Grenze hängt an der Breite der Schublade, nicht an einer festen Fensterbreite
-(Breite der Schublade + `GRENZEN.mittel` + Ränder, rein und getestet). Werkzeuge ohne
-`WorkArea` behalten 1100 px.
-
-**Abnahme:** Unit-Test der Grenze je Schubladenbreite; E2E: Player mit angehefteter Schublade
-in 10-px-Schritten von 1200 auf 1000 px schmaler – nie die Stufe „schmal“, solange die Schublade
-angeheftet steht.
-
-### B24 – Video-Player: Bühne fest 450 px breit
-
-**Heute:** Die Bühne wächst mit dem Fenster – in zwei Spalten ab 380 px (1,2 Teile), in drei
-Spalten 40 % der Breite, 420 bis 960 px (`PLAYER_RASTER` in `video-player/layout.ts`). Auf großen
-Bildschirmen nimmt die Vorschau Playlist und Bibliothek den Platz.
-
-**So:** In „breit“ und „mittel“ ist die Bühne fest 450 px breit (entschieden am 6. Dezember 2026);
-Playlist und Bibliothek teilen sich den Rest („mittel“ geht ab 760 px weiter auf: 450 + 310). In
-„schmal“ bleibt sie so breit wie die Spalte. Vorher am Fenster nachmessen, ob Ton, Transport und
-Modi in 450 px sauber stehen (heute zwei Zeilen in einer schmalen Bühne). Der Stage-Timer hat die
-Breite seit W2 (`BUEHNE_BREITE` in `stage-timer/layout.ts`): Dort stehen ±1 min, Transport und
-Zurücksetzen in 424 px Innenbreite in einer Zeile (gemessen 373 px nötig).
-
-**Abnahme:** `layout.test.ts`; E2E misst die Bühne bei 1280 und 1920 px Fensterbreite (450 px)
-und dass die Vorschau dabei nicht neu lädt. Am Gerät: passt die Steuerung?
-
 ### B25 – Video-Player: Vorschau ausblendbar
 
 **Heute:** Die Vorschau steht immer über der Steuerung (Wunsch aus der Abnahme am 6. Dezember
@@ -735,8 +705,9 @@ erst an einem Werkzeug ausprobieren):**
    ob die zwei Spalten bleiben, ob es Teil von Muster 1 im Leitbild wird.
 
 Bausteine in `components/ToolShell.tsx` (Leiste, Griff) und `PanelSection` (Punkt, „Erweitert“),
-damit jedes Werkzeug sie ohne eigenen Code bekommt. Zusammen mit B23 ansehen: Die Grenze, ab der
-die Schublade schwebt, hängt dann an ihrer gezogenen Breite.
+damit jedes Werkzeug sie ohne eigenen Code bekommt. Die Grenze, ab der die Schublade schwebt,
+hängt seit B23 an ihrer Breite (`schwebtUnter` in `components/workAreaRaster.ts`) – dort die
+gezogene Breite einsetzen.
 
 **Abnahme:** E2E an der LED-Wall: Leiste zeigt die Bereiche, ein Klick wechselt, gemerkt nach
 Neustart; Rand auf 600 px ziehen – zwei Spalten, die Arbeitsfläche bleibt in ihrer Stufe (B23);
@@ -895,6 +866,24 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 **Abnahme:** im Browser-Bereich mit `*{font-family:Tahoma !important}` alle acht Vollkreise
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
+
+### B39 – Bühne des Players: Ton überdeckt in einer Zeile den Knopf „Zurück“
+
+**Heute** (gemessen bei B24 am 22. Dezember 2026): Ton, Transport und Modi stehen ab 460 px
+Innenbreite der Bühne in einer Zeile (`EINZEILIG_AB` in `video-player/Stage.tsx`), Ton und Modi
+in gleich breiten Spalten links und rechts. Der Ton braucht aber 184 px – der Regler zählt mit
+seinen vollen 96 px, er gibt keine Breite ab –, Transport 136, Modi 92: In einer Zeile braucht es
+2 × 184 + 136 + 2 × 12 = 528 px. Darunter ragt der Ton in den Transport. Vor B24 traf das die
+Bühne bei 1280 px (502 px breit, die Anzeige „Stumm“ über dem Knopf „Zurück“; gefunden vom neuen
+E2E-Schritt). Seit B24 stehen in der 450-px-Bühne (424 px innen) ohnehin zwei Zeilen; übrig ist
+die Stufe „schmal“ bei Fenstern von etwa 520 bis 587 px Breite (dort nimmt die Scroll-Leiste der
+Arbeitsfläche 10 px).
+
+**So:** Die Grenze aus dem Platz, den die drei brauchen, statt fest 460 – oder der Regler gibt
+Breite ab, bis er eine Mindestbreite erreicht. Nicht beides.
+
+**Abnahme:** Der E2E-Schritt „Bühne: Ton, Transport und Modi ganz im Feld, nichts überdeckt sich“
+in `e2e/player-layout.mjs` zusätzlich bei 540 × 600 (scheitert heute).
 
 ## D – Rückgängig
 
@@ -1761,7 +1750,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
-| Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; Mängel B23 bis B25 |
+| Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
@@ -1780,8 +1769,6 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
-
-**Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
 auch den laufenden Eintrag, und mit den Pfeil-Knöpfen per Tastatur – und zwischen gespeicherten
 Playlists wechseln: ohne Ruckeln und ohne Idle-Bild dazwischen. Das E2E prüft das nur an der
@@ -1796,8 +1783,13 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   Suche – alles wie erwartet.
 - ⏳ Die Ausgabe im Vollbild über HDMI auf einem zweiten Monitor (ohne Ruckeln und ohne Idle-Bild
   beim Umsortieren und beim Wechsel der Playlist).
-- ❌ Beim Schmalerziehen kurz alles untereinander – B23. Wünsche daraus: Bühne fest 450 px (B24),
-  Vorschau ausblendbar (B25).
+- ⏳ Beim Schmalerziehen kurz alles untereinander (❌ am 6. Dezember) – seit B23 schwebt die
+  angeheftete Schublade unter 1120 px, die Felder bleiben in zwei Spalten: das Fenster langsam
+  von breit auf schmal ziehen, nie alles untereinander, solange die Schublade angeheftet steht.
+- ⏳ Seit B24 ist die Bühne fest 450 px breit (Wunsch vom 6. Dezember): Passt die Steuerung in
+  450 px? Ton und Modi stehen jetzt immer in einer zweiten Zeile unter dem Transport, die
+  Vorschau ist bei jedem Fenster 424 × 239 px; Playlist und Bibliothek bekommen den Rest.
+- Wunsch offen: Vorschau ausblendbar (B25).
 
 🟡 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
 `npm run pwa:preview` im LAN (dort ohne HTTPS: kein Wachhalten, kein Offline):
@@ -2390,6 +2382,29 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Video-Player: Bühne fest 450 px breit (B24, 22. Dezember; entschieden am
+  6. Dezember) und kein Zwischenschritt „untereinander“ beim Schmalerziehen (B23, aus der Abnahme
+  am 6. Dezember). Die Bühne steht in `breit` und `mittel` fest 450 px breit wie im Stage-Timer –
+  eine Konstante für beide, `BUEHNE_BREITE` in `components/workAreaRaster.ts`; in `schmal` so
+  breit wie die Spalte. Playlist und Bibliothek teilen sich den Rest, links ohne Mindestbreite (an
+  der Grenze zu `mittel`, 760 px, bleiben 274 px; in `breit` je mindestens 280 px, bei 1920 px
+  nach dem Raster je 711 statt 557 px). Vorschau überall 424 × 239 px, auch bei 1024 × 600
+  (vorher wuchs sie mit, 40 % der Breite, 420 bis 960 px). In 424 px Innenbreite stehen Ton,
+  Transport und Modi in zwei Zeilen – wie vorher in einer schmalen Bühne; eine Zeile bräuchte
+  528 px (Ton 184, Transport 136, Modi 92, zwei Abstände). Die angeheftete Schublade schwebt,
+  sobald die Arbeitsfläche neben ihr unter `mittel` fiele: `schwebtUnter()` in derselben Datei
+  (Schublade + Grenze; Ränder kommen nicht dazu, zwischen Fenster und Arbeitsfläche liegt nur die
+  Schublade), die `WorkArea` meldet ihre Grenze an `ToolShell` (`MittelMelden`), kein Werkzeug gibt
+  sie selbst weiter. Player, Testbild und Video-Generator schweben damit unter 1120 px, der
+  Stage-Timer unter 1260 px (zwei Spalten erst ab 900 px; vorher stand er zwischen 1100 und 1260 px
+  angeheftet untereinander); ohne Arbeitsfläche bleibt es bei 1100 px. Abnahme: `layout.test.ts`
+  (Player und Stage-Timer), `workAreaRaster.test.ts` (Grenze je Schubladenbreite 340 bis 400 px;
+  am alten Stand 15 Tests rot) und `e2e/player-layout.mjs`: Bühne 450 px bei 1280 und 1920 px,
+  auch angeheftet und in `mittel`, ohne dass die Vorschau neu lädt; Ton, Transport und Modi ganz
+  in der Bühne, nichts überdeckt sich; von 1200 auf 1000 px in 10-px-Schritten mit angehefteter
+  Schublade nie `schmal` (am alten Stand bei 1110 und 1100 px angeheftet und `schmal`; 3 von 41
+  Schritten rot). Dabei gefunden: Am alten Stand überdeckte bei 1280 px die Anzeige „Stumm“ den
+  Knopf „Zurück“ – in der 450-px-Bühne nicht mehr, Rest in der Stufe `schmal`: B39.
 - **Dezember 2026:** Mini-Manual: Leiste der Kapitel und Kopf der Vorschau bleiben im Bild (B38,
   21. Dezember; Matthias: „Ja, kleines Paket“). Die Leiste der Kapitel klebt oben über dem
   Formular – über die ganze Breite, mit Hintergrund, unter der schwebenden Schublade. Die Spalte

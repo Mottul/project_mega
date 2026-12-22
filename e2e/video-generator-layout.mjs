@@ -61,8 +61,11 @@ function testmedien() {
   return [...dateien, clip]
 }
 
-/** Unter dieser Fensterbreite schwebt die Schublade immer (wie in e2e/player-layout.mjs) */
-const SCHWEBT_UNTER = 1100
+/**
+ * Unter dieser Fensterbreite schwebt die Schublade immer (wie in e2e/player-layout.mjs): seit B23
+ * Schublade (360 px) + Grenze „mittel“ (760 px)
+ */
+const SCHWEBT_UNTER = 360 + 760
 
 /** Schublade öffnen (angeheftet, soweit das Fenster es zulässt) oder schließen – über den Knopf */
 async function schublade(offen, breite) {
@@ -247,7 +250,7 @@ async function gescheiterteAuftraege(n) {
 
 const FENSTER = [
   [1024, 600, false, 'mittel'],
-  // die Schublade schwebt unter 1100 px Breite, auch angeheftet: dieselbe Stufe wie ohne
+  // die Schublade schwebt unter SCHWEBT_UNTER, auch angeheftet: dieselbe Stufe wie ohne
   [1024, 600, true, 'mittel'],
   [1366, 768, false, 'breit'],
   [1366, 768, true, 'mittel'],

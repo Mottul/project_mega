@@ -3,18 +3,21 @@
 // Bühne. Muster und Messungen: docs/PLAN.md („Muster 1: Arbeitsfläche“); Skizzen in
 // docs/bilder/stage-timer-layout-*.svg; Abnahme in e2e/timer-layout.mjs.
 
-import { GRENZEN, type Grenzen, type Raster, type Stufe } from '@renderer/components/workAreaRaster'
+import {
+  BUEHNE_BREITE,
+  GRENZEN,
+  type Grenzen,
+  type Raster,
+  type Stufe
+} from '@renderer/components/workAreaRaster'
 import type { StageTimerState, TimerSegment } from '@shared/types'
 
 /** Namen der zwei Felder (CSS grid-template-areas); `.` ist eine leere Zelle */
 export type TimerFeld = 'buehne' | 'abschnitte'
 
-/**
- * Breite der Bühne in den Stufen breit und mittel: fest wie beim Video-Player (B24), damit die
- * Vorschau in jedem Fenster gleich groß ist – 424 × 239 px, solange die Höhe reicht. Fehlt sie
- * (1024 × 600), schrumpft die Vorschau, die Knöpfe bleiben darunter.
- */
-export const BUEHNE_BREITE = 450
+// Die Bühne ist in den Stufen breit und mittel fest BUEHNE_BREITE (450 px) breit wie beim
+// Video-Player (B24), damit die Vorschau in jedem Fenster gleich groß ist – 424 × 239 px, solange
+// die Höhe reicht. Fehlt sie (1024 × 600), schrumpft die Vorschau, die Knöpfe bleiben darunter.
 
 /**
  * Zwei Spalten erst ab 900 px Breite der Arbeitsfläche (nicht 760 wie beim Player): Neben der

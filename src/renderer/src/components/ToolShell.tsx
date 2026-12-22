@@ -7,9 +7,12 @@
 //
 // Die Einstellungen liegen in einer Schublade LINKS. Angeheftet schiebt sie die Arbeitsfläche
 // zur Seite (zum Einrichten), gelöst schwebt sie darüber und ist in der Show schnell wieder zu:
-// Ein Klick in die Arbeitsfläche schließt sie. In Fenstern unter 1100 px Breite schwebt sie
-// immer – angeheftet ließe sie der Arbeitsfläche bei 1024 px nur 664 px, und große Werkzeuge
-// scrollten. „Angeheftet“ bleibt dabei gemerkt und gilt wieder, sobald das Fenster breiter ist.
+// Ein Klick in die Arbeitsfläche schließt sie. In schmalen Fenstern schwebt sie immer –
+// angeheftet ließe sie der Arbeitsfläche bei 1024 px nur 664 px, und große Werkzeuge scrollten.
+// Wo „schmal“ beginnt, sagt `schwebtUnter` (workAreaRaster.ts): Mit einer Arbeitsfläche aus
+// Feldern (WorkArea meldet ihre Grenze über MittelMelden), sobald diese neben der Schublade unter
+// die Stufe mittel fiele – beim Player unter 360 + 760 = 1120 px (B23); sonst unter 1100 px.
+// „Angeheftet“ bleibt dabei gemerkt und gilt wieder, sobald das Fenster breiter ist.
 // Offen/angeheftet merkt sich jedes Werkzeug selbst. Der Knopf „Einstellungen“ sitzt in der
 // Kopfleiste neben dem Werkzeugnamen – ToolHost stellt dafür einen Platz bereit
 // (ToolChromeContext), ToolShell hängt den Knopf per Portal dort ein.
@@ -19,6 +22,7 @@
 import {
   Children,
   createContext,
+  useCallback,
   useContext,
   useRef,
   useState,
@@ -32,6 +36,8 @@ import { Button } from '@renderer/components/ui/button'
 import { useSettings } from '@renderer/lib/settings'
 import { cn } from '@renderer/lib/utils'
 import { flag, readStored, usePersistentState } from '@renderer/lib/usePersistentState'
+import { MittelMelden } from './WorkArea'
+import { schwebtUnter } from './workAreaRaster'
 
 /** Was die Kopfleiste (ToolHost) dem Werkzeug bereitstellt. */
 export interface ToolChrome {
@@ -43,22 +49,18 @@ export const ToolChromeContext = createContext<ToolChrome>({ settingsSlot: null,
 
 const ShellCtx = createContext<string>('tool')
 
-/** Unter dieser Fensterbreite (px) schwebt die Schublade immer, auch wenn sie angeheftet ist */
-const SCHWEBT_UNTER = 1100
-const SCHMALES_FENSTER = `(width < ${SCHWEBT_UNTER}px)`
-
-function fensterbreiteBeobachten(melden: () => void): () => void {
-  const mq = window.matchMedia(SCHMALES_FENSTER)
-  mq.addEventListener('change', melden)
-  return () => mq.removeEventListener('change', melden)
-}
-
-/** Ist das Fenster schmaler als SCHWEBT_UNTER? Folgt jeder Größenänderung. */
-function useSchmalesFenster(): boolean {
-  return useSyncExternalStore(
-    fensterbreiteBeobachten,
-    () => window.matchMedia(SCHMALES_FENSTER).matches
+/** Ist das Fenster schmaler als `px`? Folgt jeder Größenänderung und jeder neuen Grenze. */
+function useFensterSchmalerAls(px: number): boolean {
+  const abfrage = `(width < ${px}px)`
+  const beobachten = useCallback(
+    (melden: () => void) => {
+      const mq = window.matchMedia(abfrage)
+      mq.addEventListener('change', melden)
+      return () => mq.removeEventListener('change', melden)
+    },
+    [abfrage]
   )
+  return useSyncExternalStore(beobachten, () => window.matchMedia(abfrage).matches)
 }
 
 export function ToolShell({
@@ -87,7 +89,10 @@ export function ToolShell({
   const [open, setOpen] = usePersistentState(`shell:${id}:drawer`, wasOpen, flag)
   const [pinned, setPinned] = usePersistentState(`shell:${id}:pin`, true, flag)
   const hasAside = aside != null
-  const schmal = useSchmalesFenster()
+  // Grenze zur Stufe mittel der Arbeitsfläche darin (WorkArea meldet sie), sonst keine
+  const [mittel, setMittel] = useState<number | null>(null)
+  const grenze = schwebtUnter(asideWidth, mittel)
+  const schmal = useFensterSchmalerAls(grenze)
   // Was gilt: Im schmalen Fenster schwebt sie, der gemerkte Wert (pinned) bleibt unangetastet
   const angeheftet = pinned && !schmal
   const schwebt = hasAside && open && !angeheftet
@@ -95,7 +100,7 @@ export function ToolShell({
   const nadelHinweis = schmal
     ? `Im schmalen Fenster schwebt die Schublade, damit die Arbeitsfläche Platz hat – ${
         pinned ? 'angeheftet ist sie wieder' : 'anheften geht'
-      }, sobald das Fenster breiter ist (ab ${SCHWEBT_UNTER} px).`
+      }, sobald das Fenster breiter ist (ab ${grenze} px).`
     : angeheftet
       ? 'Lösen: schwebt über der Arbeitsfläche (für die Show)'
       : 'Anheften: schiebt die Arbeitsfläche zur Seite (zum Einrichten)'
@@ -173,7 +178,7 @@ export function ToolShell({
             className="min-w-0 flex-1 overflow-auto"
             onPointerDownCapture={schwebt ? schliessenDaneben : undefined}
           >
-            {main}
+            <MittelMelden.Provider value={setMittel}>{main}</MittelMelden.Provider>
           </section>
         </div>
       </div>

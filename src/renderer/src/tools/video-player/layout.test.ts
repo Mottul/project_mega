@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BUEHNE_BREITE, GRENZEN, stufe } from '@renderer/components/workAreaRaster'
 import type { MediaItem } from '@shared/types'
 import {
   danach,
@@ -110,8 +111,62 @@ describe('PLAYER_RASTER', () => {
     for (const r of Object.values(PLAYER_RASTER)) {
       const spalten = r.areas[0].length
       expect(r.areas.every((z) => z.length === spalten)).toBe(true)
-      expect(r.rows.trim().split(/\s+(?![^(]*\))/).length).toBe(r.areas.length)
+      expect(teile(r.columns).length).toBe(spalten)
+      expect(teile(r.rows).length).toBe(r.areas.length)
     }
+  })
+})
+
+/** Spalten bzw. Zeilen eines Rasters – Leerzeichen in Klammern trennen nicht */
+const teile = (s: string): string[] => s.trim().split(/\s+(?![^(]*\))/)
+
+/** Rand der Arbeitsfläche (2 × 12 px) und Abstand zwischen zwei Feldern (12 px) */
+const RAND = 24
+const ABSTAND = 12
+
+describe('PLAYER_RASTER – Bühne fest 450 px (B24)', () => {
+  it('breit und mittel: die Bühne rechts, fest so breit wie im Stage-Timer', () => {
+    expect(BUEHNE_BREITE).toBe(450)
+    for (const s of ['breit', 'mittel'] as const) {
+      const r = PLAYER_RASTER[s]
+      expect(
+        r.areas.every((z) => z[z.length - 1] === 'buehne'),
+        s
+      ).toBe(true)
+      expect(teile(r.columns).at(-1), s).toBe(`${BUEHNE_BREITE}px`)
+    }
+  })
+
+  it('mittel: Playlist und Bibliothek teilen sich den Rest, ohne Mindestbreite', () => {
+    // An der Grenze zu mittel (760 px) bleiben neben der Bühne 274 px – eine Mindestbreite
+    // darüber ließe das Raster dort über den Rand laufen
+    expect(teile(PLAYER_RASTER.mittel.columns)).toEqual(['minmax(0, 1fr)', `${BUEHNE_BREITE}px`])
+    expect(GRENZEN.mittel - RAND - ABSTAND - BUEHNE_BREITE).toBe(274)
+  })
+
+  it('breit: an der Grenze (1180 px) bleiben Bibliothek und Playlist je mindestens 280 px', () => {
+    expect(teile(PLAYER_RASTER.breit.columns).slice(0, 2)).toEqual([
+      'minmax(280px, 1fr)',
+      'minmax(280px, 1fr)'
+    ])
+    expect((GRENZEN.breit - RAND - 2 * ABSTAND - BUEHNE_BREITE) / 2).toBeGreaterThanOrEqual(280)
+  })
+
+  it('schmal: so breit wie die Spalte', () => {
+    expect(PLAYER_RASTER.schmal.columns).toBe('minmax(0, 1fr)')
+  })
+
+  // Fenster aus e2e/player-layout.mjs: Arbeitsfläche = Fenster (Schublade zu oder schwebend)
+  // bzw. Fenster − 360 px (angeheftet). Dort misst der E2E-Schritt die Bühne mit 450 px.
+  it.each([
+    [1280, 698, 'breit'],
+    [1920, 978, 'breit'],
+    [1560, 978, 'breit'],
+    [1006, 666, 'mittel'],
+    [1024, 498, 'mittel']
+  ] as const)('Arbeitsfläche %i × %i: %s – mit fester Bühne', (b, h, erwartet) => {
+    expect(stufe(b, h)).toBe(erwartet)
+    expect(teile(PLAYER_RASTER[erwartet].columns).at(-1)).toBe('450px')
   })
 })
 

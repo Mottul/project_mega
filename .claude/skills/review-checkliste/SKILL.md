@@ -176,6 +176,20 @@ nachgestellt, bevor etwas geändert wurde):
   `page.setViewportSize({ width: 1024, height: 700 })` und `click({ trial: true })` prüfen.
   Für ganze Anordnungen gibt es dafür `WorkArea` (Stufe aus dem gemessenen Platz).
 
+Aus der festen Bühne des Players und der Schublade beim Schmalerziehen (B23/B24, 22.12.2026):
+
+- **Ein Rasterelement mit `justify-self` (nicht `stretch`) ist so breit wie sein Inhalt, nicht wie
+  seine Spalte.** Ein Feld mit fester Breite darin (`w-24`) zählt dabei voll mit, `min-w-0 shrink`
+  ändert daran nichts: Der Ton der Player-Bühne (184 px) ragte in einer 154 px breiten Spalte über
+  den Knopf „Zurück“ – sichtbar erst mit einem E2E-Schritt, der je zwei Bedienelemente auf
+  gemeinsame Fläche prüft (`bedienung()` in `e2e/player-layout.mjs`); „liegt im Feld“ allein war
+  grün. Grenzen wie `EINZEILIG_AB` aus der gemessenen Breite der Teile ableiten (B39).
+- **Hängt ein Schwellwert im Rahmen (ToolShell) an einem Kind (WorkArea), meldet das Kind ihn per
+  Kontext in einem Layout-Effekt** (`MittelMelden`), nicht jedes Werkzeug per Prop: So bekommt es
+  jedes Werkzeug mit Arbeitsfläche ohne eigenen Code, und weil `setState` in einem Layout-Effekt vor
+  dem Zeichnen neu rendert, steht die Schublade nie ein Bild lang falsch. Beim Abbauen `null`
+  melden – sonst gälte die Grenze weiter, wenn die Arbeitsfläche im selben Werkzeug wegfällt.
+
 Aus dem RTA im Querformat (K10, 27.11.2026):
 
 - **Eine Tailwind-Variante, die `sm:` schlagen soll, als Bildschirm anlegen, nicht per

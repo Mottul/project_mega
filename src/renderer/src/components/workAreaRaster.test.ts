@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GRENZEN, rasterStil, stufe } from './workAreaRaster'
+import { GRENZEN, rasterStil, schwebtUnter, stufe } from './workAreaRaster'
 
 describe('stufe – Aufbau der Arbeitsfläche nach ihrem Platz', () => {
   it('breit ab 1180 px, mittel ab 760 px, darunter schmal', () => {
@@ -33,6 +33,47 @@ describe('stufe – Aufbau der Arbeitsfläche nach ihrem Platz', () => {
     expect(stufe(900, 300, g)).toBe('breit')
     expect(stufe(899, 300, g)).toBe('mittel')
     expect(stufe(499, 300, g)).toBe('schmal')
+  })
+})
+
+describe('schwebtUnter – ab welcher Fensterbreite die angeheftete Schublade schwebt (B23)', () => {
+  it('ohne Arbeitsfläche aus Feldern: unter 1100 px wie bisher, gleich wie breit sie ist', () => {
+    expect(schwebtUnter(360, null)).toBe(1100)
+    expect(schwebtUnter(340, null)).toBe(1100)
+    expect(schwebtUnter(400, null)).toBe(1100)
+  })
+
+  // Die Breiten der Schubladen heute: 360 (Vorgabe), 340 (Mini-Manual), 380 (OSC), 400 (Jingle)
+  it.each([
+    [340, 1100],
+    [360, 1120],
+    [380, 1140],
+    [400, 1160]
+  ] as const)('mit Arbeitsfläche, Schublade %i px: unter %i px', (schublade, grenze) => {
+    expect(schwebtUnter(schublade, GRENZEN.mittel)).toBe(grenze)
+  })
+
+  it('eigene Grenzen: Stage-Timer (zwei Spalten ab 900 px) schwebt unter 1260 px', () => {
+    expect(schwebtUnter(360, 900)).toBe(1260)
+  })
+
+  it('an der Grenze angeheftet: Die Arbeitsfläche ist genau so breit wie „mittel“ verlangt', () => {
+    const grenze = schwebtUnter(360, GRENZEN.mittel)
+    expect(stufe(grenze - 360, 666)).toBe('mittel')
+    expect(stufe(grenze - 1 - 360, 666)).toBe('schmal') // darum schwebt sie dort
+  })
+
+  it('angeheftet nie „schmal“: Fenster in 10-px-Schritten von 1200 auf 1000 px', () => {
+    for (const schublade of [340, 360, 380, 400]) {
+      const grenze = schwebtUnter(schublade, GRENZEN.mittel)
+      for (let fenster = 1200; fenster >= 1000; fenster -= 10) {
+        // angeheftet nimmt sie Platz, schwebend liegt sie über der Arbeitsfläche
+        const arbeitsflaeche = fenster >= grenze ? fenster - schublade : fenster
+        expect(stufe(arbeitsflaeche, 666), `Schublade ${schublade}, Fenster ${fenster}`).not.toBe(
+          'schmal'
+        )
+      }
+    }
   })
 })
 
