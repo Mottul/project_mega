@@ -96,6 +96,11 @@ einen Test **mit** und **ohne** Schrägstrich.
   erst im Renderer umschaltet und deshalb beim Durchsehen der Seite nicht auffiel). Frage je Knopf:
   Was geschieht, wenn derselbe Befehl zweimal ankommt? Auch Befehle mit Platz statt Kennung
   (`remove` mit Index, B40) treffen beim zweiten Mal etwas anderes.
+- **Was liegt nach dem ersten Tipp unter dem Finger?** Rückt eine Liste nach, trifft der zweite Tipp
+  den nächsten Eintrag, und zwar mit richtiger Kennung. Die Kennung im Befehl fing deshalb nur den
+  Fall „Netz langsamer als der Doppeltipp“; bei 20 bis 50 ms Laufzeit stand die neue Liste schon
+  nach 25 bis 55 ms da (B40, 22.12.2026). Erst messen, wie schnell das neue Bild kommt, dann die
+  Abhilfe wählen – dasselbe Muster hat das ✕ der Playlist am Rechner (B41).
 
 - **„Im selben Netz“ schließt Websites ein, die dort in einem Browser offen sind.** Die
   Fernsteuerungen nahmen einen blinden POST jeder fremden Seite an (10.11.2026, in der gebauten

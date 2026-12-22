@@ -54,7 +54,10 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   Reagiert das WLAN träge und man tippt noch einmal, bleibt es dabei; das gilt für Play/Pause,
   Start/Pause, Schleife, Zufall, Stumm und Jingle-Pads im Modus „Toggle“. Zeigt der Knopf schon
   das Gegenteil, gilt der Tipp dem, was er jetzt zeigt. „Weiter“, „Zurück“ und One-Shot-Pads
-  wirken bei jedem Tipp.
+  wirken bei jedem Tipp. Das ✕ in der Playlist des Players entfernt nur den Titel, auf den du
+  getippt hast: Nach einem Tipp und immer, wenn die Liste nachrückt, nimmt es 0,3 Sekunden nichts
+  an – mehrere Titel nacheinander entfernen geht weiter, etwa drei pro Sekunde. Steht am Rechner
+  an dem Platz inzwischen ein anderer Titel, bleibt er.
 - **Stage-Timer:** große Restzeit in den Farben der Bühnenanzeige, Start/Pause/Stopp, Abschnitte
   vor, zurück, neu starten oder direkt anspringen, ±1 Minute, Timer/Uhr umschalten und Nachrichten
   an die Bühne (mit Schnellnachrichten). Abschnitte und Schwellen werden am Rechner bearbeitet.
@@ -104,8 +107,9 @@ Stand das Handy zeigt – nichts wird doppelt abgespielt.
   Reverse-Proxy), wird abgewiesen – dann die IP-Adresse nehmen.
 - **Steuern aus eigenen Programmen** (Companion, Stream Deck, Skripte) geht wie bisher: ein
   POST an `api/command` ohne `Origin`-Kopfzeile. Zum Umschalten mit einer Taste gibt es weiter
-  `toggle` (Player, Timer) und `trigger` (Jingle-Pad). Wer `api/events` mitliest: Auf einem ruhigen
-  Strom kommt jede Sekunde `{"type":"ping"}`.
+  `toggle` (Player, Timer) und `trigger` (Jingle-Pad). `remove` des Players entfernt, was an dem
+  Platz `index` steht; mit der Kennung des Mediums dazu (`mediaId`) nur, wenn dort noch dieses
+  steht. Wer `api/events` mitliest: Auf einem ruhigen Strom kommt jede Sekunde `{"type":"ping"}`.
 - **Der Rechner bleibt wach**, solange ein Gerät verbunden ist – ein Handy als Jingle-Fernbedienung
   soll auch nach einer halben Stunde Pause noch auslösen. Verlässt ein Gerät das WLAN, ohne die
   Seite zu schließen, gilt es noch einige Minuten als verbunden.

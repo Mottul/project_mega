@@ -213,6 +213,23 @@ describe('laufender Eintrag ohne doppelte Medien', () => {
 // der Eintrag davor, obwohl Bühne und Playlist etwas anderes als „Danach“ zeigten: mit Loop „Alle“
 // den ersten (die Ausgabe hatte ihn schon vorgeladen), mit Loop „Aus“ „Ende“. Jetzt geht es weiter
 // wie bei ⏭ (P9, Entscheidung vom 15.11.2026).
+describe('✕ vom Handy nennt das Medium (B40)', () => {
+  it('steht es an dem Platz, geht genau dieser Eintrag – auch wenn es davor noch einmal steht', () => {
+    starte('A B A', 1)
+    befehl({ type: 'remove', index: 2, mediaId: 'A' })
+    expect(liste()).toBe('A B')
+    expect(zustand().index).toBe(1)
+  })
+
+  it('steht dort ein anderes, bleibt alles, wie es ist – auch der laufende startet nicht neu', () => {
+    starte('A B C', 0)
+    const vorher = structuredClone(zustand())
+    befehl({ type: 'remove', index: 0, mediaId: 'B' })
+    befehl({ type: 'remove', index: 3, mediaId: 'A' })
+    expect(zustand()).toEqual(vorher)
+  })
+})
+
 describe('ohne Zufall: der letzte, laufende Eintrag fällt weg – weiter wie bei ⏭', () => {
   /** „Danach“, wie Bühne und Playlist es zeigen: Platz und Kennung, „Ende“ ohne */
   function danach(): string {

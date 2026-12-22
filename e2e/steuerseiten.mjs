@@ -4,9 +4,10 @@
 // Verbindung zurück, verbindet sich die Seite selbst und zeigt, was sich derweil am Rechner
 // geändert hat – ohne neu zu laden. Die Bühnen-Anzeige (derselbe Baustein) prüft timer.mjs.
 //
-// Dazu die beiden Lücken im Show-Betrieb: Ein doppelter Tipp auf Play, Start oder ein Toggle-Pad
-// dreht nichts um (B17), und eine Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar
-// offen ist, erkennen alle vier Seiten (B21; vorher nur der Timer).
+// Dazu die Lücken im Show-Betrieb: Ein doppelter Tipp auf Play, Start oder ein Toggle-Pad dreht
+// nichts um (B17), einer auf ✕ in der Playlist nimmt nur einen Titel weg (B40), und eine
+// Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar offen ist, erkennen alle vier
+// Seiten (B21; vorher nur der Timer).
 //
 // Die Seiten laufen in unsichtbaren Fenstern ohne Preload-Brücke (wie der Browser eines Handys);
 // die Ports weichen von den Standardports ab, damit eine laufende Mottulbox nicht stört. Nichts
@@ -125,6 +126,66 @@ const doppelt = (pg, sel) =>
     document.querySelector(s).click()
   }, sel)
 
+/** Vier Bilder in die Bibliothek des Players übernehmen (Kennung und Titel) */
+async function vierBilder() {
+  if (!findFfmpeg()) throw new Skip('ffmpeg fehlt (npm run ffmpeg)')
+  const dateien = ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']
+  await w.evaluate(
+    (sources) =>
+      window.api.player.import({ sources, fitMode: 'bars', wall: { width: 320, height: 180 } }),
+    dateien.map((d) => join(root, 'src', 'pwa', 'public', 'icons', d))
+  )
+  const bilder = await waitFor(async () => {
+    const da = await w.evaluate(async (dateien) => {
+      const alle = await window.api.player.libraryList()
+      return dateien.flatMap((d) => alle.filter((m) => m.originalName === d))
+    }, dateien)
+    return da.length === 4 && da
+  }, 60_000)
+  assert.ok(bilder, 'Bilder nicht importiert')
+  return bilder
+}
+/**
+ * Player-Seite mit vier Bildern in der Playlist, das erste läuft. `lauf(seite, titel)` beginnt,
+ * wenn das Handy sie zeigt und ✕ frei ist; danach ist die Bibliothek wieder leer.
+ */
+async function mitVierTiteln(lauf) {
+  await mitSeite('player', async (pg) => {
+    const bilder = await vierBilder()
+    const ids = bilder.map((m) => m.id)
+    try {
+      await w.evaluate(async (mediaIds) => {
+        await window.api.player.command({ type: 'replace', mediaIds })
+        await window.api.player.command({ type: 'goto', index: 0 })
+        await window.api.player.command({ type: 'play' })
+      }, ids)
+      const zeilen = () => pg.evaluate(() => document.querySelectorAll('#playlist .item').length)
+      assert.ok(await waitFor(async () => (await zeilen()) === 4), 'Handy zeigt nicht vier Titel')
+      await sleep(400) // nach jeder neuen Reihenfolge nimmt ✕ 0,3 s nichts an
+      await lauf(
+        pg,
+        bilder.map((m) => m.title)
+      )
+    } finally {
+      await w.evaluate(async (weg) => {
+        for (const id of weg) await window.api.player.libraryDelete(id)
+      }, ids)
+    }
+  })
+}
+/** Titel der Playlist am Rechner und der, der läuft (`null` = steht) */
+const amRechner = () =>
+  w.evaluate(async () => {
+    const { playlist, index, playing } = await window.api.player.getState()
+    return { titel: playlist.map((m) => m.title), laeuft: playing ? playlist[index]?.title : null }
+  })
+/** Wartet, bis am Rechner nur noch so viele Titel stehen – und kurz, ob noch einer verschwindet */
+async function nachDemEntfernen(anzahl) {
+  await waitFor(async () => (await amRechner()).titel.length <= anzahl, 5000)
+  await sleep(400)
+  return amRechner()
+}
+
 /** WAV voller Stille: Der Jingle läuft wirklich, zu hören ist nichts. */
 function stille(sekunden) {
   const daten = Buffer.alloc(8000 * 2 * sekunden)
@@ -222,6 +283,48 @@ try {
           await sleep(500)
           assert.ok(await spielt(false), 'zweiter Tipp hat den Player wieder gestartet')
           await w.evaluate(() => window.api.player.command({ type: 'replace', mediaIds: [] }))
+        })
+    ],
+    [
+      'Video-Player, Playlist: zweimal ✕, bevor die neue Liste da ist – nur der angetippte Titel ist weg (B40)',
+      () =>
+        mitVierTiteln(async (pg, [, b, c, d]) => {
+          await doppelt(pg, '#playlist [data-remove="0"]')
+          // der laufende Titel war gemeint: Es geht genau einen weiter
+          assert.deepEqual(await nachDemEntfernen(3), { titel: [b, c, d], laeuft: b })
+        })
+    ],
+    [
+      'Video-Player, Playlist: ✕ noch einmal auf dieselbe Stelle, sobald die Liste nachgerückt ist – der nächste Titel bleibt; nach 0,3 s lässt er sich entfernen (B40)',
+      () =>
+        mitVierTiteln(async (pg, [, b, c, d]) => {
+          // Der kürzeste Abstand, den ein schnelles WLAN erlaubt: gleich nach dem Neuzeichnen
+          const getroffen = await pg.evaluate(async () => {
+            const liste = document.getElementById('playlist')
+            const x = liste.querySelector('[data-remove="0"]')
+            x.scrollIntoView({ block: 'center' })
+            const r = x.getBoundingClientRect()
+            const unterDemFinger = () =>
+              document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+            const nachgerueckt = new Promise((fertig) => {
+              new MutationObserver(() => {
+                if (liste.children.length === 3) fertig(true)
+              }).observe(liste, { childList: true })
+              setTimeout(() => fertig(false), 5000)
+            })
+            unterDemFinger().click()
+            if (!(await nachgerueckt)) return 'nichts, die Liste ist nicht nachgerückt'
+            const knopf = unterDemFinger()
+            knopf.click()
+            const zeile = knopf.closest('[data-remove]')?.closest('.item')
+            return zeile?.querySelector('.t').textContent ?? knopf.outerHTML.slice(0, 80)
+          })
+          // sonst prüfte der Schritt nichts: Dort liegt jetzt das ✕ des nächsten Titels
+          assert.equal(getroffen, `1. ${b}`)
+          assert.deepEqual(await nachDemEntfernen(3), { titel: [b, c, d], laeuft: b })
+
+          await pg.evaluate(() => document.querySelector('#playlist [data-remove="0"]').click())
+          assert.deepEqual(await nachDemEntfernen(2), { titel: [c, d], laeuft: c })
         })
     ],
     [

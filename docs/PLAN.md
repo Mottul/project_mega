@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B40 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B40 vom 22. Dezember) |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B41, B42 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B41 und B42 vom 22. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -413,7 +413,8 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B40** | Player am Handy: doppelter Tipp auf ✕ entfernt zwei Titel | S | Vorschlag bestätigen |
+| **B41** | Player am Rechner: Doppelklick auf ✕ in der Playlist entfernt zwei Titel | S | Vorschlag bestätigen |
+| **B42** | Fernsteuerung aus: Ein Handy kann verbunden bleiben und weiter steuern | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -828,20 +829,38 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
 
-### B40 – Player am Handy: doppelter Tipp auf ✕ entfernt zwei Titel
+### B41 – Player am Rechner: Doppelklick auf ✕ in der Playlist entfernt zwei Titel
 
-**Heute** (gefunden bei B17 am 22. Dezember 2026, am Code gelesen, nicht nachgestellt): Das ✕ in
-der Playlist der Steuerseite schickt `remove` mit dem Platz des Eintrags (`remotePage.ts`), der
-Player nimmt weg, was dort gerade steht (`playerState.ts`). Ein zweiter Tipp trifft den Titel, der
-nachgerückt ist – ebenso, wenn am Rechner gleichzeitig umsortiert wird. Bei Sprung (`goto`) und
-Verschieben (`move`) zählt auch nur der Platz, dort geht aber nichts verloren.
+**Heute** (gemessen bei B40 am 22. Dezember 2026 in der echten App, 1366 × 768): Zwei Klicks auf das
+✕ des ersten Titels, 80, 150 oder 250 ms auseinander, entfernen jedes Mal zwei Titel. Das ✕ schickt
+nur den Platz (`video-player/Playlist.tsx`), und die Liste ist nachgerückt, bevor der zweite Klick
+kommt. Am Handy ist das seit B40 behoben.
 
-**So:** (Vorschlag: `remove` vom Handy nennt zusätzlich das Medium, und entfernt wird nur, wenn es
-an diesem Platz noch steht. Das Medium allein reicht nicht – dasselbe darf mehrfach in der Liste
-stehen. Ohne die Angabe bleibt es wie heute, für eigene Programme.)
+**So:** (Vorschlag: dasselbe wie am Handy – das ✕ schickt `mediaId` mit und nimmt nach einem Klick
+und nach jeder neuen Reihenfolge 0,3 s nichts an.)
 
-**Abnahme:** Unit-Test wie in `remote/steuerBefehle.test.ts`: zweimal ✕ am selben Titel, bevor der
-neue Stand da ist – genau einer ist weg.
+**Abnahme:** E2E-Schritt in `e2e/player-layout.mjs`: zwei Klicks auf dieselbe Stelle, 80 ms
+auseinander – genau ein Titel ist weg (scheitert heute); ein dritter nach 400 ms entfernt den
+nächsten.
+
+### B42 – Fernsteuerung aus: Ein Handy kann verbunden bleiben und weiter steuern
+
+**Heute** (gefunden bei B40 am 22. Dezember 2026, mit `createRemoteHost` nachgestellt): `stop()` in
+`remote/remoteHttp.ts` beendet die Ströme und ruft `server.close()`. Das schließt nur Verbindungen,
+auf denen gerade nichts läuft. Überträgt das Handy beim Ausschalten noch etwas (ein Upload, ein
+Vorschaubild), bleibt diese Verbindung offen und lässt sich weiter benutzen: Zwei Sekunden nach dem
+Ausschalten kam darüber ein Befehl noch an (Antwort 200), und ein neuer Strom ging auf. Die App
+zeigt dann „aus“, und das Gerät zählt trotzdem als verbunden („Wirklich beenden?“, Wachhalten).
+Ohne laufende Übertragung ist alles zu, wie es soll – im Alltag also selten. Nachgestellt mit einem
+Node-Programm, das Verbindungen wiederverwendet, wie es Browser tun; am Handy nicht gesehen. Im E2E
+blieb einmal das Banner aus („kein Hinweis ohne Verbindung“), vermutlich deshalb.
+
+**So:** Nach `server.close()` alle Verbindungen schließen (`closeAllConnections()`, wie beim Stream
+fürs Heimnetz in `stream/streamSender.ts`). Vorher klären: Ein Upload vom Handy, der gerade läuft,
+bricht damit ab – heute läuft er zu Ende.
+
+**Abnahme:** `remoteHttp.test.ts`: Während eine Antwort unterwegs ist, `stop()`; danach kommt über
+dieselbe Verbindung weder ein Befehl noch ein neuer Strom durch (scheitert heute).
 
 ## D – Rückgängig
 
@@ -1600,9 +1619,9 @@ umsetzen, was messbar hilft; je Punkt ein Pull Request.
 **Heute:** Seit B16 prüft `e2e/steuerseiten.mjs` je Steuerseite (Player, Jingle, OSC, Timer), wie
 die Verbindung abreißt und zurückkommt, seit B21 auch die nur scheinbar offene; die Bühnen-Anzeige
 prüft `timer.mjs`. Ob ein Tipp auf der Seite in der App wirkt, prüft es seit B17 für Start/Pause
-(Timer), Play/Pause (Player) und ein Toggle-Pad (Jingle), sonst nicht. Was ein Knopf je Zustand
-schickt, prüft ohne App `remote/steuerBefehle.test.ts` – nicht für OSC. Die Seiten laufen im
-Fenster 1280 × 720 statt im Handy-Format.
+(Timer), Play/Pause (Player) und ein Toggle-Pad (Jingle), seit B40 für ✕ in der Playlist, sonst
+nicht. Was ein Knopf je Zustand schickt, prüft ohne App `remote/steuerBefehle.test.ts` – nicht für
+OSC. Die Seiten laufen im Fenster 1280 × 720 statt im Handy-Format.
 
 **So:** `e2e/steuerseiten.mjs` erweitern: die Seiten mit Touch-Viewport öffnen (Skill
 `electron-e2e`), je Seite wirkt ein Befehl in der App, und der Zustand der App erscheint auf der
@@ -1710,7 +1729,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
-| Seit B17 und B21: Handy-Steuerseiten, doppelter Tipp und Flugmodus | ⏳ | beide Punkte |
+| Seit B17, B21 und B40: Handy-Steuerseiten, doppelter Tipp und Flugmodus | ⏳ | alle drei Punkte |
 | Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
@@ -2075,7 +2094,7 @@ PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter W
   ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
   „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
 
-⏳ **Seit B17 und B21, Handy-Steuerseiten** (22. Dezember 2026; das E2E prüft beides mit
+⏳ **Seit B17, B21 und B40, Handy-Steuerseiten** (22. Dezember 2026; das E2E prüft alles mit
 eingefrorener Verbindung und zwei Tipps ohne Abstand, aber nicht mit echtem WLAN und Handy-Browser):
 
 - ⏳ **Flugmodus** (B21): Video-Player, Jingles, OSC und Stage-Timer nacheinander am Handy öffnen,
@@ -2087,6 +2106,11 @@ eingefrorener Verbindung und zwei Tipps ohne Abstand, aber nicht mit echtem WLAN
   Modus „Toggle“, am besten weit weg vom WLAN-Router: Es spielt bzw. läuft. Im schnellen WLAN zeigt
   der Knopf beim zweiten Tipp oft schon „Pause“ und schickt das dann auch – das ist kein Fehler
   von B17, sondern Entscheidung 21.
+- ⏳ **Zweimal schnell auf ✕ tippen** (B40) in der Playlist des Players, nah am WLAN-Router und weit
+  weg, auch beim laufenden Titel: Es ist genau einer weg. Danach mehrere Titel nacheinander
+  entfernen: Geht das flott genug, oder kommt dir die Sperre von 0,3 Sekunden in die Quere? Beim
+  letzten Titel der Liste rückt die Bibliothek nach; am Tablet (820 × 1180) lag dann „+ Hochladen“
+  unter dem Finger, ein zweiter Tipp öffnet die Dateiauswahl – stört das?
 
 ## Entscheidungen
 
@@ -2156,10 +2180,14 @@ stimmen:
     Stand schon zwischen zwei schnellen Tipps an, zeigt er beim zweiten das Gegenteil und schaltet
     zurück (gemessen am selben Rechner: schon ab 5 ms Abstand). B17 hat eine Sperre bewusst
     weggelassen. Soll derselbe Knopf nach einem Tipp kurz nichts annehmen? (Erst am Handy
-    ausprobieren; stört es, 300 ms Sperre nur für Play/Pause, Start/Pause und Toggle-Pads.)
+    ausprobieren; stört es, 300 ms Sperre nur für Play/Pause, Start/Pause und Toggle-Pads.) Für das
+    ✕ in der Playlist gibt es die Sperre seit B40, siehe unten.
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **✕ in der Playlist am Handy** (B40, 22. Dezember 2026, „Mit 0,3 s Sperre“): Es entfernt nur den
+  Titel, auf den getippt wurde, und nimmt kurz nichts an, sobald die Liste nachrückt. Das gilt nur
+  für dieses ✕; Nr. 21 (Play/Pause, Start/Pause, Toggle-Pads) bleibt offen.
 - **Stage-Timer als Arbeitsfläche** (W2, 21. Dezember 2026, an den Skizzen
   `docs/bilder/stage-timer-layout-breit.svg`, `docs/bilder/stage-timer-layout-mittel.svg`,
   `docs/bilder/stage-timer-layout-schmal.svg` und einem Vergleich
@@ -2361,6 +2389,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Player am Handy: Ein doppelter Tipp auf ✕ entfernt nur einen Titel (B40,
+  22. Dezember; Nebenbefund aus B17). `remove` nennt zusätzlich das Medium (`mediaId`, geprüft in
+  `player/remoteCommand.ts`), und der Player entfernt nur, wenn es an dem Platz noch steht; ohne die
+  Angabe zählt wie bisher der Platz (eigene Programme, Playlist am Rechner). Das allein genügt
+  nicht: In der echten App stand die neue Liste 5 bis 9 ms nach dem Tipp da, mit 20 ms Hin- und
+  Rückweg im Netz nach 23 bis 26, mit 50 ms nach 53 bis 55 – beim zweiten Tipp, 60 bis 300 ms
+  später, lag schon der nächste Titel unter dem Finger. Am alten Stand war er in allen 20 Versuchen
+  mit weg. Deshalb nimmt ✕ nach einem Tipp und nach jeder neuen Reihenfolge 0,3 s nichts an
+  (`X_SPERRE_MS` in `player/remotePage.ts`); ein neuer Stand mit derselben Liste sperrt nicht.
+  Abnahme: `remote/steuerBefehle.test.ts` (die Nachbildung des Browsers baut jetzt auch die Zeilen
+  der Playlist und hat eine Uhr), `remoteCommand.test.ts` und `playerState.test.ts` (am alten Stand
+  10 Tests rot), dazu zwei Schritte in `e2e/steuerseiten.mjs` (am alten Stand beide rot, nur mit
+  dem Medium und ohne Sperre der zweite). Dabei gefunden: B41 und B42. Am Gerät offen.
 - **Dezember 2026:** Video-Player: Der Ton überdeckt in der Bühne nicht mehr den Knopf „Zurück“
   (B39, 22. Dezember; Nebenbefund aus B24). Ton, Transport und Modi stehen erst ab 528 px
   Innenbreite in einer Zeile, nicht schon ab 460: `EINZEILIG_AB` in `video-player/Stage.tsx` ergibt
@@ -2385,7 +2426,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   nur auf ruhigen Verbindungen). Abnahme: `remote/steuerBefehle.test.ts` (die Skripte der Seiten in
   einer Nachbildung des Browsers, bis in den echten Zustand von Player und Timer),
   `remoteHttp.test.ts` und `e2e/steuerseiten.mjs` (am alten Stand 18 Tests und 5 von 11 Schritten
-  rot: Player, Jingle und OSC merkten den Abriss nicht). Am Gerät offen; dazu Entscheidung 21 und B40.
+  rot: Player, Jingle und OSC merkten den Abriss nicht). Am Gerät offen; dazu Entscheidung 21.
 - **Dezember 2026:** Video-Player: Bühne fest 450 px breit (B24, 22. Dezember; entschieden am
   6. Dezember) und kein Zwischenschritt „untereinander“ beim Schmalerziehen (B23, aus der Abnahme
   am 6. Dezember). Die Bühne steht in `breit` und `mittel` fest 450 px breit wie im Stage-Timer –

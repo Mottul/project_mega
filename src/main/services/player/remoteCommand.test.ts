@@ -41,6 +41,16 @@ describe('Player-Fernsteuerung – Befehlsprüfung', () => {
     })
   })
 
+  it('✕ nennt das Medium, auf das getippt wurde; eigene Programme dürfen es weglassen (B40)', () => {
+    const mit = { type: 'remove', index: 2, mediaId: ID }
+    expect(parse({ ...mit, extra: 1 })).toEqual(mit)
+    expect(parse({ type: 'remove', index: 2 })).toEqual({ type: 'remove', index: 2 })
+    // unbrauchbar heißt nicht „egal welches“: dann nichts entfernen
+    for (const mediaId of ['../../etc/passwd', '', 7, null, [ID]]) {
+      expect(parse({ type: 'remove', index: 2, mediaId })).toBeNull()
+    }
+  })
+
   it('begrenzt Zahlenwerte auf sinnvolle Bereiche', () => {
     expect(parse({ type: 'seek', positionSec: -5 })).toEqual({ type: 'seek', positionSec: 0 })
     expect(parse({ type: 'seek', positionSec: 1e12 })).toEqual({

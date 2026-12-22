@@ -8,13 +8,16 @@ import { TIMER_MOBILE_PAGE } from '../timer/timerRemotePage'
 
 // Welchen Befehl schickt eine Steuerseite, wenn man einen Knopf antippt? (Paket B17: den
 // Zielzustand, den der Knopf zeigt, nie „umschalten“ – sonst dreht ein zweiter Tipp bei trägem
-// WLAN den ersten wieder um.) Das Skript der Seite läuft hier in einer kleinen Nachbildung des
-// Browsers: Elemente zum Antippen, `mbVerbindung` liefert den Zustand, `fetch` schreibt mit.
+// WLAN den ersten wieder um. Paket B40: Ein doppelter Tipp auf ✕ entfernt nur einen Titel.) Das
+// Skript der Seite läuft hier in einer kleinen Nachbildung des Browsers: Elemente zum Antippen,
+// `mbVerbindung` liefert den Zustand, `fetch` schreibt mit, die Uhr stellt der Test.
 
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp', isPackaged: false } }))
 // Player ohne Datenbank und Einstellungsdatei (wie playerState.test.ts)
 const MEDIUM = { id: 'A', kind: 'image', title: 'A', durationSec: null } as unknown as MediaItem
-vi.mock('../player/mediaLibrary', () => ({ getMedia: () => MEDIUM }))
+vi.mock('../player/mediaLibrary', () => ({
+  getMedia: (id: string) => ({ ...MEDIUM, id, title: id })
+}))
 vi.mock('../store', () => ({
   getSettings: () => ({ player: { imageDurationSec: 10, transition: 'cut', transitionMs: 500 } }),
   setSettings: () => {}
@@ -31,25 +34,40 @@ class Element {
   disabled = false
   onclick: Handler | null = null
   kinder: Element[] = []
+  eltern: Element | null = null
   handler: Record<string, Handler[]> = {}
   classList = { add: () => {}, remove: () => {} }
   constructor(public tag = 'div') {}
   get innerHTML(): string {
     return ''
   }
-  set innerHTML(_html: string) {
+  /** Baut die Elemente mit ihren data-Attributen nach – genug, um Knöpfe darin anzutippen */
+  set innerHTML(html: string) {
     this.kinder = []
+    const offen: Element[] = [this] // das innerste zuerst
+    for (const [, zu, tag, attribute, leer] of html.matchAll(/<(\/?)(\w+)([^>]*?)(\/?)>/g)) {
+      if (zu) {
+        offen.shift()
+        continue
+      }
+      const e = new Element(tag)
+      for (const [, k, v] of attribute.matchAll(/data-([\w-]+)="([^"]*)"/g)) e.dataset[k] = v
+      offen[0].appendChild(e)
+      if (!leer) offen.unshift(e)
+    }
   }
   addEventListener(art: string, f: Handler): void {
     ;(this.handler[art] ??= []).push(f)
   }
   appendChild(e: Element): void {
+    e.eltern = this
     this.kinder.push(e)
   }
-  /** Kennt nur, was die Seiten brauchen: 'button' und '[data-…]', ohne Eltern */
+  /** Kennt nur, was die Seiten brauchen: 'button' und '[data-…]' */
   closest(sel: string): Element | null {
     const daten = /^\[data-([\w-]+)\]$/.exec(sel)?.[1]
-    return (daten ? daten in this.dataset : sel === this.tag) ? this : null
+    if (daten ? daten in this.dataset : sel === this.tag) return this
+    return this.eltern?.closest(sel) ?? null
   }
   getAttribute(name: string): string | null {
     return this.dataset[name.replace(/^data-/, '')] ?? null
@@ -61,6 +79,8 @@ function oeffnen(html: string): {
   zustand: (s: unknown) => void
   tippen: (ziel: string | Element) => void
   element: (id: string) => Element
+  /** Die Uhr der Seite (`performance.now`) weiterstellen */
+  warten: (ms: number) => void
   gesendet: string[]
   befehle: () => unknown[]
 } {
@@ -84,6 +104,7 @@ function oeffnen(html: string): {
   const bereiche = new Map<string, Element>()
   const gesendet: string[] = []
   let zustand: (s: unknown) => void = () => {}
+  let uhr = 1000
   runInNewContext(js, {
     document: {
       body: new Element('body'),
@@ -103,6 +124,7 @@ function oeffnen(html: string): {
     },
     localStorage: { getItem: () => null, setItem: () => {} },
     confirm: () => true,
+    performance: { now: () => uhr },
     setInterval: () => 0,
     setTimeout: () => 0
   })
@@ -114,10 +136,16 @@ function oeffnen(html: string): {
       // ein gesperrter Knopf löst im Browser nichts aus
       if (target.disabled) return
       target.onclick?.(e)
-      // danach die Bereiche, die für ihre Knöpfe zuhören (z. B. .transport)
-      for (const x of [target, ...bereiche.values()]) x.handler.click?.forEach((f) => f(e))
+      // danach die Bereiche, die für ihre Knöpfe zuhören: die Eltern (Playlist) und, was die
+      // Seite per querySelector holt (.transport)
+      const hoeren = [...bereiche.values()]
+      for (let x: Element | null = target; x; x = x.eltern) hoeren.push(x)
+      for (const x of hoeren) x.handler.click?.forEach((f) => f(e))
     },
     element,
+    warten: (ms) => {
+      uhr += ms
+    },
     gesendet,
     befehle: () => gesendet.map((b) => JSON.parse(b) as unknown)
   }
@@ -206,6 +234,135 @@ describe('Video-Player am Handy: jeder Knopf schickt, was er zeigt', () => {
     s.tippen('play')
     s.gesendet.splice(0).forEach(befehl)
     expect(stand().playing).toBe(false)
+  })
+})
+
+describe('Video-Player am Handy: ✕ entfernt nur den Titel, auf den getippt wurde (B40)', () => {
+  let player: typeof import('../player/playerState')
+  let s: ReturnType<typeof oeffnen>
+
+  /** Der Rechner schickt seinen Stand, die Seite zeigt ihn */
+  const zeigen = (): void => s.zustand(structuredClone(player.getPlayerState()))
+  /** Die Befehle der Seite kommen am Rechner an */
+  const ankommen = (): void =>
+    s.gesendet.splice(0).forEach((b) => {
+      const cmd = parsePlayerRemoteCommand(b)
+      if (cmd) player.applyCommand(cmd)
+    })
+  /** ✕ der Zeile antippen, die gerade an diesem Platz steht – wie ein Finger auf derselben Stelle */
+  const x = (zeile: number): void => {
+    const knopf = s.element('playlist').kinder[zeile]?.kinder.find((e) => 'remove' in e.dataset)
+    if (!knopf) throw new Error(`kein ✕ in Zeile ${zeile + 1}`)
+    s.tippen(knopf)
+  }
+  const liste = (): string =>
+    player
+      .getPlayerState()
+      .playlist.map((m) => m.id)
+      .join(' ')
+  const laeuft = (): string | undefined => {
+    const { playing, playlist, index } = player.getPlayerState()
+    return playing ? playlist[index]?.id : undefined
+  }
+  /** Playlist laden, einen Platz abspielen, Seite öffnen und zeigen – ✕ ist danach frei */
+  const starte = (ids: string, laufend: number): void => {
+    player.applyCommand({ type: 'replace', mediaIds: ids.split(' ') })
+    player.applyCommand({ type: 'goto', index: laufend })
+    player.applyCommand({ type: 'play' })
+    s = oeffnen(MOBILE_PAGE)
+    zeigen()
+    s.warten(1000)
+  }
+
+  beforeEach(async () => {
+    vi.resetModules()
+    player = await import('../player/playerState')
+  })
+
+  // Abstand der Tipps; die neue Liste kommt erst danach an
+  it.each([120, 400])('träges WLAN, zweiter Tipp nach %i ms: nur A ist weg', (abstand) => {
+    starte('A B C', 2)
+    x(0)
+    s.warten(abstand)
+    x(0)
+    ankommen()
+    expect(liste()).toBe('B C')
+    expect(laeuft()).toBe('C')
+  })
+
+  it.each([50, 150, 299])(
+    'schnelles WLAN, zweiter Tipp %i ms nach dem Nachrücken: nur A ist weg',
+    (abstand) => {
+      starte('A B C', 2)
+      x(0)
+      ankommen()
+      s.warten(30)
+      zeigen() // jetzt steht B unter dem Finger
+      s.warten(abstand)
+      x(0)
+      ankommen()
+      expect(liste()).toBe('B C')
+      expect(laeuft()).toBe('C') // ein gesperrtes ✕ ist auch kein Tipp auf die Zeile (Sprung)
+    }
+  )
+
+  it('der laufende Titel: Danach läuft B, der zweite Tipp springt nicht noch einmal weiter', () => {
+    for (const nachgerueckt of [false, true]) {
+      starte('A B C', 0)
+      x(0)
+      if (nachgerueckt) {
+        ankommen()
+        zeigen()
+      }
+      s.warten(120)
+      x(0)
+      ankommen()
+      expect(liste()).toBe('B C')
+      expect(laeuft()).toBe('B')
+    }
+  })
+
+  it('dasselbe Medium zweimal hintereinander: ein Doppeltipp nimmt nur eines weg', () => {
+    for (const nachgerueckt of [false, true]) {
+      starte('A A B', 2)
+      x(0)
+      if (nachgerueckt) {
+        ankommen()
+        zeigen()
+      }
+      s.warten(120)
+      x(0)
+      ankommen()
+      expect(liste()).toBe('A B')
+    }
+  })
+
+  it('am Rechner derweil umsortiert: Steht an dem Platz ein anderer Titel, bleibt er', () => {
+    starte('A B C', 2)
+    player.applyCommand({ type: 'move', from: 0, to: 2 })
+    x(0) // das Handy zeigt dort noch A
+    ankommen()
+    expect(liste()).toBe('B C A')
+  })
+
+  it('nach 0,3 s geht es weiter: mehrere Titel nacheinander', () => {
+    starte('A B C', 2)
+    for (const rest of ['B C', 'C']) {
+      x(0)
+      ankommen()
+      zeigen()
+      expect(liste()).toBe(rest)
+      s.warten(300)
+    }
+  })
+
+  it('ein neuer Stand mit derselben Liste (Lautstärke, Zufall …) sperrt ✕ nicht', () => {
+    starte('A B C', 2)
+    player.applyCommand({ type: 'setVolume', volume: 0.4 })
+    zeigen()
+    x(0)
+    ankommen()
+    expect(liste()).toBe('B C')
   })
 })
 
