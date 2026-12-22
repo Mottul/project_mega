@@ -58,13 +58,16 @@ function render(){
   (state.pads||[]).forEach(function(p){
     var b=document.createElement('button');
     if(!p.loaded){b.className='pad empty';b.textContent='—';}
-    else{b.className='pad'+(playing[p.id]?' playing':'');b.style.background=p.color||'#64748b';b.textContent=p.label||'Jingle';b.onclick=function(){post({type:'trigger',padId:p.id});};}
+    else{b.className='pad'+(playing[p.id]?' playing':'');b.style.background=p.color||'#64748b';b.textContent=p.label||'Jingle';
+      // Toggle-Pad: den Zielzustand schicken – mit „trigger“ stoppte ein doppelter Tipp den
+      // Jingle gleich wieder. One-Shot spielt bei jedem Tipp von vorn
+      b.onclick=function(){post(p.toggle?{type:'setPlaying',padId:p.id,playing:!playing[p.id]}:{type:'trigger',padId:p.id});};}
     grid.appendChild(b);
   });
 }
 document.getElementById('stop').onclick=function(){post({type:'stopAll'});};
 function applyState(s){state=s;bekannt=true;render();}
-mbVerbindung({events:'api/events',state:'api/state',onState:applyState});
+mbVerbindung({events:'api/events',state:'api/state',staleMs:3000,onState:applyState});
 render();
 </script>
 ${PWA_SCRIPT}

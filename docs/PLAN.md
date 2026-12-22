@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B17 bis B22, B25, B27, B30, B32 bis B35, B37, B39 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B39 vom 22. Dezember); B17 und B21 schließen die letzten Lücken der Handy-Steuerseiten im Show-Betrieb |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B39, B40 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B39 und B40 vom 22. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -401,11 +401,9 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
 | **B13** | Helles Design: Akzent als Schrift lesbar | S | – |
 | **B14** | Bibliothek des Players: Zustände auf Deutsch, Knöpfe per Tastatur, „Bibliothek leeren“ nennt die Playlist | S | – |
-| **B17** | Handy-Steuerseiten: doppelter Tipp dreht nichts um | S | – |
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | – |
-| **B21** | Handy-Steuerseiten: tote Verbindung auch bei Player, Jingle und OSC erkennen | S | – |
 | **B22** | ⓘ am Handy: Blase läuft beim Wischen mit | S | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | Skizze |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
@@ -416,6 +414,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
 | **B39** | Bühne des Players: Ton überdeckt in einer Zeile den Knopf „Zurück“ (nur noch in der Stufe „schmal“) | S | – |
+| **B40** | Player am Handy: doppelter Tipp auf ✕ entfernt zwei Titel | S | Vorschlag bestätigen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -550,22 +549,6 @@ mitgeht und stoppt, was läuft (wie „Playlist leeren …“).
 `e2e/player-layout.mjs`: Tab bis auf den Papierkorb einer Kachel – seine Knopfleiste hat die
 Deckkraft 1; die Rückfrage von „Bibliothek leeren …“ (Stub schreibt mit) nennt die Playlist.
 
-### B17 – Handy-Steuerseiten: doppelter Tipp dreht nichts um
-
-**Heute:** Play/Pause am Player und Start/Pause am Timer schicken `toggle`
-(`timerRemotePage.ts`, `remotePage.ts`). Zwei schnelle Tipps bei trägem WLAN schalten zweimal
-um – der Zustand ist wieder der alte, obwohl der Bediener das Gegenteil wollte.
-
-**So:** Die Seite schickt den Befehl, den ihr Knopf zeigt: steht „Pause“ darauf, `pause`, sonst
-`play` bzw. `start`. Beide Server kennen die Befehle schon (`remoteCommand.ts`, Timer
-`applyTimerCommand`). Ein zweiter Tipp wiederholt dann nur, was ohnehin geschieht. Das passt zur
-Regel „ein Knopf zeigt, was das Gerät meldet“ und braucht keine Entprellung und keine
-Quittung. `toggle` bleibt für Companion, Stream Deck und die Tastatur. Übrige Knöpfe der Seiten
-durchsehen: Wo noch etwas umschaltet (Loop, Zufall, Stumm), ebenso den Zielzustand schicken.
-
-**Abnahme:** Unit-Test der Befehle, die die Seite je Zustand schickt (falls herauslösbar), sonst
-E14: zweimal schnell tippen, der Player spielt.
-
 ### B18 – Startbildschirm: „Zuletzt benutzt“
 
 **Heute:** `useToolActivity.ts` zeigt nur, was gerade läuft. Wer vor zehn Minuten ein Werkzeug
@@ -608,27 +591,6 @@ abgeschrieben, sonst läuft sie auseinander. Mit F23 kommt das Kürzel des Notfa
 
 **Abnahme:** Unit-Test: Jedes Kürzel der Liste ist eindeutig je Bereich; E2E: Übersicht öffnen,
 der Ausgang der Kundenansicht steht darin.
-
-### B21 – Handy-Steuerseiten: tote Verbindung auch bei Player, Jingle und OSC erkennen
-
-**Heute:** Seit B16 zeigen alle Steuerseiten einen Abriss gleich – aber nur, wenn der Browser ihn
-merkt: Der Strom endet, der Server ist weg, eine Anfrage scheitert. Bleibt die Verbindung nach
-einem WLAN-Aussetzer nur scheinbar offen, merkt das allein der Timer. Sein Server schickt
-mindestens jede Sekunde etwas (`startHeartbeat()` in `timerRemoteServer.ts`), die Seite baut nach
-3 s Stille neu auf (`staleMs` in `mbVerbindung`, `remote/remotePwa.ts`). Player (außer beim
-Abspielen), Jingle und OSC senden nur bei Änderungen. Ihre Seite zeigt dann weiter „verbunden“
-und einen alten Stand, und Tipps gehen ins Leere. Aufgefallen bei B16.
-
-**So:** `createRemoteHost` (`remote/remoteHttp.ts`) schickt jedem Strom, der eine Sekunde lang
-nichts bekommen hat, ein Lebenszeichen. Es muss eine echte Meldung sein (`data:`, etwa
-`{"type":"ping"}`) – Kommentarzeilen sieht `onmessage` nicht. Player, Jingle und OSC geben dann
-`staleMs: 3000` mit wie Timer und Anzeige; prüfen, ob `startHeartbeat()` des Timers danach
-entfallen kann. Skill `fernsteuerung-seite`.
-
-**Abnahme:** Unit-Test in `remoteHttp.test.ts`: Ein ruhiger Strom bekommt jede Sekunde ein
-Lebenszeichen, ein belebter keins zusätzlich. `e2e/steuerseiten.mjs` friert den Strom über eine
-TCP-Weiterleitung ein wie `timer.mjs` und erwartet Banner und Rückkehr. Am Handy: Flugmodus zehn
-Sekunden an und wieder aus, ohne die Seite neu zu laden.
 
 ### B22 – ⓘ am Handy: Blase läuft beim Wischen mit
 
@@ -884,6 +846,21 @@ Breite ab, bis er eine Mindestbreite erreicht. Nicht beides.
 
 **Abnahme:** Der E2E-Schritt „Bühne: Ton, Transport und Modi ganz im Feld, nichts überdeckt sich“
 in `e2e/player-layout.mjs` zusätzlich bei 540 × 600 (scheitert heute).
+
+### B40 – Player am Handy: doppelter Tipp auf ✕ entfernt zwei Titel
+
+**Heute** (gefunden bei B17 am 22. Dezember 2026, am Code gelesen, nicht nachgestellt): Das ✕ in
+der Playlist der Steuerseite schickt `remove` mit dem Platz des Eintrags (`remotePage.ts`), der
+Player nimmt weg, was dort gerade steht (`playerState.ts`). Ein zweiter Tipp trifft den Titel, der
+nachgerückt ist – ebenso, wenn am Rechner gleichzeitig umsortiert wird. Bei Sprung (`goto`) und
+Verschieben (`move`) zählt auch nur der Platz, dort geht aber nichts verloren.
+
+**So:** (Vorschlag: `remove` vom Handy nennt zusätzlich das Medium, und entfernt wird nur, wenn es
+an diesem Platz noch steht. Das Medium allein reicht nicht – dasselbe darf mehrfach in der Liste
+stehen. Ohne die Angabe bleibt es wie heute, für eigene Programme.)
+
+**Abnahme:** Unit-Test wie in `remote/steuerBefehle.test.ts`: zweimal ✕ am selben Titel, bevor der
+neue Stand da ist – genau einer ist weg.
 
 ## D – Rückgängig
 
@@ -1478,7 +1455,7 @@ Versionen aus `package-lock.json`.
 | **E11** | CI und Repo: doppelter Typecheck, `npm audit`, Pakete im Repo, Skript `package` | S–M | – |
 | **E12** | Zustand: vier kleine Wettläufe und Lücken | S je Punkt | – |
 | **E13** | Leistung am Startbildschirm, in der LED-Wall und beim Drucken | M | erst messen |
-| **E14** | Handy-Steuerseiten im E2E: Befehle und Handy-Format | M | – (vor B17 am nützlichsten) |
+| **E14** | Handy-Steuerseiten im E2E: Befehle und Handy-Format | M | – |
 | **E15** | Prüfungen ohne Code: Chaos, Monitore, Barrierefreiheit, zwei Fenster | M | – |
 
 ### E1 – Große Komponenten teilen
@@ -1640,9 +1617,11 @@ umsetzen, was messbar hilft; je Punkt ein Pull Request.
 ### E14 – Handy-Steuerseiten im E2E: Befehle und Handy-Format
 
 **Heute:** Seit B16 prüft `e2e/steuerseiten.mjs` je Steuerseite (Player, Jingle, OSC, Timer), wie
-die Verbindung abreißt und zurückkommt; die Bühnen-Anzeige prüft `timer.mjs`. Ob ein Tipp auf der
-Seite in der App wirkt, prüft kein E2E, und die Seiten laufen dort im Fenster 1280 × 720 statt im
-Handy-Format – genau dort lagen die Lücken aus R2 und B17.
+die Verbindung abreißt und zurückkommt, seit B21 auch die nur scheinbar offene; die Bühnen-Anzeige
+prüft `timer.mjs`. Ob ein Tipp auf der Seite in der App wirkt, prüft es seit B17 für Start/Pause
+(Timer), Play/Pause (Player) und ein Toggle-Pad (Jingle), sonst nicht. Was ein Knopf je Zustand
+schickt, prüft ohne App `remote/steuerBefehle.test.ts` – nicht für OSC. Die Seiten laufen im
+Fenster 1280 × 720 statt im Handy-Format.
 
 **So:** `e2e/steuerseiten.mjs` erweitern: die Seiten mit Touch-Viewport öffnen (Skill
 `electron-e2e`), je Seite wirkt ein Befehl in der App, und der Zustand der App erscheint auf der
@@ -1750,6 +1729,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
+| Seit B17 und B21: Handy-Steuerseiten, doppelter Tipp und Flugmodus | ⏳ | beide Punkte |
 | Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
@@ -2114,10 +2094,23 @@ PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter W
   ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
   „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
 
+⏳ **Seit B17 und B21, Handy-Steuerseiten** (22. Dezember 2026; das E2E prüft beides mit
+eingefrorener Verbindung und zwei Tipps ohne Abstand, aber nicht mit echtem WLAN und Handy-Browser):
+
+- ⏳ **Flugmodus** (B21): Video-Player, Jingles, OSC und Stage-Timer nacheinander am Handy öffnen,
+  Flugmodus zehn Sekunden an und wieder aus, ohne neu zu laden. Kommt das Banner „Keine Verbindung
+  zur Mottulbox …“ nach höchstens etwa fünf Sekunden, geht es danach von selbst weg, und zeigt die
+  Seite, was sich derweil am Rechner geändert hat? Liegt eine Seite nur ruhig da, darf nie ein
+  Banner aufblitzen.
+- ⏳ **Zweimal schnell tippen** (B17) auf Play im Player, Start im Timer und ein Jingle-Pad im
+  Modus „Toggle“, am besten weit weg vom WLAN-Router: Es spielt bzw. läuft. Im schnellen WLAN zeigt
+  der Knopf beim zweiten Tipp oft schon „Pause“ und schickt das dann auch – das ist kein Fehler
+  von B17, sondern Entscheidung 21.
+
 ## Entscheidungen
 
-Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In
-Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
+Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026) und Nr. 21
+(seit dem 22. Dezember 2026). In Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
 stimmen:
 
 1. **Reihenfolge** – entschieden am 6. Dezember 2026 („Ja, wie im Plan“): die Etappen wie in der
@@ -2178,6 +2171,11 @@ stimmen:
     Knopf „Radius“ unter „Vorgabe“ (im Rechner die Form im Kopf der Karte), gebaut wird die Form
     mit der kleinsten Abweichung vom Kreis (in cm angezeigt), nicht über den Halbkreis hinaus
     (mit Hinweis). Umgesetzt mit F30 (siehe Erledigt).
+21. **Zweiter Tipp im schnellen WLAN** (nach B17): Der Knopf schickt, was er zeigt. Kommt der neue
+    Stand schon zwischen zwei schnellen Tipps an, zeigt er beim zweiten das Gegenteil und schaltet
+    zurück (gemessen am selben Rechner: schon ab 5 ms Abstand). B17 hat eine Sperre bewusst
+    weggelassen. Soll derselbe Knopf nach einem Tipp kurz nichts annehmen? (Erst am Handy
+    ausprobieren; stört es, 300 ms Sperre nur für Play/Pause, Start/Pause und Toggle-Pads.)
 
 Entschieden – damit nichts neu gefragt wird:
 
@@ -2382,6 +2380,20 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Handy-Steuerseiten: doppelter Tipp und tote Verbindung (B17 und B21,
+  22. Dezember). **B17:** Play/Pause und Start/Pause schicken `play`/`pause` bzw. `start`/`pause`
+  statt `toggle`; der Befehl wird mit dem Symbol des Knopfs gesetzt und kann ihm nicht
+  widersprechen. Schleife, Zufall und Stumm schickten schon den Zielzustand, vor dem ersten Stand
+  aber einen geratenen – jetzt nichts. Dazu gefunden: Ein Jingle-Pad im Modus „Toggle“ kehrte sich
+  genauso um; sein Befehl heißt jetzt `setPlaying` (Schnappschuss der Pads mit `toggle`), One-Shot
+  bleibt `trigger`. `toggle` und `trigger` gelten für Companion, Stream Deck und Tastatur
+  unverändert. **B21:** `createRemoteHost` schickt jedem Strom, der eine Sekunde nichts bekam,
+  `{"type":"ping"}`; der Baustein `mbVerbindung` behält es für sich, alle Seiten geben
+  `staleMs: 3000` mit. `startHeartbeat()` des Timers ist entfallen, ebenso das TCP-Keepalive (greift
+  nur auf ruhigen Verbindungen). Abnahme: `remote/steuerBefehle.test.ts` (die Skripte der Seiten in
+  einer Nachbildung des Browsers, bis in den echten Zustand von Player und Timer),
+  `remoteHttp.test.ts` und `e2e/steuerseiten.mjs` (am alten Stand 18 Tests und 5 von 11 Schritten
+  rot: Player, Jingle und OSC merkten den Abriss nicht). Am Gerät offen; dazu Entscheidung 21 und B40.
 - **Dezember 2026:** Video-Player: Bühne fest 450 px breit (B24, 22. Dezember; entschieden am
   6. Dezember) und kein Zwischenschritt „untereinander“ beim Schmalerziehen (B23, aus der Abnahme
   am 6. Dezember). Die Bühne steht in `breit` und `mittel` fest 450 px breit wie im Stage-Timer –
@@ -2739,7 +2751,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   erkennt sie auch einen toten Strom nach 3 s Stille; ohne Server-Sent Events fragt sie jede
   Sekunde nach. Die Lösungen je Seite aus R2 und die eigene Verbindung der Anzeige sind entfallen.
   `e2e/steuerseiten.mjs` prüft Abriss und Rückkehr je Seite, auch unter der Fernsteuer-App. Tote
-  Ströme bei Player, Jingle und OSC: B21. Am Gerät abgenommen am 6. Dezember 2026 (Android),
+  Ströme bei Player, Jingle und OSC: seit B21. Am Gerät abgenommen am 6. Dezember 2026 (Android),
   zusammen mit dem Schild PAUSE aus R2.
 
 - **Dezember 2026:** Bedienung aus dem Review vom 4. Dezember (R2, 5. Dezember, Entscheidung 17):

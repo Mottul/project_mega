@@ -108,7 +108,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   (`remoteApp*.ts`, fester Port 8090) bindet laufende Fernsteuerungen unter `/<id>/` ein ->
   Steuerseiten sprechen ihre API IMMER relativ an (`api/…`, nie `/api/…`); PWA-Kopf,
   Client-Skript und die Verbindung (`mbVerbindung`: Punkt, Banner, Neuverbindung – nie ein
-  eigenes `EventSource`) kommen aus `remotePwa.ts`. Start/Stopp/Merken/Autostart je Fernsteuerung
+  eigenes `EventSource`) kommen aus `remotePwa.ts`; ein Knopf schickt den Zielzustand, den er zeigt
+  (`play`/`pause`), nie `toggle`. Start/Stopp/Merken/Autostart je Fernsteuerung
   über `registerRemoteControl()` (`ipc/remoteControls.ts`); im Werkzeug `useRemoteControl`,
   `RemoteToggle` und `RemoteSection` aus `components/RemoteControl.tsx`. Befehle vom Handy sind fremde
   Eingaben: feldweise prüfen (Allowlist, Werte begrenzen – Muster `player/remoteCommand.ts`).

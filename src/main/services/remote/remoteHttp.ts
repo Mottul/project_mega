@@ -162,28 +162,45 @@ export function verbundeneGeraete(): Record<string, number> {
   return out
 }
 
+/** So lange schweigt kein Strom: Danach schickt der Server ein Lebenszeichen. Die Seiten halten
+ *  einen Strom nach 3 s Stille für tot (`staleMs`, remotePwa.ts) – zwei dürfen also ausfallen. */
+const LEBENSZEICHEN_MS = 1000
+/** Eine echte Meldung (`data:`): Kommentarzeilen (`: ping`) sieht `onmessage` der Seite nicht. */
+const LEBENSZEICHEN = `data: ${JSON.stringify({ type: 'ping' })}\n\n`
+
 /** Lebenszyklus + Client-Verwaltung eines Fernsteuer-Servers. `logTag` erscheint
  *  im Log, `defaultPort` ist der gemeldete Port, solange nicht gestartet wurde. */
 export function createRemoteHost(logTag: string, defaultPort = 0): RemoteHost {
   let server: Server | null = null
   let currentPort = defaultPort
   const clients = new Set<ServerResponse>()
+  // Je Strom eine Uhr für das Lebenszeichen; jede Meldung stellt sie zurück (sende)
+  const uhren = new Map<ServerResponse, ReturnType<typeof setInterval>>()
   hosts.push({ tag: logTag, clients })
 
   function status(): RemoteStatus {
     return { running: server !== null, port: currentPort, urls: server ? lanUrls(currentPort) : [] }
   }
 
+  function sende(res: ServerResponse, data: string): void {
+    try {
+      res.write(data)
+      uhren.get(res)?.refresh()
+    } catch {
+      // tote Verbindung -> beim nächsten close entfernt
+    }
+  }
+
+  function entfernen(res: ServerResponse): void {
+    clients.delete(res)
+    clearInterval(uhren.get(res))
+    uhren.delete(res)
+  }
+
   function broadcast(type: string, payload: unknown): void {
     if (clients.size === 0) return
     const data = `data: ${JSON.stringify({ type, payload })}\n\n`
-    for (const res of clients) {
-      try {
-        res.write(data)
-      } catch {
-        // tote Verbindung -> beim nächsten close entfernt
-      }
-    }
+    for (const res of clients) sende(res, data)
   }
 
   function openSse(req: IncomingMessage, res: ServerResponse, initial: () => unknown): void {
@@ -195,11 +212,20 @@ export function createRemoteHost(logTag: string, defaultPort = 0): RemoteHost {
     res.write('retry: 2000\n\n')
     res.write(`data: ${JSON.stringify({ type: 'state', payload: initial() })}\n\n`)
     clients.add(res)
-    req.on('close', () => clients.delete(res))
-    // Ein Handy, das ohne Abmelden aus dem WLAN geht, bliebe sonst als „verbunden“ stehen, bis
-    // wieder etwas zu senden ist – es stünde weiter in „Wirklich beenden?“ und hielte den Rechner
-    // wach (energie/wachBedarf.ts). Mit Keepalive merkt das System die tote Verbindung selbst.
-    req.socket.setKeepAlive(true, 30_000)
+    // Nach einem WLAN-Aussetzer hält der Browser eine tote Verbindung oft weiter für offen. Bleibt
+    // das Lebenszeichen aus, merkt es die Seite trotzdem – ein stiller Strom sähe sonst genauso
+    // aus wie ein toter. Ein belebter (laufender Timer) braucht keins.
+    //
+    // Es räumt auch hier auf: Ein Handy, das ohne Abmelden aus dem WLAN geht, bliebe sonst als
+    // „verbunden“ stehen, bis wieder etwas zu senden ist – es stünde weiter in „Wirklich beenden?“
+    // und hielte den Rechner wach (energie/wachBedarf.ts). Bleibt das Lebenszeichen unbestätigt,
+    // gibt das System die Verbindung auf (wie schnell, entscheidet das System). TCP-Keepalive
+    // stand früher hier; es greift nur auf ruhigen Verbindungen, und die gibt es nicht mehr.
+    uhren.set(
+      res,
+      setInterval(() => sende(res, LEBENSZEICHEN), LEBENSZEICHEN_MS)
+    )
+    req.on('close', () => entfernen(res))
   }
 
   function start(port: number, handle: RemoteHandler): Promise<RemoteStatus> {
@@ -228,14 +254,14 @@ export function createRemoteHost(logTag: string, defaultPort = 0): RemoteHost {
   }
 
   function stop(): void {
-    for (const res of clients) {
+    for (const res of [...clients]) {
+      entfernen(res)
       try {
         res.end()
       } catch {
         // ignorieren
       }
     }
-    clients.clear()
     if (server) {
       server.close()
       server = null

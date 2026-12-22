@@ -329,7 +329,7 @@ function apply(s){
   else{s.widgets.forEach(function(w){var u=updaters[w.id];if(u)u(w);});}
 }
 
-mbVerbindung({events:'api/events',state:'api/state',onState:apply});
+mbVerbindung({events:'api/events',state:'api/state',staleMs:3000,onState:apply});
 </script>
 ${PWA_SCRIPT}
 </body>

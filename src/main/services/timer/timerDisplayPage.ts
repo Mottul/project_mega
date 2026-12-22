@@ -6,10 +6,10 @@
 // Rückfall auf Abfragen ohne EventSource. Die Uhrzeit kommt vom Rechner (api/time: Zeit und
 // Zeitzone), nicht von der Uhr des Anzeigegeräts. Reißt die Verbindung ab, steht das groß
 // da – ein eingefrorenes Bild darf nie wie die echte Restzeit aussehen. Die Verbindung führt
-// derselbe Baustein wie bei den Steuerseiten (remotePwa.ts), hier mit staleMs: Der Server
-// meldet sich mindestens jede Sekunde (Ticks bzw. Lebenszeichen); bleibt das 3 s aus, gilt
-// sie als tot und wird neu aufgebaut (halboffene Sockets nach WLAN-Aussetzern). Das Banner
-// ist hier groß und rot – es muss über die Bühne hinweg auffallen.
+// derselbe Baustein wie bei den Steuerseiten (remotePwa.ts): Der Server meldet sich mindestens
+// jede Sekunde (Ticks bzw. Lebenszeichen); bleibt das 3 s aus, gilt sie als tot und wird neu
+// aufgebaut (halboffene Sockets nach WLAN-Aussetzern). Das Banner ist hier groß und rot – es
+// muss über die Bühne hinweg auffallen.
 // API-Pfade relativ (api/…), damit die Seite auch unter der Fernsteuer-App (/timer/) läuft.
 // Achtung Template-Literal: im Client-JS keine Backslashes, Backticks oder ${…}.
 

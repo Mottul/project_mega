@@ -91,6 +91,12 @@ Siehe `/fernsteuerung-seite`: relative Pfade (Schrägstrich-Variante umleiten), 
 Watchdog gegen halboffene Verbindungen, Zeitzone des Rechners, ES5. Jede neue Route bekommt
 einen Test **mit** und **ohne** Schrägstrich.
 
+- **Ein Befehl „umschalten“ über das Netz ist nicht wiederholbar.** Zwei Tipps bei trägem WLAN
+  heben sich auf (B17, 22.12.2026: Play/Pause, Start/Pause; dazu das Toggle-Pad der Jingles, das
+  erst im Renderer umschaltet und deshalb beim Durchsehen der Seite nicht auffiel). Frage je Knopf:
+  Was geschieht, wenn derselbe Befehl zweimal ankommt? Auch Befehle mit Platz statt Kennung
+  (`remove` mit Index, B40) treffen beim zweiten Mal etwas anderes.
+
 - **„Im selben Netz“ schließt Websites ein, die dort in einem Browser offen sind.** Die
   Fernsteuerungen nahmen einen blinden POST jeder fremden Seite an (10.11.2026, in der gebauten
   App gemessen: 200 statt 403). Jeder Server läuft deshalb über `createRemoteHost` und damit durch

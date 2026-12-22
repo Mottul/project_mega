@@ -102,24 +102,8 @@ export function pushTimerRemoteTick(tick: StageTimerTick): void {
   if (host.isRunning()) host.broadcast('tick', tick)
 }
 
-// Lebenszeichen bei stehendem Timer (sonst kämen keine Ticks): Die Bühnen-Anzeige erkennt
-// einen still gestorbenen Strom daran, dass höchstens drei Sekunden lang nichts ankommt.
-// Läuft der Timer, tickt er ohnehin fünfmal je Sekunde.
-let heartbeat: ReturnType<typeof setInterval> | null = null
-function startHeartbeat(): void {
-  if (heartbeat) return
-  heartbeat = setInterval(() => {
-    const s = getTimerState()
-    if (!host.isRunning() || s.running) return
-    host.broadcast('tick', { remainingSec: s.remainingSec, running: s.running, current: s.current })
-  }, 1000)
-  heartbeat.unref?.()
-}
-
 export const getTimerRemoteStatus = host.status
 export const isTimerRemoteRunning = host.isRunning
-export const startTimerRemote = (port: number): ReturnType<typeof host.start> => {
-  startHeartbeat()
-  return host.start(port, handleTimerRemote)
-}
+export const startTimerRemote = (port: number): ReturnType<typeof host.start> =>
+  host.start(port, handleTimerRemote)
 export const stopTimerRemote = host.stop

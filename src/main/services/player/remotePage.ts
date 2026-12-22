@@ -5,6 +5,10 @@
 // Template-Literal und kein ${} im Client-JS, da diese Datei selbst ein Template-
 // Literal ist (Icons daher als zusammengesetzte SVG-Strings). Verbindung über den Baustein in
 // remotePwa.ts.
+//
+// Ein Knopf schickt den Zielzustand, den er zeigt (Play → play, „Zufall“ aus → an), nie
+// „umschalten“: Zwei schnelle Tipps bei trägem WLAN drehten sich sonst gegenseitig um. `toggle`
+// bleibt für Companion, Stream Deck und die Tastatur.
 
 import {
   CONN_BANNER,
@@ -163,7 +167,7 @@ ${pwaHead('#09090b')}
     <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
     <div class="row transport">
       <button id="prev" data-cmd="prev" aria-label="Zurück"></button>
-      <button id="play" data-cmd="toggle" aria-label="Play/Pause"></button>
+      <button id="play" aria-label="Play/Pause"></button>
       <button id="next" data-cmd="next" aria-label="Weiter"></button>
     </div>
     <div class="modes">
@@ -241,7 +245,9 @@ ${pwaHead('#09090b')}
     var c=curItem();
     el('title').textContent = c ? c.title : 'Nichts ausgewählt';
     el('meta').textContent = c ? (c.width+'×'+c.height+' · '+(FITS[c.fitMode]||c.fitMode)) : (state.playlist.length+' in der Playlist');
-    el('play').innerHTML = svg(state.playing?IC.pause:IC.play, 26);
+    var play=el('play');
+    play.innerHTML = svg(state.playing?IC.pause:IC.play, 26);
+    play.dataset.cmd = state.playing?'pause':'play'; // schickt, was er zeigt
     var dur = state.durationSec || (c && c.durationSec) || 0;
     el('dur').textContent = fmt(dur);
     var seek=el('seek');
@@ -326,15 +332,17 @@ ${pwaHead('#09090b')}
   function updateViewToggle(){ el('view-toggle').innerHTML = svg(libView==='grid'?IC.list:IC.grid,20); }
   function setLibView(v){ libView=v; try{ localStorage.setItem('av-libview',v); }catch(_e){} renderLib(); updateViewToggle(); }
 
-  // Tippen: Transport
+  // Tippen: Transport. Play/Pause bekommt seinen Befehl erst mit dem ersten Stand (render), und
+  // Schleife, Zufall und Stumm schicken bis dahin nichts – ihr Ziel wäre geraten
   document.querySelector('.transport').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(b&&b.dataset.cmd) api({type:b.dataset.cmd});
   });
   el('loop').addEventListener('click',function(){
-    var order=['all','one','none']; var n=order[(order.indexOf(state?state.loop:'all')+1)%3]; api({type:'setLoop',loop:n});
+    if(!state) return;
+    var order=['all','one','none']; var n=order[(order.indexOf(state.loop)+1)%3]; api({type:'setLoop',loop:n});
   });
-  el('shuffle').addEventListener('click',function(){ api({type:'setShuffle',shuffle:!(state&&state.shuffle)}); });
-  el('mute').addEventListener('click',function(){ api({type:'setMuted',muted:!(state&&state.muted)}); });
+  el('shuffle').addEventListener('click',function(){ if(state) api({type:'setShuffle',shuffle:!state.shuffle}); });
+  el('mute').addEventListener('click',function(){ if(state) api({type:'setMuted',muted:!state.muted}); });
   el('tr-cut').addEventListener('click',function(){ api({type:'setTransition',transition:'cut'}); });
   el('tr-xf').addEventListener('click',function(){ api({type:'setTransition',transition:'crossfade'}); });
   el('xf-dec').addEventListener('click',function(){ var v=(state&&state.transitionMs)||500; api({type:'setTransition',transition:'crossfade',transitionMs:Math.max(100,v-100)}); });
@@ -454,7 +462,7 @@ ${pwaHead('#09090b')}
   // Zustand und Ticks über den Verbindungs-Baustein. Die Bibliothek schickt der Server beim
   // Verbinden nicht mit -> bei jedem (Wieder-)Verbinden neu holen, unterwegs Verpasstes inklusive
   function connect(){
-    mbVerbindung({ events:'api/events', state:'api/state',
+    mbVerbindung({ events:'api/events', state:'api/state', staleMs:3000,
       onState:function(s){ state=s; render(); },
       onMessage:function(msg){
         if(msg.type==='tick'){ if(state){ state.positionSec=msg.payload.positionSec; state.durationSec=msg.payload.durationSec; }

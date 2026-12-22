@@ -208,7 +208,7 @@ describe('Lebenszeichen – kein Strom schweigt länger als eine Sekunde', () =>
     weg: () => void
     kaputt: () => void
   } {
-    const req = Object.assign(new EventEmitter(), { socket: { setKeepAlive: () => {} } })
+    const req = new EventEmitter()
     let zeilen: string[] = []
     let schreiben = (d: string): boolean => {
       zeilen.push(d)

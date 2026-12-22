@@ -382,7 +382,8 @@ Playlist-Player für LED-Wände und Beamer.
   Bildrate, Qualität und Port in der Schublade unter „Stream fürs Heimnetz“; dort stehen auch die
   Adressen, Empfänger und Datenrate. Laufen NDI und Stream gleichzeitig, spielt der Spiegel das
   Video nur einmal ab – NDI bestimmt dann die Größe, der Stream rechnet sie selbst um.
-- **Handy-Fernsteuerung** inklusive Upload von Dateien, Fotos und Videos direkt von der Kamera:
+- **Handy-Fernsteuerung** inklusive Upload von Dateien, Fotos und Videos direkt von der Kamera;
+  Play und Pause schicken, was der Knopf zeigt (kein Umschalten bei doppeltem Tipp in trägem WLAN):
   [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 - **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder der
   Stream läuft.
@@ -418,7 +419,8 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
 - Die Dateien werden in die App-Ablage kopiert; die Belegung bleibt über Neustarts erhalten.
 - **Handy-Fernsteuerung:** Pad-Raster der aktuellen Bank mit Live-Status. Antwortet die
   Mottulbox nicht mehr (WLAN weg, App beendet), meldet die Seite das oben, statt still nichts zu
-  tun, und verbindet sich neu.
+  tun, und verbindet sich neu. Ein Toggle-Pad startet auch bei zwei Tipps in trägem WLAN, statt
+  gleich wieder zu stoppen.
 
 ### Stage-Timer & Uhr
 

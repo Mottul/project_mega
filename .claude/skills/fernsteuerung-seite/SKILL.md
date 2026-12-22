@@ -50,14 +50,15 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    - Neu verbinden: `EventSource` tut es nach Netzwerkfehlern selbst, nach einer Abweisung
      (HTTP-Fehler, `readyState` 2) nicht – dann baut der Baustein den Strom alle 3 s neu auf, nie
      „Seite neu laden“. Ohne `EventSource` fragt er `api/state` jede Sekunde ab (XHR mit Timeout).
-   - **Eingefrorene Anzeige darf nie wie echte Daten aussehen:** `staleMs: 3000` nur, wo der
-     Server mindestens jede Sekunde etwas sendet (`startHeartbeat()` im Timer-Server: Timer-Seite
-     und Anzeige). Dann gilt der Strom nach 3 s Stille als tot (auch bei „offenem“ Socket nach
-     WLAN-Aussetzer) und wird neu aufgebaut. Ohne Lebenszeichen des Servers zeigte `staleMs` eine
-     ruhige Seite fälschlich als getrennt – Player, Jingle und OSC haben noch keins (Paket B21 im
-     Gesamtplan). Ein Lebenszeichen muss eine echte Meldung sein (`data:`): Kommentarzeilen
-     (`: ping`) sieht `onmessage` nicht. Ein Neuaufbau kann einen zweiten Anlauf brauchen – im
-     Test großzügig warten.
+   - **Eingefrorene Anzeige darf nie wie echte Daten aussehen:** Jede Seite gibt `staleMs: 3000`
+     mit. Dann gilt der Strom nach 3 s Stille als tot (auch bei „offenem“ Socket nach
+     WLAN-Aussetzer) und wird neu aufgebaut. Das Lebenszeichen dazu kommt von `createRemoteHost`
+     für jeden Strom aus `openSse` (seit B21): eine Sekunde nichts gesendet → `{"type":"ping"}`,
+     ein belebter Strom bekommt keins. Kein eigener Herzschlag je Werkzeug. Der Baustein schluckt
+     `ping`, `onMessage` sieht es nie; wer `api/events` selbst liest (Startseite der
+     Fernsteuer-App), prüft `type` und übergeht Unbekanntes. Es ist eine echte Meldung (`data:`),
+     weil `onmessage` Kommentarzeilen (`: ping`) nicht sieht. Ein Neuaufbau kann einen zweiten
+     Anlauf brauchen – im Test großzügig warten.
 5. **Uhrzeit vom Rechner:** `api/time` liefert `{ now, tz }` (Zeitzone des Rechners, Minuten
    östlich von UTC); die Seite synchronisiert den Versatz regelmäßig und formatiert mit `tz`,
    nicht mit der Zone des Geräts.
@@ -67,6 +68,15 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    **Dateien** (Medien, Vorschaubilder) nur mit `sendFile()` aus `services/serveFile.ts`
    ausliefern: versteht `Range` samt `bytes=-N` (`shared/range.ts`) und schließt die Datei,
    wenn das Handy mitten im Abruf abbricht – mit `pipe()` blieb sie offen.
+   **Ein Knopf schickt den Zielzustand, den er zeigt, nie „umschalten“** (B17): `play`/`pause`,
+   `setMuted: true`, `setPlaying` am Toggle-Pad. Zwei Tipps bei trägem WLAN drehten sich sonst
+   gegenseitig um. Den Befehl dort setzen, wo die Seite den Knopf malt
+   (`knopf.dataset.cmd = state.playing ? 'pause' : 'play'` neben dem Symbol), nicht beim Tippen
+   neu ausrechnen; vor dem ersten Stand schickt er nichts. Achtung, versteckte Umschalter: Der
+   Befehl `trigger` der Jingles schaltet erst im Renderer um. `toggle` bleibt im Prüfer für
+   Companion, Stream Deck und Tastatur. Grenze: Kommt der neue Stand zwischen zwei Tipps an (im
+   schnellen Netz schon ab 5 ms, gemessen), gilt der zweite dem neuen Bild – ob dagegen eine
+   Sperre kommt, ist Entscheidung 21 im Gesamtplan.
 7. **Mehrere offene Fenster:** Befehle gehen nur an das Fenster, dessen Stand das Handy zeigt –
    nichts doppelt ausführen.
 8. **Nur Geräte im Netz steuern, keine Websites:** Jeder Server entsteht über `createRemoteHost`
@@ -85,10 +95,14 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
 
 Unit-Tests wie `timerRemoteServer.test.ts` (Routen, Redirect, `api/time`, keine absoluten
 `/api/`-Pfade), der Verbindungs-Baustein in `verbindung.test.ts` (mit nachgestelltem
-`EventSource`, `XMLHttpRequest` und falscher Zeit). Die Seite selbst mit `/electron-e2e` im
+`EventSource`, `XMLHttpRequest` und falscher Zeit), das Lebenszeichen in `remoteHttp.test.ts`. Was
+ein Knopf je Zustand schickt: `steuerBefehle.test.ts` – `oeffnen(SEITE)` lässt das Skript der Seite
+in einer kleinen Nachbildung des Browsers laufen, `zustand(…)` gibt den Stand, `tippen('play')`
+tippt, `befehle()` liest mit; neue Knöpfe dort eintragen. Die Seite selbst mit `/electron-e2e` im
 „fremden Browser“ prüfen: `e2e/steuerseiten.mjs` (je Steuerseite Fernsteuerung aus → Banner,
 Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
-Fernsteuer-App), `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Herkunft: `remoteHerkunft.test.ts`
+Fernsteuer-App; alle vier über `frierbareWeiterleitung`: ruhig ohne Neuaufbau, eingefroren →
+Banner, Netz zurück → neuer Stand; zwei Tipps ohne Abstand), `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Herkunft: `remoteHerkunft.test.ts`
 (Regeln), `remoteHttp.test.ts` (Wächter über echtes HTTP) und `e2e/haertung.mjs` (fremder
 `Origin` und fremder `Host` gegen die laufende App – mit `http.request`: Nodes `fetch` übergeht
 eine gesetzte `Host`-Kopfzeile, gemessen). Doku: `docs/FERNSTEUERUNG.md`, `docs/SICHERHEIT.md`.

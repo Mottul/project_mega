@@ -116,8 +116,9 @@ const EVENTSOURCE_GUARD =
 //   dafür die Verbindung, solange die Fernsteuerung aus ist), nach einer Abweisung nicht mehr:
 //   HTTP-Fehler oder eine fremde Antwort, etwa die Anmeldeseite eines Hotel-WLANs (readyState 2).
 //   Dann baut der Baustein alle 3 s neu auf. Mit staleMs gilt ein Strom auch als tot, der so
-//   lange schweigt (halboffene Verbindung nach einem WLAN-Aussetzer); das setzt Lebenszeichen des
-//   Servers voraus, heute nur beim Timer (startHeartbeat).
+//   lange schweigt (halboffene Verbindung nach einem WLAN-Aussetzer) – alle Seiten nutzen das: Der
+//   Server meldet sich auf jedem Strom mindestens jede Sekunde, wenn es sonst nichts gibt mit
+//   { type: 'ping' } (remoteHttp.ts). Der ping bleibt im Baustein, die Seiten sehen ihn nie.
 // - Ohne EventSource (alte Fernseher): api/state jede Sekunde per XMLHttpRequest.
 // Aufruf in der Seite: mbVerbindung({ events: 'api/events', state: 'api/state', staleMs?,
 // onState(zustand), onMessage(nachricht)?, onOpen(wieder)? }). ES5 für alte TV-Browser.
@@ -179,7 +180,7 @@ window.mbVerbindung=function(o){
     try{m=JSON.parse(text);}catch(e){return;}
     letzte=Date.now();
     setze(true);
-    if(!m)return;
+    if(!m||m.type==='ping')return;
     if(m.type==='state'){if(o.onState)o.onState(m.payload);}
     else if(o.onMessage)o.onMessage(m);
   }

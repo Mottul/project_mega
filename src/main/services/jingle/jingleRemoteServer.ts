@@ -16,10 +16,14 @@ const EMPTY: JingleRemoteSnapshot = {
   playing: []
 }
 
+/** Pad-Kennung: eine kurze ID (UUID), nie beliebiger Text */
+const padKennung = (v: unknown): string | null =>
+  typeof v === 'string' && /^[\w-]{1,64}$/.test(v) ? v : null
+
 /**
  * Eingehende Befehle feldweise prüfen (fremde Eingaben aus dem LAN, ohne Passwort): nur
- * Trigger/Stopp-Alle, nur die erwarteten Felder. Die Pad-Kennung ist eine kurze ID
- * (UUID) – alles andere wird verworfen, statt ungeprüft an den Renderer zu gehen.
+ * Trigger, Pad an/aus und Stopp-Alle, nur die erwarteten Felder. Alles andere wird
+ * verworfen, statt ungeprüft an den Renderer zu gehen.
  */
 export function parseJingleCommand(body: string): JingleRemoteCommand | null {
   let raw: unknown
@@ -31,10 +35,16 @@ export function parseJingleCommand(body: string): JingleRemoteCommand | null {
   if (!raw || typeof raw !== 'object') return null
   const c = raw as Record<string, unknown>
   switch (c.type) {
-    case 'trigger':
-      return typeof c.padId === 'string' && /^[\w-]{1,64}$/.test(c.padId)
-        ? { type: 'trigger', padId: c.padId }
+    case 'trigger': {
+      const padId = padKennung(c.padId)
+      return padId ? { type: 'trigger', padId } : null
+    }
+    case 'setPlaying': {
+      const padId = padKennung(c.padId)
+      return padId && typeof c.playing === 'boolean'
+        ? { type: 'setPlaying', padId, playing: c.playing }
         : null
+    }
     case 'stopAll':
       return { type: 'stopAll' }
     default:
