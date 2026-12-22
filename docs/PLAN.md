@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B39, B41, B42 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B39, B41 und B42 vom 22. Dezember) |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B41, B42 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B41 und B42 vom 22. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -413,7 +413,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B39** | Bühne des Players: Ton überdeckt in einer Zeile den Knopf „Zurück“ (nur noch in der Stufe „schmal“) | S | – |
 | **B41** | Player am Rechner: Doppelklick auf ✕ in der Playlist entfernt zwei Titel | S | Vorschlag bestätigen |
 | **B42** | Fernsteuerung aus: Ein Handy kann verbunden bleiben und weiter steuern | S | – |
 
@@ -829,24 +828,6 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 **Abnahme:** im Browser-Bereich mit `*{font-family:Tahoma !important}` alle acht Vollkreise
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
-
-### B39 – Bühne des Players: Ton überdeckt in einer Zeile den Knopf „Zurück“
-
-**Heute** (gemessen bei B24 am 22. Dezember 2026): Ton, Transport und Modi stehen ab 460 px
-Innenbreite der Bühne in einer Zeile (`EINZEILIG_AB` in `video-player/Stage.tsx`), Ton und Modi
-in gleich breiten Spalten links und rechts. Der Ton braucht aber 184 px – der Regler zählt mit
-seinen vollen 96 px, er gibt keine Breite ab –, Transport 136, Modi 92: In einer Zeile braucht es
-2 × 184 + 136 + 2 × 12 = 528 px. Darunter ragt der Ton in den Transport. Vor B24 traf das die
-Bühne bei 1280 px (502 px breit, die Anzeige „Stumm“ über dem Knopf „Zurück“; gefunden vom neuen
-E2E-Schritt). Seit B24 stehen in der 450-px-Bühne (424 px innen) ohnehin zwei Zeilen; übrig ist
-die Stufe „schmal“ bei Fenstern von etwa 520 bis 587 px Breite (dort nimmt die Scroll-Leiste der
-Arbeitsfläche 10 px).
-
-**So:** Die Grenze aus dem Platz, den die drei brauchen, statt fest 460 – oder der Regler gibt
-Breite ab, bis er eine Mindestbreite erreicht. Nicht beides.
-
-**Abnahme:** Der E2E-Schritt „Bühne: Ton, Transport und Modi ganz im Feld, nichts überdeckt sich“
-in `e2e/player-layout.mjs` zusätzlich bei 540 × 600 (scheitert heute).
 
 ### B41 – Player am Rechner: Doppelklick auf ✕ in der Playlist entfernt zwei Titel
 
@@ -2421,6 +2402,17 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   der Playlist und hat eine Uhr), `remoteCommand.test.ts` und `playerState.test.ts` (am alten Stand
   10 Tests rot), dazu zwei Schritte in `e2e/steuerseiten.mjs` (am alten Stand beide rot, nur mit
   dem Medium und ohne Sperre der zweite). Dabei gefunden: B41 und B42. Am Gerät offen.
+- **Dezember 2026:** Video-Player: Der Ton überdeckt in der Bühne nicht mehr den Knopf „Zurück“
+  (B39, 22. Dezember; Nebenbefund aus B24). Ton, Transport und Modi stehen erst ab 528 px
+  Innenbreite in einer Zeile, nicht schon ab 460: `EINZEILIG_AB` in `video-player/Stage.tsx` ergibt
+  sich jetzt aus den gemessenen Breiten (zweimal Ton 184, Transport 136, zwei Abstände zu 12).
+  Darunter stehen sie in zwei Zeilen wie in der 450-px-Bühne. Verworfen: ein Regler, der schmaler
+  wird – er stellte den Ton gröber. Abnahme: `e2e/player-layout.mjs` prüft die Bedienzeile
+  zusätzlich bei 588 px (schmalstes Fenster mit einer Zeile) und 540 px; am alten Stand rot bei
+  540 px, gemessen lag der Ton von 520 bis 563 px über „Zurück“. Am Gerät ist nichts offen: In der
+  App war das seit B24 nicht mehr zu sehen. Ihr Fenster wird nicht kleiner als 960 × 620 px
+  (540 × 600 bestellt, 960 × 620 bekommen), und dort bleibt die Bühne 450 px breit; schmaler wurde
+  sie nur im Test. Nicht geprüft: ein Bildschirm, der selbst schmaler ist als 960 px.
 - **Dezember 2026:** Handy-Steuerseiten: doppelter Tipp und tote Verbindung (B17 und B21,
   22. Dezember). **B17:** Play/Pause und Start/Pause schicken `play`/`pause` bzw. `start`/`pause`
   statt `toggle`; der Befehl wird mit dem Symbol des Knopfs gesetzt und kann ihm nicht

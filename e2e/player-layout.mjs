@@ -20,7 +20,8 @@
 // Seit B24 ist die Bühne in breit und mittel fest 450 px breit (bei 1280 und 1920 px gemessen,
 // die Vorschau lädt dabei nicht neu); Ton, Transport und Modi stehen ganz darin. Seit B23 schwebt
 // die angeheftete Schublade, sobald die Arbeitsfläche neben ihr unter „mittel“ fiele (unter
-// 1120 px): Von 1200 auf 1000 px in 10-px-Schritten nie „schmal“.
+// 1120 px): Von 1200 auf 1000 px in 10-px-Schritten nie „schmal“. Seit B39 überdeckt sich auch in
+// der Stufe schmal nichts, wo der Platz für eine Zeile knapp wird (588 und 540 px).
 // Braucht das gebündelte ffmpeg (Import); ohne wird übersprungen.
 
 import assert from 'node:assert/strict'
@@ -545,12 +546,16 @@ try {
       }
     ],
     [
-      'Bühne: Ton, Transport und Modi ganz im Feld, nichts überdeckt sich (1280, 1024 × 600, schmal)',
+      'Bühne: Ton, Transport und Modi ganz im Feld, nichts überdeckt sich (1280, 1024 × 600, schmal bei 700, 588 und 540 px)',
       async () => {
         for (const [w, h] of [
           [1280, 800],
           [1024, 600],
-          [700, 600]
+          [700, 600],
+          // B39: 588 px ist das schmalste Fenster, in dem eine Zeile passt (528 px innen) – wird
+          // eine Gruppe breiter, fällt es hier auf. Bei 540 px lag der Ton über „Zurück“.
+          [588, 600],
+          [540, 600]
         ]) {
           await fenster(w, h)
           const { feld, elemente } = await bedienung()

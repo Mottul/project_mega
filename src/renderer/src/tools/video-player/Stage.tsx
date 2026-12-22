@@ -39,8 +39,23 @@ import { PlaybackEngine } from './PlaybackEngine'
 import { fitKurz } from './SetupPanels'
 import type { Playback } from './usePlayback'
 
-/** Ab dieser Breite stehen Ton, Transport und Modi in einer Zeile, darunter in zweien */
-const EINZEILIG_AB = 460
+/**
+ * Breite der Knopfgruppen in px, gemessen: Ton aus Knopf 32, Regler 96, Anzeige 44 und zwei
+ * Abständen zu 6, Transport aus 36 + 48 + 36 und zwei Abständen zu 8. Keine gibt Breite ab – wer
+ * eine ändert, zieht die Zahl hier nach. Die Modi sind mit 92 px schmaler als der Ton.
+ */
+const TON_BREITE = 184
+const TRANSPORT_BREITE = 136
+/** Abstand zwischen den Gruppen (`gap-x-3`) */
+const GRUPPEN_ABSTAND = 12
+
+/**
+ * Ab dieser Breite (528 px) stehen Ton, Transport und Modi in einer Zeile, darunter in zweien. Der
+ * Transport steht in der Mitte, die Spalten daneben sind gleich breit: Beide müssen den Ton
+ * fassen, sonst ragt er über „Zurück“ (B39). In „Kompakt“ sind die Gruppen schmaler, der Platz
+ * reicht also erst recht.
+ */
+const EINZEILIG_AB = 2 * TON_BREITE + TRANSPORT_BREITE + 2 * GRUPPEN_ABSTAND
 
 const LOOP_FOLGE: LoopMode[] = ['all', 'one', 'none']
 const LOOP_NAME: Record<LoopMode, string> = { all: 'Alle', one: 'Eines', none: 'Aus' }
