@@ -110,6 +110,16 @@ einen Test **mit** und **ohne** Schrägstrich.
   trägt kein `Origin`, der Wächter sähe eine fremde Seite dort nicht), kein eigener
   `createServer`, kein `Access-Control-Allow-Origin`. Anfragen ohne `Origin` (Companion, curl)
   bleiben erlaubt – das ist Absicht, kein Loch.
+- **`server.close()` schließt nur Verbindungen, die gerade ruhen.** Offen bleiben die mit laufender
+  Antwort, mit halb angekommener Anfrage und die, die der Browser in Reserve hält – über alle drei
+  ließ sich weiter steuern, während die App „aus“ zeigte (B42, 22.12.2026; im echten Browser
+  überlebte in 24 von 56 Versuchen eine). Frage bei jedem `stop()`: Was kommt über eine Verbindung,
+  die es schon vorher gab, noch durch? Prüfen mit einer eigenen Verbindung (`remote/testLeitung.ts`),
+  nicht mit `fetch`: Das sucht sie sich selbst aus. Muss nichts fertig werden, genügt
+  `closeAllConnections()` (`stream/streamSender.ts`).
+- **Nodes Vorgaben gelten auch, wenn sie nirgends im Code stehen.** Ein Server bricht jede Anfrage ab,
+  die nach 300 s nicht ganz da ist (`requestTimeout`) – lange Uploads vom Handy scheitern daran
+  (gemessen bei B42, offen als B44). Bei allem, was lange laufen darf, danach fragen.
 
 Aus dem Review vom Dezember 2026 (R1 und R2, unter „Erledigt“ im Gesamtplan):
 

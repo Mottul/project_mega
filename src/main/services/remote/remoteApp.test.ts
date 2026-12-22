@@ -7,6 +7,7 @@ import {
 } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { freierPort, leitung, schicken } from './testLeitung'
 
 // remoteHttp loggt über log.ts -> zieht `electron` (app.getPath) herein.
 vi.mock('electron', () => ({
@@ -14,6 +15,7 @@ vi.mock('electron', () => ({
 }))
 
 const { createRemoteApp } = await import('./remoteApp')
+const { zuEndeLassen } = await import('./remoteHttp')
 const { setPwaIconSource } = await import('./remotePwa')
 type AppRemote = import('./remoteApp').AppRemote
 
@@ -33,15 +35,6 @@ function fakeRemote(id: string, running: boolean): AppRemote & { running: boolea
     }
   }
   return r
-}
-
-/** Freien Port finden (createRemoteHost akzeptiert keinen Port 0). */
-async function freePort(): Promise<number> {
-  const s = createServer()
-  await new Promise<void>((resolve) => s.listen(0, '127.0.0.1', resolve))
-  const { port } = s.address() as AddressInfo
-  await new Promise((resolve) => s.close(resolve))
-  return port
 }
 
 describe('Fernsteuer-App – Routing', () => {
@@ -113,6 +106,20 @@ describe('Fernsteuer-App – Routing', () => {
     await expect(get('/osc/api/events')).rejects.toThrow()
   })
 
+  it('nimmt für eine ausgeschaltete keine Datei mehr an und sagt der Seite, warum', async () => {
+    const handy = await leitung((server.address() as AddressInfo).port)
+    try {
+      // Die Datei wäre 8 Bytes lang; schon nach dem Anfang ist Schluss
+      handy.schreibe(schicken('/osc/api/upload', 'halb', 8))
+      await handy.bisZu()
+      expect(handy.offen()).toBe(false)
+      expect(handy.antwort()).toContain('503')
+      expect(handy.antwort()).toContain('{"ok":false,"error":"Fernsteuerung ist ausgeschaltet"}')
+    } finally {
+      handy.trenne()
+    }
+  })
+
   it('kennt nur eingetragene Fernsteuerungen', async () => {
     expect((await get('/unbekannt/')).status).toBe(404)
     expect((await get('/jingle/x/y')).status).toBe(200)
@@ -131,7 +138,7 @@ describe('Fernsteuer-App – Routing', () => {
 
 describe('Fernsteuer-App – Lebenszyklus', () => {
   it('läuft nur, solange eine Fernsteuerung an ist, und liefert App-Adressen', async () => {
-    const port = await freePort()
+    const port = await freierPort()
     const jingle = fakeRemote('jingle', false)
     const app = createRemoteApp([jingle], port)
     try {
@@ -154,6 +161,47 @@ describe('Fernsteuer-App – Lebenszyklus', () => {
       await app.sync()
       expect(app.isRunning()).toBe(false)
     } finally {
+      app.stop()
+    }
+  })
+
+  // Paket B42: Neue Anfragen weist die App ab, sobald eine Fernsteuerung aus ist. Ein Befehl, der da
+  // erst halb da war, wurde aber noch ausgeführt. Fertig werden darf nur ein Upload.
+  it('beendet mit einer Fernsteuerung, was zu ihr noch läuft – nicht Uploads und nicht die andere', async () => {
+    const port = await freierPort()
+    const angefangen: string[] = []
+    const ganz: string[] = []
+    const remotes = ['player', 'timer'].map((id) => {
+      const r = fakeRemote(id, true)
+      r.handle = (req, res) => {
+        const was = id + req.url
+        angefangen.push(was)
+        if (req.url === '/api/upload') zuEndeLassen(req)
+        req.resume()
+        req.on('end', () => {
+          ganz.push(was)
+          res.end()
+        })
+      }
+      return r
+    })
+    const app = createRemoteApp(remotes, port)
+    await app.sync()
+    const wege = ['player/api/command', 'player/api/upload', 'timer/api/command']
+    const handys = await Promise.all(wege.map(() => leitung(port)))
+    try {
+      wege.forEach((w, i) => handys[i].schreibe(schicken('/' + w, 'halb', 8)))
+      await vi.waitFor(() => expect(angefangen).toHaveLength(3))
+
+      remotes[0].running = false
+      await app.sync()
+      for (const h of handys) h.schreibe('ganz')
+      await handys[0].bisZu()
+      await vi.waitFor(() => expect(ganz).toHaveLength(2))
+      expect(ganz.sort()).toEqual(['player/api/upload', 'timer/api/command'])
+      expect(handys.map((h) => h.offen())).toEqual([false, true, true])
+    } finally {
+      for (const h of handys) h.trenne()
       app.stop()
     }
   })
@@ -183,7 +231,7 @@ describe('Fernsteuer-App – Icons', () => {
       sizes.push(size)
       return Buffer.from([1, 2, 3])
     })
-    const port = await freePort()
+    const port = await freierPort()
     const app = createRemoteApp([fakeRemote('jingle', true)], port)
     try {
       await app.sync()

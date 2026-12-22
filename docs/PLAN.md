@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B42, B43 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B42 und B43 vom 22. Dezember) |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B43, B44 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B43 und B44 vom 22. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -413,8 +413,8 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B42** | Fernsteuerung aus: Ein Handy kann verbunden bleiben und weiter steuern | S | – |
 | **B43** | Doppelklick auf ✕ entfernt auch in anderen Listen zwei Einträge (Stage-Timer, Packliste …) | S | Vorschlag bestätigen |
+| **B44** | Hochladen vom Handy bricht nach fünf Minuten ab | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -829,25 +829,6 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
 
-### B42 – Fernsteuerung aus: Ein Handy kann verbunden bleiben und weiter steuern
-
-**Heute** (gefunden bei B40 am 22. Dezember 2026, mit `createRemoteHost` nachgestellt): `stop()` in
-`remote/remoteHttp.ts` beendet die Ströme und ruft `server.close()`. Das schließt nur Verbindungen,
-auf denen gerade nichts läuft. Überträgt das Handy beim Ausschalten noch etwas (ein Upload, ein
-Vorschaubild), bleibt diese Verbindung offen und lässt sich weiter benutzen: Zwei Sekunden nach dem
-Ausschalten kam darüber ein Befehl noch an (Antwort 200), und ein neuer Strom ging auf. Die App
-zeigt dann „aus“, und das Gerät zählt trotzdem als verbunden („Wirklich beenden?“, Wachhalten).
-Ohne laufende Übertragung ist alles zu, wie es soll – im Alltag also selten. Nachgestellt mit einem
-Node-Programm, das Verbindungen wiederverwendet, wie es Browser tun; am Handy nicht gesehen. Im E2E
-blieb einmal das Banner aus („kein Hinweis ohne Verbindung“), vermutlich deshalb.
-
-**So:** Nach `server.close()` alle Verbindungen schließen (`closeAllConnections()`, wie beim Stream
-fürs Heimnetz in `stream/streamSender.ts`). Vorher klären: Ein Upload vom Handy, der gerade läuft,
-bricht damit ab – heute läuft er zu Ende.
-
-**Abnahme:** `remoteHttp.test.ts`: Während eine Antwort unterwegs ist, `stop()`; danach kommt über
-dieselbe Verbindung weder ein Befehl noch ein neuer Strom durch (scheitert heute).
-
 ### B43 – Doppelklick auf ✕ entfernt auch in anderen Listen zwei Einträge
 
 **Heute** (gemessen bei B41 am 22. Dezember 2026 in der echten App, 1366 × 768): Zwei Klicks auf das
@@ -866,6 +847,28 @@ Stand des Stage-Timers lebt im main, und der Baustein dort gilt nur für zustand
 **Abnahme:** je Liste ein E2E-Schritt wie in `e2e/player-layout.mjs`, für den Stage-Timer in
 `e2e/timer-layout.mjs`: zwei Klicks auf dieselbe Stelle, 80 ms auseinander – genau ein Eintrag ist
 weg (scheitert heute); ein dritter nach 400 ms entfernt den nächsten.
+
+### B44 – Hochladen vom Handy bricht nach fünf Minuten ab
+
+**Heute** (gemessen bei B42 am 22. Dezember 2026 mit `createRemoteHost` und einem gebremsten
+Upload): Ist eine Datei nach fünf Minuten nicht ganz da, bricht der Rechner sie ab – nach 332
+Sekunden, kurz vor dem Ende, mit „408 Request Timeout“. Das ist eine Vorgabe von Node
+(`requestTimeout`, 300 s, geprüft alle 30 s); im Code der App steht sie nirgends. Erlaubt sind 8 GB
+je Datei, bei 40 MBit/s kommen in fünf Minuten aber nur etwa 1,5 GB an (gerechnet). Ein langes
+Handyvideo lässt sich so nicht hochladen, und das fällt erst nach fünf Minuten auf. Schaltet man die
+Fernsteuerung währenddessen aus, gilt die Grenze nicht mehr (gemessen: 346 Sekunden, ganz
+angekommen) – dann wartet der Rechner vermutlich auch auf ein Handy, das längst weg ist.
+
+**So:** Nicht die ganze Dauer begrenzen, sondern die Stille: Ein Upload darf so lange dauern, wie
+etwas ankommt, und endet, wenn etwa eine Minute lang nichts mehr kommt. Für Befehle bleibt es bei
+der heutigen Grenze. Dazu gehört, was am Code zu sehen, aber nicht nachgestellt ist: Beendet man die
+App, während ein Handy hochlädt, bleibt die halbe Datei in `player-uploads/` liegen, und niemand
+räumt sie weg. Unter einem vorläufigen Namen schreiben und erst am Ende umbenennen, dann erkennt der
+nächste Start solche Reste.
+
+**Abnahme:** `player/remoteUpload.test.ts` mit einer im Test kurz gestellten Grenze: Ein Upload, der
+länger dauert, kommt ganz an (scheitert heute); einer, von dem nichts mehr kommt, endet und
+hinterlässt keine halbe Datei – auch, wenn die Fernsteuerung inzwischen aus ist (B42).
 
 ## D – Rückgängig
 
@@ -1530,9 +1533,10 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   Älter als W1, gefunden dort am 26. November 2026.
 - **Test der Fernsteuer-App wackelt unter macOS:** In der CI zu PR 308 (8. Dezember 2026)
   scheiterte `remote/remoteApp.test.ts` einmal („Lebenszyklus“, die App lief nach `sync()`
-  nicht). Erneut gestartet war er grün. Vermutete Ursache: `freePort()` gibt den gefundenen Port
-  frei, bevor die App ihn belegt – dazwischen kann ein anderer Test ihn nehmen. Abhilfe: bei
-  belegtem Port mit einem neuen wiederholen oder den Port erst beim Start vergeben lassen.
+  nicht). Erneut gestartet war er grün. Vermutete Ursache: `freierPort()` (seit B42 in
+  `remote/testLeitung.ts`, von drei Testdateien benutzt) gibt den gefundenen Port frei, bevor die
+  App ihn belegt – dazwischen kann ein anderer Test ihn nehmen. Abhilfe: bei belegtem Port mit einem
+  neuen wiederholen oder den Port erst beim Start vergeben lassen.
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -1734,7 +1738,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
-| Seit B17, B21 und B40: Handy-Steuerseiten, doppelter Tipp und Flugmodus | ⏳ | alle drei Punkte |
+| Seit B17, B21, B40 und B42: Handy-Steuerseiten, doppelter Tipp, Flugmodus und Ausschalten | ⏳ | alle vier Punkte |
 | Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; seit B41 ✕ in der Playlist; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
@@ -2102,8 +2106,9 @@ PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter W
   ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
   „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
 
-⏳ **Seit B17, B21 und B40, Handy-Steuerseiten** (22. Dezember 2026; das E2E prüft alles mit
-eingefrorener Verbindung und zwei Tipps ohne Abstand, aber nicht mit echtem WLAN und Handy-Browser):
+⏳ **Seit B17, B21, B40 und B42, Handy-Steuerseiten** (22. Dezember 2026; das E2E prüft alles mit
+eingefrorener Verbindung, zwei Tipps ohne Abstand und halb geschickten Dateien, aber nicht mit
+echtem WLAN und Handy-Browser):
 
 - ⏳ **Flugmodus** (B21): Video-Player, Jingles, OSC und Stage-Timer nacheinander am Handy öffnen,
   Flugmodus zehn Sekunden an und wieder aus, ohne neu zu laden. Kommt das Banner „Keine Verbindung
@@ -2119,6 +2124,10 @@ eingefrorener Verbindung und zwei Tipps ohne Abstand, aber nicht mit echtem WLAN
   entfernen: Geht das flott genug, oder kommt dir die Sperre von 0,3 Sekunden in die Quere? Beim
   letzten Titel der Liste rückt die Bibliothek nach; am Tablet (820 × 1180) lag dann „+ Hochladen“
   unter dem Finger, ein zweiter Tipp öffnet die Dateiauswahl – stört das?
+- ⏳ **Beim Hochladen ausschalten** (B42): im Player am Handy zwei größere Videos auf einmal
+  auswählen und am Rechner „Handy“ ausschalten, solange das erste noch hochlädt. Kommt das erste
+  ganz in die Bibliothek, und steht das zweite am Handy unter „nicht geladen“? Dann erscheint das
+  Banner, und nichts lässt sich mehr steuern. Wieder eingeschaltet, verbindet sich die Seite selbst.
 
 ## Entscheidungen
 
@@ -2193,6 +2202,9 @@ stimmen:
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **Fernsteuerung ausschalten, während ein Handy hochlädt** (B42, 22. Dezember 2026, „Zu Ende
+  laden“): Die Datei, die gerade übertragen wird, kommt noch ganz an. Alles andere ist sofort aus –
+  keine Befehle, keine weiteren Dateien.
 - **✕ in der Playlist** (22. Dezember 2026; am Handy B40, „Mit 0,3 s Sperre“, am Rechner B41
   dasselbe): Es entfernt nur den Titel, auf den getippt oder geklickt wurde, und nimmt kurz nichts
   an, sobald die Liste nachrückt. Das gilt nur für dieses ✕; Nr. 21 (Play/Pause, Start/Pause,
@@ -2398,6 +2410,24 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Fernsteuerung aus heißt aus (B42, 22. Dezember; Nebenbefund aus B40).
+  `server.close()` schließt nur Verbindungen, die gerade ruhen. Lief beim Ausschalten noch etwas
+  (Vorschaubild, halb geschickter Befehl, Upload) oder hielt der Browser eine Verbindung in Reserve,
+  ließ sich darüber weiter steuern und ein neuer Strom öffnen. Jetzt beendet `stop()` in
+  `remote/remoteHttp.ts` jede laufende Anfrage, und eine neue auf einer alten Verbindung wird
+  getrennt, solange die Fernsteuerung aus ist. Ausgenommen ist, was sich mit `zuEndeLassen()`
+  anmeldet: der Upload. Die Fernsteuer-App (Port 8090) wies Neues schon ab, ein halb geschickter
+  Befehl kam aber noch durch; sie trennt jetzt genauso, nur für die ausgeschaltete Fernsteuerung.
+  Gemessen im echten Browser, ausgeschaltet, während die Seite 24 Vorschaubilder lädt: Vorher
+  überlebte in 24 von 56 Versuchen eine Verbindung, die Seite blieb bedienbar und das Banner aus;
+  jetzt in keinem von 28. Auf ruhigen Seiten kam es in der Messung unter Windows auch vorher nicht
+  vor (72 Versuche mit dem Player, 80 mit der Bühnen-Anzeige). Ausschließen lässt es sich nicht: Auf
+  dem Mac blieb am 22. Dezember in `e2e/timer.mjs` einmal „Keine Verbindung“ auf der Anzeige aus (CI
+  zu PR 339), vermutlich wegen einer Verbindung in Reserve. Verworfen: `closeAllConnections()`
+  (bricht den Upload ab) und eine Absage statt der Trennung (ein halb geschickter Befehl käme noch
+  durch). Abnahme: `remoteHttp.test.ts`, `remoteApp.test.ts` und `remoteUpload.test.ts` (am alten
+  Stand 6 Tests rot), dazu ein Schritt in `e2e/steuerseiten.mjs` (ohne die neuen Zeilen rot). Dabei
+  gefunden: B44. Am Gerät offen.
 - **Dezember 2026:** Video-Player am Rechner: Ein Doppelklick auf ✕ in der Playlist entfernt nur
   einen Titel (B41, 22. Dezember; Nebenbefund aus B40). Dasselbe wie am Handy: ✕ nennt zusätzlich
   das Medium und nimmt nach einem Klick und nach jeder neuen Reihenfolge 0,3 s nichts an

@@ -251,6 +251,11 @@ ESLint 10.14.0:
   den Steuerseiten escaped. Wirft ein Handler (etwa bei kaputter %-Kodierung in einer
   Medien-Adresse), antwortet der Server mit einem Fehler und läuft weiter (`safeHandler` in
   `remoteHttp.ts`), statt die Anfrage hängen zu lassen.
+- **Aus heißt aus:** Ohne Passwort ist das Ausschalten der einzige Riegel. Es beendet deshalb auch
+  Verbindungen, auf denen gerade etwas läuft oder die der Browser in Reserve hält – bis Dezember
+  2026 ließ sich darüber weiter steuern, während die App „aus“ zeigte. Einzige Ausnahme ist eine
+  Datei, die ein Handy gerade hochlädt: Sie kommt noch an, danach geht auch über diese Verbindung
+  nichts mehr (`stop()` und `zuEndeLassen()` in `remoteHttp.ts`, getestet, auch in der echten App).
 - **Fernsteuerung nur für Geräte im Netz, nicht für Websites:** „Wer im selben Netz ist, kann
   steuern“ galt vor November 2026 auch für jede Website, die auf einem Gerät in diesem Netz offen
   war – ihr Browser steht ja im Netz. Jede Anfrage läuft deshalb zuerst durch einen Wächter

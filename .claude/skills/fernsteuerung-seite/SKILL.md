@@ -102,6 +102,18 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    - Kein eigener `createServer`, kein `Access-Control-Allow-Origin`.
    - Anfragen ohne `Origin` (Companion, curl, Skripte) gehen weiter durch: Das ist die
      Schnittstelle für eigene Programme.
+9. **Aus heißt aus** (B42): Beim Ausschalten endet jede laufende Anfrage, und eine neue auf einer
+   Verbindung von vorher wird getrennt (`stop()` und der Riegel in `start()` in `remoteHttp.ts`).
+   Eine Route muss dafür nichts tun.
+   - Was dann noch fertig werden soll, meldet sich mit `zuEndeLassen(req)` an, erst **nach** allen
+     Prüfungen. Das tut nur der Upload, und dabei bleibt es ohne neue Entscheidung („Zu Ende laden“,
+     22. Dezember 2026): Ein Befehl gehört nie dazu.
+   - Getrennt statt abgewiesen, aus zwei Gründen: Eine Absage hält einen halb geschickten Befehl
+     nicht auf, und `EventSource` verbindet nur nach einem Netzwerkfehler von selbst neu (Regel 4).
+   - Unter der Fernsteuer-App gilt es je Werkzeug: `doSync()` in `remoteApp.ts` trennt nur, was zu
+     einer ausgeschalteten Fernsteuerung gehört. Neues weist sie mit 503 und JSON ab (`error` zeigt
+     die Seite). Bei großen Dateien kommt dieser Grund nicht an, dort sieht die Seite nur den Abriss
+     (am selben Rechner gemessen: bis 200 KB kam er fast immer an, ab 1 MB nie).
 
 ## Prüfen
 
@@ -119,7 +131,11 @@ Stand ankommen). Die Seite selbst mit `/electron-e2e` im
 Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
 Fernsteuer-App; alle vier über `frierbareWeiterleitung`: ruhig ohne Neuaufbau, eingefroren →
 Banner, Netz zurück → neuer Stand; zwei Tipps ohne Abstand; ✕ noch einmal auf dieselbe Stelle,
-sobald die Liste nachgerückt ist), `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Herkunft: `remoteHerkunft.test.ts`
+sobald die Liste nachgerückt ist; ausschalten, während Datei und Befehl erst halb da sind),
+`e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Ausschalten: `remoteHttp.test.ts`,
+`remoteApp.test.ts` und `player/remoteUpload.test.ts` mit einer eigenen Verbindung aus
+`remote/testLeitung.ts` – `leitung(port)` öffnet sie, `schicken(pfad, koerper, laenge)` mit einer
+größeren `laenge` lässt die Anfrage halb fertig stehen. Herkunft: `remoteHerkunft.test.ts`
 (Regeln), `remoteHttp.test.ts` (Wächter über echtes HTTP) und `e2e/haertung.mjs` (fremder
 `Origin` und fremder `Host` gegen die laufende App – mit `http.request`: Nodes `fetch` übergeht
 eine gesetzte `Host`-Kopfzeile, gemessen). Doku: `docs/FERNSTEUERUNG.md`, `docs/SICHERHEIT.md`.

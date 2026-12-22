@@ -16,7 +16,7 @@ import { app } from 'electron'
 import type { PlayerState, PlayerTick, RemoteStatus } from '@shared/types'
 import { logLine } from '../log'
 import { getSettings } from '../store'
-import { createRemoteHost, readBody, sendJsonRaw } from '../remote/remoteHttp'
+import { createRemoteHost, readBody, sendJsonRaw, zuEndeLassen } from '../remote/remoteHttp'
 import { sendFile } from '../serveFile'
 import { ALLOWED_MEDIA_EXT, convertManager } from './convertManager'
 import { listMedia, resolveMediaFile } from './mediaLibrary'
@@ -155,6 +155,7 @@ export function receiveUpload(
     return
   }
 
+  zuEndeLassen(req)
   // UUID-Unterordner -> kein Namenspräfix nötig, Titel bleibt der Originalname.
   const dir = join(base, randomUUID())
   mkdirSync(dir, { recursive: true })
