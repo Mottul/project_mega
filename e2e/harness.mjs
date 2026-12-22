@@ -6,6 +6,7 @@
 // Werkzeug-Stände des Entwicklers im Test, und die laufende eigene App bleibt unberührt.
 
 import { _electron as electron } from 'playwright-core'
+import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import net from 'node:net'
@@ -233,6 +234,88 @@ export async function waitFor(fn, ms = 20_000, step = 200) {
     await sleep(step)
   }
   return null
+}
+
+/** Beschriftungen einer Liste, wie sie dastehen: Wert eines Felds, sonst der Text (CSS `eintrag`) */
+export const eintraege = (page, eintrag) =>
+  page.evaluate(
+    (sel) => [...document.querySelectorAll(sel)].map((el) => el.value ?? el.textContent.trim()),
+    eintrag
+  )
+
+/**
+ * Doppelklick auf das erste ✕ (CSS `knopf`) einer Liste, die nach dem ersten Klick nachrückt: zwei
+ * Klicks auf dieselbe Stelle, `abstand` ms auseinander – der zweite erst, wenn die Liste (CSS
+ * `eintrag`, wie bei `eintraege`) neu dasteht. Alles in der Seite: Über Playwright hätte jeder
+ * Klick seine eigene Laufzeit. Liefert, das wievielte ✕ der zweite Klick traf (-1 = keines – dann
+ * prüft der Schritt nichts), und wie lange die neue Liste da schon stand (ms).
+ */
+export const doppelklick = (page, { knopf, eintrag, abstand = 80 }) =>
+  page.evaluate(
+    async ([knopf, eintrag, abstand]) => {
+      const texte = () =>
+        [...document.querySelectorAll(eintrag)].map((el) => el.value ?? el.textContent).join('|')
+      const erster = document.querySelector(knopf)
+      erster.scrollIntoView({ block: 'nearest' })
+      const r = erster.getBoundingClientRect()
+      const klick = () => {
+        const treffer = document
+          .elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+          ?.closest(knopf)
+        const platz = [...document.querySelectorAll(knopf)].indexOf(treffer)
+        treffer?.click()
+        return platz
+      }
+      const vorher = texte()
+      const neu = new Promise((fertig) => {
+        const beobachter = new MutationObserver(() => {
+          if (texte() === vorher) return
+          beobachter.disconnect()
+          fertig(performance.now())
+        })
+        beobachter.observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true
+        })
+        setTimeout(() => fertig(null), 5_000)
+      })
+      const start = performance.now()
+      const erstes = klick()
+      const da = await neu
+      if (da === null) return { erstes, zweites: null, seit: null }
+      // Den Rest warten, ohne die Seite freizugeben: Ein setTimeout käme auf einem ausgelasteten
+      // CI-Rechner auch einmal erst, wenn die Sperre (0,3 s) schon vorbei ist
+      while (performance.now() - start < abstand);
+      const seit = Math.round(performance.now() - da)
+      return { erstes, zweites: klick(), seit }
+    },
+    [knopf, eintrag, abstand]
+  )
+
+/**
+ * Prüft eine Liste, in der ein Klick auf ✕ ohne Rückfrage löscht (B43): Ein Doppelklick auf das
+ * erste ✕ entfernt genau einen Eintrag, ein Klick 0,4 s danach den nächsten. Braucht mindestens
+ * drei Einträge; `knopf` und `eintrag` wie bei `doppelklick`.
+ */
+export async function pruefeDoppelklick(page, { knopf, eintrag }) {
+  const alt = await eintraege(page, eintrag)
+  assert.ok(alt.length >= 3, `zu wenige Einträge für die Prüfung: ${JSON.stringify(alt)}`)
+  const k = await doppelklick(page, { knopf, eintrag })
+  assert.equal(k.erstes, 0, 'der erste Klick traf kein ✕')
+  // sonst prüfte der Schritt nichts: Dort liegt jetzt das ✕ des nächsten Eintrags
+  assert.equal(k.zweites, 0, `der zweite Klick traf nicht das nächste ✕: ${JSON.stringify(k)}`)
+  // Zählte der zweite Klick doch, fehlt nach 0,4 s einer mehr – und das ✕ nimmt wieder etwas an
+  await sleep(400)
+  assert.deepEqual(
+    await eintraege(page, eintrag),
+    alt.slice(1),
+    `zweiter Klick ${k.seit} ms nach dem Nachrücken der Liste`
+  )
+  await page.locator(knopf).first().click({ timeout: 5_000 })
+  await waitFor(async () => (await eintraege(page, eintrag)).length < alt.length - 1, 5_000, 50)
+  assert.deepEqual(await eintraege(page, eintrag), alt.slice(2), 'ein Klick nach 0,4 s')
 }
 
 /**
