@@ -11,9 +11,9 @@
 // ausgeschaltete nicht frei (gleiche Sicherheitslage wie bisher: LAN, kein
 // Passwort, bewusst einzuschalten).
 
-import type { ServerResponse } from 'node:http'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { RemoteAppLink } from '@shared/types'
-import { createRemoteHost, lanUrls, sendJson, type RemoteHandler } from './remoteHttp'
+import { createRemoteHost, kappen, lanUrls, sendJson, type RemoteHandler } from './remoteHttp'
 import { REMOTE_APP_PAGE } from './remoteAppPage'
 
 export interface AppRemote {
@@ -49,6 +49,8 @@ export function createRemoteApp(remotes: AppRemote[], port: number): RemoteApp {
   const host = createRemoteHost('remote-app', port)
   let lastError: string | undefined
   let queue: Promise<void> = Promise.resolve()
+  // Was gerade zu welcher Fernsteuerung läuft: Geht nur eine aus, bleibt das der anderen (doSync)
+  const laufend = new Map<IncomingMessage, AppRemote>()
 
   function state(): { remotes: unknown[] } {
     return {
@@ -102,15 +104,21 @@ export function createRemoteApp(remotes: AppRemote[], port: number): RemoteApp {
         req.socket.destroy()
         return
       }
-      res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' })
-      res.end('Fernsteuerung ist ausgeschaltet')
+      // Verbindung schließen: Von mehreren Dateien liefe die nächste sonst erst ganz über das WLAN.
+      // `error` zeigt die Player-Seite an; bei großen Dateien sieht sie nur den Abriss.
+      res.writeHead(503, { 'Content-Type': 'application/json', Connection: 'close' })
+      res.end(JSON.stringify({ ok: false, error: 'Fernsteuerung ist ausgeschaltet' }))
       return
     }
+    laufend.set(req, remote)
+    req.once('close', () => laufend.delete(req))
     req.url = rest + url.search
     remote.handle(req, res)
   }
 
   async function doSync(): Promise<void> {
+    // Neues zu einer ausgeschalteten Fernsteuerung weist handle() ab – hier endet, was schon lief
+    for (const [req, remote] of laufend) if (!remote.isRunning()) kappen(req)
     const wanted = remotes.some((r) => r.isRunning())
     if (wanted && !host.isRunning()) {
       try {

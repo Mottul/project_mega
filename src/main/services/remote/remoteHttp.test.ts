@@ -2,14 +2,23 @@ import { EventEmitter } from 'node:events'
 import { createServer, request, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { freierPort, holen, leitung, schicken, type Leitung } from './testLeitung'
 
 // remoteHttp loggt über log.ts -> zieht `electron` (app.getPath) herein.
 vi.mock('electron', () => ({
   app: { getPath: () => '/tmp', isPackaged: false }
 }))
 
-const { createRemoteHost, createSnapshotServer, nurEigeneHerkunft, readBody, safeHandler } =
-  await import('./remoteHttp')
+const {
+  createRemoteHost,
+  createSnapshotServer,
+  nurEigeneHerkunft,
+  readBody,
+  safeHandler,
+  sendJson,
+  verbundeneGeraete,
+  zuEndeLassen
+} = await import('./remoteHttp')
 
 describe('readBody – Befehl vom Handy lesen', () => {
   /** Schickt `teile` als einzelne Blöcke (ohne Content-Length) und liefert, was readBody liest */
@@ -293,6 +302,114 @@ describe('Lebenszeichen – kein Strom schweigt länger als eine Sekunde', () =>
     vi.advanceTimersByTime(1500)
     host.stop()
     expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+// Paket B42: Ein Passwort gibt es nicht, „aus“ ist der einzige Riegel. server.close() schließt aber nur
+// Verbindungen, die ruhen. Browser benutzen ihre wieder: Lud die Steuerseite beim Ausschalten noch
+// Vorschaubilder, war sie 2 s später über eine davon zurück und steuerte weiter (in Chromium
+// nachgestellt), während die App „aus“ zeigte. Nur ein laufender Upload darf noch fertig werden.
+describe('stop() – über eine Verbindung von vorher geht nichts mehr', () => {
+  /** Eingeschaltete Fernsteuerung, ein Handy daran und was von ihm durchkommt */
+  async function eingeschaltet(): Promise<{
+    host: ReturnType<typeof createRemoteHost>
+    wiederAn: () => Promise<unknown>
+    handy: Leitung
+    befehl: () => Promise<Response>
+    bild: () => ServerResponse | undefined
+    durch: () => { befehle: number; uploads: string[]; stroeme: number; geraete: object }
+  }> {
+    const host = createRemoteHost('test-aus')
+    const port = await freierPort()
+    let befehle = 0
+    let bild: ServerResponse | undefined
+    const uploads: string[] = []
+    const handle = (req: IncomingMessage, res: ServerResponse): void => {
+      if (req.url === '/api/events') return host.openSse(req, res, () => ({}))
+      if (req.url === '/bild') {
+        bild = res
+        return void res.write('halb')
+      }
+      if (req.url === '/api/upload') zuEndeLassen(req)
+      void readBody(req).then((body) => {
+        if (req.url === '/api/upload') uploads.push(body)
+        if (req.url === '/api/command' && body) befehle++
+        sendJson(res, {})
+      })
+    }
+    await host.start(port, handle)
+    return {
+      host,
+      wiederAn: () => host.start(port, handle),
+      handy: await leitung(port),
+      befehl: () =>
+        fetch(`http://127.0.0.1:${port}/api/command`, { method: 'POST', body: '{"type":"x"}' }),
+      bild: () => bild,
+      durch: () => ({ befehle, uploads, stroeme: host.clients.size, geraete: verbundeneGeraete() })
+    }
+  }
+  const NICHTS = { befehle: 0, uploads: [], stroeme: 0, geraete: {} }
+  const BEFEHL = schicken('/api/command', '{}')
+
+  it.each([
+    ['ein Vorschaubild ist unterwegs', holen('/bild'), ''],
+    ['ein Befehl ist erst halb da', BEFEHL.slice(0, -1), '}'],
+    ['der Browser hält sie nur in Reserve', '', '']
+  ])('%s: kein Befehl, kein neuer Strom, kein Gerät', async (_lage, anfang, rest) => {
+    const f = await eingeschaltet()
+    try {
+      f.handy.schreibe(anfang)
+      // Der Befehl kommt später und über eine andere Verbindung: Ist er da, ist es der Anfang auch
+      await f.befehl()
+      expect(f.durch()).toEqual({ ...NICHTS, befehle: 1 })
+
+      f.host.stop()
+      f.bild()?.end('ganz')
+      f.handy.schreibe(rest + BEFEHL + holen('/api/events'))
+      await f.handy.bisZu()
+      expect(f.durch()).toEqual({ ...NICHTS, befehle: 1 })
+      expect(f.handy.offen()).toBe(false)
+    } finally {
+      f.handy.trenne()
+    }
+  })
+
+  it('ein laufender Upload kommt noch ganz an, danach geht auch dort nichts mehr', async () => {
+    const f = await eingeschaltet()
+    try {
+      f.handy.schreibe(schicken('/api/upload', 'halb', 8))
+      await f.befehl()
+
+      f.host.stop()
+      f.handy.schreibe('ganz')
+      await vi.waitFor(() => expect(f.handy.antwort()).toContain('200 OK'))
+      f.handy.schreibe(BEFEHL + holen('/api/events'))
+      await f.handy.bisZu()
+      expect(f.durch()).toEqual({ ...NICHTS, befehle: 1, uploads: ['halbganz'] })
+      expect(f.handy.offen()).toBe(false)
+    } finally {
+      f.handy.trenne()
+    }
+  })
+
+  it('aus und gleich wieder an: Der Upload wird fertig, und Befehle gehen wieder', async () => {
+    const f = await eingeschaltet()
+    try {
+      f.handy.schreibe(schicken('/api/upload', 'halb', 8))
+      await f.befehl()
+
+      f.host.stop()
+      await f.wiederAn()
+      expect((await f.befehl()).status).toBe(200)
+      // Der Browser nimmt danach gern dieselbe Verbindung – sie gehört noch zum alten Server
+      f.handy.schreibe('ganz' + BEFEHL)
+      await vi.waitFor(() =>
+        expect(f.durch()).toEqual({ ...NICHTS, befehle: 3, uploads: ['halbganz'] })
+      )
+    } finally {
+      f.handy.trenne()
+      f.host.stop()
+    }
   })
 })
 

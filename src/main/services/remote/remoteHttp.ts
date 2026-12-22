@@ -140,6 +140,26 @@ export function nurEigeneHerkunft(logTag: string, handle: RemoteHandler): Remote
   }
 }
 
+/** Anfragen, die nach dem Ausschalten noch fertig werden dürfen (zuEndeLassen) */
+const zuEnde = new WeakSet<IncomingMessage>()
+
+/**
+ * Für einen Upload: Schaltet man die Fernsteuerung aus, kommt die laufende Datei noch ganz an. Ein
+ * Video, das jemand direkt auf der Handy-Seite aufnimmt, hebt sie nicht auf – mit der Verbindung
+ * wäre es womöglich verloren.
+ */
+export function zuEndeLassen(req: IncomingMessage): void {
+  zuEnde.add(req)
+}
+
+/**
+ * Beim Ausschalten: beendet eine laufende Anfrage, außer sie darf fertig werden. Ohne Antwort, denn
+ * eine EventSource verbindet nur nach Netzwerk-Fehlern von selbst neu.
+ */
+export function kappen(req: IncomingMessage): void {
+  if (!zuEnde.has(req)) req.socket.destroy()
+}
+
 export interface RemoteHost {
   readonly clients: Set<ServerResponse>
   isRunning(): boolean
@@ -176,6 +196,8 @@ export function createRemoteHost(logTag: string, defaultPort = 0): RemoteHost {
   const clients = new Set<ServerResponse>()
   // Je Strom eine Uhr für das Lebenszeichen; jede Meldung stellt sie zurück (sende)
   const uhren = new Map<ServerResponse, ReturnType<typeof setInterval>>()
+  // Anfragen, die noch nicht fertig sind – stop() kappt sie
+  const laufend = new Set<IncomingMessage>()
   hosts.push({ tag: logTag, clients })
 
   function status(): RemoteStatus {
@@ -236,6 +258,10 @@ export function createRemoteHost(logTag: string, defaultPort = 0): RemoteHost {
         safeHandler(
           logTag,
           nurEigeneHerkunft(logTag, (req, res) => {
+            // Ausgeschaltet, nur die Verbindung gibt es noch (in Reserve, nach einem Upload)
+            if (!server) return void req.socket.destroy()
+            laufend.add(req)
+            req.once('close', () => laufend.delete(req))
             if (!servePwaAsset(req, res)) handle(req, res)
           })
         )
@@ -263,7 +289,11 @@ export function createRemoteHost(logTag: string, defaultPort = 0): RemoteHost {
       }
     }
     if (server) {
+      // close() lässt Verbindungen stehen, auf denen gerade etwas läuft oder die der Browser in
+      // Reserve hält. Darüber steuerte ein Handy weiter, während die App „aus“ zeigte. Ohne Passwort
+      // ist „aus“ aber der einzige Riegel: Was läuft, endet hier, neue Anfragen weist start() ab.
       server.close()
+      for (const req of laufend) kappen(req)
       server = null
       logLine(`[${logTag}] gestoppt`)
     }
