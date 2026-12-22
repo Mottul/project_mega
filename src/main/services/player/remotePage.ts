@@ -212,6 +212,11 @@ ${pwaHead('#09090b')}
 (function(){
   var state=null, lib=[], seeking=false, volSeeking=false, volLast=0;
   var dragging=false, dragEl=null, dragFrom=-1;
+  // ✕ in der Playlist: Nach dem Tipp rückt die Liste nach, und der nächste Titel liegt unter dem
+  // Finger (gemessen nach 25 bis 55 ms, bei 20 bis 50 ms Laufzeit im Netz). Ein doppelter Tipp nähme
+  // ihn mit weg. Deshalb nimmt ✕ nach einem Tipp und nach jeder neuen Reihenfolge kurz nichts an
+  var X_SPERRE_MS=300, xFreiAb=0, folge='';
+  function xSperren(){ xFreiAb=performance.now()+X_SPERRE_MS; }
   var libView='list';
   try{ var lv=localStorage.getItem('av-libview'); if(lv==='grid'||lv==='list') libView=lv; }catch(_e){}
 
@@ -297,6 +302,8 @@ ${pwaHead('#09090b')}
 
   function renderPlaylist(){
     if(dragging) return; // während des Ziehens nicht neu aufbauen
+    var neu=state?state.playlist.map(function(m){ return m.id; }).join():'';
+    if(neu!==folge){ folge=neu; xSperren(); }
     var box=el('playlist');
     if(!state || state.playlist.length===0){ box.innerHTML='<div class="empty">Playlist leer</div>'; return; }
     var h='';
@@ -307,7 +314,7 @@ ${pwaHead('#09090b')}
         + (m.thumbUrl?'<img src="'+esc(m.thumbUrl)+'" />':'<img />')
         + '<div class="t">'+(i+1)+'. '+esc(m.title)+'</div>'
         + '<div class="d">'+(m.durationSec?fmt(m.durationSec):'Bild')+'</div>'
-        + '<button class="x" data-remove="'+i+'" title="Aus Playlist entfernen" aria-label="Aus Playlist entfernen">✕</button>'
+        + '<button class="x" data-remove="'+i+'" data-medium="'+esc(m.id)+'" title="Aus Playlist entfernen" aria-label="Aus Playlist entfernen">✕</button>'
         + '</div>';
     }
     box.innerHTML=h;
@@ -380,7 +387,14 @@ ${pwaHead('#09090b')}
   el('playlist').addEventListener('click',function(e){
     if(e.target.closest('[data-drag]')) return; // Griff -> kein Sprung
     var rm=e.target.closest('[data-remove]');
-    if(rm){ e.stopPropagation(); api({type:'remove',index:+rm.dataset.remove}); return; }
+    if(rm){
+      e.stopPropagation();
+      if(performance.now()<xFreiAb) return;
+      xSperren();
+      // mit dem Medium: Steht am Rechner dort schon ein anderes, bleibt es
+      api({type:'remove',index:+rm.dataset.remove,mediaId:rm.dataset.medium});
+      return;
+    }
     var go=e.target.closest('[data-goto]'); if(go) api({type:'goto',index:+go.dataset.goto});
   });
 

@@ -77,6 +77,17 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    Companion, Stream Deck und Tastatur. Grenze: Kommt der neue Stand zwischen zwei Tipps an (im
    schnellen Netz schon ab 5 ms, gemessen), gilt der zweite dem neuen Bild – ob dagegen eine
    Sperre kommt, ist Entscheidung 21 im Gesamtplan.
+   **Ein Befehl mit Platz nennt auch die Kennung, und was nachrückt, ist kurz gesperrt** (B40, ✕ in
+   der Playlist). Beides ist nötig: `mediaId` neben `index` schützt, solange das Handy noch die alte
+   Liste zeigt (träges WLAN, am Rechner umsortiert). Bei 20 bis 50 ms Laufzeit steht die neue Liste
+   aber schon nach 25 bis 55 ms da (gemessen), und der zweite Tipp trifft den nächsten Titel mit
+   richtiger Kennung – dagegen hilft nur die Zeit: ✕ nimmt nach einem Tipp und nach jeder neuen
+   Reihenfolge 0,3 s nichts an.
+   Gesperrt wird beim Neuzeichnen, wenn sich die Folge der Kennungen geändert hat (die ganze Liste
+   vergleichen: bei A A B sieht die erste Zeile danach gleich aus), nicht bei jedem Stand – sonst
+   sperrt jede Lautstärke-Änderung mit. Uhr ist `performance.now()` (`Date.now()` springt, wenn das
+   Handy die Zeit stellt); ein gesperrtes ✕ darf nicht als Tipp auf die Zeile dahinter zählen
+   (Sprung).
 7. **Mehrere offene Fenster:** Befehle gehen nur an das Fenster, dessen Stand das Handy zeigt –
    nichts doppelt ausführen.
 8. **Nur Geräte im Netz steuern, keine Websites:** Jeder Server entsteht über `createRemoteHost`
@@ -98,11 +109,16 @@ Unit-Tests wie `timerRemoteServer.test.ts` (Routen, Redirect, `api/time`, keine 
 `EventSource`, `XMLHttpRequest` und falscher Zeit), das Lebenszeichen in `remoteHttp.test.ts`. Was
 ein Knopf je Zustand schickt: `steuerBefehle.test.ts` – `oeffnen(SEITE)` lässt das Skript der Seite
 in einer kleinen Nachbildung des Browsers laufen, `zustand(…)` gibt den Stand, `tippen('play')`
-tippt, `befehle()` liest mit; neue Knöpfe dort eintragen. Die Seite selbst mit `/electron-e2e` im
+tippt, `befehle()` liest mit; neue Knöpfe dort eintragen. Auch Listen, die die Seite per
+`innerHTML` baut, sind dort Elemente mit ihren `data-…` (`element('playlist').kinder`, antippen mit
+`tippen(knopf)`, der Klick steigt zu den Eltern auf), und die Uhr stellt `warten(ms)` (Muster „✕
+entfernt nur den Titel“: Seite und echter `playerState`, der Test bestimmt, wann Befehl und neuer
+Stand ankommen). Die Seite selbst mit `/electron-e2e` im
 „fremden Browser“ prüfen: `e2e/steuerseiten.mjs` (je Steuerseite Fernsteuerung aus → Banner,
 Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
 Fernsteuer-App; alle vier über `frierbareWeiterleitung`: ruhig ohne Neuaufbau, eingefroren →
-Banner, Netz zurück → neuer Stand; zwei Tipps ohne Abstand), `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Herkunft: `remoteHerkunft.test.ts`
+Banner, Netz zurück → neuer Stand; zwei Tipps ohne Abstand; ✕ noch einmal auf dieselbe Stelle,
+sobald die Liste nachgerückt ist), `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Herkunft: `remoteHerkunft.test.ts`
 (Regeln), `remoteHttp.test.ts` (Wächter über echtes HTTP) und `e2e/haertung.mjs` (fremder
 `Origin` und fremder `Host` gegen die laufende App – mit `http.request`: Nodes `fetch` übergeht
 eine gesetzte `Host`-Kopfzeile, gemessen). Doku: `docs/FERNSTEUERUNG.md`, `docs/SICHERHEIT.md`.

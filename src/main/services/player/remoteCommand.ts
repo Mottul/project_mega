@@ -22,6 +22,7 @@ const MAX_IDS = 1000
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v)
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const isMediaId = (v: unknown): v is string => typeof v === 'string' && MEDIA_ID.test(v)
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v))
 const index = (v: unknown): number | null => (isInt(v) && v >= 0 ? v : null)
 
@@ -31,7 +32,7 @@ function oneOf<T extends string>(list: readonly T[], v: unknown): T | null {
 
 function mediaIds(v: unknown): string[] | null {
   if (!Array.isArray(v) || v.length > MAX_IDS) return null
-  return v.every((x) => typeof x === 'string' && MEDIA_ID.test(x)) ? (v as string[]) : null
+  return v.every(isMediaId) ? v : null
 }
 
 export function parsePlayerRemoteCommand(body: string): PlayerCommand | null {
@@ -57,7 +58,11 @@ export function parsePlayerRemoteCommand(body: string): PlayerCommand | null {
     }
     case 'remove': {
       const i = index(c.index)
-      return i === null ? null : { type, index: i }
+      if (i === null) return null
+      // Ohne Medium zählt nur der Platz (eigene Programme). Eine unbrauchbare Angabe ist aber nicht
+      // „egal welches“ – dann lieber nichts entfernen
+      if (c.mediaId === undefined) return { type, index: i }
+      return isMediaId(c.mediaId) ? { type, index: i, mediaId: c.mediaId } : null
     }
     case 'move': {
       const from = index(c.from)
