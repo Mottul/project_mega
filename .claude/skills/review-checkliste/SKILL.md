@@ -189,7 +189,8 @@ Aus der festen Bühne des Players und der Schublade beim Schmalerziehen (B23/B24
   ändert daran nichts: Der Ton der Player-Bühne (184 px) ragte in einer 154 px breiten Spalte über
   den Knopf „Zurück“ – sichtbar erst mit einem E2E-Schritt, der je zwei Bedienelemente auf
   gemeinsame Fläche prüft (`bedienung()` in `e2e/player-layout.mjs`); „liegt im Feld“ allein war
-  grün. Grenzen wie `EINZEILIG_AB` aus der gemessenen Breite der Teile ableiten (B39).
+  grün. Grenzen wie `EINZEILIG_AB` stehen deshalb als Summe der gemessenen Teile im Code (B39), und
+  das E2E prüft knapp darüber und darunter – bei 700 px war Platz genug und alles grün.
 - **Hängt ein Schwellwert im Rahmen (ToolShell) an einem Kind (WorkArea), meldet das Kind ihn per
   Kontext in einem Layout-Effekt** (`MittelMelden`), nicht jedes Werkzeug per Prop: So bekommt es
   jedes Werkzeug mit Arbeitsfläche ohne eigenen Code, und weil `setState` in einem Layout-Effekt vor
