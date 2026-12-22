@@ -6,6 +6,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { freierPort, leitung, schicken } from '../remote/testLeitung'
 
 const userData = mkdtempSync(join(tmpdir(), 'mottulbox-upload-'))
 const enqueue = vi.fn()
@@ -24,7 +25,7 @@ vi.mock('./convertManager', () => ({
 vi.mock('./mediaLibrary', () => ({ listMedia: () => [], resolveMediaFile: () => null }))
 vi.mock('./playerState', () => ({ applyCommand: () => {}, getPlayerState: () => ({}) }))
 
-const { receiveUpload } = await import('./remoteServer')
+const { receiveUpload, startRemote, stopRemote } = await import('./remoteServer')
 type Limits = Parameters<typeof receiveUpload>[2]
 
 let limits: NonNullable<Limits>
@@ -132,6 +133,28 @@ describe('Upload der Player-Fernsteuerung', () => {
     await waitFor(() => leftovers().length === 0)
     expect(leftovers()).toEqual([])
     expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  it('kommt noch ganz an, wenn man die Fernsteuerung mittendrin ausschaltet (B42)', async () => {
+    const port = await freierPort()
+    await startRemote(port)
+    const handy = await leitung(port)
+    try {
+      const halb = 'x'.repeat(400)
+      handy.schreibe(schicken('/api/upload', halb, 800, 'x-filename: Aufnahme.mp4\r\n'))
+      await waitFor(() => leftovers().length === 1)
+
+      stopRemote()
+      handy.schreibe(halb)
+      await waitFor(() => handy.antwort().endsWith('{"ok":true}'))
+      expect(handy.antwort()).toContain('200 OK')
+      expect(enqueue).toHaveBeenCalledTimes(1)
+      const { sources } = enqueue.mock.calls[0][0] as { sources: string[] }
+      expect(readFileSync(sources[0], 'utf8')).toBe(halb + halb)
+    } finally {
+      handy.trenne()
+      stopRemote()
+    }
   })
 
   it('lehnt fremde Dateitypen ab', async () => {

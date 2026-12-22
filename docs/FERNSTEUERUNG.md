@@ -13,6 +13,9 @@ selben Netz steuern – im Browser, ohne App-Installation.
 - Eingeschaltete Fernsteuerungen starten beim nächsten App-Start samt Port wieder. Kacheln von
   Werkzeugen mit laufender Fernsteuerung tragen auf dem Startbildschirm den Hinweis
   „Fernsteuerung“.
+- **Ausschalten** wirkt sofort: Kein Handy kann mehr etwas steuern, auch keines, das gerade
+  verbunden ist. Nur eine Datei, die ein Handy gerade hochlädt, kommt noch ganz an. Weitere Dateien
+  aus derselben Auswahl nimmt der Rechner nicht mehr an, die Seite nennt sie als „nicht geladen“.
 
 ## Die Fernsteuer-App
 

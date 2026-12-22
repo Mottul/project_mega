@@ -7,14 +7,16 @@
 // Dazu die Lücken im Show-Betrieb: Ein doppelter Tipp auf Play, Start oder ein Toggle-Pad dreht
 // nichts um (B17), einer auf ✕ in der Playlist nimmt nur einen Titel weg (B40), und eine
 // Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar offen ist, erkennen alle vier
-// Seiten (B21; vorher nur der Timer).
+// Seiten (B21; vorher nur der Timer). Und „aus“ heißt aus: Was beim Ausschalten noch unterwegs ist,
+// endet sofort, nur eine Datei, die gerade hochlädt, kommt noch an (B42).
 //
 // Die Seiten laufen in unsichtbaren Fenstern ohne Preload-Brücke (wie der Browser eines Handys);
 // die Ports weichen von den Standardports ab, damit eine laufende Mottulbox nicht stört. Nichts
 // spielt Ton (der Jingle des Tests ist eine Datei voller Stille), kein Fenster geht im Vollbild auf.
 
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { request } from 'node:http'
 import { join } from 'node:path'
 import {
   findFfmpeg,
@@ -205,6 +207,33 @@ function stille(sekunden) {
   const datei = join(ctx.userData, 'stille.wav')
   writeFileSync(datei, Buffer.concat([kopf, daten]))
   return datei
+}
+
+/**
+ * POST, der erst zur Hälfte geschickt ist. `rest()` schickt die andere Hälfte und liefert die
+ * Antwort – oder „gekappt“, wenn der Rechner die Verbindung inzwischen beendet hat.
+ */
+function halbGeschickt(url, koerper, headers = {}) {
+  const mitte = Math.floor(koerper.length / 2)
+  const req = request(url, {
+    method: 'POST',
+    headers: { ...headers, 'content-length': koerper.length }
+  })
+  const antwort = new Promise((fertig) => {
+    req.on('error', () => fertig('gekappt'))
+    req.on('response', (res) => {
+      let inhalt = ''
+      res.on('data', (d) => (inhalt += d))
+      res.on('end', () => fertig(inhalt))
+    })
+  })
+  req.write(koerper.subarray(0, mitte))
+  return {
+    rest: () => {
+      req.end(koerper.subarray(mitte))
+      return antwort
+    }
+  }
 }
 
 /** Seite einer Fernsteuerung öffnen, verbunden abwarten, `lauf(seite)`, alles wieder zu. */
@@ -513,6 +542,58 @@ try {
   await jingles(false, '')
   await osc(false, '')
   for (const ns of Object.keys(PORT)) await stoppe(ns).catch(() => {})
+
+  await runSteps('Handy-Steuerseiten: aus heißt aus', [
+    [
+      'Player mitten im Hochladen aus: Die Datei kommt noch an, ein halb geschickter Befehl nicht – direkt und unter der Fernsteuer-App (B42)',
+      async () => {
+        if (!findFfmpeg()) throw new Skip('ffmpeg fehlt (npm run ffmpeg)')
+        if (!remoteAppFree) throw new Skip('Port 8090 ist belegt (läuft eine Mottulbox?)')
+        const player = () => w.evaluate(() => window.api.player.getState())
+        const bibliothek = () => w.evaluate(() => window.api.player.libraryList())
+        const namen = ['handy-direkt.png', 'handy-app.png']
+        await mische(false)
+        await starte('player')
+        await starte('timer') // hält die Fernsteuer-App offen, wenn der Player aus ist
+        try {
+          const wege = [`http://127.0.0.1:${PORT.player}`, 'http://127.0.0.1:8090/player']
+          const befehl = Buffer.from('{"type":"setShuffle","shuffle":true}')
+          const bild = readFileSync(join(root, 'src', 'pwa', 'public', 'icons', 'icon-192.png'))
+          const befehle = wege.map((weg) => halbGeschickt(`${weg}/api/command`, befehl))
+          const dateien = wege.map((weg, i) =>
+            halbGeschickt(`${weg}/api/upload`, bild, { 'x-filename': namen[i] })
+          )
+          const ordner = join(ctx.userData, 'player-uploads')
+          assert.ok(
+            await waitFor(() => existsSync(ordner) && readdirSync(ordner).length === 2),
+            'Uploads beginnen nicht'
+          )
+
+          await stoppe('player')
+          assert.deepEqual(
+            await Promise.all([...befehle, ...dateien].map((x) => x.rest())),
+            ['gekappt', 'gekappt', '{"ok":true}', '{"ok":true}'],
+            'Antworten auf Befehl direkt/App, Datei direkt/App'
+          )
+          assert.equal((await player()).shuffle, false, 'Befehl nach dem Ausschalten ausgeführt')
+          assert.ok(
+            await waitFor(async () => {
+              const da = (await bibliothek()).map((m) => m.originalName)
+              return namen.every((n) => da.includes(n))
+            }, 60_000),
+            'hochgeladene Bilder fehlen in der Bibliothek'
+          )
+        } finally {
+          await stoppe('timer').catch(() => {})
+          await stoppe('player').catch(() => {})
+          for (const m of await bibliothek()) {
+            if (namen.includes(m.originalName))
+              await w.evaluate((id) => window.api.player.libraryDelete(id), m.id)
+          }
+        }
+      }
+    ]
+  ])
 
   await runSteps('Handy-Steuerseiten: Verbindung weg und zurück', [
     [
