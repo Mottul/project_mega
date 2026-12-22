@@ -182,7 +182,24 @@ describe('Verbindungs-Baustein der Steuerseiten', () => {
     expect(s.offline()).toBe(true)
   })
 
-  it('ohne staleMs bleibt ein stiller Strom verbunden (Server ohne Lebenszeichen)', () => {
+  it('ein ping hält den Strom am Leben und geht an niemanden weiter', () => {
+    const gemeldet: unknown[] = []
+    const s = starten({
+      staleMs: 3000,
+      onState: (z) => gemeldet.push(z),
+      onMessage: (m) => gemeldet.push(m)
+    })
+    s.strom().oeffnen()
+    for (let i = 0; i < 10; i++) {
+      vi.advanceTimersByTime(1000)
+      s.strom().senden({ type: 'ping' })
+    }
+    expect(s.online()).toBe(true)
+    expect(FakeEventSource.alle).toHaveLength(1)
+    expect(gemeldet).toEqual([])
+  })
+
+  it('ohne staleMs bleibt ein stiller Strom verbunden (die Seite prüft das Lebenszeichen nicht)', () => {
     const s = starten()
     s.strom().oeffnen()
     vi.advanceTimersByTime(60_000)

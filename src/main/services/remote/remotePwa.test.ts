@@ -83,6 +83,11 @@ describe('Verbindung zur Mottulbox', () => {
       // der alte Punkt (je Seite eine andere Bedeutung) ist weg
       expect(html).not.toContain('id="dot"')
     })
+
+    // Paket B21: Der Server meldet sich auf jedem Strom mindestens jede Sekunde (remoteHttp.ts)
+    it(`${name}: 3 s Stille heißt getrennt, auch wenn der Browser den Strom für offen hält`, () => {
+      expect(html).toMatch(/mbVerbindung\(\{[^}]*staleMs:3000/)
+    })
   }
 
   it('Hinweise des Werkzeugs verschwinden ohne Verbindung (unbekannt)', () => {
@@ -97,10 +102,6 @@ describe('Verbindung zur Mottulbox', () => {
     expect(TIMER_DISPLAY_PAGE).toMatch(/mbVerbindung\(\{[^}]*staleMs:3000/)
     expect(TIMER_DISPLAY_PAGE.replace(CONN_SCRIPT, '')).not.toMatch(/EventSource\s*\(/)
     expect(TIMER_DISPLAY_PAGE).not.toContain('id="conn"')
-  })
-
-  it('der Timer am Handy nutzt das Lebenszeichen seines Servers ebenso', () => {
-    expect(TIMER_MOBILE_PAGE).toMatch(/mbVerbindung\(\{[^}]*staleMs:3000/)
   })
 })
 

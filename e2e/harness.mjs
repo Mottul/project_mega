@@ -283,6 +283,46 @@ export function portFree(port) {
   })
 }
 
+/**
+ * TCP-Weiterleitung `port` → `ziel`, die Verbindungen „einfrieren“ kann: Sie bleiben offen, es kommt
+ * nur nichts mehr durch – wie ein halboffener Socket nach einem WLAN-Aussetzer. `einfrieren()`
+ * trifft die bestehenden Verbindungen, mit `{ auchNeue: true }` auch alle weiteren (Netz ganz weg)
+ * bis `neueDurchlassen()`; eine eingefrorene taut nie wieder auf. `stroeme()` zählt die bisher
+ * geöffneten Live-Ströme (`api/events`) – steigt die Zahl, hat eine Seite neu aufgebaut.
+ */
+export function frierbareWeiterleitung(port, ziel) {
+  const paare = []
+  let neueEingefroren = false
+  let stroeme = 0
+  const server = net
+    .createServer((c) => {
+      const u = net.connect(ziel, '127.0.0.1')
+      const p = { eingefroren: neueEingefroren }
+      c.on('data', (d) => {
+        if (d.includes('/api/events ')) stroeme++
+        if (!p.eingefroren) u.write(d)
+      })
+      u.on('data', (d) => !p.eingefroren && c.write(d))
+      c.on('error', () => {})
+      u.on('error', () => {})
+      c.on('close', () => u.destroy())
+      u.on('close', () => c.destroy())
+      paare.push(p)
+    })
+    .listen(port, '127.0.0.1')
+  return {
+    einfrieren({ auchNeue = false } = {}) {
+      neueEingefroren = auchNeue
+      for (const p of paare) p.eingefroren = true
+    },
+    neueDurchlassen() {
+      neueEingefroren = false
+    },
+    stroeme: () => stroeme,
+    close: () => server.close()
+  }
+}
+
 /** Wirft den Marker für „Schritt übersprungen“ (wird von runSteps als – gezählt). */
 export class Skip extends Error {}
 

@@ -19,6 +19,20 @@ describe('Jingle-Fernsteuerung – Befehlsprüfung', () => {
     expect(parse({ type: 'stopAll', padId })).toEqual({ type: 'stopAll' })
   })
 
+  it('Zielzustand eines Pads: nur mit gültiger Kennung und echtem Ja/Nein', () => {
+    const padId = '3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b'
+    for (const playing of [true, false]) {
+      expect(parse({ type: 'setPlaying', padId, playing, extra: 1 })).toEqual({
+        type: 'setPlaying',
+        padId,
+        playing
+      })
+    }
+    expect(parse({ type: 'setPlaying', padId })).toBeNull()
+    expect(parse({ type: 'setPlaying', padId, playing: 'ja' })).toBeNull()
+    expect(parse({ type: 'setPlaying', padId: '../../etc', playing: true })).toBeNull()
+  })
+
   it('verwirft ungültige Pad-Kennungen', () => {
     expect(parse({ type: 'trigger' })).toBeNull()
     expect(parse({ type: 'trigger', padId: 42 })).toBeNull()
