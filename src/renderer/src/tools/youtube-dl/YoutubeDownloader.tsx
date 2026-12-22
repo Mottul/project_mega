@@ -112,13 +112,17 @@ export function YoutubeDownloader(): JSX.Element {
   const probeSeq = useRef(0)
 
   useEffect(() => {
+    // Neueste oben, schon beim Öffnen: Ordnete erst die erste Meldung um, läge danach ein anderer
+    // Download unter dem Zeiger, und ein Doppelklick auf „Abbrechen“ träfe beide
+    const zeigen = (): void =>
+      setJobs([...jobMap.current.values()].sort((a, b) => b.createdAt - a.createdAt))
     void api.youtube.list().then((list) => {
       jobMap.current = new Map(list.map((j) => [j.id, j]))
-      setJobs([...jobMap.current.values()])
+      zeigen()
     })
     const offJobs = api.youtube.onJobUpdate((job) => {
       jobMap.current.set(job.id, job)
-      setJobs([...jobMap.current.values()].sort((a, b) => b.createdAt - a.createdAt))
+      zeigen()
     })
     migrateLocalStorage('youtube-dl-settings', (old) => ({ youtube: legacySettings(old) }))
     return offJobs

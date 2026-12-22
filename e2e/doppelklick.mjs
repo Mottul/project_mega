@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  doppelklick,
   eintraege,
   launchApp,
   openRoute,
@@ -288,34 +289,64 @@ function wavDatei(name) {
 }
 
 /**
- * Wartende Importe des Players, ohne ffmpeg: main antwortet mit diesen Aufträgen, und
+ * Wartende Aufträge, ohne ffmpeg und yt-dlp: main antwortet auf `kanaele.liste` mit ihnen, und
  * „Abbrechen“ meldet sie als abgebrochen – wie die echte Warteschlange.
  */
+const scheinAuftraege = (kanaele, auftraege) =>
+  app.evaluate(
+    ({ ipcMain, BrowserWindow }, [{ liste, abbrechen, meldung }, auftraege]) => {
+      for (const kanal of [liste, abbrechen]) ipcMain.removeHandler(kanal)
+      ipcMain.handle(liste, () => auftraege)
+      ipcMain.handle(abbrechen, (_e, id) => {
+        const job = auftraege.find((a) => a.id === id)
+        job.status = 'canceled'
+        for (const f of BrowserWindow.getAllWindows()) f.webContents.send(meldung, { ...job })
+      })
+    },
+    [
+      kanaele,
+      auftraege.map((a, i) => ({
+        id: `b43-${i}`,
+        status: 'queued',
+        progress: 0,
+        createdAt: i,
+        ...a
+      }))
+    ]
+  )
+
 const scheinImporte = (titel) =>
-  app.evaluate(({ ipcMain, BrowserWindow }, titel) => {
-    const auftraege = titel.map((title, i) => ({
-      id: `b43-${i}`,
+  scheinAuftraege(
+    {
+      liste: 'player:convertList',
+      abbrechen: 'player:convertCancel',
+      meldung: 'player:convertUpdate'
+    },
+    titel.map((title) => ({
       sourcePath: `${title}.mp4`,
       title,
-      status: 'queued',
-      progress: 0,
       fitMode: 'bars',
       targetWidth: 1920,
       targetHeight: 1080,
       kind: 'video',
       mediaId: null,
-      encoder: null,
-      createdAt: i
+      encoder: null
     }))
-    for (const kanal of ['player:convertList', 'player:convertCancel']) ipcMain.removeHandler(kanal)
-    ipcMain.handle('player:convertList', () => auftraege)
-    ipcMain.handle('player:convertCancel', (_e, id) => {
-      const job = auftraege.find((a) => a.id === id)
-      job.status = 'canceled'
-      for (const f of BrowserWindow.getAllWindows())
-        f.webContents.send('player:convertUpdate', { ...job })
-    })
-  }, titel)
+  )
+
+const scheinDownloads = (titel) =>
+  scheinAuftraege(
+    { liste: 'yt:list', abbrechen: 'yt:cancel', meldung: 'yt:jobUpdate' },
+    titel.map((title) => ({
+      url: `https://example.org/${title}`,
+      title,
+      format: 'video',
+      speed: null,
+      eta: null,
+      outputDir: 'C:/Downloads',
+      outputFile: null
+    }))
+  )
 
 const anzahl = (eintrag, n) =>
   waitFor(async () => (await eintraege(w, eintrag)).length === n, 15_000, 50)
@@ -499,6 +530,24 @@ const schritte = [
     eintrag: '[data-testid="import-auftraege"] li > span:first-child',
     n: 6
   }),
+  [
+    'YouTube-Downloader: Ein Doppelklick auf „Abbrechen“ gleich nach dem Öffnen bricht nur einen Download ab',
+    async () => {
+      // main liefert die Downloads, wie sie angelegt wurden, gezeigt werden die neuesten oben.
+      // Ordnet das Fenster sie erst mit der ersten Meldung – hier: dem Abbruch –, liegt danach ein
+      // anderer unter dem Zeiger. Steht die Reihenfolge von Anfang an, trifft der zweite Klick nichts
+      await scheinDownloads(['Montag', 'Dienstag', 'Mittwoch'])
+      await oeffnen('/tool/youtube-dl', 'YouTube-Downloader')
+      const knopf = '[data-testid="tool-main"] button[title="Abbrechen"]'
+      const eintrag = '[data-testid="tool-main"] div:has(> button[title="Abbrechen"]) > span[title]'
+      assert.ok(await anzahl(eintrag, 3), `3 Downloads: ${await eintraege(w, eintrag)}`)
+      const alt = await eintraege(w, eintrag)
+      const k = await doppelklick(w, { knopf, eintrag })
+      assert.equal(k.erstes, 0, 'der erste Klick traf kein ✕')
+      await sleep(400)
+      assert.deepEqual(await eintraege(w, eintrag), alt.slice(1), `Klicks: ${JSON.stringify(k)}`)
+    }
+  ],
   liste({
     name: 'Firmenprofil, Kontakte',
     vorbereiten: async () => {
@@ -524,6 +573,23 @@ const schritte = [
     vorbereiten: neuLaden,
     knopf: 'button[aria-label^="Kategorie "][aria-label$=" löschen"]',
     eintrag: '[data-farbe] h3 > span.truncate'
+  }),
+  liste({
+    name: 'Startbildschirm, Stern unter „Alle“',
+    // 820 px: drei Kacheln je Reihe. Mit dem vierten Favoriten fällt oben eine ganze Reihe weg,
+    // und darunter liegt statt des Testbildgenerators der Stage-Timer unter dem Zeiger
+    vorbereiten: async () => {
+      const gruppe = favoriten('Show', ['test-patterns', 'stage-timer', 'led-wall', 'packing-list'])
+      await w.evaluate(
+        (g) => window.api.setSettings({ favoriteGroups: [g], favoriteToolIds: g.toolIds }),
+        gruppe
+      )
+      await w.setViewportSize({ width: 820, height: 900 })
+      await neuLaden()
+    },
+    knopf: 'button[title="Aus Favoriten entfernen"]:not([data-farbe] *)',
+    eintrag: '[data-farbe] [role="button"] h3',
+    n: 4
   }),
   [
     'RTA, Referenzen: Ein Doppelklick entfernt einen Eintrag, nicht zwei',

@@ -168,10 +168,9 @@ export function Launcher(): JSX.Element {
       onOpen={() =>
         isSmallTool(tool.id) ? void api.openToolWindow(tool.id) : navigate(`/tool/${tool.id}`)
       }
-      // In den Favoriten rückt danach die nächste Kachel nach, unter „Alle“ bleibt diese stehen
-      onToggleFavorite={() =>
-        extras.inFavorites ? ohneDoppelklick(() => prefs.toggle(tool.id)) : prefs.toggle(tool.id)
-      }
+      // Danach kann ein anderer Stern unter dem Zeiger liegen: In den Favoriten rückt die nächste
+      // Kachel nach, unter „Alle“ alles um eine Reihe, wenn oben eine dazukommt oder wegfällt
+      onToggleFavorite={() => ohneDoppelklick(() => prefs.toggle(tool.id))}
     />
   )
 
