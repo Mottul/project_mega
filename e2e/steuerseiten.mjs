@@ -145,19 +145,33 @@ async function vierBilder() {
   assert.ok(bilder, 'Bilder nicht importiert')
   return bilder
 }
-/** Playlist laden, das erste Bild läuft; wartet, bis das Handy sie zeigt und ✕ frei ist */
-async function playlistAmHandy(pg, bilder) {
-  await w.evaluate(
-    async (mediaIds) => {
-      await window.api.player.command({ type: 'replace', mediaIds })
-      await window.api.player.command({ type: 'goto', index: 0 })
-      await window.api.player.command({ type: 'play' })
-    },
-    bilder.map((m) => m.id)
-  )
-  const zeilen = () => pg.evaluate(() => document.querySelectorAll('#playlist .item').length)
-  assert.ok(await waitFor(async () => (await zeilen()) === 4), 'Handy zeigt nicht vier Titel')
-  await sleep(400) // nach jeder neuen Reihenfolge nimmt ✕ 0,3 s nichts an
+/**
+ * Player-Seite mit vier Bildern in der Playlist, das erste läuft. `lauf(seite, titel)` beginnt,
+ * wenn das Handy sie zeigt und ✕ frei ist; danach ist die Bibliothek wieder leer.
+ */
+async function mitVierTiteln(lauf) {
+  await mitSeite('player', async (pg) => {
+    const bilder = await vierBilder()
+    const ids = bilder.map((m) => m.id)
+    try {
+      await w.evaluate(async (mediaIds) => {
+        await window.api.player.command({ type: 'replace', mediaIds })
+        await window.api.player.command({ type: 'goto', index: 0 })
+        await window.api.player.command({ type: 'play' })
+      }, ids)
+      const zeilen = () => pg.evaluate(() => document.querySelectorAll('#playlist .item').length)
+      assert.ok(await waitFor(async () => (await zeilen()) === 4), 'Handy zeigt nicht vier Titel')
+      await sleep(400) // nach jeder neuen Reihenfolge nimmt ✕ 0,3 s nichts an
+      await lauf(
+        pg,
+        bilder.map((m) => m.title)
+      )
+    } finally {
+      await w.evaluate(async (weg) => {
+        for (const id of weg) await window.api.player.libraryDelete(id)
+      }, ids)
+    }
+  })
 }
 /** Titel der Playlist am Rechner und der, der läuft (`null` = steht) */
 const amRechner = () =>
@@ -165,6 +179,12 @@ const amRechner = () =>
     const { playlist, index, playing } = await window.api.player.getState()
     return { titel: playlist.map((m) => m.title), laeuft: playing ? playlist[index]?.title : null }
   })
+/** Wartet, bis am Rechner nur noch so viele Titel stehen – und kurz, ob noch einer verschwindet */
+async function nachDemEntfernen(anzahl) {
+  await waitFor(async () => (await amRechner()).titel.length <= anzahl, 5000)
+  await sleep(400)
+  return amRechner()
+}
 
 /** WAV voller Stille: Der Jingle läuft wirklich, zu hören ist nichts. */
 function stille(sekunden) {
@@ -266,58 +286,45 @@ try {
         })
     ],
     [
-      'Video-Player, Playlist: ein doppelter Tipp auf ✕ entfernt nur den angetippten Titel – bevor die neue Liste da ist und gleich nachdem sie nachgerückt ist; nach 0,3 s geht der nächste (B40)',
+      'Video-Player, Playlist: zweimal ✕, bevor die neue Liste da ist – nur der angetippte Titel ist weg (B40)',
       () =>
-        mitSeite('player', async (pg) => {
-          const bilder = await vierBilder()
-          const [, b, c, d] = bilder.map((m) => m.title)
-          try {
-            await playlistAmHandy(pg, bilder)
-            await doppelt(pg, '#playlist [data-remove="0"]')
-            await sleep(500)
-            // der laufende Titel war gemeint: Es geht genau einen weiter
-            assert.deepEqual(await amRechner(), { titel: [b, c, d], laeuft: b })
-
-            // Der kürzeste Abstand, den ein schnelles WLAN erlaubt: gleich nach dem Neuzeichnen
-            // noch einmal auf dieselbe Stelle des Bildschirms
-            await playlistAmHandy(pg, bilder)
-            const getroffen = await pg.evaluate(async () => {
-              const liste = document.getElementById('playlist')
-              const x = liste.querySelector('[data-remove="0"]')
-              x.scrollIntoView({ block: 'center' })
-              const r = x.getBoundingClientRect()
-              const unterDemFinger = () =>
-                document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-              const nachgerueckt = new Promise((fertig) => {
-                new MutationObserver((_, waechter) => {
-                  if (liste.children.length !== 3) return
-                  waechter.disconnect()
-                  fertig()
-                }).observe(liste, { childList: true })
-              })
-              unterDemFinger().click()
-              await nachgerueckt
-              const knopf = unterDemFinger()
-              knopf.click()
-              const zeile = knopf.closest('[data-remove]')?.closest('.item')
-              return zeile?.querySelector('.t').textContent ?? knopf.outerHTML.slice(0, 80)
+        mitVierTiteln(async (pg, [, b, c, d]) => {
+          await doppelt(pg, '#playlist [data-remove="0"]')
+          // der laufende Titel war gemeint: Es geht genau einen weiter
+          assert.deepEqual(await nachDemEntfernen(3), { titel: [b, c, d], laeuft: b })
+        })
+    ],
+    [
+      'Video-Player, Playlist: ✕ noch einmal auf dieselbe Stelle, sobald die Liste nachgerückt ist – der nächste Titel bleibt; nach 0,3 s lässt er sich entfernen (B40)',
+      () =>
+        mitVierTiteln(async (pg, [, b, c, d]) => {
+          // Der kürzeste Abstand, den ein schnelles WLAN erlaubt: gleich nach dem Neuzeichnen
+          const getroffen = await pg.evaluate(async () => {
+            const liste = document.getElementById('playlist')
+            const x = liste.querySelector('[data-remove="0"]')
+            x.scrollIntoView({ block: 'center' })
+            const r = x.getBoundingClientRect()
+            const unterDemFinger = () =>
+              document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+            const nachgerueckt = new Promise((fertig) => {
+              new MutationObserver(() => {
+                if (liste.children.length === 3) fertig(true)
+              }).observe(liste, { childList: true })
+              setTimeout(() => fertig(false), 5000)
             })
-            // sonst prüfte der Schritt nichts: Dort liegt jetzt das ✕ des nächsten Titels
-            assert.equal(getroffen, `1. ${b}`)
-            await sleep(500)
-            assert.deepEqual(await amRechner(), { titel: [b, c, d], laeuft: b })
+            unterDemFinger().click()
+            if (!(await nachgerueckt)) return 'nichts, die Liste ist nicht nachgerückt'
+            const knopf = unterDemFinger()
+            knopf.click()
+            const zeile = knopf.closest('[data-remove]')?.closest('.item')
+            return zeile?.querySelector('.t').textContent ?? knopf.outerHTML.slice(0, 80)
+          })
+          // sonst prüfte der Schritt nichts: Dort liegt jetzt das ✕ des nächsten Titels
+          assert.equal(getroffen, `1. ${b}`)
+          assert.deepEqual(await nachDemEntfernen(3), { titel: [b, c, d], laeuft: b })
 
-            await pg.evaluate(() => document.querySelector('#playlist [data-remove="0"]').click())
-            await sleep(300)
-            assert.deepEqual(await amRechner(), { titel: [c, d], laeuft: c })
-          } finally {
-            await w.evaluate(
-              async (ids) => {
-                for (const id of ids) await window.api.player.libraryDelete(id)
-              },
-              bilder.map((m) => m.id)
-            )
-          }
+          await pg.evaluate(() => document.querySelector('#playlist [data-remove="0"]').click())
+          assert.deepEqual(await nachDemEntfernen(2), { titel: [c, d], laeuft: c })
         })
     ],
     [

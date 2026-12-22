@@ -431,6 +431,9 @@ Schritt, der schon vorher grün ist, prüft nichts.
   `document.elementFromPoint` antippen, im `MutationObserver` auf die neue Liste warten und an
   derselben Stelle noch einmal `elementFromPoint(…).click()`. Dazu festhalten, WAS getroffen wurde
   (Titel der Zeile): Lag dort gar kein Knopf, wäre der Schritt grün, ohne etwas zu prüfen.
+- **Auf ein Ereignis in der Seite nur mit Zeitlimit warten** (`setTimeout(() => fertig(false), …)`
+  neben dem `MutationObserver`): Weder `page.evaluate` noch `runSteps` haben eines – kommt das
+  Ereignis nie, steht der Lauf, bis die CI den Job nach 45 Minuten abbricht, ohne zu sagen, wo.
 - **Importierte Medien an `originalName` erkennen, nicht am `title`:** Der Titel bekommt nach dem
   Umwandeln einen Zusatz („icon-192 · Letterbox“). Wer nach dem Dateinamen sucht, wartet bis zum
   Zeitlimit. Am Ende des Schritts per `libraryDelete` wieder weg damit.

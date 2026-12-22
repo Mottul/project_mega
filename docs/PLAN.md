@@ -2419,8 +2419,8 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   (`X_SPERRE_MS` in `player/remotePage.ts`); ein neuer Stand mit derselben Liste sperrt nicht.
   Abnahme: `remote/steuerBefehle.test.ts` (die Nachbildung des Browsers baut jetzt auch die Zeilen
   der Playlist und hat eine Uhr), `remoteCommand.test.ts` und `playerState.test.ts` (am alten Stand
-  10 Tests rot), dazu ein Schritt in `e2e/steuerseiten.mjs` (am alten Stand rot). Dabei gefunden:
-  B41 und B42. Am Gerät offen.
+  10 Tests rot), dazu zwei Schritte in `e2e/steuerseiten.mjs` (am alten Stand beide rot, nur mit
+  dem Medium und ohne Sperre der zweite). Dabei gefunden: B41 und B42. Am Gerät offen.
 - **Dezember 2026:** Handy-Steuerseiten: doppelter Tipp und tote Verbindung (B17 und B21,
   22. Dezember). **B17:** Play/Pause und Start/Pause schicken `play`/`pause` bzw. `start`/`pause`
   statt `toggle`; der Befehl wird mit dem Symbol des Knopfs gesetzt und kann ihm nicht
