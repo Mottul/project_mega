@@ -451,6 +451,10 @@ Schritt, der schon vorher grün ist, prüft nichts.
   Stern unter „Alle“ schien in Ordnung (0 von 30 Kacheln bei 1366 px), bei drei Kacheln je Reihe
   traf der zweite Klick dann doch eine andere. Gegenprobe für alle Listen auf einmal:
   `SPERRE_MS = 0` bauen – jeder Schritt aus `liste(…)` muss rot werden.
+  **Eine Sperre in der App trifft auch die anderen Skripte:** Playwright ist nach etwa 50 ms beim
+  nächsten Knopf, und die Sperre schluckt diesen Klick. `smoke.mjs` setzt drei Sterne nacheinander
+  und wartet deshalb dazwischen 350 ms (`sternKlicken`). Wer das Verhalten eines Knopfs ändert,
+  sucht vorher in `e2e/`, wer ihn noch klickt – die eigenen Skripte grün zu haben, reicht nicht.
 - **Stand eines Stores setzen, dessen Werkzeug schon offen war:** `debouncedStorage` sichert
   Ausstehendes beim Verlassen der Seite und überschreibt damit, was der Test kurz davor in den
   localStorage geschrieben hat – das Neuladen brachte den alten Stand. Deshalb erst im `pagehide`

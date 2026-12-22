@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { launchApp, openRoute, runSteps, Skip, waitFor } from './harness.mjs'
+import { launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
 
 const ctx = await launchApp()
 const { page } = ctx
@@ -47,6 +47,15 @@ async function kachelgroesse(name) {
     5_000
   )
   assert.ok(gilt, `${name} nicht gewählt`)
+}
+
+/**
+ * Stern einer Kachel anklicken. Danach nimmt 0,3 s lang keiner etwas an (lib/doppelklick.ts, B43):
+ * Von Hand ist man so schnell nicht bei der nächsten Kachel, Playwright schon.
+ */
+async function sternKlicken(stern) {
+  await stern.click()
+  await sleep(350)
 }
 
 /**
@@ -202,7 +211,7 @@ try {
           // Der Stern schaltet den Favoriten um und öffnet das Werkzeug nicht
           const stern = player.getByTitle('Zu Favoriten hinzufügen')
           const vorher = page.url()
-          await stern.click()
+          await sternKlicken(stern)
           assert.ok(
             await waitFor(
               async () => (await player.getByTitle('Aus Favoriten entfernen').count()) > 0
@@ -210,7 +219,7 @@ try {
             'Stern schaltet nicht um'
           )
           assert.equal(page.url(), vorher, 'Stern hat das Werkzeug geöffnet')
-          await player.getByTitle('Aus Favoriten entfernen').first().click()
+          await sternKlicken(player.getByTitle('Aus Favoriten entfernen').first())
           assert.ok(await waitFor(async () => (await stern.count()) > 0, 5_000))
         } finally {
           await page.evaluate(() => window.api.player.closeOutput())
@@ -251,7 +260,7 @@ try {
       'Favoriten-Kategorie mit eigener Farbe: Strich und Symbol im Titel, Block getönt, gemerkt',
       async () => {
         const jingle = page.getByRole('button', { name: 'Jingle-Player', exact: true })
-        await jingle.getByTitle('Zu Favoriten hinzufügen').click()
+        await sternKlicken(jingle.getByTitle('Zu Favoriten hinzufügen'))
         const block = page.locator('[data-farbe]').first()
         assert.ok(await waitFor(async () => (await block.count()) > 0, 5_000), 'keine Kategorie')
         assert.equal(await block.getAttribute('data-farbe'), 'ohne', 'ab Werk ohne Farbe')
@@ -321,7 +330,7 @@ try {
         assert.ok(
           await waitFor(async () => (await block.getAttribute('data-farbe')) === 'ohne', 5_000)
         )
-        await jingle.first().getByTitle('Aus Favoriten entfernen').click()
+        await sternKlicken(jingle.first().getByTitle('Aus Favoriten entfernen'))
         assert.ok(await waitFor(async () => (await jingle.count()) === 1, 5_000), 'Favorit bleibt')
       }
     ],
@@ -341,10 +350,9 @@ try {
         // frei und endete mit „…“ (am neuen Text von Kameraobjektiv, LED-Wall, Testtongenerator)
         const namen = ['Kameraobjektiv', 'LED-Wall-Konfigurator', 'Testtongenerator']
         for (const name of namen)
-          await page
-            .getByRole('button', { name, exact: true })
-            .getByTitle('Zu Favoriten hinzufügen')
-            .click()
+          await sternKlicken(
+            page.getByRole('button', { name, exact: true }).getByTitle('Zu Favoriten hinzufügen')
+          )
         const sortierbar = page.locator('[aria-describedby^="tool-desc-"]', {
           has: page.locator('[aria-label$="verschieben"]')
         })
@@ -359,7 +367,7 @@ try {
         }
         // wieder ohne Favoriten, wie in einem frischen Profil
         for (let i = 0; i < namen.length; i++)
-          await page.getByTitle('Aus Favoriten entfernen').first().click()
+          await sternKlicken(page.getByTitle('Aus Favoriten entfernen').first())
         assert.ok(await waitFor(async () => (await sortierbar.count()) === 0, 5_000))
       }
     ],
@@ -371,10 +379,9 @@ try {
         // 2026). Gemessen wird auch, was erst beim Darüberfahren sichtbar wird.
         const namen = ['LED-Wall-Konfigurator', 'Jingle-Player', 'Kameraobjektiv']
         for (const name of namen)
-          await page
-            .getByRole('button', { name, exact: true })
-            .getByTitle('Zu Favoriten hinzufügen')
-            .click()
+          await sternKlicken(
+            page.getByRole('button', { name, exact: true }).getByTitle('Zu Favoriten hinzufügen')
+          )
         const sortierbar = page.locator('[aria-describedby^="tool-desc-"]', {
           has: page.locator('[aria-label$="verschieben"]')
         })
@@ -445,7 +452,7 @@ try {
           await kachelgroesse('Mittlere Kacheln')
           // wieder ohne Favoriten, wie in einem frischen Profil
           for (let i = 0; i < namen.length; i++)
-            await page.getByTitle('Aus Favoriten entfernen').first().click()
+            await sternKlicken(page.getByTitle('Aus Favoriten entfernen').first())
         }
         assert.ok(await waitFor(async () => (await sortierbar.count()) === 0, 5_000))
       }
