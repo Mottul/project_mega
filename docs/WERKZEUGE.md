@@ -213,9 +213,10 @@ Jedes Werkzeug ist gleich aufgebaut:
   gelöscht wird und der nächste Eintrag sofort nachrückt: Playlist und Import-Liste des
   Video-Players, Abschnitte des Stage-Timers, Packliste, Mini-Manual, Video-Konverter, Musik im
   Video-Generator, Medien-Info, Builder im LED-Wall-Konfigurator, OSC-Steuerung, RTA, Kontakte im
-  Firmenprofil und die Sterne auf dem Startbildschirm. Nach einem Klick nimmt dort 0,3 Sekunden
-  lang kein ✕ etwas an; mehrere Einträge nacheinander zu entfernen geht weiter, etwa drei pro
-  Sekunde. Auch „Abbrechen“ im YouTube-Downloader trifft nur einen Download.
+  Firmenprofil, auf dem Startbildschirm die Sterne und die Kategorien der Favoriten. Nach einem
+  Klick nimmt dort 0,3 Sekunden lang kein ✕ etwas an; mehrere Einträge nacheinander zu entfernen
+  geht weiter, etwa drei pro Sekunde. Auch „Abbrechen“ im YouTube-Downloader trifft nur einen
+  Download.
 - **Nur einmal gestartet:** Ein zweiter Start (Doppelklick, während die Mottulbox schon läuft)
   öffnet keine zweite App, sondern holt das Hauptfenster der laufenden nach vorn – auch aus der
   Taskleiste. Zwei Programme auf denselben Einstellungen überschrieben sie sich sonst gegenseitig.
