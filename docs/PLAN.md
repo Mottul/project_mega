@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B41, B42 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B41 und B42 vom 22. Dezember) |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B42, B43 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B42 und B43 vom 22. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -413,8 +413,8 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B41** | Player am Rechner: Doppelklick auf ✕ in der Playlist entfernt zwei Titel | S | Vorschlag bestätigen |
 | **B42** | Fernsteuerung aus: Ein Handy kann verbunden bleiben und weiter steuern | S | – |
+| **B43** | Doppelklick auf ✕ entfernt auch in anderen Listen zwei Einträge (Stage-Timer, Packliste …) | S | Vorschlag bestätigen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -829,20 +829,6 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
 
-### B41 – Player am Rechner: Doppelklick auf ✕ in der Playlist entfernt zwei Titel
-
-**Heute** (gemessen bei B40 am 22. Dezember 2026 in der echten App, 1366 × 768): Zwei Klicks auf das
-✕ des ersten Titels, 80, 150 oder 250 ms auseinander, entfernen jedes Mal zwei Titel. Das ✕ schickt
-nur den Platz (`video-player/Playlist.tsx`), und die Liste ist nachgerückt, bevor der zweite Klick
-kommt. Am Handy ist das seit B40 behoben.
-
-**So:** (Vorschlag: dasselbe wie am Handy – das ✕ schickt `mediaId` mit und nimmt nach einem Klick
-und nach jeder neuen Reihenfolge 0,3 s nichts an.)
-
-**Abnahme:** E2E-Schritt in `e2e/player-layout.mjs`: zwei Klicks auf dieselbe Stelle, 80 ms
-auseinander – genau ein Titel ist weg (scheitert heute); ein dritter nach 400 ms entfernt den
-nächsten.
-
 ### B42 – Fernsteuerung aus: Ein Handy kann verbunden bleiben und weiter steuern
 
 **Heute** (gefunden bei B40 am 22. Dezember 2026, mit `createRemoteHost` nachgestellt): `stop()` in
@@ -861,6 +847,25 @@ bricht damit ab – heute läuft er zu Ende.
 
 **Abnahme:** `remoteHttp.test.ts`: Während eine Antwort unterwegs ist, `stop()`; danach kommt über
 dieselbe Verbindung weder ein Befehl noch ein neuer Strom durch (scheitert heute).
+
+### B43 – Doppelklick auf ✕ entfernt auch in anderen Listen zwei Einträge
+
+**Heute** (gemessen bei B41 am 22. Dezember 2026 in der echten App, 1366 × 768): Zwei Klicks auf das
+✕ der ersten Zeile, 80 ms auseinander, löschen im Stage-Timer zwei Abschnitte samt Redner, Titel und
+Dauer und in der Packliste zwei Positionen. Die Liste ist nachgerückt, bevor der zweite Klick kommt.
+Niemand fragt nach, und ein Rückgängig gibt es nicht ([D](#d--rückgängig)). Im Code steht dasselbe
+Muster, nicht gemessen, bei der Musik im Video-Generator, in der Liste des Video-Konverters, an den
+Zeilen im Mini-Manual (Schritte, Geräte, Kontakte), an den Abschnitten des Builders im
+LED-Wall-Konfigurator und an den Einträgen eines Widgets in der OSC-Steuerung.
+
+**So:** (Vorschlag: die Sperre aus `video-player/Playlist.tsx` – 0,3 s nach einem Klick und nach
+jeder neuen Reihenfolge – als Baustein nach `lib/` ziehen und überall nutzen, wo ✕ oder Papierkorb
+ohne Rückfrage löscht; zuerst Stage-Timer und Packliste.) Teil D macht das nicht überflüssig: Der
+Stand des Stage-Timers lebt im main, und der Baustein dort gilt nur für zustand-Stores.
+
+**Abnahme:** je Liste ein E2E-Schritt wie in `e2e/player-layout.mjs`, für den Stage-Timer in
+`e2e/timer-layout.mjs`: zwei Klicks auf dieselbe Stelle, 80 ms auseinander – genau ein Eintrag ist
+weg (scheitert heute); ein dritter nach 400 ms entfernt den nächsten.
 
 ## D – Rückgängig
 
@@ -1730,7 +1735,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
 | Seit B17, B21 und B40: Handy-Steuerseiten, doppelter Tipp und Flugmodus | ⏳ | alle drei Punkte |
-| Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; Wunsch B25 |
+| Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; seit B41 ✕ in der Playlist; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
@@ -1769,6 +1774,9 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
 - ⏳ Seit B24 ist die Bühne fest 450 px breit (Wunsch vom 6. Dezember): Passt die Steuerung in
   450 px? Ton und Modi stehen jetzt immer in einer zweiten Zeile unter dem Transport, die
   Vorschau ist bei jedem Fenster 424 × 239 px; Playlist und Bibliothek bekommen den Rest.
+- ⏳ Seit B41 entfernt ein Doppelklick auf ✕ in der Playlist nur einen Titel. Mehrere Titel
+  nacheinander mit der Maus entfernen: Geht das flott genug, oder kommt dir die Sperre von
+  0,3 Sekunden in die Quere?
 - Wunsch offen: Vorschau ausblendbar (B25).
 
 🟡 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
@@ -2181,13 +2189,14 @@ stimmen:
     zurück (gemessen am selben Rechner: schon ab 5 ms Abstand). B17 hat eine Sperre bewusst
     weggelassen. Soll derselbe Knopf nach einem Tipp kurz nichts annehmen? (Erst am Handy
     ausprobieren; stört es, 300 ms Sperre nur für Play/Pause, Start/Pause und Toggle-Pads.) Für das
-    ✕ in der Playlist gibt es die Sperre seit B40, siehe unten.
+    ✕ in der Playlist gibt es die Sperre am Handy (B40) und am Rechner (B41), siehe unten.
 
 Entschieden – damit nichts neu gefragt wird:
 
-- **✕ in der Playlist am Handy** (B40, 22. Dezember 2026, „Mit 0,3 s Sperre“): Es entfernt nur den
-  Titel, auf den getippt wurde, und nimmt kurz nichts an, sobald die Liste nachrückt. Das gilt nur
-  für dieses ✕; Nr. 21 (Play/Pause, Start/Pause, Toggle-Pads) bleibt offen.
+- **✕ in der Playlist** (22. Dezember 2026; am Handy B40, „Mit 0,3 s Sperre“, am Rechner B41
+  dasselbe): Es entfernt nur den Titel, auf den getippt oder geklickt wurde, und nimmt kurz nichts
+  an, sobald die Liste nachrückt. Das gilt nur für dieses ✕; Nr. 21 (Play/Pause, Start/Pause,
+  Toggle-Pads) bleibt offen.
 - **Stage-Timer als Arbeitsfläche** (W2, 21. Dezember 2026, an den Skizzen
   `docs/bilder/stage-timer-layout-breit.svg`, `docs/bilder/stage-timer-layout-mittel.svg`,
   `docs/bilder/stage-timer-layout-schmal.svg` und einem Vergleich
@@ -2389,10 +2398,20 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Video-Player am Rechner: Ein Doppelklick auf ✕ in der Playlist entfernt nur
+  einen Titel (B41, 22. Dezember; Nebenbefund aus B40). Dasselbe wie am Handy: ✕ nennt zusätzlich
+  das Medium und nimmt nach einem Klick und nach jeder neuen Reihenfolge 0,3 s nichts an
+  (`X_SPERRE_MS` in `video-player/Playlist.tsx`); ein neuer Stand mit derselben Liste sperrt nicht.
+  Gemessen mit echten Mausklicks: Die neue Liste steht 6 bis 30 ms nach dem Klick da. Bei 80, 150
+  und 250 ms Abstand waren am alten Stand jedes Mal zwei Titel weg, und die Wiedergabe sprang
+  zweimal weiter; jetzt ist es einer, bei 400 ms sind es weiterhin zwei. Abnahme: zwei Schritte in
+  `e2e/player-layout.mjs`, am alten Stand beide rot, ebenso mit dem Medium allein. Der zweite wird
+  auch rot, wenn die Sperre nur nach dem Klick greift, bei jedem neuen Stand oder nur die erste
+  Zeile vergleicht. Dabei gefunden: B43. Am Gerät offen.
 - **Dezember 2026:** Player am Handy: Ein doppelter Tipp auf ✕ entfernt nur einen Titel (B40,
   22. Dezember; Nebenbefund aus B17). `remove` nennt zusätzlich das Medium (`mediaId`, geprüft in
   `player/remoteCommand.ts`), und der Player entfernt nur, wenn es an dem Platz noch steht; ohne die
-  Angabe zählt wie bisher der Platz (eigene Programme, Playlist am Rechner). Das allein genügt
+  Angabe zählt wie bisher der Platz (eigene Programme, bis B41 die Playlist am Rechner). Das genügt
   nicht: In der echten App stand die neue Liste 5 bis 9 ms nach dem Tipp da, mit 20 ms Hin- und
   Rückweg im Netz nach 23 bis 26, mit 50 ms nach 53 bis 55 – beim zweiten Tipp, 60 bis 300 ms
   später, lag schon der nächste Titel unter dem Finger. Am alten Stand war er in allen 20 Versuchen
