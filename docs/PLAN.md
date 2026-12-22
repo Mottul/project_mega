@@ -1533,9 +1533,10 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   Älter als W1, gefunden dort am 26. November 2026.
 - **Test der Fernsteuer-App wackelt unter macOS:** In der CI zu PR 308 (8. Dezember 2026)
   scheiterte `remote/remoteApp.test.ts` einmal („Lebenszyklus“, die App lief nach `sync()`
-  nicht). Erneut gestartet war er grün. Vermutete Ursache: `freePort()` gibt den gefundenen Port
-  frei, bevor die App ihn belegt – dazwischen kann ein anderer Test ihn nehmen. Abhilfe: bei
-  belegtem Port mit einem neuen wiederholen oder den Port erst beim Start vergeben lassen.
+  nicht). Erneut gestartet war er grün. Vermutete Ursache: `freierPort()` (seit B42 in
+  `remote/testLeitung.ts`, von drei Testdateien benutzt) gibt den gefundenen Port frei, bevor die
+  App ihn belegt – dazwischen kann ein anderer Test ihn nehmen. Abhilfe: bei belegtem Port mit einem
+  neuen wiederholen oder den Port erst beim Start vergeben lassen.
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -2419,11 +2420,14 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   Befehl kam aber noch durch; sie trennt jetzt genauso, nur für die ausgeschaltete Fernsteuerung.
   Gemessen im echten Browser, ausgeschaltet, während die Seite 24 Vorschaubilder lädt: Vorher
   überlebte in 24 von 56 Versuchen eine Verbindung, die Seite blieb bedienbar und das Banner aus;
-  jetzt in keinem von 28. Auf einer ruhigen Seite kam es auch vorher nicht vor. Verworfen:
-  `closeAllConnections()` (bricht den Upload ab) und eine Absage statt der Trennung (ein halb
-  geschickter Befehl käme noch durch). Abnahme: `remoteHttp.test.ts`, `remoteApp.test.ts` und
-  `remoteUpload.test.ts` (am alten Stand 6 Tests rot), dazu ein Schritt in `e2e/steuerseiten.mjs`
-  (ohne die neuen Zeilen rot). Dabei gefunden: B44. Am Gerät offen.
+  jetzt in keinem von 28. Auf ruhigen Seiten kam es in der Messung unter Windows auch vorher nicht
+  vor (72 Versuche mit dem Player, 80 mit der Bühnen-Anzeige). Ausschließen lässt es sich nicht: Auf
+  dem Mac blieb am 22. Dezember in `e2e/timer.mjs` einmal „Keine Verbindung“ auf der Anzeige aus (CI
+  zu PR 339), vermutlich wegen einer Verbindung in Reserve. Verworfen: `closeAllConnections()`
+  (bricht den Upload ab) und eine Absage statt der Trennung (ein halb geschickter Befehl käme noch
+  durch). Abnahme: `remoteHttp.test.ts`, `remoteApp.test.ts` und `remoteUpload.test.ts` (am alten
+  Stand 6 Tests rot), dazu ein Schritt in `e2e/steuerseiten.mjs` (ohne die neuen Zeilen rot). Dabei
+  gefunden: B44. Am Gerät offen.
 - **Dezember 2026:** Video-Player am Rechner: Ein Doppelklick auf ✕ in der Playlist entfernt nur
   einen Titel (B41, 22. Dezember; Nebenbefund aus B40). Dasselbe wie am Handy: ✕ nennt zusätzlich
   das Medium und nimmt nach einem Klick und nach jeder neuen Reihenfolge 0,3 s nichts an
