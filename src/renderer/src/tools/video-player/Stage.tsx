@@ -90,7 +90,8 @@ export function Stage({
   }
   // FPS-Anzeige über der Vorschau (an/aus, gemerkt).
   const [showFps, setShowFps] = usePersistentState('player:showFps', false, flag)
-  // Breite des Transport-Blocks: Die Spalte der Bühne ist je nach Stufe 400 bis 950 px breit
+  // Breite des Transport-Blocks: Die Bühne ist in breit und mittel fest 450 px breit (B24, innen
+  // 424 px – also zwei Zeilen), in der Stufe schmal so breit wie die Spalte
   const [transportRef, transportBreite] = useElementWidth<HTMLDivElement>()
   const einzeilig = transportBreite === 0 || transportBreite >= EINZEILIG_AB
 

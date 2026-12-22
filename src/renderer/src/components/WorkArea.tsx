@@ -9,8 +9,12 @@
 // Die Felder stehen in jeder Stufe in derselben Reihenfolge im DOM, nur ihre Bereiche im Raster
 // wechseln (grid-template-areas). So baut React beim Wechsel der Stufe – Schublade auf, Fenster
 // schmaler – nichts neu auf: Die Wiedergabe-Engine des Players lüde sonst ihr Video neu.
+//
+// Ihre Grenze zur Stufe mittel meldet sie ToolShell (MittelMelden): Die angeheftete Schublade
+// schwebt, sobald die Arbeitsfläche neben ihr darunter fiele (B23) – kein Werkzeug muss das
+// selbst weitergeben.
 
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react'
 import type { DateiAblage } from '@renderer/lib/useDateiAblage'
 import { useElementSize } from '@renderer/lib/useElementSize'
 import { cn } from '@renderer/lib/utils'
@@ -24,6 +28,12 @@ import {
 } from './workAreaRaster'
 
 const StufeCtx = createContext<Stufe>('breit')
+
+/**
+ * Von ToolShell bereitgestellt: Die Arbeitsfläche darin meldet ihre Grenze zur Stufe mittel, beim
+ * Abbauen `null` (`schwebtUnter` in workAreaRaster.ts). Außerhalb von ToolShell geschieht nichts.
+ */
+export const MittelMelden = createContext<(mittel: number | null) => void>(() => {})
 
 /** Knöpfe im Kopf eines Felds (`actions`): niedrig genug, dass der Kopf 40 px hoch bleibt */
 export const KOPF_KNOPF = 'h-6 gap-1 px-1.5 text-muted-foreground hover:text-foreground'
@@ -48,6 +58,14 @@ export function WorkArea<F extends string>({
   // (useElementSize), es springt also nichts sichtbar um.
   const [ref, size] = useElementSize<HTMLDivElement>()
   const s = stufeAus(size.width, size.height, grenzen)
+  const melden = useContext(MittelMelden)
+  const mittel = grenzen.mittel
+  // Vor dem ersten Zeichnen: Sonst stünde die Schublade in einem Fenster knapp über 1100 px ein
+  // Bild lang angeheftet da und die Felder untereinander
+  useLayoutEffect(() => {
+    melden(mittel)
+    return () => melden(null)
+  }, [melden, mittel])
   return (
     <div
       ref={ref}

@@ -99,8 +99,10 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      `components/WorkArea.tsx`). Vorbild für ein Feld mit Liste
      (Griff, Pfeil-Knöpfe, laufender Eintrag bleibt sichtbar): `video-player/Playlist.tsx`, mit
      Eingabefeldern in den Zeilen `stage-timer/Abschnitte.tsx` – die laufende Zeile hält
-     `lib/useNachruecken.ts` im Bild (nicht nachbauen); eine Bühne mit fester Breite und eigenen
-     Grenzen der Stufen (`grenzen` an `WorkArea`): `stage-timer/layout.ts`, ihre Knöpfe wie im
+     `lib/useNachruecken.ts` im Bild (nicht nachbauen); eine Bühne mit fester Breite
+     (`BUEHNE_BREITE` aus `components/workAreaRaster.ts`, 450 px wie in Player und Stage-Timer –
+     keine eigene Zahl) und eigenen Grenzen der Stufen (`grenzen` an `WorkArea`):
+     `stage-timer/layout.ts` (Player: `video-player/layout.ts`), ihre Knöpfe wie im
      Player (Symbole, Name im `aria-label`): `stage-timer/Buehne.tsx`; für
      ein Feld mit Kacheln nach Platz (`repeat(auto-fill, minmax(…, 1fr))`), Suche, die beim
      Scrollen stehen bleibt, Dateien ins ganze Feld ziehen (`Pane` mit `ablage` aus
@@ -171,11 +173,14 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      Baustein mit `label`/`hint` legt beides als `data-info-name`/`data-info` an seine Hülle
      (Muster `components/ui/field.tsx`). **Keine Aktionen** in die Schublade
      (Start, Import, Export, Ein/Aus) – die gehören in Leiste oder Arbeitsfläche. `ToolShell`
-     regelt die Schublade für alle gleich: In Fenstern unter 1100 px Breite schwebt sie über der
+     regelt die Schublade für alle gleich: In schmalen Fenstern schwebt sie über der
      Arbeitsfläche, auch wenn sie angeheftet ist (Nadel ausgegraut), und ein Klick in die
-     Arbeitsfläche schließt sie – das Raster eines Werkzeugs rechnet bei 1024 px also mit der
-     ganzen Breite, angeheftet erst ab 1100 px mit 360 px weniger. Nichts davon im Werkzeug
-     nachbauen.
+     Arbeitsfläche schließt sie. Schmal heißt ohne `WorkArea` unter 1100 px; mit `WorkArea`
+     meldet diese ihre Grenze `mittel` an `ToolShell` (`MittelMelden`), und die Schublade schwebt,
+     sobald die Arbeitsfläche neben ihr darunter fiele (`schwebtUnter`, B23: Schublade + Grenze,
+     bei 360 + 760 also unter 1120 px). Das Raster eines Werkzeugs rechnet angeheftet also nie
+     mit weniger als `mittel` – eine Stufe `schmal` neben der angehefteten Schublade gibt es
+     nicht. Nichts davon im Werkzeug nachbauen, auch die Grenze nicht weiterreichen.
    - Reihenfolge der Abschnitte in der Schublade: Gruppen per `PanelGroup` (B35, Entwurf
      `docs/PLAN-EINSTELLUNGEN.md`) – Auswahl, Inhalt, Ablauf, Ausgaben, Erweitert; die Ausgaben
      mit den gemeinsamen Bausteinen (`NdiAusgabe`, `AufloesungFeld`) und dem Namen des Schalters

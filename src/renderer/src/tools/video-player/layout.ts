@@ -3,7 +3,7 @@
 // Schlüssel für ihre Zeilen, der Platz beim Umsortieren, „Danach“ in Bühne und Playlist und die
 // Suche in der Bibliothek. Muster und Messungen: docs/PLAN.md („Muster 1: Arbeitsfläche“).
 
-import type { Raster, Stufe } from '@renderer/components/workAreaRaster'
+import { BUEHNE_BREITE, type Raster, type Stufe } from '@renderer/components/workAreaRaster'
 import { nextIndex } from '@shared/player'
 import type { MediaItem, PlayerState } from '@shared/types'
 
@@ -11,23 +11,27 @@ import type { MediaItem, PlayerState } from '@shared/types'
 export type PlayerFeld = 'bibliothek' | 'playlist' | 'buehne'
 
 /**
- * Drei Felder – Bibliothek (Material), Playlist (Abfolge), Bühne (was läuft):
- * - breit: nebeneinander; die Bühne bekommt 40 % der Breite, mindestens 420, höchstens 960 px
+ * Drei Felder – Bibliothek (Material), Playlist (Abfolge), Bühne (was läuft). Die Bühne ist in
+ * breit und mittel fest 450 px breit wie im Stage-Timer (B24): Auf großen Bildschirmen nahm die
+ * mitwachsende Vorschau Playlist und Bibliothek den Platz, die beiden teilen sich jetzt den Rest.
+ * - breit: nebeneinander, Bibliothek und Playlist je mindestens 280 px (an der Grenze 1180 px:
+ *   je 341 px)
  * - mittel: links Playlist über Bibliothek (5 : 3 – die Playlist braucht in der Show mehr
- *   Zeilen als die Bibliothek: bei 1024 × 600 gerade fünf), rechts die Bühne über die ganze Höhe
- * - schmal: untereinander, Bühne zuerst; die Arbeitsfläche scrollt
+ *   Zeilen als die Bibliothek: bei 1024 × 600 gerade fünf), rechts die Bühne über die ganze Höhe;
+ *   ohne Mindestbreite links, an der Grenze 760 px bleiben dort 274 px (450 + 310 mit Rändern)
+ * - schmal: untereinander, Bühne zuerst und so breit wie die Spalte; die Arbeitsfläche scrollt
  * Die Reihenfolge im DOM bleibt immer gleich, nur die Bereiche wandern: Sonst baute React beim
  * Wechsel der Stufe (Schublade auf, Fenster schmaler) die Wiedergabe-Engine neu auf, und das
  * laufende Video lüde neu.
  */
 export const PLAYER_RASTER: Record<Stufe, Raster<PlayerFeld>> = {
   breit: {
-    columns: 'minmax(280px, 1fr) minmax(280px, 1fr) clamp(420px, 40%, 960px)',
+    columns: `minmax(280px, 1fr) minmax(280px, 1fr) ${BUEHNE_BREITE}px`,
     rows: 'minmax(0, 1fr)',
     areas: [['bibliothek', 'playlist', 'buehne']]
   },
   mittel: {
-    columns: 'minmax(300px, 1fr) minmax(380px, 1.2fr)',
+    columns: `minmax(0, 1fr) ${BUEHNE_BREITE}px`,
     rows: 'minmax(0, 5fr) minmax(0, 3fr)',
     areas: [
       ['playlist', 'buehne'],

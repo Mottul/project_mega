@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { GRENZEN, stufe } from '@renderer/components/workAreaRaster'
+import { BUEHNE_BREITE, GRENZEN, stufe } from '@renderer/components/workAreaRaster'
 import type { MediaItem } from '@shared/types'
-import { BUEHNE_BREITE } from '../stage-timer/layout'
 import {
   danach,
   danachIndex,

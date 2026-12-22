@@ -92,9 +92,13 @@ Jedes Werkzeug ist gleich aufgebaut:
   stammen, bis man sie ändert) in Video-Player, Testbildgenerator und Video-Generator. Mit der **Nadel**
   angeheftet schiebt sie die Arbeitsfläche zur Seite (zum Einrichten), gelöst schwebt sie darüber
   und ist in der Show schnell wieder zu: Ein Klick in die Arbeitsfläche schließt sie (ein
-  angefangenes Feld der Schublade gilt dann trotzdem). In Fenstern unter 1100 px Breite schwebt
-  sie immer, damit die Arbeitsfläche den Platz behält – die Nadel ist dort ausgegraut,
-  „angeheftet“ bleibt gemerkt und gilt wieder, sobald das Fenster breiter ist. Offen/angeheftet
+  angefangenes Feld der Schublade gilt dann trotzdem). In schmalen Fenstern schwebt sie immer,
+  damit die Arbeitsfläche den Platz behält – die Nadel ist dort ausgegraut, „angeheftet“ bleibt
+  gemerkt und gilt wieder, sobald das Fenster breiter ist. Schmal heißt: In Werkzeugen mit
+  Feldern (Video-Player, Stage-Timer, Testbildgenerator, Video-Generator) bliebe neben der
+  angehefteten Schublade zu wenig Platz für zwei Spalten – unter 1120 px Fensterbreite, im
+  Stage-Timer unter 1260 px –, sonst unter 1100 px. Beim Schmalerziehen springt die Arbeitsfläche
+  so nie kurz in eine Spalte, bevor die Schublade schwebt. Offen/angeheftet
   merkt sich jedes Werkzeug. In der Schublade stehen nur Einstellungen, keine Aktionen:
   Gespeicherte Stände (Testbildgenerator, LED-Wall-Konfigurator, Packliste) liegen im Menü
   **„Vorlagen ▾“** der Leiste – laden, löschen (mit Rückfrage) und „… speichern …“, das nach dem
@@ -230,7 +234,9 @@ Playlist-Player für LED-Wände und Beamer.
 - **Aufbau:** drei Felder – Bibliothek, Playlist und Bühne (Vorschau, Titel, Transport). Bei
   genug Platz stehen sie nebeneinander; mit angehefteter Schublade oder in einem kleineren
   Fenster steht links die Playlist über der Bibliothek, rechts die Bühne; ganz schmal
-  untereinander, die Bühne zuerst. Die Listen scrollen in sich, die Seite nicht: Vorschau,
+  untereinander, die Bühne zuerst. Die Bühne ist dabei fest 450 px breit wie im Stage-Timer – auf
+  großen Bildschirmen bekommen Playlist und Bibliothek den Platz, nicht die Vorschau; ganz schmal
+  ist sie so breit wie das Fenster. Die Listen scrollen in sich, die Seite nicht: Vorschau,
   Transport und die Playlist sind gleichzeitig im Bild (ab 1024 × 600, dort mit fünf Einträgen).
   Die Vorschau hat das Seitenverhältnis der Wand (bei 3840 × 1080 ein breiter Streifen, bei
   1080 × 1920 hochkant), ist so breit wie die Bühne und wird kleiner, wenn die Höhe fehlt.
@@ -264,7 +270,9 @@ Playlist-Player für LED-Wände und Beamer.
   Suchleiste und Transport: links der Ton – **„Stumm“** steht in Warnfarbe da, solange stumm
   geschaltet ist (der Player startet stumm) –, in der Mitte Zurück, Play/Pause, Weiter, rechts
   Loop (Alle, Eines, Aus) und Zufall als Symbole (an = Akzentfarbe, der Name im Tooltip) und ein
-  ⓘ mit den Tastenkürzeln. In einer schmalen Bühne stehen Ton und Modi in einer zweiten Zeile.
+  ⓘ mit den Tastenkürzeln. In der 450 px breiten Bühne stehen Ton und Modi in einer zweiten
+  Zeile unter dem Transport; geht die Bühne im ganz schmalen Fenster über die volle Breite,
+  steht alles in einer Zeile, sobald der Platz reicht.
   Ganz unten **„Danach: …“** mit dem nächsten Titel – auch bei Zufall (der nächste ist vorab
   gewürfelt), mit Loop „Eines“ derselbe, am Ende ohne Loop „Ende“. FPS-Anzeige und (bei offenem
   Ausgabefenster) Live-Vorschau sind kleine Knöpfe oben links in der Vorschau, sichtbar beim
