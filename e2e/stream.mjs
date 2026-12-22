@@ -107,6 +107,24 @@ const needClip = () => {
   needFfmpeg()
   if (!geladen) throw new Skip('Testclip nicht im Player')
 }
+/**
+ * Womit der Stream hier kodiert und wie weit er während eines Imports hinter der Uhr liegen darf –
+ * eine Regel für ST9 und ST10. Erst aufrufen, wenn der Player-Stream einmal lief (Zeile im Protokoll).
+ *
+ * Zittern ja, ein Rückstand, den ein Empfänger behielte, nein: 0,3 s. Auf knappen Rechnern (libx264
+ * und weniger als 4 Kerne – der macOS-Runner: 3 Kerne, kein VideoToolbox) zittert es mehr. Bei
+ * gleichem Stand lag er in ST9 einmal 0,13, einmal 0,30 und einmal 0,73 s zurück (CI 18.12.2026, je
+ * 2 s zwischen 0,1 und 0,7, immer wieder aufgeholt; main stockte bis 260 ms), in ST10 meist 0,03 bis
+ * 0,25 s, dreimal aber 0,38, 0,40 und 0,77 s, obwohl der Import wartete – ein Stocken des Runners,
+ * nach 2 bis 6 s aufgeholt (CI 18. bis 22.12.2026). Dort gilt 1 s.
+ */
+const streamRechner = () => {
+  const cpu = /\[player-stream\] ffmpeg läuft: libx264 /.test(
+    readFileSync(join(ctx.userData, 'avtoolbox-debug.log'), 'utf8')
+  )
+  const knapp = cpu && availableParallelism() < 4
+  return { cpu, knapp, grenzeS: knapp ? 1 : 0.3 }
+}
 const ndiVerfuegbar = async () =>
   (await page.evaluate(() => window.api.timer.ndiStatus())).available
 
@@ -748,10 +766,7 @@ try {
         // libx264 in 1920 × 1080 schon VOR dem Import nicht nach (CI 18.12.2026) – das misst den
         // Runner, nicht den Import. Dort 1280 × 720.
         const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
-        const cpuStream = /\[player-stream\] ffmpeg läuft: libx264 /.test(
-          readFileSync(logDatei, 'utf8')
-        )
-        const knapp = cpuStream && availableParallelism() < 4
+        const { knapp, grenzeS } = streamRechner()
         const VOLL = knapp ? WAND : { width: 1920, height: 1080 }
         console.log(
           `    Stream und Wand ${VOLL.width} × ${VOLL.height}` +
@@ -815,13 +830,9 @@ try {
               `    je 2 s: ${h.verlauf.map((x) => (x === null ? '–' : x.toFixed(1))).join(' ')}\n` +
               zeilen.map((l) => `      ${l}`).join('\n')
           )
-          // Wie bei den Hängern: Zittern ja, ein Rückstand, den ein Empfänger behielte, nein. Auf
-          // knappen Runnern zittert es mehr: Der macOS-Runner lag bei gleichem Stand einmal 0,13,
-          // einmal 0,30 und einmal 0,73 s hinter der Uhr (CI 18.12.2026, je 2 s zwischen 0,1 und
-          // 0,7, immer wieder aufgeholt; main stockte bis 260 ms) – dort bis 1 s. Vor ST9 lag der
-          // Stream lokal 4,8 s dahinter, bei der Abnahme wuchs die Verspätung von 3 auf 9 s.
-          const grenze = knapp ? 1 : 0.3
-          assert.ok(h.max <= grenze, `während des Imports ${h.max.toFixed(2)} s hinter der Uhr`)
+          // Grenze samt Begründung in streamRechner(). Vor ST9 lag der Stream lokal 4,8 s dahinter,
+          // bei der Abnahme wuchs die Verspätung von 3 auf 9 s.
+          assert.ok(h.max <= grenzeS, `während des Imports ${h.max.toFixed(2)} s hinter der Uhr`)
           assert.match(
             neu,
             /\[player\] Import „Hochkant A[^“]*“: \S+ – .*; niedrige Priorität und \d+ Threads, solange läuft: Video-Player: Stream fürs Heimnetz/
@@ -857,7 +868,7 @@ try {
         // Seither warten neue Aufträge, solange beide senden. Ohne GPU-Encoder 1280 × 720 – zwei
         // Streams mit libx264 in voller Größe prüften sonst den Runner.
         const logDatei = join(ctx.userData, 'avtoolbox-debug.log')
-        const cpu = /\[player-stream\] ffmpeg läuft: libx264 /.test(readFileSync(logDatei, 'utf8'))
+        const { cpu, grenzeS } = streamRechner()
         const G = cpu ? WAND : { width: 1920, height: 1080 }
         const q = join(tmp, 'Wartet A.mp4')
         execFileSync(ffmpeg, [
@@ -883,7 +894,7 @@ try {
             bitrateKbps: cpu ? 2000 : 4000
           })
           assert.equal(st.running, true, st.error ?? '')
-          console.log(`    beide Streams ${G.width} × ${G.height}`)
+          console.log(`    beide Streams ${G.width} × ${G.height}, Grenze ${grenzeS} s`)
           const logVorher = readFileSync(logDatei, 'utf8').length
           const t0 = performance.now()
           let ab = null
@@ -941,8 +952,8 @@ try {
                 .join('\n')
           )
           // zuerst die Sache selbst – am Stand ohne Warten scheitert der Schritt hier (2,4 s)
-          assert.ok(hp.max <= 0.3, `Player-Stream ${hp.max.toFixed(2)} s hinter der Uhr`)
-          assert.ok(ht.max <= 0.3, `Timer-Stream ${ht.max.toFixed(2)} s hinter der Uhr`)
+          assert.ok(hp.max <= grenzeS, `Player-Stream ${hp.max.toFixed(2)} s hinter der Uhr`)
+          assert.ok(ht.max <= grenzeS, `Timer-Stream ${ht.max.toFixed(2)} s hinter der Uhr`)
           assert.equal(gesehen, 'Wartet, solange zwei Streams laufen')
           assert.equal(job?.status, 'queued', 'der Import hat nicht gewartet')
           assert.match(
