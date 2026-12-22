@@ -951,7 +951,10 @@ try {
                 .map((l) => `      ${l}`)
                 .join('\n')
           )
-          // zuerst die Sache selbst – am Stand ohne Warten scheitert der Schritt hier (2,4 s)
+          // zuerst die Sache selbst – am Stand ohne Warten scheitert der Schritt lokal hier (2,4 s).
+          // Auf dem macOS-Runner lagen die Ströme ohne Warten nur 0,51 und 1,06 s zurück (CI
+          // 51019775713), kaum mehr als sein Stocken: Dort halten ihn die zwei Prüfungen auf das
+          // Warten darunter verlässlich rot, nicht die Zeit.
           assert.ok(hp.max <= grenzeS, `Player-Stream ${hp.max.toFixed(2)} s hinter der Uhr`)
           assert.ok(ht.max <= grenzeS, `Timer-Stream ${ht.max.toFixed(2)} s hinter der Uhr`)
           assert.equal(gesehen, 'Wartet, solange zwei Streams laufen')
