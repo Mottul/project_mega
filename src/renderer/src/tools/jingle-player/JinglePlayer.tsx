@@ -65,6 +65,7 @@ export function JinglePlayer(): JSX.Element {
     const offCmd = api.jingles.onRemoteCommand((cmd) => {
       if (cmd.type === 'stopAll') engineRef.current.stopAll()
       else if (cmd.type === 'trigger') engineRef.current.trigger(cmd.padId)
+      else if (cmd.type === 'setPlaying') engineRef.current.setPlaying(cmd.padId, cmd.playing)
     })
     return offCmd
   }, [])
@@ -79,7 +80,8 @@ export function JinglePlayer(): JSX.Element {
         id: p.id,
         label: p.label || (p.storedName ? 'Jingle' : ''),
         color: p.color,
-        loaded: !!p.storedName
+        loaded: !!p.storedName,
+        toggle: p.mode === 'toggle'
       })),
       playing: Object.keys(engine.playing)
     }

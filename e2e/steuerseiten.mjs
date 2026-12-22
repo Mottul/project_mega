@@ -4,22 +4,34 @@
 // Verbindung zurück, verbindet sich die Seite selbst und zeigt, was sich derweil am Rechner
 // geändert hat – ohne neu zu laden. Die Bühnen-Anzeige (derselbe Baustein) prüft timer.mjs.
 //
+// Dazu die beiden Lücken im Show-Betrieb: Ein doppelter Tipp auf Play, Start oder ein Toggle-Pad
+// dreht nichts um (B17), und eine Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar
+// offen ist, erkennen alle vier Seiten (B21; vorher nur der Timer).
+//
 // Die Seiten laufen in unsichtbaren Fenstern ohne Preload-Brücke (wie der Browser eines Handys);
 // die Ports weichen von den Standardports ab, damit eine laufende Mottulbox nicht stört. Nichts
-// spielt Ton, kein Fenster geht im Vollbild auf.
+// spielt Ton (der Jingle des Tests ist eine Datei voller Stille), kein Fenster geht im Vollbild auf.
 
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
+  findFfmpeg,
+  frierbareWeiterleitung,
   launchApp,
   openBrowserWindow,
   openRoute,
   portFree,
+  root,
   runSteps,
   Skip,
+  sleep,
   waitFor
 } from './harness.mjs'
 
 const PORT = { player: 18201, jingles: 18202, osc: 18203, timer: 18204 }
+/** Dieselben Fernsteuerungen über eine Weiterleitung, die ihre Verbindungen einfrieren kann */
+const FROST = { player: 18211, jingles: 18212, osc: 18213, timer: 18214 }
 const remoteAppFree = await portFree(8090)
 
 const ctx = await launchApp()
@@ -106,7 +118,299 @@ async function abrissUndRueckkehr({ ns, url, bedienung, vorher, derweil, danach 
   }
 }
 
+/** Zweimal antippen, bevor die Antwort auf den ersten Tipp da sein kann – wie bei trägem WLAN. */
+const doppelt = (pg, sel) =>
+  pg.evaluate((s) => {
+    document.querySelector(s).click()
+    document.querySelector(s).click()
+  }, sel)
+
+/** WAV voller Stille: Der Jingle läuft wirklich, zu hören ist nichts. */
+function stille(sekunden) {
+  const daten = Buffer.alloc(8000 * 2 * sekunden)
+  const kopf = Buffer.alloc(44)
+  kopf.write('RIFF', 0)
+  kopf.writeUInt32LE(36 + daten.length, 4)
+  kopf.write('WAVEfmt ', 8)
+  kopf.writeUInt32LE(16, 16)
+  kopf.writeUInt16LE(1, 20) // PCM
+  kopf.writeUInt16LE(1, 22) // mono
+  kopf.writeUInt32LE(8000, 24)
+  kopf.writeUInt32LE(16000, 28)
+  kopf.writeUInt16LE(2, 32)
+  kopf.writeUInt16LE(16, 34)
+  kopf.write('data', 36)
+  kopf.writeUInt32LE(daten.length, 40)
+  const datei = join(ctx.userData, 'stille.wav')
+  writeFileSync(datei, Buffer.concat([kopf, daten]))
+  return datei
+}
+
+/** Seite einer Fernsteuerung öffnen, verbunden abwarten, `lauf(seite)`, alles wieder zu. */
+async function mitSeite(ns, lauf) {
+  assert.ok(await portFree(PORT[ns]), `Port ${PORT[ns]} belegt`)
+  await starte(ns)
+  const pg = await openBrowserWindow(app, `http://127.0.0.1:${PORT[ns]}/`)
+  try {
+    assert.ok(await waitFor(async () => (await verbindung(pg, 'body')).online), 'nicht verbunden')
+    await lauf(pg)
+  } finally {
+    await pg.close().catch(() => {})
+    await stoppe(ns).catch(() => {})
+  }
+}
+
 try {
+  await runSteps('Handy-Steuerseiten: ein doppelter Tipp dreht nichts um', [
+    [
+      'Stage-Timer: zweimal „Start“ läuft, zweimal „Pause“ steht',
+      () =>
+        mitSeite('timer', async (pg) => {
+          await titel('Keynote')
+          const laeuft = () => w.evaluate(async () => (await window.api.timer.getState()).running)
+          const knopf = (t) => waitFor(async () => (await text(pg, 'toggle')) === t)
+          assert.ok(await knopf('Start'), 'Knopf zeigt nicht „Start“')
+          await doppelt(pg, '#toggle')
+          assert.ok(await knopf('Pause'), 'Timer läuft nach zwei Tipps nicht')
+          await sleep(500)
+          assert.equal(await laeuft(), true, 'zweiter Tipp hat den Timer wieder angehalten')
+          await doppelt(pg, '#toggle')
+          assert.ok(await knopf('Start'), 'Timer hält nach zwei Tipps nicht an')
+          await sleep(500)
+          assert.equal(await laeuft(), false, 'zweiter Tipp hat den Timer wieder gestartet')
+        })
+    ],
+    [
+      'Video-Player: zweimal Play spielt, zweimal Pause hält an',
+      () =>
+        mitSeite('player', async (pg) => {
+          if (!findFfmpeg()) throw new Skip('ffmpeg fehlt (npm run ffmpeg)')
+          await w.evaluate(
+            (bild) =>
+              window.api.player.import({
+                sources: [bild],
+                fitMode: 'bars',
+                wall: { width: 320, height: 180 }
+              }),
+            join(root, 'build', 'icon.png')
+          )
+          const id = await waitFor(
+            () => w.evaluate(async () => (await window.api.player.libraryList())[0]?.id),
+            60_000
+          )
+          assert.ok(id, 'Bild nicht importiert')
+          await w.evaluate(async (m) => {
+            await window.api.player.command({ type: 'replace', mediaIds: [m] })
+            await window.api.player.command({ type: 'goto', index: 0 })
+            await window.api.player.command({ type: 'pause' })
+          }, id)
+          const spielt = (soll) =>
+            waitFor(
+              async () => (await w.evaluate(() => window.api.player.getState())).playing === soll
+            )
+          // Pause sind zwei Balken (rect), Play ein Dreieck (polygon)
+          const knopf = (symbol) =>
+            waitFor(() => pg.evaluate((x) => !!document.querySelector('#play ' + x), symbol))
+          assert.ok(await spielt(false))
+          assert.ok(await knopf('polygon'), 'Knopf steht nicht auf Play')
+          await doppelt(pg, '#play')
+          assert.ok(await knopf('rect'), 'Player spielt nach zwei Tipps nicht')
+          await sleep(500)
+          assert.ok(await spielt(true), 'zweiter Tipp hat den Player wieder angehalten')
+          await doppelt(pg, '#play')
+          assert.ok(await knopf('polygon'), 'Player hält nach zwei Tipps nicht an')
+          await sleep(500)
+          assert.ok(await spielt(false), 'zweiter Tipp hat den Player wieder gestartet')
+          await w.evaluate(() => window.api.player.command({ type: 'replace', mediaIds: [] }))
+        })
+    ],
+    [
+      'Jingles, Pad im Modus „Toggle“: zweimal tippen startet, noch zweimal stoppt',
+      () =>
+        mitSeite('jingles', async (pg) => {
+          const [datei] = await w.evaluate((pfad) => window.api.jingles.import([pfad]), stille(30))
+          assert.ok(datei, 'Datei nicht übernommen')
+          // Belegung, wie der Jingle-Player sie speichert; sein Store ist noch nicht geladen
+          await w.evaluate(
+            (storedName) =>
+              localStorage.setItem(
+                'jingle-player',
+                JSON.stringify({
+                  state: {
+                    banks: [
+                      {
+                        id: 'b1',
+                        name: 'Gala',
+                        pads: [
+                          { id: 'p1', storedName, label: 'Tusch', mode: 'toggle', fadeMs: 200 }
+                        ]
+                      }
+                    ],
+                    currentBankId: 'b1',
+                    columns: 2,
+                    outputDeviceId: '',
+                    soloMode: false,
+                    mode: 'live'
+                  },
+                  version: 1
+                })
+              ),
+            datei.storedName
+          )
+          await openRoute(w, '/tool/jingle-player')
+          try {
+            const pad = (laeuft) =>
+              waitFor(() =>
+                pg.evaluate((an) => {
+                  const b = document.querySelector('.pad:not(.empty)')
+                  return !!b && b.classList.contains('playing') === an
+                }, laeuft)
+              )
+            assert.ok(await pad(false), 'Pad erscheint nicht')
+            await doppelt(pg, '.pad:not(.empty)')
+            assert.ok(await pad(true), 'Jingle läuft nach zwei Tipps nicht')
+            await sleep(1000) // länger als die Ausblendung
+            assert.equal(
+              await pg.evaluate(() => document.querySelectorAll('.pad.playing').length),
+              1,
+              'zweiter Tipp hat den Jingle wieder gestoppt'
+            )
+            await doppelt(pg, '.pad.playing')
+            assert.ok(await pad(false), 'Jingle stoppt nach zwei Tipps nicht')
+            await sleep(1000)
+            assert.equal(
+              await pg.evaluate(() => document.querySelectorAll('.pad.playing').length),
+              0,
+              'zweiter Tipp hat den Jingle wieder gestartet'
+            )
+          } finally {
+            await openRoute(w, '/')
+          }
+        })
+    ]
+  ])
+
+  // Alle vier Seiten zugleich, jede über ihre Weiterleitung: erst Ruhe, dann das Netz weg, ohne
+  // dass eine Verbindung endet, dann wieder da.
+  const seiten = {}
+  const frost = {}
+  const jeSeite = async (pruefen) => {
+    const schlecht = []
+    await Promise.all(
+      Object.entries(seiten).map(async ([ns, pg]) => {
+        if (!(await pruefen(pg, ns))) schlecht.push(ns)
+      })
+    )
+    return schlecht.join(', ')
+  }
+  const BEDIENUNG = { player: '#play', jingles: '#stop', osc: '#grid', timer: '#toggle' }
+  const osc = (connected, setName) =>
+    w.evaluate((s) => window.api.osc.publish(s), {
+      connected,
+      setName,
+      columns: 24,
+      widgets: [],
+      sets: [],
+      currentSetId: ''
+    })
+  const jingles = (connected, bankName) =>
+    w.evaluate((s) => window.api.jingles.publish(s), {
+      connected,
+      bankName,
+      columns: 2,
+      pads: [],
+      playing: []
+    })
+  const mische = (shuffle) =>
+    w.evaluate((s) => window.api.player.command({ type: 'setShuffle', shuffle: s }), shuffle)
+
+  await runSteps('Handy-Steuerseiten: Verbindung nur noch scheinbar offen', [
+    [
+      'Ruhe: Alle vier Seiten bleiben verbunden, ohne neu aufzubauen',
+      async () => {
+        await timer({ type: 'resetAll' })
+        await titel('Keynote')
+        await mische(false)
+        for (const ns of Object.keys(PORT)) {
+          assert.ok(await portFree(PORT[ns]), `Port ${PORT[ns]} belegt`)
+          assert.ok(await portFree(FROST[ns]), `Port ${FROST[ns]} belegt`)
+          await starte(ns)
+          frost[ns] = frierbareWeiterleitung(FROST[ns], PORT[ns])
+          seiten[ns] = await openBrowserWindow(app, `http://127.0.0.1:${FROST[ns]}/`)
+        }
+        const online = async (pg, ns) => (await verbindung(pg, BEDIENUNG[ns])).online
+        assert.equal(
+          await jeSeite((pg, ns) => waitFor(() => online(pg, ns))),
+          '',
+          'verbindet nicht'
+        )
+        const vorher = Object.values(frost).map((f) => f.stroeme())
+        // Nichts ändert sich – nur das Lebenszeichen des Rechners hält die Seiten verbunden
+        await sleep(7000)
+        assert.equal(await jeSeite(online), '', 'getrennt, obwohl die Verbindung steht')
+        assert.deepEqual(
+          Object.values(frost).map((f) => f.stroeme()),
+          vorher,
+          'Strom ohne Anlass neu aufgebaut'
+        )
+      }
+    ],
+    [
+      'Netz weg, Verbindung bleibt offen: Banner und Sperre auf allen vier Seiten',
+      async () => {
+        for (const f of Object.values(frost)) f.einfrieren({ auchNeue: true })
+        assert.equal(
+          await jeSeite((pg, ns) =>
+            waitFor(async () => {
+              const v = await verbindung(pg, BEDIENUNG[ns])
+              return v.offline && v.banner && !v.bedienung && v.navigation && !v.hinweise
+            }, 12_000)
+          ),
+          '',
+          'merkt den Abriss nicht'
+        )
+      }
+    ],
+    [
+      'Netz zurück: Alle vier verbinden sich selbst und zeigen, was sich derweil geändert hat',
+      async () => {
+        await mische(true)
+        await titel('Nach der Pause')
+        await jingles(true, 'Zugabe')
+        await osc(true, 'Licht')
+        for (const f of Object.values(frost)) f.neueDurchlassen()
+        // Hängt die erste neue Anfrage noch an einer toten Verbindung, braucht es einen zweiten
+        // Anlauf – deshalb großzügig warten
+        assert.equal(
+          await jeSeite((pg, ns) =>
+            waitFor(async () => {
+              const v = await verbindung(pg, BEDIENUNG[ns])
+              return v.online && !v.banner && v.bedienung
+            }, 20_000)
+          ),
+          '',
+          'verbindet nicht von selbst neu'
+        )
+        const neu = {
+          player: (pg) => pg.evaluate(() => document.getElementById('shuffle').className === 'on'),
+          jingles: async (pg) => (await text(pg, 'bank')) === 'Zugabe',
+          osc: async (pg) => (await text(pg, 'setName')) === 'Licht',
+          timer: async (pg) => (await text(pg, 'title')) === 'Nach der Pause'
+        }
+        assert.equal(
+          await jeSeite((pg, ns) => waitFor(() => neu[ns](pg), 5000)),
+          '',
+          'zeigt nicht den neuen Stand'
+        )
+      }
+    ]
+  ])
+  for (const pg of Object.values(seiten)) await pg.close().catch(() => {})
+  for (const f of Object.values(frost)) f.close()
+  await jingles(false, '')
+  await osc(false, '')
+  for (const ns of Object.keys(PORT)) await stoppe(ns).catch(() => {})
+
   await runSteps('Handy-Steuerseiten: Verbindung weg und zurück', [
     [
       'Video-Player: Banner und Sperre, danach „Zufall“ wie am Rechner umgestellt',

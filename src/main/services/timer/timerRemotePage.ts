@@ -161,7 +161,10 @@ label.flash input{width:20px;height:20px}
     el('title').textContent=clock?'':(s?s.title:'');
     el('m-timer').className=clock?'':'on';
     el('m-clock').className=clock?'on':'';
-    var tg=el('toggle');tg.textContent=state.running?'Pause':'Start';tg.className=state.running?'run':'';tg.disabled=n===0;
+    // Der Knopf schickt, was er zeigt (nie „umschalten“): Zwei schnelle Tipps bei trägem WLAN
+    // drehten sich sonst gegenseitig um. Vor dem ersten Stand hat er keinen Befehl
+    var tg=el('toggle');tg.textContent=state.running?'Pause':'Start';tg.dataset.cmd=state.running?'pause':'start';
+    tg.className=state.running?'run':'';tg.disabled=n===0;
     el('prev').disabled=state.current<=0;
     el('next').disabled=state.current>=n-1;
     el('minus').disabled=el('plus').disabled=el('reset').disabled=state.current<0;
@@ -179,7 +182,7 @@ label.flash input{width:20px;height:20px}
     paintTime();
   }
 
-  el('toggle').onclick=function(){post({type:'toggle'});};
+  el('toggle').onclick=function(){var c=el('toggle').dataset.cmd;if(c)post({type:c});};
   el('prev').onclick=function(){post({type:'prev'});};
   el('next').onclick=function(){post({type:'next'});};
   el('minus').onclick=function(){post({type:'adjust',deltaSec:-60});};
@@ -196,8 +199,6 @@ label.flash input{width:20px;height:20px}
   el('clear').onclick=function(){post({type:'clearMessage'});};
 
   function apply(s){state=s;remaining=s.remainingSec;render();}
-  // Der Server schickt mindestens jede Sekunde etwas (Ticks, bei stehendem Timer Lebenszeichen):
-  // Bleibt das 3 s aus, ist der Strom tot, auch wenn der Browser ihn für offen hält
   mbVerbindung({events:'api/events',state:'api/state',staleMs:3000,onState:apply,onMessage:function(m){
     if(m.type==='tick'&&state){remaining=m.payload.remainingSec;state.running=m.payload.running;paintTime();}
   }});

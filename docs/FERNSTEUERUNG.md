@@ -47,9 +47,14 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   „Jingle-Player ist nicht geöffnet“ verschwinden so lange – der Stand ist dann unbekannt. Die
   Seite verbindet sich von selbst neu, auch wenn die Fernsteuerung am Rechner zwischendurch aus
   war, und zeigt dann den aktuellen Stand; neu laden ist nie nötig (am Handy unter Android
-  geprüft, Dezember 2026). Eine Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar
-  offen ist, erkennt bisher nur der Timer (sein Rechner meldet sich jede Sekunde); Video-Player,
-  Jingle und OSC folgen (Paket B21 im [Gesamtplan](PLAN.md)).
+  geprüft, Dezember 2026). Auch eine Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar
+  offen ist, erkennen alle Seiten: Der Rechner meldet sich mindestens jede Sekunde, bleibt das
+  drei Sekunden aus, baut die Seite neu auf.
+- **Doppelter Tipp:** Ein Knopf schickt, was er zeigt – „Play“ heißt spielen, nicht umschalten.
+  Reagiert das WLAN träge und man tippt noch einmal, bleibt es dabei; das gilt für Play/Pause,
+  Start/Pause, Schleife, Zufall, Stumm und Jingle-Pads im Modus „Toggle“. Zeigt der Knopf schon
+  das Gegenteil, gilt der Tipp dem, was er jetzt zeigt. „Weiter“, „Zurück“ und One-Shot-Pads
+  wirken bei jedem Tipp.
 - **Stage-Timer:** große Restzeit in den Farben der Bühnenanzeige, Start/Pause/Stopp, Abschnitte
   vor, zurück, neu starten oder direkt anspringen, ±1 Minute, Timer/Uhr umschalten und Nachrichten
   an die Bühne (mit Schnellnachrichten). Abschnitte und Schwellen werden am Rechner bearbeitet.
@@ -98,7 +103,9 @@ Stand das Handy zeigt – nichts wird doppelt abgespielt.
   `regie-pc.fritz.box`). Ein anderer Name, der nur auf den Rechner zeigt (eigener DNS-Eintrag,
   Reverse-Proxy), wird abgewiesen – dann die IP-Adresse nehmen.
 - **Steuern aus eigenen Programmen** (Companion, Stream Deck, Skripte) geht wie bisher: ein
-  POST an `api/command` ohne `Origin`-Kopfzeile.
+  POST an `api/command` ohne `Origin`-Kopfzeile. Zum Umschalten mit einer Taste gibt es weiter
+  `toggle` (Player, Timer) und `trigger` (Jingle-Pad). Wer `api/events` mitliest: Auf einem ruhigen
+  Strom kommt jede Sekunde `{"type":"ping"}`.
 - **Der Rechner bleibt wach**, solange ein Gerät verbunden ist – ein Handy als Jingle-Fernbedienung
   soll auch nach einer halben Stunde Pause noch auslösen. Verlässt ein Gerät das WLAN, ohne die
   Seite zu schließen, gilt es noch einige Minuten als verbunden.

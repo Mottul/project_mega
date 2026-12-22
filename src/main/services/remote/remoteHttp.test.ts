@@ -1,13 +1,14 @@
-import { createServer, request } from 'node:http'
+import { EventEmitter } from 'node:events'
+import { createServer, request, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // remoteHttp loggt über log.ts -> zieht `electron` (app.getPath) herein.
 vi.mock('electron', () => ({
   app: { getPath: () => '/tmp', isPackaged: false }
 }))
 
-const { createSnapshotServer, nurEigeneHerkunft, readBody, safeHandler } =
+const { createRemoteHost, createSnapshotServer, nurEigeneHerkunft, readBody, safeHandler } =
   await import('./remoteHttp')
 
 describe('readBody – Befehl vom Handy lesen', () => {
@@ -182,6 +183,116 @@ describe('safeHandler', () => {
     } finally {
       await new Promise((r) => http.close(r))
     }
+  })
+})
+
+// Paket B21: Die Seiten halten einen Strom, der 3 s schweigt, für tot (staleMs) – auch wenn der
+// Browser ihn nach einem WLAN-Aussetzer noch für offen hält. Also darf kein Strom so lange schweigen.
+describe('Lebenszeichen – kein Strom schweigt länger als eine Sekunde', () => {
+  type Host = ReturnType<typeof createRemoteHost>
+  let host: Host
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    host = createRemoteHost('test')
+  })
+  afterEach(() => {
+    host.stop()
+    vi.useRealTimers()
+  })
+
+  /** Öffnet einen Strom wie ein Handy; `arten()` = Art jeder Meldung, die onmessage sähe. */
+  function strom(): {
+    arten: () => string[]
+    leeren: () => void
+    weg: () => void
+    kaputt: () => void
+  } {
+    const req = new EventEmitter()
+    let zeilen: string[] = []
+    let schreiben = (d: string): boolean => {
+      zeilen.push(d)
+      return true
+    }
+    const res = { writeHead: () => res, write: (d: string) => schreiben(d), end: () => {} }
+    host.openSse(req as unknown as IncomingMessage, res as unknown as ServerResponse, () => ({}))
+    return {
+      // Nur `data:`-Zeilen – Kommentare (`: ping`) und `retry:` sieht die Seite nicht
+      arten: () =>
+        zeilen
+          .filter((z) => z.startsWith('data: ') && z.endsWith('\n\n'))
+          .map((z) => (JSON.parse(z.slice(6)) as { type: string }).type),
+      leeren: () => {
+        zeilen = []
+      },
+      weg: () => void req.emit('close'),
+      kaputt: () => {
+        schreiben = () => {
+          throw new Error('Verbindung weg')
+        }
+      }
+    }
+  }
+
+  it('ein ruhiger Strom bekommt jede Sekunde eins', () => {
+    const s = strom()
+    expect(s.arten()).toEqual(['state'])
+    s.leeren()
+    vi.advanceTimersByTime(999)
+    expect(s.arten()).toEqual([])
+    vi.advanceTimersByTime(1)
+    expect(s.arten()).toEqual(['ping'])
+    vi.advanceTimersByTime(4000)
+    expect(s.arten()).toEqual(['ping', 'ping', 'ping', 'ping', 'ping'])
+  })
+
+  it('ein belebter bekommt keins zusätzlich – erst wieder, wenn er eine Sekunde ruht', () => {
+    const s = strom()
+    s.leeren()
+    // wie ein laufender Timer: fünfmal je Sekunde
+    for (let i = 0; i < 20; i++) {
+      vi.advanceTimersByTime(200)
+      host.broadcast('tick', i)
+    }
+    expect(s.arten()).toEqual(Array(20).fill('tick'))
+    s.leeren()
+    vi.advanceTimersByTime(999)
+    expect(s.arten()).toEqual([])
+    vi.advanceTimersByTime(1)
+    expect(s.arten()).toEqual(['ping'])
+  })
+
+  it('jeder Strom zählt für sich', () => {
+    const a = strom()
+    vi.advanceTimersByTime(600)
+    const b = strom()
+    a.leeren()
+    b.leeren()
+    vi.advanceTimersByTime(400)
+    expect([a.arten(), b.arten()]).toEqual([['ping'], []])
+    vi.advanceTimersByTime(600)
+    expect([a.arten(), b.arten()]).toEqual([['ping'], ['ping']])
+  })
+
+  it('ein geschlossener bekommt keins mehr, ein kaputter hält die anderen nicht auf', () => {
+    const zu = strom()
+    const kaputt = strom()
+    const gut = strom()
+    zu.leeren()
+    gut.leeren()
+    zu.weg()
+    kaputt.kaputt()
+    vi.advanceTimersByTime(2000)
+    expect(zu.arten()).toEqual([])
+    expect(gut.arten()).toEqual(['ping', 'ping'])
+  })
+
+  it('nach dem Stoppen läuft keine Uhr weiter', () => {
+    strom()
+    strom()
+    vi.advanceTimersByTime(1500)
+    host.stop()
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
 

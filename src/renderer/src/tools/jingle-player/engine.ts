@@ -25,6 +25,7 @@ interface Engine {
   playing: Record<string, boolean>
   progress: Record<string, number>
   trigger: (padId: string) => void
+  setPlaying: (padId: string, on: boolean) => void
   stop: (padId: string) => void
   stopAll: () => void
 }
@@ -202,6 +203,17 @@ export function useJingleEngine({ pads, outputDeviceId, soloMode }: EngineArgs):
     [ensure, stop, markPlaying]
   )
 
+  // Zielzustand vom Handy: Wiederholt sich der Befehl (doppelter Tipp), ändert er nichts mehr.
+  // `paused` ist sofort nach play() falsch – der Zustand `playing` käme dafür zu spät.
+  const setPadPlaying = useCallback(
+    (padId: string, on: boolean): void => {
+      if (!on) return stop(padId)
+      const e = entries.current.get(padId)
+      if (!e || e.el.paused) trigger(padId)
+    },
+    [stop, trigger]
+  )
+
   // Lautstärke/Sink/Loop laufender Elemente an Änderungen anpassen.
   useEffect(() => {
     for (const pad of pads) {
@@ -258,5 +270,5 @@ export function useJingleEngine({ pads, outputDeviceId, soloMode }: EngineArgs):
     }
   }, [])
 
-  return { playing, progress, trigger, stop, stopAll }
+  return { playing, progress, trigger, setPlaying: setPadPlaying, stop, stopAll }
 }

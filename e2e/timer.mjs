@@ -9,8 +9,8 @@
 // Bildschirm.
 
 import assert from 'node:assert/strict'
-import net from 'node:net'
 import {
+  frierbareWeiterleitung,
   launchApp,
   openBrowserWindow,
   openRoute,
@@ -46,23 +46,8 @@ const visible = (page, id) =>
     return !!e && getComputedStyle(e).display !== 'none'
   }, id)
 
-// TCP-Weiterleitung, die Verbindungen „einfrieren“ kann (halboffener Socket nach WLAN-Aussetzer)
-const pairs = []
-let freezeNew = false
-const proxy = net
-  .createServer((c) => {
-    const u = net.connect(TIMER_PORT, '127.0.0.1')
-    const p = { frozen: freezeNew }
-    c.on('data', (d) => !p.frozen && u.write(d))
-    u.on('data', (d) => !p.frozen && c.write(d))
-    c.on('error', () => {})
-    u.on('error', () => {})
-    c.on('close', () => u.destroy())
-    u.on('close', () => c.destroy())
-    pairs.push(p)
-  })
-  .listen(PROXY_PORT, '127.0.0.1')
-const freezeAll = () => pairs.forEach((p) => (p.frozen = true))
+// Kann Verbindungen „einfrieren“ (halboffener Socket nach WLAN-Aussetzer)
+const proxy = frierbareWeiterleitung(PROXY_PORT, TIMER_PORT)
 
 let pg
 const deviceZone =
@@ -316,7 +301,7 @@ try {
           await waitFor(async () => /^\d+:\d\d$/.test(await show(pg, 'digits'))),
           'nicht verbunden'
         )
-        freezeAll()
+        proxy.einfrieren()
         const a = await show(pg, 'digits')
         // Erkennen (ca. 3 s) und Neuaufbau; hängt die Anfrage zuerst an einer toten Keep-Alive-
         // Verbindung, braucht es einen zweiten Anlauf – deshalb großzügig warten.
@@ -330,10 +315,9 @@ try {
     [
       'Netz ganz weg: „Keine Verbindung“; Netz zurück: verbindet sich selbst und zählt wieder',
       async () => {
-        freezeNew = true
-        freezeAll()
+        proxy.einfrieren({ auchNeue: true })
         assert.ok(await waitFor(() => visible(pg, 'mb-conn'), 10_000), 'Hinweis erscheint nicht')
-        freezeNew = false
+        proxy.neueDurchlassen()
         assert.ok(
           await waitFor(async () => !(await visible(pg, 'mb-conn')), 15_000),
           'verbindet nicht neu'
@@ -348,10 +332,9 @@ try {
       async () => {
         await timer({ type: 'pause' })
         await sleep(800)
-        freezeNew = true
-        freezeAll()
+        proxy.einfrieren({ auchNeue: true })
         await timer({ type: 'adjust', deltaSec: -120 })
-        freezeNew = false
+        proxy.neueDurchlassen()
         assert.ok(
           await waitFor(async () => Number((await show(pg, 'digits')).split(':')[0]) < 8, 14_000),
           await show(pg, 'digits')

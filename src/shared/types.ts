@@ -1209,6 +1209,7 @@ export interface JinglePadPublic {
   label: string
   color: string
   loaded: boolean // hat eine Audiodatei
+  toggle: boolean // Modus „Toggle“: derselbe Tipp startet und stoppt
 }
 
 export interface JingleRemoteSnapshot {
@@ -1219,7 +1220,11 @@ export interface JingleRemoteSnapshot {
   playing: string[] // laufende Pad-IDs
 }
 
-export type JingleRemoteCommand = { type: 'trigger'; padId: string } | { type: 'stopAll' }
+export type JingleRemoteCommand =
+  | { type: 'trigger'; padId: string } // wie ein Klick am Rechner (Toggle-Pad: umschalten)
+  /** Zielzustand eines Pads: läuft es schon (nicht), geschieht nichts. */
+  | { type: 'setPlaying'; padId: string; playing: boolean }
+  | { type: 'stopAll' }
 
 /* --------------------------- OSC-Fernsteuerung -------------------------- */
 // Schnappschuss der OSC-Oberfläche für die Handy-/Tablet-Seite und die
