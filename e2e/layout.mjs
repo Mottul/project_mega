@@ -101,6 +101,36 @@ async function mitGrobemZeiger(w, fn) {
     await cdp.detach()
   }
 }
+/** `fn` mit einem Finger auf der Seite: `tipp(x, y)` und `wische(x, y, dy)` wie am Handy. Rohe
+ *  Berührungen, aus denen Chromium selbst Klick oder Scrollen macht – die fertigen Gesten des
+ *  Protokolls (`Input.synthesizeTapGesture`, `synthesizeScrollGesture`) lösten beides nicht aus
+ *  (gemessen mit Electron 45, B22). */
+async function mitFinger(w, fn) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+  return mitGrobemZeiger(w, async () => {
+    const cdp = await app.context().newCDPSession(w)
+    const beruehre = (type, ...punkte) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: punkte })
+    const wische = async (x, y, dy) => {
+      await beruehre('touchStart', { x, y })
+      for (let i = 1; i <= 12; i++) {
+        await beruehre('touchMove', { x, y: y + (dy * i) / 12 })
+        await pause(16)
+      }
+      await beruehre('touchEnd')
+    }
+    const tipp = async (x, y) => {
+      await beruehre('touchStart', { x, y })
+      await pause(50)
+      await beruehre('touchEnd')
+    }
+    try {
+      return await fn({ tipp, wische })
+    } finally {
+      await cdp.detach()
+    }
+  })
+}
 /** Die Rechner merken sich die Eingaben (K4): Wer Werte verstellt, holt am Ende die
  *  Beispielwerte zurück – spätere Schritte erwarten den Auslieferungszustand. Der Knopf muss da
  *  sein (der Schritt hat etwas geändert) und danach verschwinden. */
@@ -601,6 +631,61 @@ try {
         await tip.waitFor({ timeout: 5_000 })
         await info.dispatchEvent('click')
         await tip.waitFor({ state: 'detached', timeout: 5_000 })
+      }
+    ],
+    [
+      'ⓘ mit dem Finger: Beim Wischen bleibt die Blase offen und läuft mit, ein Tipp daneben schließt sie (B22)',
+      async () => {
+        await tool('video-player')
+        const importBereich = drawer().locator('section > button[data-info-name="Import"]')
+        if ((await importBereich.getAttribute('aria-expanded')) !== 'true')
+          await importBereich.click()
+        const info = page.getByRole('button', { name: 'Erklärung zu „Gleichzeitige Importe“' })
+        const tip = page.getByRole('tooltip').filter({ hasText: 'Während der Show lieber 1' })
+        // in die Mitte: Beim Wischen soll es im Bild bleiben, auch auf einem kleinen Bildschirm
+        await info.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+        const mitte = async (l) => {
+          const b = await l.boundingBox()
+          return [b.x + b.width / 2, b.y + b.height / 2]
+        }
+        /** ⓘ und Blase: wo das ⓘ steht und wie weit die Blase darunter beginnt */
+        const lage = async () => {
+          const i = await info.boundingBox()
+          const t = (await tip.count()) ? await tip.boundingBox() : null
+          return { y: Math.round(i.y), abstand: t && Math.round(t.y - i.y - i.height) }
+        }
+        const titel = await mitte(page.getByRole('heading', { level: 1 }))
+        await mitFinger(page, async ({ tipp, wische }) => {
+          await tipp(...(await mitte(info)))
+          await tip.waitFor({ timeout: 5_000 })
+          const vorher = await lage()
+          // Am linken Rand der Schublade, wo nichts zum Bedienen liegt: Die Schublade scrollt
+          const lade = await drawer().boundingBox()
+          await wische(lade.x + 6, lade.y + lade.height / 2, 90)
+          await waitFor(async () => (await lage()).y > vorher.y + 40, 3_000, 50)
+          const nachher = await lage()
+          assert.ok(nachher.y > vorher.y + 40, `scrollt nicht: ${vorher.y} → ${nachher.y}`)
+          assert.equal(await tip.count(), 1, 'das Wischen hat die Blase geschlossen')
+          await waitFor(async () => (await lage()).abstand === vorher.abstand, 2_000, 50)
+          assert.equal(
+            (await lage()).abstand,
+            vorher.abstand,
+            'die Blase steht nicht unter ihrem ⓘ'
+          )
+          // Wo nichts scrollt, nimmt der Browser den Finger nicht: Auch das ist kein Tipp
+          await wische(...titel, 25)
+          assert.equal(await tip.count(), 1, 'ein Zug über 25 px zählte als Tipp')
+          await tipp(...titel)
+          await tip.waitFor({ state: 'detached', timeout: 5_000 })
+          await info.scrollIntoViewIfNeeded()
+          await tipp(...(await mitte(info)))
+          await tip.waitFor({ timeout: 5_000 })
+        })
+        // Mit der Maus schließt schon das Drücken, wie bisher
+        await page.mouse.move(...titel)
+        await page.mouse.down()
+        await tip.waitFor({ state: 'detached', timeout: 5_000 })
+        await page.mouse.up()
       }
     ],
     [

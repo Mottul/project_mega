@@ -15,6 +15,12 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
+    datum: '2026-12-24',
+    punkte: [
+      'Eine Erklärung hinter dem ⓘ bleibt beim Wischen offen und läuft mit. Tippe daneben, dann schließt sie.'
+    ]
+  },
+  {
     datum: '2026-12-23',
     punkte: [
       'RTA: Ein doppelter Tipp auf den Papierkorb einer Referenz löscht nur noch diese, nicht auch die nächste.'
