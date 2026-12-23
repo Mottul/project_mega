@@ -15,7 +15,7 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
-    datum: '2026-12-22',
+    datum: '2026-12-23',
     punkte: [
       'RTA: Ein doppelter Tipp auf den Papierkorb einer Referenz löscht nur noch diese, nicht auch die nächste.'
     ]
