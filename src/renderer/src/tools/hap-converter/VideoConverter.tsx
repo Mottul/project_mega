@@ -949,10 +949,13 @@ function JobRow({
             <FileSearch className="size-4" />
           </Button>
         )}
-        {canCancel && (
+        {job.status !== 'done' && (
+          // Abgebrochen oder gescheitert: unsichtbar statt weg, sonst rückte die Lupe hierher und
+          // der zweite Klick eines Doppelklicks öffnete die Medien-Info (B45)
           <Button
             variant="ghost"
             size="icon"
+            className={cn(!canCancel && 'invisible')}
             onClick={() => void api.converter.cancel(job.id)}
             aria-label="Abbrechen"
             title="Abbrechen"
