@@ -297,10 +297,19 @@ wo nicht anders gesagt):
   6 bis 30 ms nach dem Klick ist die Liste nachgerückt, und unter dem Zeiger liegt das ✕ des
   nächsten Titels – bei 80, 150 und 250 ms Abstand waren jedes Mal zwei weg. Die Kennung im Befehl
   hilft nicht, der zweite Klick nennt ja schon den nächsten. Deshalb nimmt ✕ nach einem Klick und
-  nach jeder neuen Reihenfolge 0,3 s nichts an (`entferne` in `video-player/Playlist.tsx`);
-  verglichen wird die ganze Folge der Kennungen, nicht eine Zeile (A A B). Im Review bei jeder Liste
-  mit ✕ oder Papierkorb ohne Rückfrage fragen: Was trifft der zweite Klick? Im Stage-Timer und in
-  der Packliste sind es noch zwei (gemessen, Paket B43).
+  nach jeder neuen Reihenfolge 0,3 s nichts an. Seit B43 ein Baustein für alle Listen:
+  `lib/doppelklick.ts` – nicht nachbauen. `ohneDoppelklick()` um das Löschen genügt, solange sich
+  die Liste nur durch diesen Klick ändert; `useLoeschSperre(folge)`, wenn auch main, ein Handy oder
+  ein fertiger Auftrag sie ändert. `folge` sind alle Kennungen, nicht die einer Zeile (A A B), und
+  nie Namen oder Werte: Ein Feld übernimmt sie beim Verlassen, also beim Drücken auf ✕, und genau
+  dieser Klick zählte dann nicht (Gegenprobe im Stage-Timer). Nie je Zeile sperren – der zweite
+  Klick trifft eine andere Zeile, die vom ersten nichts weiß. Im Review bei jeder Liste mit ✕ oder
+  Papierkorb ohne Rückfrage fragen: Was trifft der zweite Klick? Vor B43 waren es an 24 Stellen zwei
+  Einträge. Zwei davon (Medien-Info, Import-Liste des Players) zeigten es erst, wenn die Liste lang
+  genug war, um in sich zu scrollen; der Stern unter „Alle“ erst, wenn darüber eine ganze Reihe
+  Favoriten wegfiel. Und die Reihenfolge muss schon beim Öffnen stimmen: Der YouTube-Downloader
+  ordnete seine Liste erst mit der ersten Meldung – das war der Abbruch selbst, und der zweite Klick
+  brach einen anderen Download ab. Dort half keine Sperre, sondern gleich zu sortieren.
 - **Eine Rückfrage gilt für den Stand, nach dem sie fragt.** „Playlist leeren (3 Einträge)?“ – lädt
   währenddessen das Handy eine andere Playlist, leerte „clear“ die neue. Nach der Antwort den Stand
   im main mit dem gefragten vergleichen und bei Abweichung neu fragen.

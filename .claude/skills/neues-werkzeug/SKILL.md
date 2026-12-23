@@ -287,6 +287,10 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      am Griff, damit Text in den Feldern markierbar bleibt), umsortiert über Kennungen
      (`zieheNach`); die Pfeil-Knöpfe bleiben für die Tastatur. Eine Liste in einer Liste bekommt
      ihre eigene Instanz.
+     ✕ oder Papierkorb ohne Rückfrage, und der nächste Eintrag rückt nach:
+     `onClick={() => ohneDoppelklick(() => …)}` aus `@renderer/lib/doppelklick` – kommt die
+     Reihenfolge auch aus main oder vom Handy, `useLoeschSperre(folge)`. Dazu eine Zeile `liste(…)`
+     in `e2e/doppelklick.mjs` (B43).
      Texte deutsch.
 5. **Speichern – vier Orte, nie ein eigener localStorage-Parser:**
    - Einstellungen, die main braucht (Pfade, Geräte): `settings.json` über `useSettings(sel)` und

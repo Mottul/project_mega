@@ -16,7 +16,15 @@
 // Still: Kein Schritt öffnet ein Ausgabefenster, startet die Fernsteuerung oder spielt Ton.
 
 import assert from 'node:assert/strict'
-import { launchApp, openRoute, runSteps, sleep, waitFor } from './harness.mjs'
+import {
+  eintraege,
+  launchApp,
+  openRoute,
+  pruefeDoppelklick,
+  runSteps,
+  sleep,
+  waitFor
+} from './harness.mjs'
 
 const ctx = await launchApp()
 const { page: w } = ctx
@@ -189,6 +197,12 @@ const FENSTER = [
   [1920, 1080, true, 'breit']
 ]
 
+/** ✕ und Name eines Abschnitts (für `pruefeDoppelklick`) */
+const LOESCHEN = {
+  knopf: '[data-testid="abschnitte-liste"] [aria-label="Abschnitt löschen"]',
+  eintrag: '[data-testid="abschnitte-liste"] input[placeholder="Redner"]'
+}
+
 /** Messwerte je Fenster (für die Tabelle im Plan): um wie viel `tool-main` zu hoch ist */
 const messwerte = []
 
@@ -322,6 +336,48 @@ const schritte = [
         await w.evaluate(() => document.activeElement?.blur())
         await timer({ type: 'setSegments', segments: abschnitte() })
         await timer({ type: 'goto', index: 0 })
+      }
+    }
+  ],
+  [
+    'Doppelklick auf das ✕ (80 ms) entfernt einen Abschnitt, nicht zwei; ein Klick nach 0,4 s entfernt den nächsten (B43)',
+    async () => {
+      await fenster(1366, 768)
+      await timer({ type: 'setSegments', segments: abschnitte() })
+      assert.ok(await waitFor(async () => (await mass()).zeilen.length === 8), 'keine acht Zeilen')
+      await sleep(400)
+      try {
+        await pruefeDoppelklick(w, LOESCHEN)
+      } finally {
+        await timer({ type: 'setSegments', segments: abschnitte() })
+      }
+    }
+  ],
+  [
+    'Dauer eintippen, gleich danach ✕ in einer anderen Zeile: Der Klick zählt, die Dauer bleibt (B43)',
+    async () => {
+      await fenster(1366, 768)
+      await timer({ type: 'setSegments', segments: abschnitte() })
+      const namen = () => eintraege(w, LOESCHEN.eintrag)
+      assert.ok(await waitFor(async () => (await namen()).length === 8), 'keine acht Zeilen')
+      await sleep(400)
+      try {
+        const dauer = w
+          .getByTestId('abschnitte-liste')
+          .locator('input[inputmode="numeric"]')
+          .first()
+        await dauer.fill('7:30')
+        // Das Feld übernimmt die Dauer beim Verlassen, also beim Drücken; losgelassen wird 80 ms
+        // später. Zählte sie zur Reihenfolge, sperrte sie das ✕ für genau diesen Klick
+        await w.locator(LOESCHEN.knopf).nth(2).click({ delay: 80, timeout: 5_000 })
+        await waitFor(async () => (await namen()).length < 8, 3_000, 50)
+        assert.deepEqual(
+          await namen(),
+          REDNER.filter((r) => r !== 'Clara')
+        )
+        assert.equal(await dauer.inputValue(), '7:30', 'die eingetippte Dauer ging verloren')
+      } finally {
+        await timer({ type: 'setSegments', segments: abschnitte() })
       }
     }
   ],

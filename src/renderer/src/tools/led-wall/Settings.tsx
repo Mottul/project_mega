@@ -14,6 +14,7 @@ import { Input } from '@renderer/components/ui/input'
 import { Segmented } from '@renderer/components/ui/segmented'
 import { Select } from '@renderer/components/ui/select'
 import { LiveInput } from '@renderer/components/ui/textarea'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { cn } from '@renderer/lib/utils'
 import { fmt } from '../_calc/ui'
 import type { WallMetrics } from './compute'
@@ -894,7 +895,9 @@ function BuilderInputs(): JSX.Element {
               {segs.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => set({ builderSegs: segs.filter((_, j) => j !== i) })}
+                  onClick={() =>
+                    ohneDoppelklick(() => set({ builderSegs: segs.filter((_, j) => j !== i) }))
+                  }
                   aria-label={`Abschnitt ${i + 1} entfernen`}
                   className="rounded p-1 text-muted-foreground hover:text-danger"
                 >

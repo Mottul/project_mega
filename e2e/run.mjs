@@ -14,6 +14,7 @@ const all = [
   'show-check',
   'info-zeile',
   'schublade-gruppen',
+  'doppelklick',
   'timer',
   'timer-layout',
   'player',

@@ -15,6 +15,12 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
+    datum: '2026-12-23',
+    punkte: [
+      'RTA: Ein doppelter Tipp auf den Papierkorb einer Referenz löscht nur noch diese, nicht auch die nächste.'
+    ]
+  },
+  {
     datum: '2026-12-21',
     punkte: [
       'Curving-Rechner: Mit „Kreis“ passt die Seite jetzt ganz aufs Handy, auch „Zurücksetzen“ darunter.'

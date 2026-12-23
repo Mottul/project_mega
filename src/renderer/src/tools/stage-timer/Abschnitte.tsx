@@ -12,6 +12,7 @@ import { ArrowDown, ArrowUp, Play, Plus, X } from 'lucide-react'
 import { KOPF_KNOPF, Pane } from '@renderer/components/WorkArea'
 import { Button } from '@renderer/components/ui/button'
 import { api } from '@renderer/lib/api'
+import { useLoeschSperre } from '@renderer/lib/doppelklick'
 import { useNachruecken } from '@renderer/lib/useNachruecken'
 import { cn } from '@renderer/lib/utils'
 import type { StageTimerState, TimerSegment } from '@shared/types'
@@ -27,6 +28,7 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
   const segs = state.segments
   const listeRef = useRef<HTMLDivElement>(null)
   const hand = useNachruecken(listeRef, `${state.current}:${segs[state.current]?.id ?? ''}`)
+  const loeschen = useLoeschSperre(segs.map((s) => s.id).join())
 
   const aendern = (i: number, patch: Partial<TimerSegment>): void =>
     setzen(segs.map((x, j) => (j === i ? { ...x, ...patch } : x)))
@@ -145,7 +147,7 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
                 <button
                   type="button"
                   className="shrink-0 text-muted-foreground hover:text-foreground"
-                  onClick={() => setzen(segs.filter((_, j) => j !== i))}
+                  onClick={() => loeschen(() => setzen(segs.filter((_, j) => j !== i)))}
                   aria-label="Abschnitt löschen"
                   title="Abschnitt löschen"
                 >

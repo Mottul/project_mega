@@ -88,6 +88,9 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   eine `version` (migrierbar) und rufen `syncAcrossWindows(store)` (Fenster-Abgleich).
 - **Eingabefelder mit Puffer:** immer `useDraft()` aus `@renderer/lib/useDraft`
   verwenden (externer Wert wird nur unfokussiert übernommen).
+- **Löschen ohne Rückfrage** (✕, Papierkorb) in einer Liste, die nachrückt: immer über
+  `ohneDoppelklick()` bzw. `useLoeschSperre()` aus `@renderer/lib/doppelklick` – der zweite Klick
+  eines Doppelklicks träfe sonst den nächsten Eintrag.
 - **Ausgabefenster** (Testbild, Player, Timer, OSC-Monitor) sind eigene
   BrowserWindows auf Renderer-Routen (`#/output`, `#/player-output`,
   `#/timer-output`, `#/osc-monitor`); der main-Prozess bleibt autoritativ

@@ -21,6 +21,7 @@ import { Field } from '@renderer/components/ui/field'
 import { Select } from '@renderer/components/ui/select'
 import { PanelSection } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { toast } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { DEFAULT_LOUDNESS, LOUDNESS_CHOICES } from '@shared/loudness'
@@ -456,7 +457,9 @@ export function AudioPanel({
                       className="size-7"
                       aria-label="Titel entfernen"
                       title="Titel entfernen"
-                      onClick={() => setTracks(music.tracks.filter((_, k) => k !== i))}
+                      onClick={() =>
+                        ohneDoppelklick(() => setTracks(music.tracks.filter((_, k) => k !== i)))
+                      }
                     >
                       <Trash2 className="size-3.5" />
                     </Button>

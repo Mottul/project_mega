@@ -203,6 +203,11 @@ Git), `vendor/` (optionales NDI-Binding) und `docs/`.
   Nie direkt `localStorage` mit eigenem Parser.
 - **Eingabefelder mit Puffer:** `useDraft()` (`@renderer/lib/useDraft`) übernimmt den externen
   Wert nur, solange das Feld nicht fokussiert ist.
+- **Löschen ohne Rückfrage** (✕, Papierkorb) in einer Liste, die nachrückt: Der zweite Klick eines
+  Doppelklicks träfe den nächsten Eintrag. Deshalb `ohneDoppelklick()` um das Löschen
+  (`@renderer/lib/doppelklick`, 0,3 s Sperre) oder `useLoeschSperre(folge)`, wenn sich die Liste
+  auch ohne diesen Klick ändert (Stand im main, Handy, Aufträge). Jede solche Liste hat eine Zeile
+  in `e2e/doppelklick.mjs`.
 - **Fernsteuerungen:** abhängigkeitsfreie HTTP-Server je Werkzeug (`services/remote/remoteHttp.ts`),
   Steuerseiten als HTML-Strings. Die Fernsteuer-App (fester Port 8090) bindet sie unter `/<id>/`
   ein – Steuerseiten sprechen ihre API deshalb **immer relativ** an (`api/…`, nie `/api/…`).

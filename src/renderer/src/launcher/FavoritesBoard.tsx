@@ -20,6 +20,7 @@ import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { Menu, MenuItem } from '@renderer/components/ui/menu'
 import { Select } from '@renderer/components/ui/select'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { useDraft } from '@renderer/lib/useDraft'
 import { cn } from '@renderer/lib/utils'
 import type { ToolModule } from '@renderer/tools/types'
@@ -267,7 +268,7 @@ export function FavoritesBoard({
                   update((g) => moveGroup(g, group.id, delta))
                   announce(`Kategorie ${group.name} ${delta < 0 ? 'nach vorne' : 'nach hinten'}`)
                 }}
-                onRemove={() => update((g) => removeGroup(g, group.id))}
+                onRemove={() => ohneDoppelklick(() => update((g) => removeGroup(g, group.id)))}
                 onDragStart={(e) => {
                   e.dataTransfer.effectAllowed = 'move'
                   e.dataTransfer.setData('text/plain', group.id)

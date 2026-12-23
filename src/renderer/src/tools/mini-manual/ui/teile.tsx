@@ -9,6 +9,7 @@ import { fotoUrl } from '@shared/fotos'
 import { Button } from '@renderer/components/ui/button'
 import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { toast } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { STUFEN, stufeLabel, type Stufe } from '../model'
@@ -174,7 +175,7 @@ export function ZeilenKnoepfe({
           variant="ghost"
           size="icon"
           className="size-7 text-muted-foreground hover:text-danger"
-          onClick={onDelete}
+          onClick={() => ohneDoppelklick(onDelete)}
           aria-label={`${was} entfernen`}
           title="entfernen"
         >

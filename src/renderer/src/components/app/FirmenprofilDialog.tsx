@@ -14,6 +14,7 @@ import { Checkbox } from '@renderer/components/ui/checkbox'
 import { Field } from '@renderer/components/ui/field'
 import { Input } from '@renderer/components/ui/input'
 import { api } from '@renderer/lib/api'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { updateSettings } from '@renderer/lib/settings'
 import { toast } from '@renderer/lib/toast'
 
@@ -199,7 +200,9 @@ export function FirmenprofilDialog({
                   variant="ghost"
                   className="text-muted-foreground hover:text-danger"
                   onClick={() =>
-                    setD((x) => ({ ...x, kontakte: x.kontakte.filter((y) => y.id !== k.id) }))
+                    ohneDoppelklick(() =>
+                      setD((x) => ({ ...x, kontakte: x.kontakte.filter((y) => y.id !== k.id) }))
+                    )
                   }
                 >
                   <Trash2 className="size-4" /> Entfernen

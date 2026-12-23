@@ -209,6 +209,14 @@ Jedes Werkzeug ist gleich aufgebaut:
   Bildschirmschoner) – auch bei pausiertem Player. Läuft nichts mehr, gelten nach wenigen Sekunden
   wieder die Energie-Einstellungen des Systems. Den Deckel des Laptops zu schließen oder den
   Standby von Hand zu wählen, hält das nicht auf.
+- **Ein Doppelklick auf ✕ oder den Papierkorb entfernt nur einen Eintrag**, auch wo ohne Rückfrage
+  gelöscht wird und der nächste Eintrag sofort nachrückt: Playlist und Import-Liste des
+  Video-Players, Abschnitte des Stage-Timers, Packliste, Mini-Manual, Video-Konverter, Musik im
+  Video-Generator, Medien-Info, Builder im LED-Wall-Konfigurator, OSC-Steuerung, RTA, Kontakte im
+  Firmenprofil, auf dem Startbildschirm die Sterne und die Kategorien der Favoriten. Nach einem
+  Klick nimmt dort 0,3 Sekunden lang kein ✕ etwas an; mehrere Einträge nacheinander zu entfernen
+  geht weiter, etwa drei pro Sekunde. Auch „Abbrechen“ im YouTube-Downloader trifft nur einen
+  Download.
 - **Nur einmal gestartet:** Ein zweiter Start (Doppelklick, während die Mottulbox schon läuft)
   öffnet keine zweite App, sondern holt das Hauptfenster der laufenden nach vorn – auch aus der
   Taskleiste. Zwei Programme auf denselben Einstellungen überschrieben sie sich sonst gegenseitig.
@@ -444,7 +452,8 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   Verschieben und ✕. **Der laufende Abschnitt bleibt im Bild:** Schaltet der Timer weiter, auch
   von selbst, rückt die Liste nach (nur die Liste) – nicht, während die Maus über der Liste bewegt
   wird oder in einem Feld der Liste getippt wird; das holt sie nach, sobald die Maus geht, drei
-  Sekunden still liegt oder das Feld verlassen ist.
+  Sekunden still liegt oder das Feld verlassen ist. Ein Doppelklick auf ✕ entfernt nur einen
+  Abschnitt, wie in der Playlist des Video-Players.
 - **Timer oder Uhr** wählt die Knopfgruppe über der Vorschau; die Schublade stellt nur noch ein
   (Inhalt: Anzeige; Ablauf: Ablauf und Farben, nur als Timer; Ausgaben: NDI, Stream fürs
   Heimnetz und „Handy & Browser“ – Port, Steuerseite und Bühnenanzeige in einem Bereich, ein und
@@ -1216,8 +1225,9 @@ Downloads laufen oder warten), Format und Zielordner (unter „Erweitert“, zug
 „Mottulbox“ unter Programme.
 
 - Video (MP4) oder Audio (MP3/M4A) mit Auflösungsdeckel; Warteschlange mit Fortschritt, Tempo und
-  Restzeit (zwei Downloads parallel, „Alle abbrechen“); Muxing über das gebündelte ffmpeg. Ein
-  fertiges Video geht mit „In Player-Bibliothek übernehmen“ direkt an den Video-Player.
+  Restzeit (die neuesten oben, zwei Downloads parallel, „Alle abbrechen“); Muxing über das
+  gebündelte ffmpeg. Ein fertiges Video geht mit „In Player-Bibliothek übernehmen“ direkt an den
+  Video-Player.
 - **Playlists werden erkannt:** Jede Adresse wird vor dem Laden geprüft. Ein Video startet sofort,
   eine Playlist zeigt ihre Einträge mit Dauer zur Auswahl – „Alle/Keine“, Umschalt-Klick für
   Bereiche; private oder gelöschte Einträge sind gesperrt, Unter-Playlists (z. B. Kanal-Reiter)

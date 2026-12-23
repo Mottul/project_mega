@@ -37,6 +37,7 @@ import { Field } from '@renderer/components/ui/field'
 import { Input } from '@renderer/components/ui/input'
 import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
+import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { cn } from '@renderer/lib/utils'
 import { deriveFromLedWall } from './derive'
 import { parse, serialize } from './io'
@@ -274,7 +275,7 @@ export function PackingList(): JSX.Element {
                     {s.categories.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => s.removeCategory(cat)}
+                        onClick={() => ohneDoppelklick(() => s.removeCategory(cat))}
                         className="shrink-0 text-muted-foreground hover:text-danger"
                         title="Kategorie löschen (Positionen wandern in die erste Kategorie)"
                       >
@@ -525,7 +526,7 @@ function Row({
         />
         <button
           type="button"
-          onClick={() => s.removeItem(item.id)}
+          onClick={() => ohneDoppelklick(() => s.removeItem(item.id))}
           className="shrink-0 text-muted-foreground hover:text-danger"
           title="Entfernen"
         >

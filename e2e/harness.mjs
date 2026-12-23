@@ -6,12 +6,14 @@
 // Werkzeug-Stände des Entwicklers im Test, und die laufende eigene App bleibt unberührt.
 
 import { _electron as electron } from 'playwright-core'
+import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import net from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 
 const require = createRequire(import.meta.url)
 
@@ -233,6 +235,96 @@ export async function waitFor(fn, ms = 20_000, step = 200) {
     await sleep(step)
   }
   return null
+}
+
+/** Beschriftungen einer Liste, wie sie dastehen: Wert eines Felds, sonst der Text (CSS `eintrag`) */
+export const eintraege = (page, eintrag) =>
+  page.evaluate(
+    (sel) => [...document.querySelectorAll(sel)].map((el) => el.value ?? el.textContent.trim()),
+    eintrag
+  )
+
+/**
+ * Doppelklick auf das erste ✕ (CSS `knopf`) einer Liste, die nach dem ersten Klick nachrückt: zwei
+ * Klicks auf dieselbe Stelle, `abstand` ms auseinander – der zweite erst, wenn die Liste (CSS
+ * `eintrag`, wie bei `eintraege`) neu dasteht. Alles in der Seite: Über Playwright hätte jeder
+ * Klick seine eigene Laufzeit. Liefert, das wievielte ✕ der zweite Klick traf (-1 = keines – dann
+ * prüft der Schritt nichts), und wie lange die neue Liste da schon stand (ms).
+ */
+export const doppelklick = (page, { knopf, eintrag, abstand = 80 }) =>
+  page.evaluate(
+    async ([knopf, eintrag, abstand]) => {
+      const texte = () =>
+        [...document.querySelectorAll(eintrag)].map((el) => el.value ?? el.textContent).join('|')
+      const erster = document.querySelector(knopf)
+      erster.scrollIntoView({ block: 'nearest' })
+      const r = erster.getBoundingClientRect()
+      const klick = () => {
+        const treffer = document
+          .elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+          ?.closest(knopf)
+        const platz = [...document.querySelectorAll(knopf)].indexOf(treffer)
+        treffer?.click()
+        return platz
+      }
+      const vorher = texte()
+      const neu = new Promise((fertig) => {
+        const beobachter = new MutationObserver(() => {
+          if (texte() === vorher) return
+          beobachter.disconnect()
+          fertig(performance.now())
+        })
+        beobachter.observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true
+        })
+        setTimeout(() => fertig(null), 5_000)
+      })
+      const start = performance.now()
+      const erstes = klick()
+      const da = await neu
+      if (da === null) return { erstes, zweites: null, seit: null }
+      // Den Rest warten, ohne die Seite freizugeben: Ein setTimeout käme auf einem ausgelasteten
+      // CI-Rechner auch einmal erst, wenn die Sperre (0,3 s) schon vorbei ist
+      while (performance.now() - start < abstand);
+      const seit = Math.round(performance.now() - da)
+      return { erstes, zweites: klick(), seit }
+    },
+    [knopf, eintrag, abstand]
+  )
+
+/**
+ * Wartet, bis die Liste genau so dasteht wie `soll` – auf den Inhalt, nicht auf die Anzahl: Haben
+ * die Zeilen den Index als Schlüssel (Builder der LED-Wall, OSC), ist nach dem Löschen die Zeile
+ * schon weg, während im Feld noch die alte Zahl steht (`useDraft` übernimmt den neuen Wert erst im
+ * nächsten Durchgang). Gemessen: 2 bis 7 ms, mit gebremster Seite bis 69 ms. Auf einem CI-Rechner
+ * las der Test genau dann und hielt den richtigen Abschnitt für den falschen (CI 51178108970).
+ */
+async function listeWird(page, eintrag, soll, meldung) {
+  await waitFor(async () => isDeepStrictEqual(await eintraege(page, eintrag), soll), 5_000, 50)
+  assert.deepEqual(await eintraege(page, eintrag), soll, meldung)
+}
+
+/**
+ * Prüft eine Liste, in der ein Klick auf ✕ ohne Rückfrage löscht (B43): Ein Doppelklick auf das
+ * erste ✕ entfernt genau einen Eintrag, ein Klick 0,4 s danach den nächsten. Braucht mindestens
+ * drei Einträge; `knopf` und `eintrag` wie bei `doppelklick`.
+ */
+export async function pruefeDoppelklick(page, { knopf, eintrag }) {
+  const alt = await eintraege(page, eintrag)
+  assert.ok(alt.length >= 3, `zu wenige Einträge für die Prüfung: ${JSON.stringify(alt)}`)
+  const k = await doppelklick(page, { knopf, eintrag })
+  assert.equal(k.erstes, 0, 'der erste Klick traf kein ✕')
+  // sonst prüfte der Schritt nichts: Dort liegt jetzt das ✕ des nächsten Eintrags
+  assert.equal(k.zweites, 0, `der zweite Klick traf nicht das nächste ✕: ${JSON.stringify(k)}`)
+  // Zählte der zweite Klick doch, fehlt nach 0,4 s einer mehr – und das ✕ nimmt wieder etwas an
+  await sleep(400)
+  const nach = `zweiter Klick ${k.seit} ms nach dem Nachrücken der Liste`
+  await listeWird(page, eintrag, alt.slice(1), nach)
+  await page.locator(knopf).first().click({ timeout: 5_000 })
+  await listeWird(page, eintrag, alt.slice(2), 'ein Klick nach 0,4 s')
 }
 
 /**
