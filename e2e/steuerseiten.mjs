@@ -10,17 +10,28 @@
 // Seiten (B21; vorher nur der Timer). Und „aus“ heißt aus: Was beim Ausschalten noch unterwegs ist,
 // endet sofort, nur eine Datei, die gerade hochlädt, kommt noch an (B42). So lange bleibt der Rechner
 // wach, und „Wirklich beenden?“ nennt sie (B47). Beendet man die App trotzdem, ist die halbe Datei
-// nach dem nächsten Start weg (B44).
+// nach dem nächsten Start weg (B44). Löscht man am Rechner ein Medium, verschwindet es auch am Handy,
+// gespeicherte Playlists zählen dort weniger (B48), und kam es vom Handy, geht sein Original mit (B49).
 //
 // Die Seiten laufen in unsichtbaren Fenstern ohne Preload-Brücke (wie der Browser eines Handys);
 // die Ports weichen von den Standardports ab, damit eine laufende Mottulbox nicht stört. Nichts
 // spielt Ton (der Jingle des Tests ist eine Datei voller Stille), kein Fenster geht im Vollbild auf.
 
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  utimesSync,
+  writeFileSync
+} from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import {
   aufraeumen,
   findFfmpeg,
@@ -602,6 +613,106 @@ try {
     ]
   ])
 
+  await runSteps('Handy-Steuerseiten: am Rechner gelöscht', [
+    [
+      'Video-Player: Das Medium verschwindet auch am Handy; gespeicherte Playlists zählen weniger, ohne ein einziges Medium sind sie gesperrt – was läuft, läuft weiter (B48)',
+      () =>
+        mitVierTiteln(async (pg, [, b, c]) => {
+          const [idA, idB, idC, idD] = await w.evaluate(async () =>
+            (await window.api.player.getState()).playlist.map((m) => m.id)
+          )
+          const loesche = (id) => w.evaluate((i) => window.api.player.libraryDelete(i), id)
+          const speichere = (savedPlaylists) =>
+            w.evaluate(
+              (p) => window.api.setSettings({ player: { savedPlaylists: p } }),
+              savedPlaylists
+            )
+          const tippe = (i) =>
+            pg.evaluate((n) => document.querySelectorAll('#playlists .chip')[n].click(), i)
+          const erwarte = async (reiter, medien, hinweis) => {
+            const soll = { reiter, medien, hinweis }
+            const ist = () =>
+              pg.evaluate(() => {
+                const h = document.getElementById('plhint')
+                return {
+                  reiter: [...document.querySelectorAll('#playlists .chip')].map((k) => {
+                    const zahl = k.querySelector('.n').textContent
+                    return `${k.firstChild.textContent} ${zahl}${k.disabled ? ', gesperrt' : ''}`
+                  }),
+                  medien: document.querySelectorAll('#library .item').length,
+                  hinweis: !!h && getComputedStyle(h).display !== 'none'
+                }
+              })
+            await waitFor(async () => isDeepStrictEqual(await ist(), soll), 5000)
+            assert.deepEqual(await ist(), soll)
+          }
+
+          try {
+            await speichere([
+              { name: 'Gala', mediaIds: [idA, idB, idC] },
+              { name: 'Pause', mediaIds: [idD] }
+            ])
+            // Was gelöscht wird, steht nicht in der Liste: Sonst käme mit ihr auch ein neuer Stand
+            await w.evaluate(
+              (ids) => window.api.player.command({ type: 'replace', mediaIds: ids }),
+              [idB, idC]
+            )
+            // Aus den Schritten davor liegt vielleicht noch etwas in der Bibliothek
+            const n = await w.evaluate(async () => (await window.api.player.libraryList()).length)
+            await erwarte(['Gala 3', 'Pause 1'], n, false)
+            await loesche(idA)
+            await erwarte(['Gala 2 von 3', 'Pause 1'], n - 1, false)
+            await loesche(idD)
+            await erwarte(['Gala 2 von 3', 'Pause 0 von 1, gesperrt'], n - 2, true)
+
+            await w.evaluate(() => window.api.player.command({ type: 'goto', index: 1 }))
+            await tippe(1)
+            await sleep(400)
+            assert.deepEqual(await amRechner(), { titel: [b, c], laeuft: c })
+            await tippe(0) // lädt, was noch da ist, und beginnt vorn
+            await waitFor(async () => (await amRechner()).laeuft === b, 5000)
+            assert.deepEqual(await amRechner(), { titel: [b, c], laeuft: b })
+          } finally {
+            await speichere([])
+          }
+        })
+    ],
+    [
+      'Video-Player: Kam ein Medium vom Handy, geht sein Original mit – das der anderen Datei bleibt (B49)',
+      async () => {
+        if (!findFfmpeg()) throw new Skip('ffmpeg fehlt (npm run ffmpeg)')
+        const bibliothek = () => w.evaluate(() => window.api.player.libraryList())
+        const loesche = (m) => w.evaluate((id) => window.api.player.libraryDelete(id), m.id)
+        const namen = ['geht.png', 'bleibt.png']
+        await starte('player')
+        try {
+          for (const name of namen) {
+            const datei = halbGeschickt(HOCHLADEN, bild, { 'x-filename': name })
+            assert.equal(await datei.rest(), '{"ok":true}')
+          }
+          const medien = await waitFor(async () => {
+            const alle = await bibliothek()
+            const da = namen.flatMap((n) => alle.filter((m) => m.originalName === n))
+            return da.length === 2 && da
+          }, 60_000)
+          assert.ok(medien, 'hochgeladene Bilder fehlen in der Bibliothek')
+          const [geht, bleibt] = medien
+          for (const m of medien)
+            assert.ok(existsSync(m.sourcePath), `kein Original: ${m.sourcePath}`)
+          await loesche(geht)
+          assert.ok(
+            await waitFor(() => !existsSync(dirname(geht.sourcePath)), 10_000),
+            'Original liegt noch da'
+          )
+          assert.ok(existsSync(bleibt.sourcePath), 'das Original der anderen Datei ist mit weg')
+        } finally {
+          for (const m of await bibliothek()) if (namen.includes(m.originalName)) await loesche(m)
+          await stoppe('player').catch(() => {})
+        }
+      }
+    ]
+  ])
+
   await runSteps('Handy-Steuerseiten: Verbindung weg und zurück', [
     [
       'Video-Player: Banner und Sperre, danach „Zufall“ wie am Rechner umgestellt',
@@ -797,7 +908,7 @@ try {
 // Noch eine eigene: Sie wird mittendrin beendet und startet im selben Benutzerordner noch einmal.
 await runSteps('Handy-Steuerseiten: App beim Hochladen beendet', [
   [
-    'Nach dem nächsten Start ist die halbe Datei weg, die ganze liegt noch da (B44)',
+    'Nach dem nächsten Start ist die halbe Datei weg, die ganze liegt noch da (B44); ein über 30 Tage altes Original, das kein Medium nennt, geht mit (B49)',
     async () => {
       const userData = mkdtempSync(join(tmpdir(), 'mottulbox-e2e-hochladen-'))
       writeFileSync(join(userData, 'settings.json'), JSON.stringify({ ytdlpAutoUpdate: false }))
@@ -814,8 +925,22 @@ await runSteps('Handy-Steuerseiten: App beim Hochladen beendet', [
           await vorher.close()
         }
         assert.equal(readdirSync(ordner).length, 2, 'es blieb nichts Halbes liegen')
+        // Von früher: Das Medium ist längst gelöscht, sein Original blieb
+        const alt = join(ordner, randomUUID())
+        const lange = new Date(Date.now() - 40 * 86_400_000)
+        mkdirSync(alt)
+        writeFileSync(join(alt, 'alt.png'), bild)
+        utimesSync(alt, lange, lange)
 
-        await (await launchApp({ userData })).close()
+        const danach = await launchApp({ userData })
+        try {
+          assert.ok(
+            await waitFor(() => !existsSync(alt), 10_000),
+            'das alte Original liegt noch da'
+          )
+        } finally {
+          await danach.close()
+        }
         const dateien = readdirSync(ordner, { recursive: true, withFileTypes: true })
           .filter((d) => d.isFile())
           .map((d) => join(d.parentPath, d.name))

@@ -27,6 +27,16 @@ export const EMPTY_PLAYER_STATE: PlayerState = {
   shuffleNext: -1
 }
 
+/**
+ * Kennung des Originals, wenn das Medium vom Handy kam (`player-uploads/<Kennung>/<Name>`), sonst
+ * `null`. Am Ordner erkannt, nicht am ganzen Pfad: Als die App umbenannt wurde, zog der
+ * Benutzerordner um – Medien von davor nennen noch den alten.
+ */
+export function uploadKennung(sourcePath: string | null): string | null {
+  const teile = /[\\/]player-uploads[\\/]([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})[\\/]/
+  return teile.exec(sourcePath ?? '')?.[1] ?? null
+}
+
 /** Index des nächsten Mediums (−1 = nichts mehr / gestoppt).
  *  Bewusst DETERMINISTISCH (auch bei Shuffle): main würfelt `shuffleNext` vorab,
  *  hier wird nur gelesen -> Engine-Preload und main wählen garantiert dasselbe

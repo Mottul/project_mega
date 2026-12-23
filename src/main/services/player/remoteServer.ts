@@ -8,11 +8,10 @@
 // Sicherheit: Bindet ans LAN (0.0.0.0) OHNE Authentifizierung – als bewusst
 // einschaltbare Komfortfunktion fürs lokale Netz. Standardmäßig AUS.
 
-import { createWriteStream, mkdirSync, readdirSync, rmSync, statfsSync } from 'node:fs'
+import { createWriteStream, mkdirSync, rmSync, statfsSync } from 'node:fs'
 import { type IncomingMessage, type ServerResponse } from 'node:http'
 import { extname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { app } from 'electron'
 import type { PlayerState, PlayerTick, RemoteStatus } from '@shared/types'
 import { renameWithRetry } from '../fsAtomic'
 import { logLine } from '../log'
@@ -25,6 +24,7 @@ import { applyCommand, getPlayerState } from './playerState'
 import { parsePlayerRemoteCommand } from './remoteCommand'
 import { MOBILE_PAGE } from './remotePage'
 import { uploadDateiname } from './uploadName'
+import { UNFERTIG, uploadsDir } from './uploads'
 
 const host = createRemoteHost('remote', 8088)
 
@@ -70,41 +70,7 @@ function mediaType(path: string): string {
   }
 }
 
-const uploadsPfad = (): string => join(app.getPath('userData'), 'player-uploads')
-
-function uploadsDir(): string {
-  const d = uploadsPfad()
-  mkdirSync(d, { recursive: true })
-  return d
-}
-
-/** So endet eine Datei, die noch lädt. Ihren Namen bekommt sie erst, wenn sie ganz da ist. */
-const UNFERTIG = '.unfertig'
-
 const grund = (e: unknown): string => (e instanceof Error ? e.message : String(e))
-
-/**
- * Beim Start, bevor die Fernsteuerung wieder etwas annimmt: Wird die App mitten im Upload beendet,
- * bleibt die halbe Datei liegen. Ganze Dateien nie anfassen – sie sind die Originale, aus denen die
- * Bibliothek neu konvertiert. Sie liegen in Unterordnern und enden nie auf `UNFERTIG`.
- */
-export function raeumeHalbeUploads(): void {
-  let namen: string[]
-  try {
-    namen = readdirSync(uploadsPfad())
-  } catch {
-    return // noch nie etwas hochgeladen
-  }
-  for (const name of namen) {
-    if (!name.endsWith(UNFERTIG)) continue
-    try {
-      rmSync(join(uploadsPfad(), name), { force: true })
-      logLine('[remote] halben Upload vom letzten Mal entfernt:', name)
-    } catch (e) {
-      logLine('[remote] Upload-Rest nicht entfernt:', grund(e))
-    }
-  }
-}
 
 /** Freier Platz auf dem Laufwerk von `dir`; null, wenn das System es nicht verrät. */
 function diskFree(dir: string): number | null {
