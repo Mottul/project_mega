@@ -83,9 +83,10 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
    Vorher das Leitbild im Gesamtplan lesen (`docs/PLAN.md`: sieben Regeln für jede Oberfläche,
    Muster 1 „Arbeitsfläche“ für große, Muster 2 „Kleines Werkzeug“ für kleine Werkzeuge):
    - `ToolShell` mit `main`, `bar` und `aside`. **`bar`** = `ToolBar`: hat das Werkzeug eine
-     Ausgabe (Monitor, NDI, Handy …), `label="Ausgabe"`, `active` = gerade live (rot), Schalter als
-     `BarToggle`, rechts `status` (was läuft). Sonst `kind="job"` mit dem Auftrag (Ziel, Start;
-     bernstein, solange er läuft). Weder noch: `bar` weglassen.
+     Ausgabe (Monitor, NDI, Handy …), `label="Ausgabe"`, `active` = gerade live (rot, „Live“ steht
+     dann anstelle des Labels), Schalter als `BarToggle`, rechts `status` (was läuft). Sonst
+     `kind="job"` mit dem Auftrag (Ziel, Start; bernstein mit „Läuft“, solange er läuft). Weder
+     noch: `bar` weglassen. Vor den Start-Knopf nichts setzen, was erst beim Start auftaucht (B46).
    - **`main` mit mehreren Bereichen, die in der Show gleichzeitig zu sehen sein müssen**
      (Liste, Vorschau, Transport): `WorkArea` mit `Pane`s aus `components/WorkArea.tsx`, Vorbild
      Video-Player. Je Stufe (`breit`, `mittel`, `schmal` – aus dem gemessenen Platz, nicht aus
@@ -292,6 +293,9 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      Reihenfolge auch aus main oder vom Handy, `useLoeschSperre(folge)`. Dazu eine Zeile `liste(…)`
      in `e2e/doppelklick.mjs` (B43). Verschwindet nur ein Knopf („Abbrechen“) und sitzt daneben ein
      anderer: `invisible` statt weg, sonst trifft der zweite Klick den Nachbarn (B45).
+     Start und Stopp an derselben Stelle: `const sperre = useWechselSperre(läuft)` und beide als
+     `onClick={() => sperre(start)}`, sonst nimmt der Doppelklick den Start zurück (B46);
+     `OutputControls` bringt das mit. Dazu ein Schritt „Leiste, …“ in `e2e/doppelklick.mjs`.
      Texte deutsch.
 5. **Speichern – vier Orte, nie ein eigener localStorage-Parser:**
    - Einstellungen, die main braucht (Pfade, Geräte): `settings.json` über `useSettings(sel)` und

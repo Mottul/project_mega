@@ -42,7 +42,7 @@ import { Field } from '@renderer/components/ui/field'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { Alert } from '@renderer/components/ui/alert'
 import { api } from '@renderer/lib/api'
-import { ohneDoppelklick } from '@renderer/lib/doppelklick'
+import { ohneDoppelklick, useWechselSperre } from '@renderer/lib/doppelklick'
 import { useKiosk } from '@renderer/launcher/kiosk'
 import { useHandoff } from '@renderer/lib/handoff'
 import { useSettings } from '@renderer/lib/settings'
@@ -147,6 +147,10 @@ export function VideoConverter(): JSX.Element {
   const [note, setNote] = useState<string | null>(null)
   // Einreihen kann bei großen Ordnern/Netzlaufwerken dauern -> kein Doppelklick-Doppelstart
   const [starting, setStarting] = useState(false)
+  // Sind die Dateien eingereiht, fällt in „Konvertieren (12)“ die Zahl weg, und „Alle abbrechen“
+  // rückt unter den Zeiger. `starting` allein sperrte dann einen Durchlauf zu spät: Der Store zeigt
+  // die leere Auswahl sofort, `setStarting(false)` gilt erst im nächsten
+  const sperre = useWechselSperre(starting && inputs.length > 0)
 
   const setOpt = (patch: Partial<ConvertOptions>, preset = false): void =>
     useConverterPrefs.getState().setOptions(patch, preset)
@@ -429,7 +433,7 @@ export function VideoConverter(): JSX.Element {
           <BarDivider />
           <Button
             size="sm"
-            onClick={() => void start()}
+            onClick={() => sperre(() => void start())}
             disabled={!inputs.length || starting || !formatOk || ffmpegMissing}
           >
             {starting ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
@@ -437,7 +441,11 @@ export function VideoConverter(): JSX.Element {
             {inputs.length > 0 ? ` (${fileCount})` : ''}
           </Button>
           {activeCount > 0 && (
-            <Button variant="outline" size="sm" onClick={() => void api.converter.cancelAll()}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => sperre(() => void api.converter.cancelAll())}
+            >
               <XCircle className="size-4" /> Alle abbrechen
             </Button>
           )}

@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B46, B47 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B46 und B47 vom 23. Dezember) |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B47 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B47 vom 23. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -413,7 +413,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B46** | Leiste: Ein Doppelklick auf „Konvertieren“ verstellt den Ausgabeordner | S | Vorschlag bestätigen, Bild zuerst |
 | **B47** | Ein Upload vom Handy hält den Rechner nicht wach, und beim Beenden fragt die App nicht nach | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
@@ -828,25 +827,6 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 **Abnahme:** im Browser-Bereich mit `*{font-family:Tahoma !important}` alle acht Vollkreise
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
-
-### B46 – Leiste: Ein Doppelklick auf „Konvertieren“ verstellt den Ausgabeordner
-
-**Heute** (gemessen bei B45 am 23. Dezember 2026 in der echten App, mit Schein-Aufträgen): Sobald
-ein Auftrag läuft, erscheint vorn in der Leiste „Läuft“ und schiebt alles dahinter um 53 px nach
-rechts. Am linken Rand von „Konvertieren“ (Klick bei 10 % der Breite, bei 25 % nicht mehr) liegt
-dann der Knopf davor. Ist ein Ausgabeordner gewählt, setzt ihn der zweite Klick eines Doppelklicks
-zurück, und die nächsten Dateien landen neben der Quelle. Ohne gewählten Ordner öffnet er die
-Ordnerauswahl. Der gestartete Auftrag selbst läuft richtig. „Läuft“ und „Live“ stehen in allen
-Werkzeugen an dieser Stelle (`ToolBar` in `components/ToolShell.tsx`); ob dort ein Doppelklick etwas
-Falsches trifft, ist nicht gemessen.
-
-**So:** (Vorschlag: „Läuft“ und „Live“ stehen hinter den Knöpfen, vor dem Stand ganz rechts – dann
-verschiebt der Start nichts mehr. Das ändert die Leiste in allen Werkzeugen, deshalb zuerst ein
-Bild.)
-
-**Abnahme:** E2E-Schritt in `e2e/doppelklick.mjs`: Ausgabeordner gesetzt, zwei Mausklicks auf den
-linken Rand von „Konvertieren“ – der Ordner bleibt (scheitert heute), und „Konvertieren“ steht nach
-dem Start an derselben Stelle.
 
 ### B47 – Ein Upload vom Handy hält den Rechner nicht wach, und beim Beenden fragt die App nicht nach
 
@@ -1742,7 +1722,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
 | Seit B17, B21, B40, B42 und B44: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten und langes Hochladen | ⏳ | alle fünf Punkte |
-| Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; Wunsch B25 |
+| Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; seit B46 Doppelklick auf „Vollbild starten“; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
@@ -1785,6 +1765,10 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   Rechner in jeder Liste (Abschnitte des Stage-Timers, Packliste, Mini-Manual …). Mehrere Einträge
   nacheinander mit der Maus entfernen: Geht das flott genug, oder kommt dir die Sperre von
   0,3 Sekunden in die Quere?
+- ⏳ Seit B46 bleibt eine Ausgabe nach einem Doppelklick auf „Vollbild starten“ offen, auch in
+  Stage-Timer und Testbild. Auf dem zweiten Monitor ausprobieren: Sie geht einmal auf und bleibt,
+  „Vollbild beenden“ steht genau dort, wo „Vollbild starten“ war, und schließt sie mit einem Klick.
+  Gemessen ist das an der Ausgabe als Fenster, im Vollbild nur nachgestellt.
 - Wunsch offen: Vorschau ausblendbar (B25).
 
 🟡 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
@@ -2207,10 +2191,17 @@ stimmen:
     zurück (gemessen am selben Rechner: schon ab 5 ms Abstand). B17 hat eine Sperre bewusst
     weggelassen. Soll derselbe Knopf nach einem Tipp kurz nichts annehmen? (Erst am Handy
     ausprobieren; stört es, 300 ms Sperre nur für Play/Pause, Start/Pause und Toggle-Pads.) Fürs
-    Löschen per ✕ gibt es die Sperre am Handy (B40) und am Rechner (B41, B43), siehe unten.
+    Löschen per ✕ gibt es die Sperre am Handy (B40) und am Rechner (B41, B43), für „Vollbild
+    starten“ und die anderen Start-Knöpfe der Leiste am Rechner (B46), siehe unten. Keine haben am
+    Rechner Play/Pause, Start/Pause, die Schalter der Leiste (NDI, Stream, Handy, Ton) und der Start
+    von Testton und RTA; dort ist nicht gemessen, was ein Doppelklick anrichtet.
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **„Live“ und „Läuft“ in der Leiste** (B46, 23. Dezember 2026, an einem Bild mit vorher und
+  nachher, „So bauen“): Das Schild steht anstelle der Beschriftung („Ausgabe“, „Auftrag“), nicht
+  dahinter und nicht rechts. Nach dem Start nimmt der Knopf an derselben Stelle 0,3 Sekunden lang
+  nichts an, wie ✕ in den Listen; „Stopp“ im Jingle-Player bekommt keine Sperre.
 - **Fernsteuerung ausschalten, während ein Handy hochlädt** (B42, 22. Dezember 2026, „Zu Ende
   laden“): Die Datei, die gerade übertragen wird, kommt noch ganz an. Alles andere ist sofort aus –
   keine Befehle, keine weiteren Dateien. Kommt eine Minute lang nichts mehr, endet auch sie (B44).
@@ -2419,6 +2410,23 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Ein Doppelklick auf einen Start-Knopf der Leiste startet nur noch (B46,
+  23. Dezember; Nebenbefund aus B45). Das hatte zwei Ursachen. Erstens erschien das Schild „Live“
+  oder „Läuft“ erst beim Start und schob alles dahinter um 42 bis 53 px weiter: Am linken Rand von
+  „Konvertieren“ lag dann „Ausgabeordner zurücksetzen“, am linken Drittel von „Stopp“ im
+  Jingle-Player der Schalter „Handy“ – wer die Maus dort schon liegen hatte, stoppte den Jingle
+  nicht, sondern schaltete die Fernsteuerung ein. Zweitens wird „Vollbild starten“ an derselben
+  Stelle zu „Vollbild beenden“: Ein Doppelklick schloss die Ausgabe gleich wieder (an der echten
+  Ausgabe als Fenster fünf von fünf Mal), und „Laden“ im YouTube-Downloader lud dann nie. Jetzt
+  steht das Schild anstelle der Beschriftung, und nach dem Start nimmt der Knopf an dieser Stelle
+  0,3 s nichts an (`useWechselSperre()` in `lib/doppelklick.ts`), ebenso nach einem Ende ohne Klick
+  (zweimal Esc). An der echten Ausgabe bleibt sie nun offen, wenn der zweite Klick bis 0,38 s nach
+  dem ersten kommt; ab 0,43 s zählt er wieder. Verworfen: das Schild ganz rechts, wie es hier
+  vorgeschlagen war – bei 1024 px wuchs die Leiste des Video-Konverters damit beim Start auf 81 px
+  (vorher 77), jetzt bleibt sie bei 49. Weiter rückt, was hinter „Monitor wechseln“ liegt (NDI,
+  Stream, Handy), und in den Handbüchern „Debug-Log“ hinter dem Fortschritt. Keine Sperre brauchen
+  Video-Generator und Handbücher, dort öffnet der Start erst einen Dialog. Abnahme: fünf Schritte
+  „Leiste, …“ in `e2e/doppelklick.mjs`, am alten Stand alle rot. Am Gerät offen.
 - **Dezember 2026:** Hochladen vom Handy darf länger als fünf Minuten dauern (B44, 23. Dezember;
   Nebenbefund aus B42). Node bricht jede Anfrage ab, die nach 300 s nicht ganz da ist; bei 40 MBit/s
   war nach etwa 1,5 GB Schluss. Beim Upload zählt jetzt die Stille: Er darf dauern, solange etwas

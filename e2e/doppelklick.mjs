@@ -2,12 +2,15 @@
 // Rückfrage, und die Liste rückt sofort nach – der zweite Klick eines Doppelklicks trifft dann das
 // ✕ des nächsten Eintrags. Je Liste: zwei Klicks auf dieselbe Stelle, 80 ms auseinander – genau
 // ein Eintrag ist weg; ein dritter nach 0,4 s entfernt den nächsten. Im Video-Konverter bleibt der
-// Eintrag stehen, dort rückte in der Zeile der Nachbarknopf nach (B45).
+// Eintrag stehen, dort rückte in der Zeile der Nachbarknopf nach (B45). Dazu die Start-Knöpfe der
+// Leiste (B46): Der Knopf bleibt beim Start stehen, und der zweite Klick nimmt den ersten nicht
+// zurück.
 //
 // Eigene Skripte haben die Playlist des Players (e2e/player-layout.mjs, B41) und die Abschnitte
 // des Stage-Timers (e2e/timer-layout.mjs): Ihr Stand lebt im main-Prozess.
 //
-// Still: Kein Schritt öffnet ein Ausgabefenster, startet eine Fernsteuerung, misst oder spielt Ton.
+// Still: Kein Schritt öffnet ein Ausgabefenster, startet eine Fernsteuerung, misst oder ist zu hören
+// (der Jingle ist eine stille Datei).
 
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
@@ -44,7 +47,9 @@ const ctx = await launchApp({
   settings: {
     firmenprofil: { kontakte: ['Anna', 'Ben', 'Clara'].map(kontakt) },
     favoriteGroups: FAVORITEN,
-    favoriteToolIds: FAVORITEN.flatMap((g) => g.toolIds)
+    favoriteToolIds: FAVORITEN.flatMap((g) => g.toolIds),
+    // ohne Zielordner lädt der YouTube-Downloader nichts
+    youtube: { outputDir: 'C:/Show/Downloads' }
   }
 })
 const { app, page: w } = ctx
@@ -266,11 +271,14 @@ const kapitel = async (id) => {
 
 /** Kurze, stille WAV-Dateien, die der nächste Datei-Dialog liefert – die Listen lesen ihre Eckdaten */
 const dialogLiefert = (namen) =>
-  app.evaluate(({ dialog }, files) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: files })
-  }, namen.map(wavDatei))
-function wavDatei(name) {
-  const proben = 800
+  app.evaluate(
+    ({ dialog }, files) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: files })
+    },
+    namen.map((name) => wavDatei(name))
+  )
+function wavDatei(name, sekunden = 0.1) {
+  const proben = 8000 * sekunden
   const wav = Buffer.alloc(44 + proben * 2)
   wav.write('RIFF', 0)
   wav.writeUInt32LE(36 + proben * 2, 4)
@@ -366,6 +374,95 @@ const scheinKonvertierungen = (namen) =>
       durationSec: 10
     }))
   )
+
+/**
+ * main antwortet auf diese Kanäle wie angegeben, statt wirklich etwas zu starten, und zählt mit, was
+ * ankommt (`angekommen`). Je Kanal: `meldung` = [Kanal, Wert] sofort an alle Fenster, `antwort` nach
+ * `nach` ms.
+ */
+const antworteMit = (kanaele) =>
+  app.evaluate(({ ipcMain, BrowserWindow }, kanaele) => {
+    globalThis.angekommen = []
+    for (const [kanal, { antwort, meldung, nach = 0 }] of Object.entries(kanaele)) {
+      ipcMain.removeHandler(kanal)
+      ipcMain.handle(kanal, async () => {
+        globalThis.angekommen.push(kanal)
+        if (meldung) for (const f of BrowserWindow.getAllWindows()) f.webContents.send(...meldung)
+        if (nach) await new Promise((r) => setTimeout(r, nach))
+        return antwort
+      })
+    }
+  }, kanaele)
+const angekommen = (kanal) =>
+  app.evaluate((_e, k) => globalThis.angekommen.filter((x) => x === k).length, kanal)
+
+/**
+ * Werkzeug mit Leiste frisch öffnen (auch dasselbe noch einmal). In der Seite steht danach
+ * `window.leiste`: `knopf(name)` und `zeigt(namen)` – wahr, sobald alle diese Knöpfe da sind,
+ * falsch nach 5 s.
+ */
+async function leisteVon(route, name) {
+  await openRoute(w, '/')
+  await w.getByText('Video-Player').first().waitFor({ timeout: 30_000 })
+  await openRoute(w, route)
+  await w.locator('header').getByRole('heading', { level: 1, name, exact: true }).waitFor()
+  await w.getByTestId('tool-bar').waitFor()
+  await w.evaluate(() => {
+    const bar = document.querySelector('[data-testid="tool-bar"]')
+    const heisst = (el) => el.getAttribute('aria-label') || el.textContent.trim()
+    const knopf = (name) => [...bar.querySelectorAll('button')].find((b) => heisst(b) === name)
+    const zeigt = (namen) =>
+      new Promise((fertig) => {
+        const pruefe = () => namen.every(knopf) && fertig(true)
+        const alles = { childList: true, subtree: true, characterData: true, attributes: true }
+        new MutationObserver(pruefe).observe(bar, alles)
+        setTimeout(() => fertig(false), 5_000)
+        pruefe()
+      })
+    window.leiste = { heisst, knopf, zeigt }
+  })
+}
+const leistenKnopf = (name) => w.getByTestId('tool-bar').getByRole('button', { name, exact: true })
+
+/**
+ * Doppelklick auf den Knopf `name` der Leiste: der zweite Klick auf dieselbe Stelle, sobald die
+ * Leiste die Knöpfe `dann` zeigt. `x`: Abstand vom linken Rand, negativ vom rechten, sonst die Mitte.
+ * Alles in der Seite, wie bei `doppelklick` im Harness – nur darf der zweite Klick hier jeden Knopf
+ * treffen. Liefert, was er traf (null = nichts), und um wie viele Pixel `dann[0]` neben `name` steht.
+ */
+async function doppelklickLeiste(name, dann, x) {
+  // Gleich nach dem Öffnen sind Start-Knöpfe gesperrt, bis Monitore, Netze oder Dateien da sind
+  assert.ok(await waitFor(() => leistenKnopf(name).isEnabled(), 10_000, 50), `„${name}“ gesperrt`)
+  // Steht der Knopf erst seit eben da, zählte noch nicht einmal der erste Klick
+  await sleep(400)
+  const k = await w.evaluate(
+    async ([name, dann, x]) => {
+      const { heisst, knopf, zeigt } = window.leiste
+      const r = knopf(name).getBoundingClientRect()
+      const px = x === undefined ? r.left + r.width / 2 : x < 0 ? r.right + x : r.left + x
+      const klick = () => {
+        const da = document.elementFromPoint(px, r.top + r.height / 2)
+        const el = da?.closest('button, select, input')
+        el?.click()
+        return el ? heisst(el) : null
+      }
+      const umgebaut = zeigt(dann)
+      const start = performance.now()
+      const erster = klick()
+      const da = await umgebaut
+      // Den Rest warten, ohne die Seite freizugeben (siehe `doppelklick`)
+      while (performance.now() - start < 80);
+      const links = da ? knopf(dann[0]).getBoundingClientRect().left : NaN
+      return { erster, da, verrutscht: Math.round(links - r.left), zweiter: klick() }
+    },
+    [name, dann, x]
+  )
+  assert.equal(k.erster, name, `der erste Klick traf nicht: ${JSON.stringify(k)}`)
+  assert.ok(k.da, `nach dem Klick auf „${name}“ fehlt: ${dann.join(', ')}`)
+  // Was der zweite Klick auslöst, geht erst über main
+  await sleep(400)
+  return { zweiter: k.zweiter, verrutscht: k.verrutscht }
+}
 
 const anzahl = (eintrag, n) =>
   waitFor(async () => (await eintraege(w, eintrag)).length === n, 15_000, 50)
@@ -598,6 +695,240 @@ const schritte = [
       assert.equal(await abbrechen.count(), 0, '„Abbrechen“ ist an einem abgebrochenen Auftrag da')
     }
   ],
+  [
+    'Leiste, Video-Konverter: Ein Doppelklick auf „Konvertieren“ startet nur – Ordner und Auftrag bleiben',
+    async () => {
+      const auftrag = {
+        id: 'b46',
+        status: 'running',
+        progress: 0,
+        createdAt: 0,
+        inputPath: 'C:/Clips/eins.mov',
+        outputPath: null,
+        format: 'h264',
+        formatLabel: 'H.264',
+        width: 1920,
+        height: 1080,
+        fps: 25,
+        chunks: null,
+        encoder: null,
+        steps: [],
+        durationSec: 10
+      }
+      const ordner = 'C:/Show/Ausgabe'
+      const start = async (nach) => {
+        await antworteMit({
+          // sonst wäre „Konvertieren“ auf einem Rechner ohne ffmpeg gesperrt
+          'converter:capabilities': { antwort: { ffmpegFound: true, formats: { hap_q: true } } },
+          'converter:list': { antwort: [] },
+          'converter:enqueue': {
+            nach,
+            meldung: ['converter:update', auftrag],
+            antwort: { jobIds: [auftrag.id] }
+          },
+          'converter:cancelAll': {
+            meldung: ['converter:update', { ...auftrag, status: 'canceled' }]
+          }
+        })
+        await w.evaluate((o) => window.api.setSettings({ lastHapOutputDir: o }), ordner)
+        await dialogLiefert(['eins'])
+        await leisteVon('/tool/hap-converter', 'Video-Konverter')
+        await w.getByRole('button', { name: 'Dateien hinzufügen' }).first().click()
+      }
+      const dann = ['Konvertieren', 'Alle abbrechen']
+
+      // Linker Rand: Rutschte die Leiste, läge dort „Ausgabeordner zurücksetzen“
+      await start()
+      assert.equal((await doppelklickLeiste('Konvertieren (1)', dann, 8)).verrutscht, 0)
+      const s = await w.evaluate(() => window.api.getSettings())
+      assert.equal(
+        s.lastHapOutputDir,
+        ordner,
+        'der zweite Klick hat den Ausgabeordner zurückgesetzt'
+      )
+      assert.equal(await angekommen('converter:cancelAll'), 0, 'der zweite Klick hat abgebrochen')
+      // Danach geht „Alle abbrechen“ wieder sofort
+      await leistenKnopf('Alle abbrechen').click({ timeout: 5_000 })
+      assert.ok(
+        await waitFor(async () => (await angekommen('converter:cancelAll')) === 1, 5_000, 50)
+      )
+
+      // Rechter Rand: Ohne die Zahl wird „Konvertieren“ schmaler, „Alle abbrechen“ rückt darunter –
+      // bei einem großen Ordner lange nach dem ersten Klick: wenn alle Dateien eingereiht sind
+      await start(500)
+      assert.deepEqual(await doppelklickLeiste('Konvertieren (1)', dann, -3), {
+        zweiter: 'Alle abbrechen',
+        verrutscht: 0
+      })
+      assert.equal(await angekommen('converter:cancelAll'), 0, 'der zweite Klick hat abgebrochen')
+    }
+  ],
+  [
+    'Leiste, Video-Player: Ein Doppelklick auf „Vollbild starten“ oder „beenden“ zählt einmal',
+    async () => {
+      const stand = await w.evaluate(() => window.api.player.getState())
+      const melde = (outputOpen) => ({ meldung: ['player:state', { ...stand, outputOpen }] })
+      await antworteMit({ 'player:openOutput': melde(true), 'player:closeOutput': melde(false) })
+      await leisteVon('/tool/video-player', 'Video-Player')
+      const gezaehlt = async () => [
+        await angekommen('player:openOutput'),
+        await angekommen('player:closeOutput')
+      ]
+      const [auf, zu] = ['Vollbild starten', 'Vollbild beenden']
+
+      assert.deepEqual(await doppelklickLeiste(auf, [zu]), { zweiter: zu, verrutscht: 0 })
+      assert.deepEqual(await gezaehlt(), [1, 0], 'der zweite Klick hat die Ausgabe beendet')
+      assert.deepEqual(await doppelklickLeiste(zu, [auf]), { zweiter: auf, verrutscht: 0 })
+      assert.deepEqual(await gezaehlt(), [1, 1], 'der zweite Klick hat die Ausgabe neu gestartet')
+      // Die Sperre endet: Der nächste Klick zählt wieder
+      await leistenKnopf(auf).click({ timeout: 5_000 })
+      await leistenKnopf(zu).waitFor({ timeout: 5_000 })
+      assert.deepEqual(await gezaehlt(), [2, 1])
+
+      // Sie gilt auch nach einem Wechsel ohne Klick: Endet die Ausgabe durch zweimal Esc, während
+      // jemand „Vollbild beenden“ drückt, liegt dort schon „Vollbild starten“
+      await sleep(400)
+      await w.evaluate((name) => {
+        const { knopf, zeigt } = window.leiste
+        window.geklickt = zeigt([name]).then((da) => (knopf(name)?.click(), da))
+      }, auf)
+      await app.evaluate(({ BrowserWindow }, meldung) => {
+        for (const f of BrowserWindow.getAllWindows()) f.webContents.send(...meldung)
+      }, melde(false).meldung)
+      assert.equal(await w.evaluate(() => window.geklickt), true, `„${auf}“ erscheint nicht`)
+      await sleep(400)
+      assert.deepEqual(await gezaehlt(), [2, 1], 'gleich nach dem Ende neu gestartet')
+    }
+  ],
+  [
+    'Leiste, Jingle-Player: „Stopp“ steht beim Start still und stoppt sofort, ohne Sperre',
+    async () => {
+      const [datei] = await w.evaluate((p) => window.api.jingles.import([p]), wavDatei('tusch', 60))
+      // Belegung, wie der Jingle-Player sie speichert; sein Store ist noch nicht geladen
+      await w.evaluate(
+        (storedName) =>
+          localStorage.setItem(
+            'jingle-player',
+            JSON.stringify({
+              state: {
+                banks: [
+                  {
+                    id: 'b1',
+                    name: 'Gala',
+                    pads: [{ id: 'p1', storedName, label: 'Tusch', mode: 'toggle', fadeMs: 50 }]
+                  }
+                ],
+                currentBankId: 'b1',
+                columns: 2,
+                outputDeviceId: '',
+                soloMode: false,
+                mode: 'live'
+              },
+              version: 1
+            })
+          ),
+        datei.storedName
+      )
+      // Rutschte die Leiste, läge am linken Rand von „Stopp“ der Schalter „Handy“
+      await antworteMit({
+        'jingle:remoteStart': { antwort: { running: false, port: 8089, urls: [], clients: 0 } }
+      })
+      await leisteVon('/tool/jingle-player', 'Jingle-Player')
+      // Bis die Namen der Tonausgänge da sind, steht in der Leiste noch ein ⓘ
+      await w.evaluate(() => navigator.mediaDevices.enumerateDevices())
+      await sleep(200)
+      const stopp = leistenKnopf('Stopp (Esc)')
+      const spielt = (an) =>
+        waitFor(
+          async () => (await w.getByTestId('tool-bar').getAttribute('data-active')) === String(an),
+          5_000,
+          20
+        )
+      const vorher = await stopp.boundingBox()
+      await w.getByRole('button', { name: /Tusch/ }).first().click()
+      assert.ok(await spielt(true), 'der Jingle startet nicht')
+      // Wer die Maus schon auf „Stopp“ liegen hat, klickt auf diese Stelle
+      await w.mouse.click(vorher.x + 8, vorher.y + vorher.height / 2)
+      assert.ok(await spielt(false), 'der Jingle läuft weiter')
+      assert.equal((await stopp.boundingBox()).x, vorher.x, '„Stopp“ ist verrutscht')
+      assert.equal(await angekommen('jingle:remoteStart'), 0, 'der Klick hat „Handy“ getroffen')
+    }
+  ],
+  [
+    'Leiste, Netzwerk-Scanner: Ein Doppelklick auf „Scannen“ oder „Stopp“ zählt einmal',
+    async () => {
+      const stand = (running) => ({
+        running,
+        phase: running ? 'sweep' : 'idle',
+        scanned: 0,
+        total: 254,
+        found: 0
+      })
+      await antworteMit({
+        'netscan:interfaces': {
+          antwort: [
+            {
+              address: '192.168.1.20',
+              netmask: '255.255.255.0',
+              mac: '',
+              label: 'Ethernet',
+              hosts: 254
+            }
+          ]
+        },
+        'netscan:interfaceNames': { antwort: {} },
+        'netscan:start': { antwort: stand(true) },
+        'netscan:stop': { antwort: stand(false) }
+      })
+      await leisteVon('/tool/netscan', 'Netzwerk-Scanner')
+      const gezaehlt = async () => [
+        await angekommen('netscan:start'),
+        await angekommen('netscan:stop')
+      ]
+
+      const [auf, zu] = ['Scannen', 'Stopp']
+      assert.deepEqual(await doppelklickLeiste(auf, [zu]), { zweiter: zu, verrutscht: 0 })
+      assert.deepEqual(await gezaehlt(), [1, 0], 'der zweite Klick hat die Suche gestoppt')
+      assert.deepEqual(await doppelklickLeiste(zu, [auf]), { zweiter: auf, verrutscht: 0 })
+      assert.deepEqual(await gezaehlt(), [1, 1], 'der zweite Klick hat die Suche neu gestartet')
+    }
+  ],
+  [
+    'Leiste, YouTube-Downloader: Ein Doppelklick auf „Laden“ lädt, ein einzelner auf „Prüfe…“ bricht ab',
+    async () => {
+      const url = 'https://example.org/b46'
+      /** Adresse steht da; die Prüfung antwortet erst nach `nach` ms */
+      const bereit = async (nach) => {
+        await antworteMit({
+          'yt:status': { antwort: { available: true, ffmpeg: true, lastError: null } },
+          'yt:list': { antwort: [] },
+          'yt:probe': { nach, antwort: { kind: 'video', url, title: 'Aftermovie' } },
+          'yt:enqueue': { antwort: { jobId: 'b46' } }
+        })
+        await leisteVon('/tool/youtube-dl', 'YouTube-Downloader')
+        await w.getByRole('textbox', { name: /^Adresse eines Videos/ }).fill(url)
+      }
+      const geladen = () => angekommen('yt:enqueue')
+
+      await bereit(1_000)
+      assert.equal((await doppelklickLeiste('Laden', ['Prüfe…'])).zweiter, 'Prüfe…')
+      assert.ok(
+        await waitFor(async () => (await geladen()) === 1, 5_000, 50),
+        'der zweite Klick hat die Prüfung abgebrochen, geladen wird nichts'
+      )
+
+      await bereit(30_000)
+      await leistenKnopf('Laden').click({ timeout: 5_000 })
+      await sleep(400)
+      await leistenKnopf('Prüfe…').click({ timeout: 5_000 })
+      // Die Adresse steht noch da, also ist „Laden“ gleich wieder bereit
+      assert.ok(
+        await waitFor(() => leistenKnopf('Laden').isEnabled(), 5_000, 50),
+        'bricht nicht ab'
+      )
+      assert.equal(await geladen(), 0)
+    }
+  ],
   liste({
     name: 'Firmenprofil, Kontakte',
     vorbereiten: async () => {
@@ -662,7 +993,7 @@ const schritte = [
 ]
 
 try {
-  await runSteps('Doppelklick auf ✕', schritte)
+  await runSteps('Doppelklick', schritte)
 } finally {
   await ctx.close()
 }

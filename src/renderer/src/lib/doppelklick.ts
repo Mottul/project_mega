@@ -6,10 +6,13 @@
 //   onClick={() => ohneDoppelklick(() => entferne(id))}
 // Ändert sich die Liste auch ohne einen Klick in diesem Fenster (ihr Stand lebt im main, ein Handy
 // steuert mit, ein Auftrag wird fertig), stattdessen die Funktion aus `useLoeschSperre`.
+//
+// Dasselbe gilt für einen Knopf, unter dem nach dem Klick sein Gegenteil liegt („Vollbild starten“,
+// dann „Vollbild beenden“, B46): Beide bekommen die Funktion aus `useWechselSperre`.
 
 import { useCallback, useLayoutEffect, useRef } from 'react'
 
-/** So lange nimmt ✕ nach einem Klick und nach jeder neuen Reihenfolge nichts an (wie am Handy) */
+/** So lange nimmt ein Knopf nach einem Klick und nach jeder Änderung nichts an (wie am Handy) */
 export const SPERRE_MS = 300
 
 /**
@@ -18,12 +21,12 @@ export const SPERRE_MS = 300
  */
 let geklickt = -SPERRE_MS
 
-/** `loeschen` ausführen – außer, der Klick kommt kurz nach dem vorigen (der zweite eines Doppelklicks) */
-export function ohneDoppelklick(loeschen: () => void): void {
+/** `tun` ausführen – außer, der Klick kommt kurz nach dem vorigen (der zweite eines Doppelklicks) */
+export function ohneDoppelklick(tun: () => void): void {
   const jetzt = performance.now()
   if (jetzt - geklickt < SPERRE_MS) return
   geklickt = jetzt
-  loeschen()
+  tun()
 }
 
 /**
@@ -42,5 +45,28 @@ export function useLoeschSperre(folge: string): (loeschen: () => void) => void {
   }, [folge])
   return useCallback((loeschen) => {
     if (performance.now() - neuSeit.current >= SPERRE_MS) ohneDoppelklick(loeschen)
+  }, [])
+}
+
+/**
+ * Für Start und Stopp an derselben Stelle: Der zweite Klick eines Doppelklicks nähme den ersten
+ * gleich zurück – die Ausgabe ging auf und sofort wieder zu (B46). Gesperrt ist auch kurz nach einem
+ * Wechsel ohne Klick (zweimal Esc, der Scan ist fertig), sonst startete neu, wer gerade stoppen
+ * will. Beim Öffnen des Werkzeugs nicht: Da hat nichts gewechselt.
+ *
+ * `laeuft`: was die Knöpfe an dieser Stelle gerade zeigen.
+ *
+ * Nicht für ein „Stopp“, unter dem vorher kein „Start“ lag (Jingle-Player): Das muss auch direkt
+ * nach dem Start sofort gehen.
+ */
+export function useWechselSperre(laeuft: boolean): (tun: () => void) => void {
+  const vorher = useRef(laeuft)
+  const gewechselt = useRef(-SPERRE_MS)
+  useLayoutEffect(() => {
+    if (vorher.current !== laeuft) gewechselt.current = performance.now()
+    vorher.current = laeuft
+  }, [laeuft])
+  return useCallback((tun) => {
+    if (performance.now() - gewechselt.current >= SPERRE_MS) ohneDoppelklick(tun)
   }, [])
 }
