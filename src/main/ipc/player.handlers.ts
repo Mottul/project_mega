@@ -41,6 +41,7 @@ import {
   pushRemoteLibrary,
   pushRemoteState,
   pushRemoteTick,
+  raeumeHalbeUploads,
   startRemote,
   stopRemote
 } from '../services/player/remoteServer'
@@ -177,7 +178,9 @@ export function registerPlayerHandlers(): void {
   })
   handle(Channels.player.closeOutput, () => closePlayerOutput())
 
-  // Fernsteuerung (Tablet) – gemerkt unter player.remoteEnabled/remotePort
+  // Fernsteuerung (Tablet) – gemerkt unter player.remoteEnabled/remotePort. War sie an, startet sie
+  // hier gleich wieder: Aufräumen vorher, danach lädt vielleicht schon ein Handy.
+  raeumeHalbeUploads()
   registerRemoteControl({
     id: 'player',
     channels: Channels.player,

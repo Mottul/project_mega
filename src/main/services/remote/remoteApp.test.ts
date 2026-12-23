@@ -176,7 +176,7 @@ describe('Fernsteuer-App – Lebenszyklus', () => {
       r.handle = (req, res) => {
         const was = id + req.url
         angefangen.push(was)
-        if (req.url === '/api/upload') zuEndeLassen(req)
+        if (req.url === '/api/upload') zuEndeLassen(req, 60_000, () => {})
         req.resume()
         req.on('end', () => {
           ganz.push(was)

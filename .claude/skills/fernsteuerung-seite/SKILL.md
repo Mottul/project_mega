@@ -105,15 +105,30 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
 9. **Aus heißt aus** (B42): Beim Ausschalten endet jede laufende Anfrage, und eine neue auf einer
    Verbindung von vorher wird getrennt (`stop()` und der Riegel in `start()` in `remoteHttp.ts`).
    Eine Route muss dafür nichts tun.
-   - Was dann noch fertig werden soll, meldet sich mit `zuEndeLassen(req)` an, erst **nach** allen
-     Prüfungen. Das tut nur der Upload, und dabei bleibt es ohne neue Entscheidung („Zu Ende laden“,
-     22. Dezember 2026): Ein Befehl gehört nie dazu.
+   - Was dann noch fertig werden soll, meldet sich mit `zuEndeLassen(req, stilleMs, beiStille)` an,
+     erst **nach** allen Prüfungen. Das tut nur der Upload, und dabei bleibt es ohne neue Entscheidung
+     („Zu Ende laden“, 22. Dezember 2026): Ein Befehl gehört nie dazu.
    - Getrennt statt abgewiesen, aus zwei Gründen: Eine Absage hält einen halb geschickten Befehl
      nicht auf, und `EventSource` verbindet nur nach einem Netzwerkfehler von selbst neu (Regel 4).
    - Unter der Fernsteuer-App gilt es je Werkzeug: `doSync()` in `remoteApp.ts` trennt nur, was zu
      einer ausgeschalteten Fernsteuerung gehört. Neues weist sie mit 503 und JSON ab (`error` zeigt
      die Seite). Bei großen Dateien kommt dieser Grund nicht an, dort sieht die Seite nur den Abriss
      (am selben Rechner gemessen: bis 200 KB kam er fast immer an, ab 1 MB nie).
+10. **Eine Anfrage darf fünf Minuten brauchen, ein Upload so lange, wie etwas ankommt** (B44). Die Uhr
+    läuft je Anfrage in `start()` (`remoteHttp.ts`) und trennt, was dann nicht ganz da ist, damit sich
+    keine halb geschickten Anfragen ansammeln. Nur die Anfrage zählt: Antworten (Live-Strom, Medien)
+    dauern beliebig. Eine Route muss dafür nichts tun.
+    - Nodes eigene Grenze (`requestTimeout`) kennt keine Ausnahme und ist deshalb aus. Die Falle dabei:
+      `createServer({ requestTimeout: 0 })` schaltet auch die Grenze für die Kopfzeilen ab (60 s). Erst
+      nach dem Anlegen auf 0 setzen, dann bleibt sie.
+    - `zuEndeLassen` nimmt eine Anfrage davon aus und verlangt dafür eine Stille-Grenze (Upload: eine
+      Minute, `UPLOAD_LIMITS.stilleMs`). Die braucht es auch bei ausgeschalteter Fernsteuerung: Nach
+      `server.close()` prüft Node gar nichts mehr, der Rechner wartete ewig auf ein Handy, das weg ist.
+    - Eine Datei heißt bis zum Schluss `<Kennung>.unfertig` und bekommt ihren Namen erst, wenn sie ganz
+      da ist; Reste räumt `raeumeHalbeUploads()` beim Start weg. Fertige Originale liegen in
+      Unterordnern und bleiben: Daraus konvertiert die Bibliothek neu.
+    - Reißt ein Upload ab, versucht Chromium es einmal von selbst neu, erst danach meldet die Seite
+      „Verbindung abgebrochen“. Der Status der Antwort ändert daran nichts (408 und 400 gemessen).
 
 ## Prüfen
 
@@ -131,11 +146,14 @@ Stand ankommen). Die Seite selbst mit `/electron-e2e` im
 Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
 Fernsteuer-App; alle vier über `frierbareWeiterleitung`: ruhig ohne Neuaufbau, eingefroren →
 Banner, Netz zurück → neuer Stand; zwei Tipps ohne Abstand; ✕ noch einmal auf dieselbe Stelle,
-sobald die Liste nachgerückt ist; ausschalten, während Datei und Befehl erst halb da sind),
+sobald die Liste nachgerückt ist; ausschalten, während Datei und Befehl erst halb da sind; die App
+beenden, während eine Datei hochlädt, und neu starten),
 `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Ausschalten: `remoteHttp.test.ts`,
 `remoteApp.test.ts` und `player/remoteUpload.test.ts` mit einer eigenen Verbindung aus
 `remote/testLeitung.ts` – `leitung(port)` öffnet sie, `schicken(pfad, koerper, laenge)` mit einer
-größeren `laenge` lässt die Anfrage halb fertig stehen. Herkunft: `remoteHerkunft.test.ts`
+größeren `laenge` lässt die Anfrage halb fertig stehen. Zeitgrenzen: `remote/testGrenzen.ts` stellt
+Nodes Vorgaben auf Millisekunden (`kurz.ms`, Aufruf im Kopf der Datei), für einen Upload dazu
+`UPLOAD_LIMITS.stilleMs`. Herkunft: `remoteHerkunft.test.ts`
 (Regeln), `remoteHttp.test.ts` (Wächter über echtes HTTP) und `e2e/haertung.mjs` (fremder
 `Origin` und fremder `Host` gegen die laufende App – mit `http.request`: Nodes `fetch` übergeht
 eine gesetzte `Host`-Kopfzeile, gemessen). Doku: `docs/FERNSTEUERUNG.md`, `docs/SICHERHEIT.md`.

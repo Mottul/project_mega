@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B44, B46 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B44 vom 22. Dezember, B46 vom 23. Dezember) |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B46, B47 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B46 und B47 vom 23. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -413,8 +413,8 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B44** | Hochladen vom Handy bricht nach fünf Minuten ab | S | – |
 | **B46** | Leiste: Ein Doppelklick auf „Konvertieren“ verstellt den Ausgabeordner | S | Vorschlag bestätigen, Bild zuerst |
+| **B47** | Ein Upload vom Handy hält den Rechner nicht wach, und beim Beenden fragt die App nicht nach | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -829,28 +829,6 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
 
-### B44 – Hochladen vom Handy bricht nach fünf Minuten ab
-
-**Heute** (gemessen bei B42 am 22. Dezember 2026 mit `createRemoteHost` und einem gebremsten
-Upload): Ist eine Datei nach fünf Minuten nicht ganz da, bricht der Rechner sie ab – nach 332
-Sekunden, kurz vor dem Ende, mit „408 Request Timeout“. Das ist eine Vorgabe von Node
-(`requestTimeout`, 300 s, geprüft alle 30 s); im Code der App steht sie nirgends. Erlaubt sind 8 GB
-je Datei, bei 40 MBit/s kommen in fünf Minuten aber nur etwa 1,5 GB an (gerechnet). Ein langes
-Handyvideo lässt sich so nicht hochladen, und das fällt erst nach fünf Minuten auf. Schaltet man die
-Fernsteuerung währenddessen aus, gilt die Grenze nicht mehr (gemessen: 346 Sekunden, ganz
-angekommen) – dann wartet der Rechner vermutlich auch auf ein Handy, das längst weg ist.
-
-**So:** Nicht die ganze Dauer begrenzen, sondern die Stille: Ein Upload darf so lange dauern, wie
-etwas ankommt, und endet, wenn etwa eine Minute lang nichts mehr kommt. Für Befehle bleibt es bei
-der heutigen Grenze. Dazu gehört, was am Code zu sehen, aber nicht nachgestellt ist: Beendet man die
-App, während ein Handy hochlädt, bleibt die halbe Datei in `player-uploads/` liegen, und niemand
-räumt sie weg. Unter einem vorläufigen Namen schreiben und erst am Ende umbenennen, dann erkennt der
-nächste Start solche Reste.
-
-**Abnahme:** `player/remoteUpload.test.ts` mit einer im Test kurz gestellten Grenze: Ein Upload, der
-länger dauert, kommt ganz an (scheitert heute); einer, von dem nichts mehr kommt, endet und
-hinterlässt keine halbe Datei – auch, wenn die Fernsteuerung inzwischen aus ist (B42).
-
 ### B46 – Leiste: Ein Doppelklick auf „Konvertieren“ verstellt den Ausgabeordner
 
 **Heute** (gemessen bei B45 am 23. Dezember 2026 in der echten App, mit Schein-Aufträgen): Sobald
@@ -869,6 +847,23 @@ Bild.)
 **Abnahme:** E2E-Schritt in `e2e/doppelklick.mjs`: Ausgabeordner gesetzt, zwei Mausklicks auf den
 linken Rand von „Konvertieren“ – der Ordner bleibt (scheitert heute), und „Konvertieren“ steht nach
 dem Start an derselben Stelle.
+
+### B47 – Ein Upload vom Handy hält den Rechner nicht wach, und beim Beenden fragt die App nicht nach
+
+**Heute** (gemessen bei B44 am 23. Dezember 2026 in der gebauten App): Schaltet man die Fernsteuerung
+aus, während ein Handy hochlädt, kommt die Datei noch ganz an (B42) – nur weiß die App nicht, dass
+noch etwas läuft. Der Rechner darf einschlafen, und beim Beenden kommt keine Rückfrage; die Datei ist
+dann verloren. Seit B44 dürfen Uploads länger als fünf Minuten dauern, da fällt das eher auf. Mit
+eingeschalteter Fernsteuerung bleibt der Rechner wach, und die App fragt nach, aber nur, weil die
+offene Handy-Seite als verbundenes Gerät zählt; den Upload nennt sie nicht.
+
+**So:** Ein Feld mehr in `LaufendStand` (`services/beenden/`), gezählt in `receiveUpload`
+(`player/remoteServer.ts`). Daraus entstehen die Zeile in „Wirklich beenden?“ (nach dem Muster der
+übrigen: „Video-Player: 1 Datei vom Handy lädt noch“) und das Wachhalten von selbst.
+
+**Abnahme:** `beenden/laufendText.test.ts` und `energie/wachBedarf.test.ts`; in
+`e2e/steuerseiten.mjs` ein halb geschickter Upload bei ausgeschalteter Fernsteuerung – beim Beenden
+fragt die App nach und nennt ihn (scheitert heute).
 
 ## D – Rückgängig
 
@@ -1746,7 +1741,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
-| Seit B17, B21, B40 und B42: Handy-Steuerseiten, doppelter Tipp, Flugmodus und Ausschalten | ⏳ | alle vier Punkte |
+| Seit B17, B21, B40, B42 und B44: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten und langes Hochladen | ⏳ | alle fünf Punkte |
 | Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
@@ -2115,7 +2110,7 @@ PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter W
   ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
   „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
 
-⏳ **Seit B17, B21, B40 und B42, Handy-Steuerseiten** (22. Dezember 2026; das E2E prüft alles mit
+⏳ **Seit B17, B21, B40, B42 und B44, Handy-Steuerseiten** (23. Dezember 2026; das E2E prüft alles mit
 eingefrorener Verbindung, zwei Tipps ohne Abstand und halb geschickten Dateien, aber nicht mit
 echtem WLAN und Handy-Browser):
 
@@ -2137,6 +2132,11 @@ echtem WLAN und Handy-Browser):
   auswählen und am Rechner „Handy“ ausschalten, solange das erste noch hochlädt. Kommt das erste
   ganz in die Bibliothek, und steht das zweite am Handy unter „nicht geladen“? Dann erscheint das
   Banner, und nichts lässt sich mehr steuern. Wieder eingeschaltet, verbindet sich die Seite selbst.
+- ⏳ **Länger als fünf Minuten hochladen** (B44): im Player am Handy ein Video auswählen, das so
+  lange braucht (bei 40 MBit/s etwa 2 GB, am besten weit weg vom Router), und das Display anlassen.
+  Kommt es ganz in die Bibliothek? Danach dasselbe noch einmal und das Handy dabei sperren: Lädt es
+  weiter, oder steht nach dem Entsperren „Verbindung abgebrochen“ da? Der Rechner wartet eine Minute
+  auf das nächste Stück. Ist das für ein Handy in der Hosentasche zu kurz, lässt es sich ändern.
 
 ## Entscheidungen
 
@@ -2213,7 +2213,7 @@ Entschieden – damit nichts neu gefragt wird:
 
 - **Fernsteuerung ausschalten, während ein Handy hochlädt** (B42, 22. Dezember 2026, „Zu Ende
   laden“): Die Datei, die gerade übertragen wird, kommt noch ganz an. Alles andere ist sofort aus –
-  keine Befehle, keine weiteren Dateien.
+  keine Befehle, keine weiteren Dateien. Kommt eine Minute lang nichts mehr, endet auch sie (B44).
 - **✕ und Papierkorb in Listen** (22. Dezember 2026; Playlist am Handy B40, „Mit 0,3 s Sperre“, am
   Rechner B41 dasselbe, alle anderen Listen B43): Ohne Rückfrage verschwindet nur der Eintrag, auf
   den getippt oder geklickt wurde; rückt die Liste nach, nimmt ✕ kurz nichts an. Das gilt nur fürs
@@ -2419,6 +2419,23 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Hochladen vom Handy darf länger als fünf Minuten dauern (B44, 23. Dezember;
+  Nebenbefund aus B42). Node bricht jede Anfrage ab, die nach 300 s nicht ganz da ist; bei 40 MBit/s
+  war nach etwa 1,5 GB Schluss. Beim Upload zählt jetzt die Stille: Er darf dauern, solange etwas
+  ankommt, und endet, wenn eine Minute lang nichts kommt (`zuEndeLassen()` in `remote/remoteHttp.ts`).
+  Das gilt auch bei ausgeschalteter Fernsteuerung, dort wartete der Rechner bis zum Beenden der App auf
+  ein Handy, das weg ist. Für alles andere bleiben die fünf Minuten; Node kennt keine Ausnahme,
+  deshalb zählt sie der Server selbst. Bis eine Datei ganz da ist, heißt sie `….unfertig`: Beendet man
+  die App mitten im Hochladen, blieb die halbe Datei vorher unter ihrem richtigen Namen liegen
+  (nachgestellt), jetzt räumt der nächste Start sie weg. Halbe Dateien aus früheren Versionen bleiben,
+  sie sind von ganzen nicht zu unterscheiden. Gemessen in der gebauten App: Uploads über 350 und 360 s
+  kommen ganz an, auch mit nur alle 40 s einem Stück; ein stiller endet nach 60 s und hinterlässt
+  nichts, ein halber Befehl nach 300 s, halbe Kopfzeilen nach 90 s. Am alten Stand (im Zeitraffer) war
+  jeder Upload nach 327 s zu Ende, ein stiller bei ausgeschalteter Fernsteuerung nie. Verworfen: Nodes
+  Grenze nur höher setzen (jede feste Dauer ist für 8 GB im langsamen WLAN zu kurz oder für einen
+  halben Befehl zu lang). Abnahme: `remoteUpload.test.ts` und `remoteHttp.test.ts` (am alten Stand 9
+  von 40 rot) und der letzte Schritt in `e2e/steuerseiten.mjs` (App beim Hochladen beenden, am alten
+  Stand rot). Dabei gefunden: B47. Am Gerät offen.
 - **Dezember 2026:** Ein Doppelklick auf „Abbrechen“ im Video-Konverter öffnet nicht mehr die
   Medien-Info (B45, 23. Dezember; Nebenbefund aus B43). Der Knopf verschwand nach dem Abbruch, und
   die Lupe daneben rückte 48 px weiter, genau unter den Zeiger. Jetzt wird er unsichtbar, und sein

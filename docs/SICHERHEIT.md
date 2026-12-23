@@ -277,9 +277,15 @@ ESLint 10.14.0:
     [Gesamtplan](PLAN.md#s--sicherheit-und-auslieferung) (Paket S1).
 - **Uploads vom Handy** (Video-Player): höchstens 8 GB je Datei, danach müssen 2 GB frei bleiben –
   geprüft vorab und beim Schreiben, denn die Größenangabe kann fehlen oder falsch sein.
-  Abgebrochene oder abgewiesene Uploads hinterlassen keine Dateien. Der Dateiname kommt vom Handy: ohne Pfadanteile,
-  ohne Punkte und Leerzeichen am Ende, Windows-Gerätenamen (`CON`, `NUL`, `COM1` … auch als
+  Abgebrochene oder abgewiesene Uploads hinterlassen keine Dateien. Bis alles da ist, trägt die Datei
+  einen vorläufigen Namen (`.unfertig`); wird die App mittendrin beendet, räumt der nächste Start sie
+  weg. Der Dateiname kommt vom Handy: ohne Pfadanteile, ohne Punkte und Leerzeichen am Ende,
+  Windows-Gerätenamen (`CON`, `NUL`, `COM1` … auch als
   `con.x.mp4`) bekommen einen Unterstrich davor (`player/uploadName.ts`).
+- **Halb geschickte Anfragen enden:** Eine Anfrage an die Fernsteuerung muss nach fünf Minuten ganz
+  da sein, ihre Kopfzeilen schon nach ein bis anderthalb, sonst trennt der Rechner die Verbindung. Nur
+  ein Upload darf länger dauern, solange etwas ankommt; nach einer Minute Stille endet auch er, selbst
+  wenn die Fernsteuerung inzwischen aus ist (`remote/remoteHttp.ts`, getestet).
 - **Gespeicherte Namen:** Was über `media:`, `jingle:`, die Fernsteuerung oder den
   Video-Generator auf eine Ablage der App zeigt, muss ein schlichter Name sein, den die App
   vergeben haben kann – `.` und `..` nicht (vorher lieferte `media://..` den Benutzerordner).

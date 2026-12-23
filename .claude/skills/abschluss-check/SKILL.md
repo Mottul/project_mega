@@ -9,7 +9,9 @@ description: Prüfung vor dem Abschluss einer Änderung in Mottulbox – Prettie
 2. **Format, Dateinamen, Verweise:** `npm run format:check`, `npm run check:refs` (nennen Doku und
    Skills eine Datei, die verschoben oder gelöscht wurde?) und `npm run check:files` (neue Datei, die sich
    von einer vorhandenen nur in der Groß-/Kleinschreibung unterscheidet? Unter Windows/macOS liegt
-   dann nur eine auf der Platte, Git meldet die andere dauernd als geändert). Prettier steht auf
+   dann nur eine auf der Platte, Git meldet die andere dauernd als geändert). Mitten in einem Merge
+   nennt `check:files` jede Datei mit offenem Konflikt dreimal: erst lösen und `git add`, dann
+   prüfen. Prettier steht auf
    `endOfLine: auto`, deshalb besteht der Lauf auch unter Windows mit CRLF-Dateien. Bei Treffern nur die betroffenen Dateien
    formatieren (`npx prettier --write <Dateien>`), **nie** `npm run format` auf alles. Die
    Git-Warnung „LF will be replaced by CRLF“ ist harmlos. Der Gesamtplan `docs/PLAN.md` und die
