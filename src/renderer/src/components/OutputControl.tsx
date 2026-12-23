@@ -12,6 +12,7 @@ import type { AusgabeZiel, DisplayInfo } from '@shared/types'
 import { Button } from '@renderer/components/ui/button'
 import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
+import { useWechselSperre } from '@renderer/lib/doppelklick'
 
 export interface OutputTarget {
   displays: DisplayInfo[]
@@ -51,6 +52,8 @@ export function OutputControls({
   hint?: string
 }): JSX.Element {
   const { displays, ziel, setZiel } = target
+  // „Beenden“ liegt genau dort, wo „Starten“ war
+  const sperre = useWechselSperre(open)
   // Wie die laufende Ausgabe geöffnet wurde – die Auswahl kann inzwischen etwas anderes zeigen
   const [laeuftAls, setLaeuftAls] = useState<AusgabeZiel | null>(null)
   useEffect(() => {
@@ -82,13 +85,13 @@ export function OutputControls({
       </Select>
       {open ? (
         <>
-          <Button size="sm" variant="destructive" onClick={() => void onStop()}>
+          <Button size="sm" variant="destructive" onClick={() => sperre(() => void onStop())}>
             <MonitorX className="size-4" /> {alsFenster ? 'Fenster schließen' : 'Vollbild beenden'}
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            onClick={start}
+            onClick={() => sperre(start)}
             disabled={ziel == null}
             title="Laufende Ausgabe auf das gewählte Ziel legen"
           >
@@ -98,7 +101,7 @@ export function OutputControls({
       ) : (
         <Button
           size="sm"
-          onClick={start}
+          onClick={() => sperre(start)}
           disabled={ziel == null}
           title={[
             ziel === 'fenster'

@@ -59,6 +59,7 @@ import { Input } from '@renderer/components/ui/input'
 import { Progress } from '@renderer/components/ui/progress'
 import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
+import { useWechselSperre } from '@renderer/lib/doppelklick'
 import { cn } from '@renderer/lib/utils'
 import { geraeteZeile, handbuchSuche } from './anzeige'
 import { toast } from '@renderer/lib/toast'
@@ -196,6 +197,7 @@ export function NetScan(): JSX.Element {
 
   const selected = interfaces.find((i) => i.address === iface) ?? null
 
+  const sperre = useWechselSperre(progress.running)
   async function startOrStop(): Promise<void> {
     if (progress.running) {
       setProgress(await api.netscan.stop())
@@ -317,7 +319,7 @@ export function NetScan(): JSX.Element {
           </BarToggle>
           <Button
             size="sm"
-            onClick={() => void startOrStop()}
+            onClick={() => sperre(() => void startOrStop())}
             disabled={!iface}
             variant={progress.running ? 'outline' : 'default'}
           >

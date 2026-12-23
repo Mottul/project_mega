@@ -32,6 +32,7 @@ import { Input } from '@renderer/components/ui/input'
 import { Progress } from '@renderer/components/ui/progress'
 import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
+import { useWechselSperre } from '@renderer/lib/doppelklick'
 import { toast } from '@renderer/lib/toast'
 import { migrateLocalStorage, updateSettings, useSettings } from '@renderer/lib/settings'
 import { toolPageClass } from '@renderer/lib/toolPage'
@@ -105,6 +106,7 @@ export function YoutubeDownloader(): JSX.Element {
   const jobMap = useRef<Map<string, YtJob>>(new Map())
   // Adress-Analyse: läuft / Fehler / erkannte Playlist samt Auswahl
   const [probing, setProbing] = useState(false)
+  const sperre = useWechselSperre(probing)
   const [probeError, setProbeError] = useState<string | null>(null)
   const [playlist, setPlaylist] = useState<YtPlaylist | null>(null)
   const [selected, setSelected] = useState<Set<number>>(new Set())
@@ -241,7 +243,12 @@ export function YoutubeDownloader(): JSX.Element {
             className="h-8 w-[30rem] min-w-0 max-w-full flex-1"
           />
           {probing ? (
-            <Button size="sm" variant="outline" onClick={cancelProbe} title="Analyse abbrechen">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => sperre(cancelProbe)}
+              title="Analyse abbrechen"
+            >
               <Loader2 className="size-4 animate-spin" /> Prüfe…
             </Button>
           ) : (
@@ -249,7 +256,7 @@ export function YoutubeDownloader(): JSX.Element {
               size="sm"
               disabled={!ready || !url.trim()}
               title={!cfg.outputDir ? 'Zuerst einen Zielordner wählen' : undefined}
-              onClick={() => void submit()}
+              onClick={() => sperre(() => void submit())}
             >
               <Download className="size-4" /> Laden
             </Button>

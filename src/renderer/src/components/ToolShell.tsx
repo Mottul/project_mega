@@ -323,6 +323,11 @@ export function PanelSection({
  *   etwas auf einem Ausgang läuft – Rot ist dafür reserviert (auch keine rote Akzentfarbe).
  * - `job`: Werkzeuge ohne Live-Ausgabe nutzen den Platz für ihren Auftrag (Ziel, Start);
  *   bernsteinfarben mit „Läuft“, solange er läuft.
+ *
+ * „Live“ und „Läuft“ stehen anstelle der Beschriftung, beide auf demselben, immer gleich breiten
+ * Platz: Käme das Schild erst beim Start dazu, rückten alle Knöpfe dahinter weiter, und ein zweiter
+ * Klick träfe den Nachbarn (B46: „Ausgabeordner zurücksetzen“ statt „Konvertieren“, „Handy“ statt
+ * „Stopp“ im Jingle-Player).
  */
 export function ToolBar({
   label,
@@ -353,21 +358,27 @@ export function ToolBar({
         active && !live && 'bg-warning/10 ring-2 ring-inset ring-warning'
       )}
     >
-      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
-        {label}
-      </span>
-      {active && (
+      <span className="grid shrink-0 items-center">
         <span
           className={cn(
-            'rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+            'col-start-1 row-start-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary',
+            active && 'invisible'
+          )}
+        >
+          {label}
+        </span>
+        <span
+          className={cn(
+            'col-start-1 row-start-1 rounded px-1.5 py-0.5 text-center text-[10px] font-bold uppercase tracking-wider',
             live
               ? 'bg-destructive text-destructive-foreground'
-              : 'bg-warning text-warning-foreground'
+              : 'bg-warning text-warning-foreground',
+            !active && 'invisible'
           )}
         >
           {live ? 'Live' : 'Läuft'}
         </span>
-      )}
+      </span>
       {children}
       {status != null && (
         <div className="ml-auto flex min-w-0 items-center gap-2 text-sm tabular-nums">{status}</div>

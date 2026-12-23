@@ -331,9 +331,27 @@ wo nicht anders gesagt):
   zweite Klick eines Doppelklicks öffnete die Medien-Info. Eine Sperre hilft nicht, er gilt ja einem
   anderen Knopf. Sitzt daneben etwas Klickbares, den Knopf unsichtbar machen statt entfernen
   (`className={cn(!canCancel && 'invisible')}`): kein Klick, kein Tab, für Vorleser nicht da, und
-  der Rest der Zeile steht still. Dasselbe passiert, wenn **davor** etwas auftaucht: „Läuft“ schiebt
-  die Leiste um 53 px nach rechts, und am linken Rand von „Konvertieren“ liegt dann „Ausgabeordner
-  zurücksetzen“ (offen als B46). Im Review fragen: Was liegt nach dem Klick unter dem Zeiger?
+  der Rest der Zeile steht still. Im Review fragen: Was liegt nach dem Klick unter dem Zeiger?
+- **Dasselbe passiert, wenn davor etwas auftaucht** (B46, 23.12.2026): „Live“ und „Läuft“ schoben
+  die Knöpfe der Leiste beim Start um 42 bis 53 px weiter. Am linken Rand von „Konvertieren“ lag
+  dann „Ausgabeordner zurücksetzen“, am linken Drittel von „Stopp“ im Jingle-Player der Schalter
+  „Handy“ – dafür reichte ein einzelner Klick: Wer die Maus schon auf „Stopp“ liegen hatte, stoppte
+  den Jingle nicht, sondern schaltete die Fernsteuerung ein. Was mit dem Zustand kommt und geht,
+  gehört auf einen Platz, der immer da ist: beide Fassungen in dieselbe Zelle eines `grid`, die
+  gerade nicht gilt `invisible` (`ToolBar`). Erst alle Werkzeuge messen, dann entscheiden: Die
+  Fassung aus dem Plan (Schild ganz rechts) hätte die Leiste des Video-Konverters bei 1024 px noch
+  höher gemacht (81 statt 77 px), anstelle der Beschriftung bleibt sie einzeilig (49 px).
+- **Ein Knopf, der nach dem Klick sein Gegenteil zeigt, nimmt den Klick beim Doppelklick zurück**
+  (B46): Eine Ausgabe ging auf und gleich wieder zu (an der echten Ausgabe bei fünf von fünf
+  Doppelklicks), „Laden“ im YouTube-Downloader lud beim Doppelklick nie.
+  `useWechselSperre(läuft)` aus `lib/doppelklick.ts` um beide Klicks: gesperrt ist 0,3 s nach dem
+  Klick und nach jedem Wechsel – der kommt aus main, manchmal ohne Klick (zweimal Esc). Rückt nach
+  dem Start etwas anderes unter den Zeiger, zählt der Zustand, mit dem es rückt. Im Video-Konverter
+  ist das weder „läuft etwas“ (es kann schon etwas laufen) noch `starting`: Der Store zeigt die
+  leere Auswahl sofort, `setStarting(false)` gilt erst einen Durchlauf später, und dazwischen lag
+  „Alle abbrechen“ ungesperrt unter dem Zeiger – gefunden beim Lesen, danach im Test nachgestellt.
+  Keine Sperre auf einen Stopp, den man in der Show sofort braucht; dort muss er stattdessen
+  stillstehen.
 - **Eine Rückfrage gilt für den Stand, nach dem sie fragt.** „Playlist leeren (3 Einträge)?“ – lädt
   währenddessen das Handy eine andere Playlist, leerte „clear“ die neue. Nach der Antwort den Stand
   im main mit dem gefragten vergleichen und bei Abweichung neu fragen.

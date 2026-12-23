@@ -665,6 +665,8 @@ try {
           assert.equal(await end(), true)
           assert.ok(await waitFor(async () => !(await barActive()), 10_000), 'bleibt live')
           assert.ok(await waitFor(async () => (await windowCount()) === before, 10_000))
+          // Gleich nach dem Ende nimmt „Vollbild starten“ 0,3 s nichts an (lib/doppelklick.ts, B46)
+          await new Promise((r) => setTimeout(r, 400))
         }
       }
     ],

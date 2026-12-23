@@ -420,6 +420,7 @@ export function JinglePlayer(): JSX.Element {
       )}
       <BarDivider />
       <RemoteToggle rc={rc} />
+      {/* Bewusst ohne Sperre gegen Doppelklick (B46): Das muss auch direkt nach dem Start gehen */}
       <Button variant="destructive" size="sm" onClick={() => engine.stopAll()}>
         <Square className="size-4" /> Stopp (Esc)
       </Button>

@@ -41,11 +41,16 @@ Jedes Werkzeug ist gleich aufgebaut:
   Pfade, Adressen, Geheimnisse und Firmenprofil und den letzten 2 MB des Protokolls, darin der
   Benutzerordner durch „~“ ersetzt – gespeichert, wohin man zeigt, nirgends hingeschickt.
 - **Ausgabe-Leiste** direkt darunter, in jedem Werkzeug am selben Platz: Monitor, Vollbild, NDI,
-  Handy und rechts, was gerade läuft. Solange etwas live ist, ist sie **rot umrandet** und trägt
-  „Live“ – Rot ist dafür reserviert (es gibt auch keine rote Akzentfarbe). Werkzeuge ohne
-  Live-Ausgabe zeigen dort ihren Auftrag (Video-Konverter: Ziel, Ordner, „Konvertieren“;
-  Video-Generator: „Video erzeugen“; Handbücher: Import) – **bernsteinfarben** mit „Läuft“,
-  solange er läuft.
+  Handy und rechts, was gerade läuft. Solange etwas live ist, ist sie **rot umrandet**, und vorn
+  steht „Live“ statt „Ausgabe“ – Rot ist dafür reserviert (es gibt auch keine rote Akzentfarbe).
+  Werkzeuge ohne Live-Ausgabe zeigen dort ihren Auftrag (Video-Konverter: Ziel, Ordner,
+  „Konvertieren“; Video-Generator: „Video erzeugen“; Handbücher: Import) – **bernsteinfarben**,
+  vorn „Läuft“ statt der Beschriftung, solange er läuft. So schiebt das Schild beim Start keinen
+  Knopf weiter.
+- **Ein Doppelklick auf einen Start-Knopf der Leiste startet nur einmal** („Vollbild starten“, „Im
+  Fenster starten“, „Konvertieren“, „Scannen“, „Laden“): Gleich danach liegt an derselben Stelle
+  meist der Knopf, der wieder beendet; er nimmt 0,3 Sekunden lang nichts an. Dasselbe gilt nach dem
+  Beenden. „Stopp“ im Jingle-Player hat keine solche Pause, er geht immer sofort.
 - **Info-Zeile** im freien Platz der Kopfzeile (Startbildschirm, Werkzeuge, kleine Fenster, nie
   Ausgaben): Fährt die Maus über einen Knopf, ein Feld, eine Anzeige oder eine Kachel, steht dort
   fett der Name und daneben der erste Satz der Erklärung – ohne Warten und ohne Klick, wie die
