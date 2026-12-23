@@ -13,6 +13,7 @@ import net from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 
 const require = createRequire(import.meta.url)
 
@@ -295,6 +296,18 @@ export const doppelklick = (page, { knopf, eintrag, abstand = 80 }) =>
   )
 
 /**
+ * Wartet, bis die Liste genau so dasteht wie `soll` – auf den Inhalt, nicht auf die Anzahl: Haben
+ * die Zeilen den Index als Schlüssel (Builder der LED-Wall, OSC), ist nach dem Löschen die Zeile
+ * schon weg, während im Feld noch die alte Zahl steht (`useDraft` übernimmt den neuen Wert erst im
+ * nächsten Durchgang). Gemessen: 2 bis 7 ms, mit gebremster Seite bis 69 ms. Auf einem CI-Rechner
+ * las der Test genau dann und hielt den richtigen Abschnitt für den falschen (CI 51178108970).
+ */
+async function listeWird(page, eintrag, soll, meldung) {
+  await waitFor(async () => isDeepStrictEqual(await eintraege(page, eintrag), soll), 5_000, 50)
+  assert.deepEqual(await eintraege(page, eintrag), soll, meldung)
+}
+
+/**
  * Prüft eine Liste, in der ein Klick auf ✕ ohne Rückfrage löscht (B43): Ein Doppelklick auf das
  * erste ✕ entfernt genau einen Eintrag, ein Klick 0,4 s danach den nächsten. Braucht mindestens
  * drei Einträge; `knopf` und `eintrag` wie bei `doppelklick`.
@@ -308,14 +321,10 @@ export async function pruefeDoppelklick(page, { knopf, eintrag }) {
   assert.equal(k.zweites, 0, `der zweite Klick traf nicht das nächste ✕: ${JSON.stringify(k)}`)
   // Zählte der zweite Klick doch, fehlt nach 0,4 s einer mehr – und das ✕ nimmt wieder etwas an
   await sleep(400)
-  assert.deepEqual(
-    await eintraege(page, eintrag),
-    alt.slice(1),
-    `zweiter Klick ${k.seit} ms nach dem Nachrücken der Liste`
-  )
+  const nach = `zweiter Klick ${k.seit} ms nach dem Nachrücken der Liste`
+  await listeWird(page, eintrag, alt.slice(1), nach)
   await page.locator(knopf).first().click({ timeout: 5_000 })
-  await waitFor(async () => (await eintraege(page, eintrag)).length < alt.length - 1, 5_000, 50)
-  assert.deepEqual(await eintraege(page, eintrag), alt.slice(2), 'ein Klick nach 0,4 s')
+  await listeWird(page, eintrag, alt.slice(2), 'ein Klick nach 0,4 s')
 }
 
 /**

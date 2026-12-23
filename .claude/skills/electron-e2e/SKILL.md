@@ -449,13 +449,20 @@ Schritt, der schon vorher grün ist, prüft nichts.
   Doppelklick blieb grün, als die Sperre in der Gegenprobe nur noch nach dem Klick griff – erst eine
   neue Reihenfolge per Befehl, mit zweimal demselben Titel vorn, deckte es auf.
   Für eine Liste mit ✕ gibt es das fertig: `pruefeDoppelklick(page, { knopf, eintrag })` im Harness
-  (B43). Es verlangt, dass der zweite Klick wirklich das nächste ✕ trifft, und das hängt an der Länge
-  der Liste: Steht der Knopf unter ihr (Medien-Info) oder ist sie unten angeheftet (Import-Liste),
-  liegt dort mit drei Einträgen nichts, mit einer in sich scrollenden Liste schon. „Trifft nicht“
-  heißt also erst einmal: mit mehr Einträgen versuchen, nicht: kein Fehler. Ebenso die Breite: Der
-  Stern unter „Alle“ schien in Ordnung (0 von 30 Kacheln bei 1366 px), bei drei Kacheln je Reihe
-  traf der zweite Klick dann doch eine andere. Gegenprobe für alle Listen auf einmal:
+  (B43). Es verlangt, dass der zweite Klick wirklich das nächste ✕ trifft, und das hängt an der
+  Länge der Liste: Steht der Knopf unter ihr (Medien-Info) oder ist sie unten angeheftet
+  (Import-Liste), liegt dort mit drei Einträgen nichts, mit einer scrollenden Liste schon. „Trifft
+  nicht“ heißt also erst einmal: mit mehr Einträgen versuchen, nicht: kein Fehler. Ebenso die
+  Breite: Der Stern unter „Alle“ schien in Ordnung (0 von 30 Kacheln bei 1366 px), bei drei
+  Kacheln je Reihe traf der zweite Klick dann doch eine andere. Gegenprobe für alle Listen:
   `SPERRE_MS = 0` bauen – jeder Schritt aus `liste(…)` muss rot werden.
+  **Nach dem Löschen auf den Inhalt warten, nicht auf die Anzahl** (`listeWird` im Harness): Haben
+  die Zeilen den Index als Schlüssel (`key={i}`, Builder der LED-Wall und OSC), ist die Zeile schon
+  weg, während im Feld noch die alte Zahl steht – `useDraft` übernimmt den neuen Wert erst im
+  nächsten Durchgang (gemessen 2 bis 7 ms, gebremst bis 69 ms). In der CI las der Schritt unter
+  Linux genau dann, und es sah aus, als lösche die App den falschen Abschnitt (CI 51178108970). Die
+  Seite zu bremsen, stellte das nicht nach (neunmal grün). Erst als `MessagePort.postMessage`,
+  worüber React den zweiten Durchgang plant, 80 ms später kam, war der alte Schritt jedes Mal rot.
   **Eine Sperre in der App trifft auch die anderen Skripte:** Playwright ist nach etwa 50 ms beim
   nächsten Knopf, und die Sperre schluckt diesen Klick. `smoke.mjs` setzt drei Sterne nacheinander
   und wartet deshalb dazwischen 350 ms (`sternKlicken`). Wer das Verhalten eines Knopfs ändert,

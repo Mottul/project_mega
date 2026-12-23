@@ -1535,9 +1535,9 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   (22. Dezember 2026, CI 51152378092, Versuch 3) war der ST10-Schritt in `e2e/stream.mjs` rot:
   Player 1,00 s und Timer 1,11 s hinter der Uhr. Der Import wartete dabei richtig, und beide Ströme
   fielen zugleich zurück, erst in den letzten vier Sekunden – vermutlich stockte der Runner. In den
-  20 Mac-Läufen davor (21. und 22. Dezember) waren es meist unter 0,3 s, höchstens 0,77 s. Ein
-  Neustart desselben Stands bekam keinen Mac. (Vorschlag: Auf knappen Rechnern den Rückstand nur
-  noch ausgeben und nur werten, dass der Import wartet – das hält den Schritt dort nach der
+  20 Mac-Läufen davor (21. und 22. Dezember) waren es meist unter 0,3 s, höchstens 0,77 s, im
+  nächsten danach 0,09 und 0,06 s (CI 51178108970). (Vorschlag: Auf knappen Rechnern den Rückstand
+  nur noch ausgeben und nur werten, dass der Import wartet – das hält den Schritt dort nach der
   Gegenprobe im Skill `electron-e2e` verlässlich rot, die Zeit kaum.)
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
