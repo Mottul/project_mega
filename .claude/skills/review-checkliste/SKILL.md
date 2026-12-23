@@ -668,7 +668,10 @@ Gemeinsam ist ihnen: Der eigene Code war richtig, die Vorgabe darunter nicht.
   `energie/wachhalten.ts` fragt den Stand aus `beenden/laufend.ts` alle drei Sekunden ab: Was die
   Rückfrage beim Beenden nennt, hält den Rechner wach, eine Ausgabe auch den Bildschirm
   (`wachBedarf.ts`). Etwas Neues, das läuft, gehört also in `LaufendStand` – dann fragt das
-  Beenden danach UND der Rechner bleibt wach.
+  Beenden danach UND der Rechner bleibt wach. Das gilt auch für alles, was nach dem Ausschalten
+  weiterläuft: Seit B42 lädt ein Upload zu Ende, gezählt wurde aber nur die offene Handy-Seite. War
+  die Fernsteuerung aus, durfte der Rechner einschlafen, und die App ging ohne Rückfrage zu (B47,
+  23.12.2026). Bei jeder Ausnahme von „aus“ fragen: Wer weiß, dass das noch läuft?
 - **Wer einen Stand im Takt abfragt, liest nach, was die Abfrage auslöst.** `getTimerNdiStatus()`
   und `getPlayerNdiStatus()` laden über `available` das NDI-Modul; im Takt gefragt, wäre es bei
   jedem Start geladen worden. Dafür gibt es `isTimerNdiRunning()`/`isPlayerNdiRunning()`.
@@ -950,6 +953,12 @@ Aus ST9 (Import ließ den Stream stocken, 18. Dezember 2026; gemessen in der ech
   erwartetem Wurf `mockReturnValueOnce` (Muster `playerState.test.ts`, „Zufall“); nach jedem Fall
   `vi.restoreAllMocks()` – `vitest.config.ts` setzt kein `restoreMocks`, der Spion bliebe sonst
   für die folgenden Tests stehen.
+- **Ein Zähler für etwas Laufendes hat viele Ausgänge, und vergisst einer das Abmelden, bleibt er
+  stehen** (Uploads vom Handy, B47: Der Rechner schliefe nicht mehr ein, bis man die App beendet).
+  Eine Menge statt einer Zahl (`Set`, dann zieht kein Weg doppelt ab), abgemeldet an der einen Stelle,
+  durch die jeder Fehler geht, und am Ende des Erfolgswegs per `finally`. Im Test je Ausgang ein Fall,
+  der an der Antwort prüft, dass es der gemeinte war, und den Unterschied zum Stand davor misst: Mit
+  festen Zahlen machte ein einziges vergessenes Abmelden 12 Tests rot, auch unbeteiligte.
 - **Zeitprüfungen im E2E messen leicht den Rechner statt der App.** Erwartet ein Test, was seine
   eigenen Pausen ergeben sollten (Klicks alle 500 ms, also 120 BPM), oder jeden Schlag eines
   Takts, wird er auf dem macOS-Runner rot, obwohl die App richtig rechnet (`main` rot nach #226,

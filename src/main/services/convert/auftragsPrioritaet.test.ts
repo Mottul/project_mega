@@ -9,6 +9,7 @@ import {
 
 const ruhig: LaufendStand = {
   player: { ausgabe: false, spielt: false, ndi: false, stream: false },
+  uploads: 0,
   timer: { ausgabe: false, laeuft: false, ndi: false, stream: false },
   testbild: false,
   auftraege: 0,
@@ -22,6 +23,7 @@ describe('Neue Aufträge warten, solange zwei Werkzeuge aus ihrer Erfassung send
     for (const s of [
       ruhig,
       { ...ruhig, player: { ...ruhig.player, stream: true } },
+      { ...ruhig, player: { ...ruhig.player, stream: true }, uploads: 2 },
       { ...ruhig, player: { ...ruhig.player, stream: true, ndi: true } },
       { ...ruhig, timer: { ...ruhig.timer, stream: true, ndi: true } },
       {
@@ -75,10 +77,11 @@ describe('Neue Aufträge warten, solange zwei Werkzeuge aus ihrer Erfassung send
 })
 
 describe('Priorität der Aufträge – ffmpeg steht zurück, solange etwas live hinausgeht (ST9)', () => {
-  it('nichts live: normal, auch wenn Aufträge laufen, der Player im Werkzeug spielt oder der Timer läuft', () => {
+  it('nichts live: normal, auch wenn Aufträge laufen, eine Datei vom Handy lädt, der Player im Werkzeug spielt oder der Timer läuft', () => {
     for (const s of [
       ruhig,
       { ...ruhig, auftraege: 3, vorschau: true },
+      { ...ruhig, uploads: 2 },
       { ...ruhig, player: { ...ruhig.player, spielt: true } },
       { ...ruhig, timer: { ...ruhig.timer, laeuft: true } },
       { ...ruhig, fernsteuerung: { remote: 2 }, renderer: ['testton' as const] }

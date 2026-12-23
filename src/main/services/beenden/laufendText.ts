@@ -21,6 +21,8 @@ const FERNSTEUERUNG: Record<string, string> = {
 
 export interface LaufendStand {
   player: { ausgabe: boolean; spielt: boolean; ndi: boolean; stream: boolean }
+  /** Dateien, die vom Handy in den Video-Player laden – auch bei ausgeschalteter Fernsteuerung */
+  uploads: number
   timer: { ausgabe: boolean; laeuft: boolean; ndi: boolean; stream: boolean }
   testbild: boolean
   /** laufende und wartende Aufträge (Konverter, Import, Download, Video-Generator) */
@@ -32,6 +34,8 @@ export interface LaufendStand {
 }
 
 const geraete = (n: number): string => `${n} ${n === 1 ? 'Gerät' : 'Geräte'}`
+const uploads = (n: number): string =>
+  n === 1 ? '1 Datei vom Handy lädt noch' : `${n} Dateien vom Handy laden noch`
 
 /** Zeilen für den Dialog (rein, getestet); leer = nichts läuft, keine Rückfrage */
 export function laufendesAus(s: LaufendStand): string[] {
@@ -41,6 +45,7 @@ export function laufendesAus(s: LaufendStand): string[] {
   else if (p.spielt) out.push('Video-Player spielt')
   if (p.ndi) out.push('Video-Player: NDI-Ausgabe')
   if (p.stream) out.push('Video-Player: Stream fürs Heimnetz')
+  if (s.uploads > 0) out.push(`Video-Player: ${uploads(s.uploads)}`)
   const t = s.timer
   if (t.ausgabe) out.push(`Stage-Timer: Ausgabe offen${t.laeuft ? ', läuft' : ''}`)
   else if (t.laeuft) out.push('Stage-Timer läuft')

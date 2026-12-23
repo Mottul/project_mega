@@ -9,6 +9,7 @@ import { previewBusy } from '../convert/videoGenPreview'
 import { isPlayerNdiRunning } from '../player/playerNdi'
 import { isPlayerStreamRunning } from '../player/playerStream'
 import { getPlayerState } from '../player/playerState'
+import { laufendeUploads } from '../player/remoteServer'
 import { isPatternOpen } from '../pattern/patternWindow'
 import { verbundeneGeraete } from '../remote/remoteHttp'
 import { isTimerNdiRunning } from '../timer/timerNdi'
@@ -46,6 +47,7 @@ export function laufendStand(): LaufendStand {
       ndi: isPlayerNdiRunning(),
       stream: isPlayerStreamRunning()
     },
+    uploads: laufendeUploads(),
     timer: {
       ausgabe: timer.outputOpen,
       laeuft: timer.running,

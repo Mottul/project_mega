@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B47 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B47 vom 23. Dezember) |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -413,7 +413,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B47** | Ein Upload vom Handy hält den Rechner nicht wach, und beim Beenden fragt die App nicht nach | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -827,23 +826,6 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 **Abnahme:** im Browser-Bereich mit `*{font-family:Tahoma !important}` alle acht Vollkreise
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
-
-### B47 – Ein Upload vom Handy hält den Rechner nicht wach, und beim Beenden fragt die App nicht nach
-
-**Heute** (gemessen bei B44 am 23. Dezember 2026 in der gebauten App): Schaltet man die Fernsteuerung
-aus, während ein Handy hochlädt, kommt die Datei noch ganz an (B42) – nur weiß die App nicht, dass
-noch etwas läuft. Der Rechner darf einschlafen, und beim Beenden kommt keine Rückfrage; die Datei ist
-dann verloren. Seit B44 dürfen Uploads länger als fünf Minuten dauern, da fällt das eher auf. Mit
-eingeschalteter Fernsteuerung bleibt der Rechner wach, und die App fragt nach, aber nur, weil die
-offene Handy-Seite als verbundenes Gerät zählt; den Upload nennt sie nicht.
-
-**So:** Ein Feld mehr in `LaufendStand` (`services/beenden/`), gezählt in `receiveUpload`
-(`player/remoteServer.ts`). Daraus entstehen die Zeile in „Wirklich beenden?“ (nach dem Muster der
-übrigen: „Video-Player: 1 Datei vom Handy lädt noch“) und das Wachhalten von selbst.
-
-**Abnahme:** `beenden/laufendText.test.ts` und `energie/wachBedarf.test.ts`; in
-`e2e/steuerseiten.mjs` ein halb geschickter Upload bei ausgeschalteter Fernsteuerung – beim Beenden
-fragt die App nach und nennt ihn (scheitert heute).
 
 ## D – Rückgängig
 
@@ -1520,6 +1502,11 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   nächsten danach 0,09 und 0,06 s (CI 51178108970). (Vorschlag: Auf knappen Rechnern den Rückstand
   nur noch ausgeben und nur werten, dass der Import wartet – das hält den Schritt dort nach der
   Gegenprobe im Skill `electron-e2e` verlässlich rot, die Zeit kaum.)
+- **Drei Upload-Tests warten je eine Sekunde umsonst:** In `player/remoteUpload.test.ts` (aus B42 und
+  B44) wartet `waitFor` darauf, dass die rohe Antwort mit `{"ok":true}` endet. Node schickt sie
+  gestückelt, dahinter steht noch das Ende der Übertragung – die Bedingung wird nie wahr, und jeder
+  der drei läuft in die Zeitgrenze. Geprüft wird danach trotzdem das Richtige. Abhilfe: `includes`
+  statt `endsWith`. Gefunden bei B47 am 23. Dezember 2026.
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -2410,6 +2397,17 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Solange eine Datei vom Handy hochlädt, bleibt der Rechner wach, und „Wirklich
+  beenden?“ nennt sie (B47, 23. Dezember; Nebenbefund aus B44). Schaltet man die Fernsteuerung aus,
+  lädt eine angefangene Datei zu Ende (B42), nur wusste die App nichts davon: Der Rechner durfte
+  einschlafen, und beim Beenden war die Datei ohne Rückfrage verloren. Jetzt zählt `receiveUpload`
+  (`player/remoteServer.ts`) jede Datei von der Annahme, bis der Import sie hat oder der Upload
+  scheitert, und `LaufendStand` trägt die Zahl (`uploads`). Daraus folgen die Zeile „Video-Player:
+  1 Datei vom Handy lädt noch“, das Wachhalten (der Bildschirm darf ausgehen) und die Akku-Warnung;
+  Aufträge stehen deswegen nicht zurück. Abnahme: `laufendText.test.ts`, `wachBedarf.test.ts`,
+  `remoteUpload.test.ts` (acht Ausgänge, danach zählt keiner mehr) und zwei Schritte in
+  `e2e/steuerseiten.mjs`, am alten Stand beide rot: Nichts hielt den Rechner wach, und die App ging
+  ohne Rückfrage zu. Am Gerät ist nichts offen.
 - **Dezember 2026:** Ein Doppelklick auf einen Start-Knopf der Leiste startet nur noch (B46,
   23. Dezember; Nebenbefund aus B45). Das hatte zwei Ursachen. Erstens erschien das Schild „Live“
   oder „Läuft“ erst beim Start und schob alles dahinter um 42 bis 53 px weiter: Am linken Rand von
