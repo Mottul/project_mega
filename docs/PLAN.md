@@ -1502,6 +1502,11 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   nächsten danach 0,09 und 0,06 s (CI 51178108970). (Vorschlag: Auf knappen Rechnern den Rückstand
   nur noch ausgeben und nur werten, dass der Import wartet – das hält den Schritt dort nach der
   Gegenprobe im Skill `electron-e2e` verlässlich rot, die Zeit kaum.)
+- **Drei Upload-Tests warten je eine Sekunde umsonst:** In `player/remoteUpload.test.ts` (aus B42 und
+  B44) wartet `waitFor` darauf, dass die rohe Antwort mit `{"ok":true}` endet. Node schickt sie
+  gestückelt, dahinter steht noch das Ende der Übertragung – die Bedingung wird nie wahr, und jeder
+  der drei läuft in die Zeitgrenze. Geprüft wird danach trotzdem das Richtige. Abhilfe: `includes`
+  statt `endsWith`. Gefunden bei B47 am 23. Dezember 2026.
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
