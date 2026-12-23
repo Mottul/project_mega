@@ -262,7 +262,9 @@ Playlist-Player für LED-Wände und Beamer.
   **„⋯“** mit **„Playlist leeren …“** – es fragt nach, die Medien bleiben in der Bibliothek.
   Gespeicherte Playlists stehen als Reiter in einer Zeile darunter, bei vielen waagrecht
   scrollbar (ein Klick lädt, ohne dass die Wiedergabe kurz aufs Idle-Bild fällt; Löschen nur nach
-  Rückfrage). Jede Zeile zeigt Griff, Nummer (▶ beim laufenden Eintrag), Miniatur, Titel, Dauer
+  Rückfrage). Ein Reiter zählt, was ein Klick lädt: Sind Medien daraus gelöscht, steht dort „2 von
+  3“. Ist keines mehr da, ist er ausgegraut und lädt nichts – was gerade läuft, läuft weiter.
+  Jede Zeile der Liste zeigt Griff, Nummer (▶ beim laufenden Eintrag), Miniatur, Titel, Dauer
   und ✕. Was als Nächstes kommt, trägt die Marke **„Danach“** – auch bei Zufall, mit Loop „Eines“
   der laufende Eintrag selbst, am Ende ohne Loop keiner. **Der laufende Eintrag bleibt im Bild:**
   Wechselt der Titel, rückt die Liste nach (nur die Liste, die Bühne bleibt stehen) – nicht,
@@ -370,8 +372,11 @@ Playlist-Player für LED-Wände und Beamer.
   Kachel (zur Playlist, neu einbacken, löschen) erscheinen, sobald die Maus darüber steht oder man
   sie mit Tab erreicht. Löschen fragt nach, ebenso „Bibliothek leeren …“: Die Frage nennt die Zahl
   der Medien und was mitgeht – die Playlist wird leer, was läuft, stoppt, und gespeicherte Playlists
-  laden danach nichts mehr. Medien in einer anderen Wand-Auflösung meldet ein Hinweis über den
-  Medien, „Neu konvertieren“ rechnet sie neu.
+  laden danach nichts mehr. **Originale am Rechner bleiben immer, wo sie sind.** Nur was vom Handy
+  kam, liegt bei der Mottulbox selbst: Dieses Original geht mit dem letzten Medium, das daraus
+  entstand, und die Frage sagt es dazu. Nennt kein Medium es (Reste früherer Versionen,
+  gescheiterte Importe), räumt der Start es weg, sobald es älter als 30 Tage ist. Medien in einer
+  anderen Wand-Auflösung meldet ein Hinweis über den Medien, „Neu konvertieren“ rechnet sie neu.
 - **In-App-Vorschau**, die auch ohne Ausgabefenster abspielt – praktisch ohne zweiten Bildschirm.
 - **Wenn nichts läuft:** schwarz, ein Testbild oder ein eigenes Bild oder Video als Ausweichbild
   auf der Ausgabe (Schublade, Gruppe „Ablauf“). Den Import (gleichzeitige Importe, Lautheit)
@@ -1748,7 +1753,7 @@ Alles liegt im Benutzerordner der App: Windows `%APPDATA%\Mottulbox`, macOS
 | `settings.json`         | App-Einstellungen inkl. Zielordner, NDI, Timer-Ablauf und Fensterlage der Rechner |
 | `library.db`            | Bibliothek von Manuals und Video-Player (SQLite)                         |
 | `player-media/`         | konvertierte Player-Medien und Thumbnails                                |
-| `player-uploads/`       | vom Handy hochgeladene Originale (`….unfertig` lädt noch; Reste räumt der nächste Start weg) |
+| `player-uploads/`       | vom Handy hochgeladene Originale; jedes geht mit dem letzten Medium, das daraus entstand (`….unfertig` lädt noch; Reste räumt der nächste Start weg) |
 | `vgen-cache/`           | Video-Generator: Zwischenstücke (begrenzt, älteste zuerst gelöscht), Vorschaubilder, gerechnete Vorschauen (die neuesten 20) |
 | `jingles/`              | Audiodateien des Jingle-Players                                          |
 | `manuals/`              | importierte Handbücher                                                   |
