@@ -192,7 +192,7 @@ export function Buehne({
               aria-label="Stopp"
               title="Stoppen und zurück zum ersten Abschnitt"
             >
-              <Square className="size-4" />
+              <Square className="size-4 fill-current" />
             </Button>
           </div>
         </div>

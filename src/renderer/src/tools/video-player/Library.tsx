@@ -51,6 +51,12 @@ const KACHEL_SPALTEN: Record<Exclude<ViewMode, 'list'>, string> = {
   small: 'grid-cols-[repeat(auto-fill,minmax(min(110px,100%),1fr))]'
 }
 
+/**
+ * Mit der Tastatur auf einen Knopf: Der Browser rollt ihn nur bis an den Rand des Felds, und dort
+ * klebt oben das Suchfeld. So hoch, wie es ist (52 px), bleibt darüber frei.
+ */
+const UNTER_DEM_SUCHFELD = '[&_button]:scroll-mt-[52px]'
+
 function kindIcon(kind: MediaItem['kind']): JSX.Element {
   return kind === 'image' ? <ImageIcon className="size-3.5" /> : <Film className="size-3.5" />
 }
@@ -104,14 +110,32 @@ export function Library({
     await api.openPath(dir)
   }
 
-  async function leeren(): Promise<void> {
+  /**
+   * „Bibliothek leeren …“ – erst nach der Rückfrage. Sie nennt alles, was mitgeht: Der main leert
+   * auch die Playlist, und gespeicherte Playlists laden danach nichts mehr. Kam oder ging
+   * währenddessen ein Medium (Handy, anderes Fenster), gilt die Antwort nicht für die neue
+   * Bibliothek: dann noch einmal fragen, wie bei „Playlist leeren …“.
+   */
+  async function leeren(ids: string[]): Promise<void> {
+    const n = ids.length
+    const gespeicherte = (await api.getSettings()).player.savedPlaylists
     const ok = await api.confirm({
-      message: 'Gesamte Bibliothek löschen?',
-      detail: 'Die konvertierten Dateien werden entfernt.',
+      message: `Bibliothek leeren (${n === 1 ? 'ein Medium' : `${n} Medien`})?`,
+      detail: [
+        'Die Dateien in der Bibliothek werden entfernt, die Originaldateien bleiben erhalten.',
+        'Die Playlist wird mit geleert: Was gerade läuft, stoppt.',
+        ...(gespeicherte.length > 0 ? ['Gespeicherte Playlists laden danach nichts mehr.'] : [])
+      ].join(' '),
       confirmLabel: 'Leeren',
       danger: true
     })
-    if (ok) await api.player.libraryClear()
+    if (!ok) return
+    const jetzt = (await api.player.libraryList()).map((m) => m.id)
+    if (jetzt.length !== n || jetzt.some((id) => !ids.includes(id))) {
+      if (jetzt.length > 0) await leeren(jetzt)
+      return
+    }
+    await api.player.libraryClear()
   }
 
   // Wie „Bibliothek leeren“: Der main löscht sofort, ein Klick daneben wäre nicht zurückzuholen
@@ -206,7 +230,7 @@ export function Library({
               Medienordner öffnen
             </MenuItem>
             <MenuSeparator />
-            <MenuItem disabled={leer} onSelect={() => void leeren()}>
+            <MenuItem disabled={leer} onSelect={() => void leeren(library.map((m) => m.id))}>
               Bibliothek leeren …
             </MenuItem>
           </Menu>
@@ -238,7 +262,12 @@ export function Library({
       )}
 
       {staleItems.length > 0 && (
-        <div className="mb-3 flex items-center gap-2 rounded-md border border-warning/40 bg-warning/10 p-2 text-xs">
+        <div
+          className={cn(
+            'mb-3 flex items-center gap-2 rounded-md border border-warning/40 bg-warning/10 p-2 text-xs',
+            UNTER_DEM_SUCHFELD
+          )}
+        >
           <RefreshCw className="size-4 shrink-0 text-warning" />
           <span className="flex-1 text-warning">
             {staleItems.length} Medium/Medien ≠ Wand-Auflösung ({wallW}×{wallH}).
@@ -262,7 +291,7 @@ export function Library({
       ) : treffer.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">Kein Medium heißt so</p>
       ) : view === 'list' ? (
-        <div className="space-y-1">
+        <div className={cn('space-y-1', UNTER_DEM_SUCHFELD)}>
           {treffer.map((m) => (
             <div
               key={m.id}
@@ -316,7 +345,7 @@ export function Library({
           ))}
         </div>
       ) : (
-        <div className={cn('grid gap-2', KACHEL_SPALTEN[view])}>
+        <div className={cn('grid gap-2', KACHEL_SPALTEN[view], UNTER_DEM_SUCHFELD)}>
           {treffer.map((m) => (
             <div
               key={m.id}
@@ -350,7 +379,9 @@ export function Library({
                   </p>
                 </div>
               )}
-              <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+              {/* Nur beim Darüberfahren oder mit der Tastatur. Nicht `focus-within`: Nach einem
+              Mausklick behält der Knopf den Fokus, und die Leiste bliebe über dem Bild stehen */}
+              <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity has-[:focus-visible]:opacity-100 group-hover:opacity-100">
                 <button
                   className="rounded bg-black/70 p-1 text-white hover:bg-primary hover:text-primary-foreground"
                   onClick={() => void cmd({ type: 'add', mediaIds: [m.id] })}

@@ -422,7 +422,7 @@ export function JinglePlayer(): JSX.Element {
       <RemoteToggle rc={rc} />
       {/* Bewusst ohne Sperre gegen Doppelklick (B46): Das muss auch direkt nach dem Start gehen */}
       <Button variant="destructive" size="sm" onClick={() => engine.stopAll()}>
-        <Square className="size-4" /> Stopp (Esc)
+        <Square className="size-4 fill-current" /> Stopp (Esc)
       </Button>
     </ToolBar>
   )
@@ -527,7 +527,7 @@ function PadTile({
           className="absolute bottom-2 right-2 flex size-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
           title="Stoppen"
         >
-          <Square className="size-3" />
+          <Square className="size-3 fill-current" />
         </button>
       )}
     </div>

@@ -5,7 +5,8 @@
 // Geräte live gespiegelt.
 // Werkzeug-Muster: Leiste „Scan“ (Adapter, „Nur zuhören“, Scannen/Stopp, Fortschritt – bernstein,
 // solange er läuft), darunter die Geräteliste. Einstellungen hat der Scanner keine (keine
-// Schublade); „Nur zuhören“ merkt sich der Rechner als Bedien-Kleinigkeit.
+// Schublade); „Nur zuhören“ und den gewählten Adapter merkt sich der Rechner als
+// Bedien-Kleinigkeit (welcher ohne eigene Wahl vorgewählt ist: adapter.ts).
 
 import {
   useEffect,
@@ -61,6 +62,7 @@ import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
 import { useWechselSperre } from '@renderer/lib/doppelklick'
 import { cn } from '@renderer/lib/utils'
+import { adapterCodec, adapterVorwahl } from './adapter'
 import { geraeteZeile, handbuchSuche } from './anzeige'
 import { toast } from '@renderer/lib/toast'
 import { toolPageClass } from '@renderer/lib/toolPage'
@@ -161,7 +163,8 @@ export function NetScan(): JSX.Element {
 
   const [interfaces, setInterfaces] = useState<NetInterface[]>([])
   const [names, setNames] = useState<NetInterfaceNames>({})
-  const [iface, setIface] = useState<string>('')
+  const [zuletzt, setZuletzt] = usePersistentState('netscan:adapter', null, adapterCodec)
+  const iface = adapterVorwahl(interfaces, zuletzt)
   const [progress, setProgress] = useState<NetScanProgress>({
     running: false,
     phase: 'idle',
@@ -178,10 +181,7 @@ export function NetScan(): JSX.Element {
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    void api.netscan.interfaces().then((list) => {
-      setInterfaces(list)
-      setIface((cur) => cur || list[0]?.address || '')
-    })
+    void api.netscan.interfaces().then(setInterfaces)
     void api.netscan.interfaceNames().then(setNames)
     const offProgress = api.netscan.onProgress(setProgress)
     const offDevice = api.netscan.onDevice((d) => {
@@ -298,7 +298,9 @@ export function NetScan(): JSX.Element {
             value={iface}
             aria-label="Netzwerk-Adapter"
             title="Netzwerk-Adapter – gescannt wird sein Subnetz"
-            onChange={(e) => setIface(e.target.value)}
+            onChange={(e) =>
+              setZuletzt(interfaces.find((i) => i.address === e.target.value) ?? null)
+            }
             disabled={progress.running || interfaces.length === 0}
             className="max-w-[34rem]"
           >

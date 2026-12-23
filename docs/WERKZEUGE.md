@@ -364,11 +364,14 @@ Playlist-Player für LED-Wände und Beamer.
   mindestens 170 px breit, kleine 110 px) – mit angehefteter Schublade werden es weniger Spalten.
   Dateien aus Explorer oder Finder nimmt das ganze Feld an; der gestrichelte Rahmen steht nur, solange
   sie darüber schweben. Die **Import-Liste** steht unten im Feld, solange etwas importiert wird
-  oder ein Fehler dasteht – höchstens drei Aufträge hoch, mehr scrollen in sich; Fehler bleiben,
-  bis „Erledigte entfernen“ sie räumt. Ein Medium löschen (Papierkorb an der Kachel) fragt nach,
-  ebenso „Bibliothek leeren …“. Medien in einer anderen Wand-Auflösung meldet ein Hinweis über den
-  Medien, „Neu konvertieren“ rechnet sie neu. Doppelklick oder Ziehen legt ein Medium in die
-  Playlist.
+  oder ein Fehler dasteht – höchstens drei Aufträge hoch, mehr scrollen in sich; jeder nennt seinen
+  Zustand („Warteschlange“, „Analyse“, „45 %“, „Vorschaubild“). Fehler bleiben, bis „Erledigte
+  entfernen“ sie räumt. Doppelklick oder Ziehen legt ein Medium in die Playlist. Die Knöpfe an der
+  Kachel (zur Playlist, neu einbacken, löschen) erscheinen, sobald die Maus darüber steht oder man
+  sie mit Tab erreicht. Löschen fragt nach, ebenso „Bibliothek leeren …“: Die Frage nennt die Zahl
+  der Medien und was mitgeht – die Playlist wird leer, was läuft, stoppt, und gespeicherte Playlists
+  laden danach nichts mehr. Medien in einer anderen Wand-Auflösung meldet ein Hinweis über den
+  Medien, „Neu konvertieren“ rechnet sie neu.
 - **In-App-Vorschau**, die auch ohne Ausgabefenster abspielt – praktisch ohne zweiten Bildschirm.
 - **Wenn nichts läuft:** schwarz, ein Testbild oder ein eigenes Bild oder Video als Ausweichbild
   auf der Ausgabe (Schublade, Gruppe „Ablauf“). Den Import (gleichzeitige Importe, Lautheit)
@@ -740,7 +743,9 @@ solange er läuft); Einstellungen braucht der Scanner keine.
 - **Adapter:** Die Auswahl nennt das Netz, z. B. „WLAN – FRITZ!Box 7530“, und ohne erkannten
   Netznamen das Gerät dahinter, z. B. „Ethernet 2 – Microsoft Loopbackadapter“. Die Namen kommen
   kurz nach dem Öffnen nach (Windows: Netzprofile und Adapter, macOS: Hardware-Anschlüsse, Linux:
-  NetworkManager). Der ganze Scan läuft über den gewählten Adapter.
+  NetworkManager). Vorgewählt ist der zuletzt gewählte, auch wenn er in einem anderen Netz eine neue
+  Adresse hat; beim ersten Mal der erste mit einem Netz, nicht ein Anschluss ohne DHCP
+  (169.254.…), den Windows gern zuerst nennt. Der ganze Scan läuft über den gewählten Adapter.
 - **Typen nach Aufgabe:** LED-Prozessor, Video-Mischer, Mischpult, Funk, Kamera, Video/Streaming,
   Projektor, Licht, Audio, Drucker, Computer, Handy/Tablet, Router, Web-Gerät. Woran ein Gerät
   erkannt wurde, steht im Titel des Typ-Etiketts („erkannt über: Antwort auf /xinfo“). Was das

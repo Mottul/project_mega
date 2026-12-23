@@ -31,10 +31,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import {
   findFfmpeg,
   launchApp,
   openRoute,
+  resolveConfirm,
   runSteps,
   Skip,
   sleep,
@@ -457,6 +459,36 @@ const ziehUeber = (sel, arten, was) =>
     },
     [sel, arten, was]
   )
+
+/**
+ * Import-Liste mit je einem Schein-Auftrag für jeden Zustand, der darin steht: Der main meldet sie
+ * wie die echte Warteschlange, ffmpeg läuft keines. Mit `'canceled'` verschwinden alle wieder.
+ */
+async function scheinImporte(alle) {
+  await app.evaluate(
+    ({ BrowserWindow }, jobs) => {
+      for (const f of BrowserWindow.getAllWindows())
+        for (const job of jobs) f.webContents.send('player:convertUpdate', job)
+    },
+    ['queued', 'probing', 'converting', 'thumbnail'].map((status, i) => ({
+      id: `schein-${status}`,
+      sourcePath: `C:/Show/Einspieler ${i + 1}.mp4`,
+      title: `Einspieler ${i + 1}`,
+      status: alle ?? status,
+      progress: 0.45,
+      fitMode: 'bars',
+      targetWidth: WAND.width,
+      targetHeight: WAND.height,
+      kind: 'video',
+      mediaId: null,
+      encoder: null,
+      createdAt: i
+    }))
+  )
+  await page
+    .getByTestId('import-liste')
+    .waitFor({ state: alle ? 'detached' : 'visible', timeout: 5_000 })
+}
 
 /** Playlist wie nach der Vorbereitung: alle Medien der Bibliothek, Eintrag 3 läuft */
 async function playlistWieVorher() {
@@ -1649,6 +1681,114 @@ try {
       }
     ],
     [
+      'Bibliothek: Import-Liste nennt jeden Zustand auf Deutsch, der Titel bleibt daneben lesbar (B14)',
+      async () => {
+        const zeilen = () =>
+          page.getByTestId('import-auftraege').evaluate((ul) =>
+            [...ul.children].map((li) => {
+              const [titel, zustand] = [...li.querySelectorAll(':scope > span')]
+              return {
+                zustand: zustand.textContent,
+                titel: titel.clientWidth,
+                ganz: titel.scrollWidth <= titel.clientWidth + 1
+              }
+            })
+          )
+        try {
+          await scheinImporte()
+          for (const [breite, hoehe, offen] of [
+            [1366, 768, true],
+            [1024, 600, false]
+          ]) {
+            await fenster(breite, hoehe, offen)
+            const z = await zeilen()
+            assert.deepEqual(
+              z.map((x) => x.zustand),
+              ['Warteschlange', 'Analyse', '45 %', 'Vorschaubild']
+            )
+            assert.ok(
+              z.every((x) => x.ganz),
+              `${breite} × ${hoehe}: Titel abgeschnitten – ${JSON.stringify(z)}`
+            )
+            keinScrollen(await mass())
+          }
+        } finally {
+          await scheinImporte('canceled')
+        }
+      }
+    ],
+    [
+      'Bibliothek: Die Knöpfe einer Kachel erscheinen auch mit der Tastatur; nach einem Mausklick bleiben sie nicht stehen (B14)',
+      async () => {
+        await fenster(1366, 768)
+        await page.mouse.move(1, 1)
+        // Deckkraft der Knopfleiste je Kachel – 0 = nicht zu sehen
+        const deckkraft = () =>
+          medien().evaluateAll((els) =>
+            els.map((k) => getComputedStyle(k.querySelector('button').parentElement).opacity)
+          )
+        const zuSehen = async (kacheln, wann) => {
+          const soll = (await deckkraft()).map((_, i) => (kacheln.includes(i) ? '1' : '0'))
+          await waitFor(async () => isDeepStrictEqual(await deckkraft(), soll), 3_000, 50)
+          assert.deepEqual(await deckkraft(), soll, wann)
+        }
+        const kachel = medien().first()
+        const plus = kachel.getByRole('button', { name: 'Zur Playlist hinzufügen' })
+        const n = (await titel()).length
+        await bib().getByRole('searchbox').focus()
+        await page.keyboard.press('Tab')
+        assert.ok(
+          await plus.evaluate((b) => b === document.activeElement),
+          'Tab aus dem Suchfeld trifft nicht den ersten Knopf der ersten Kachel'
+        )
+        await zuSehen([0], 'mit der Tastatur auf der ersten Kachel')
+        await page.keyboard.press('Shift+Tab')
+        await zuSehen([], 'der Fokus steht wieder im Suchfeld')
+        // Nach einem Mausklick behält der Knopf den Fokus – zu sehen ist er dann nicht mehr
+        try {
+          await kachel.hover()
+          await zuSehen([0], 'die Maus steht über der ersten Kachel')
+          await plus.click()
+          assert.ok(await waitFor(async () => (await titel()).length === n + 1, 5_000))
+          await page.mouse.move(1, 1)
+          await zuSehen([], 'nach dem Klick, die Maus ist weg')
+        } finally {
+          if ((await titel()).length > n) await befehl({ type: 'remove', index: n })
+        }
+      }
+    ],
+    [
+      'Bibliothek: Mit der Tastatur liegt kein Knopf einer Kachel unter dem Suchfeld, auch neben der Import-Liste (B14)',
+      async () => {
+        // Die Import-Liste macht das Feld niedrig: Der Browser rollte jeden Knopf an den oberen
+        // Rand, und dort klebt das Suchfeld – die Deckkraft allein nützte nichts
+        await fenster(1366, 768, true)
+        const knoepfe = medien().getByRole('button')
+        const n = await knoepfe.count()
+        try {
+          await scheinImporte()
+          await knoepfe.last().focus()
+          const verdeckt = []
+          for (let i = n - 1; i > 0; i--) {
+            await page.keyboard.press('Shift+Tab')
+            const frei = await page.evaluate(() => {
+              const r = document.activeElement.getBoundingClientRect()
+              const oben = document.elementFromPoint(r.x + r.width / 2, r.y + 2)
+              return document.activeElement.contains(oben)
+            })
+            if (!frei) verdeckt.push(i)
+          }
+          assert.ok(
+            await knoepfe.first().evaluate((b) => b === document.activeElement),
+            'zurück bis zur ersten Kachel ist nicht ihr erster Knopf dran'
+          )
+          assert.deepEqual(verdeckt, [], `von ${n} Knöpfen unter dem Suchfeld (der wievielte)`)
+        } finally {
+          await scheinImporte('canceled')
+        }
+      }
+    ],
+    [
       'Bibliothek: Papierkorb an einem Medium fragt nach – Abbrechen behält es, Löschen entfernt es',
       async () => {
         await fenster(1366, 768)
@@ -1724,16 +1864,50 @@ try {
         const [ordner] = await app.evaluate(() => globalThis.__ordner)
         assert.ok(ordner.endsWith('player-media'), `geöffnet: ${ordner}`)
 
-        await stubConfirm(app, false)
+        // Rückfragen mitschreiben und offen lassen, bis resolveConfirm sie beantwortet
+        await app.evaluate(({ dialog }) => {
+          globalThis.__fragen = []
+          dialog.showMessageBox = (...args) =>
+            new Promise((resolve) => {
+              const { type, message, detail } = args.at(-1)
+              globalThis.__fragen.push({ type, message, detail })
+              globalThis.__answer = resolve
+            })
+        })
+        const frage = async (nr) => {
+          const f = await waitFor(
+            () => app.evaluate((_e, i) => globalThis.__fragen[i], nr - 1),
+            5_000
+          )
+          assert.ok(f, `Rückfrage ${nr} kommt nicht`)
+          return f
+        }
+        // Die Frage nennt, was mitgeht: die Zahl der Medien, die Playlist, was läuft – und dass
+        // gespeicherte Playlists danach nichts mehr laden (B14; die Vorbereitung hat drei gespeichert)
         await waehle('Bibliothek leeren …')
+        const f = await frage(1)
+        assert.equal(f.message, `Bibliothek leeren (${lib.length} Medien)?`)
+        assert.equal(f.type, 'warning', 'Rückfrage nicht als Warnung (danger)')
+        for (const wort of [/Playlist wird mit geleert/, /stoppt/, /Gespeicherte Playlists/])
+          assert.match(f.detail, wort)
+        // Ändert sich die Bibliothek, während die Frage offen ist (Handy, anderes Fenster), gilt die
+        // Antwort nicht für die neue: noch einmal fragen, mit der neuen Zahl
+        await page.evaluate((id) => window.api.player.libraryDelete(id), lib[0].id)
+        await resolveConfirm(app, true)
+        assert.equal((await frage(2)).message, `Bibliothek leeren (${lib.length - 1} Medien)?`)
+        assert.equal((await bibliothek()).length, lib.length - 1, 'ohne neue Antwort geleert')
+        await resolveConfirm(app, false)
         await sleep(600)
-        assert.equal((await bibliothek()).length, lib.length, 'nach „Abbrechen“ geleert')
-        await stubConfirm(app, true)
+        assert.equal((await bibliothek()).length, lib.length - 1, 'nach „Abbrechen“ geleert')
         await waehle('Bibliothek leeren …')
+        await frage(3)
+        await resolveConfirm(app, true)
         assert.ok(
           await waitFor(async () => (await bibliothek()).length === 0, 10_000),
           'nach „Leeren“ nicht leer'
         )
+        assert.deepEqual(await titel(), [], 'die Playlist ist nicht mit geleert')
+        await stubConfirm(app, true)
         assert.ok(await waitFor(async () => (await medien().count()) === 0, 5_000))
 
         // leer: kein Suchfeld, der Hinweis mitten im Inhalt, nichts zu leeren
