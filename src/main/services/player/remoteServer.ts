@@ -8,12 +8,13 @@
 // Sicherheit: Bindet ans LAN (0.0.0.0) OHNE Authentifizierung – als bewusst
 // einschaltbare Komfortfunktion fürs lokale Netz. Standardmäßig AUS.
 
-import { createWriteStream, mkdirSync, rmSync, statfsSync } from 'node:fs'
+import { createWriteStream, mkdirSync, readdirSync, rmSync, statfsSync } from 'node:fs'
 import { type IncomingMessage, type ServerResponse } from 'node:http'
 import { extname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { app } from 'electron'
 import type { PlayerState, PlayerTick, RemoteStatus } from '@shared/types'
+import { renameWithRetry } from '../fsAtomic'
 import { logLine } from '../log'
 import { getSettings } from '../store'
 import { createRemoteHost, readBody, sendJsonRaw, zuEndeLassen } from '../remote/remoteHttp'
@@ -69,10 +70,40 @@ function mediaType(path: string): string {
   }
 }
 
+const uploadsPfad = (): string => join(app.getPath('userData'), 'player-uploads')
+
 function uploadsDir(): string {
-  const d = join(app.getPath('userData'), 'player-uploads')
+  const d = uploadsPfad()
   mkdirSync(d, { recursive: true })
   return d
+}
+
+/** So endet eine Datei, die noch lädt. Ihren Namen bekommt sie erst, wenn sie ganz da ist. */
+const UNFERTIG = '.unfertig'
+
+const grund = (e: unknown): string => (e instanceof Error ? e.message : String(e))
+
+/**
+ * Beim Start, bevor die Fernsteuerung wieder etwas annimmt: Wird die App mitten im Upload beendet,
+ * bleibt die halbe Datei liegen. Ganze Dateien nie anfassen – sie sind die Originale, aus denen die
+ * Bibliothek neu konvertiert. Sie liegen in Unterordnern und enden nie auf `UNFERTIG`.
+ */
+export function raeumeHalbeUploads(): void {
+  let namen: string[]
+  try {
+    namen = readdirSync(uploadsPfad())
+  } catch {
+    return // noch nie etwas hochgeladen
+  }
+  for (const name of namen) {
+    if (!name.endsWith(UNFERTIG)) continue
+    try {
+      rmSync(join(uploadsPfad(), name), { force: true })
+      logLine('[remote] halben Upload vom letzten Mal entfernt:', name)
+    } catch (e) {
+      logLine('[remote] Upload-Rest nicht entfernt:', grund(e))
+    }
+  }
 }
 
 /** Freier Platz auf dem Laufwerk von `dir`; null, wenn das System es nicht verrät. */
@@ -91,14 +122,18 @@ export interface UploadLimits {
   /** So viel muss danach frei bleiben (System, Konvertierung, Aufzeichnungen). */
   minFreeBytes: number
   freeBytes: (dir: string) => number | null
+  /** So lange darf nichts ankommen. Wie lange der ganze Upload dauert, ist egal. */
+  stilleMs: number
 }
 
 // Ohne Passwort darf niemand im LAN das Laufwerk vollschreiben: 8 GiB fassen auch
 // lange 4K-Handyvideos, 2 GiB Reserve halten System und Konvertierung am Leben.
+// Eine Minute Stille übersteht jeden Aussetzer im WLAN; danach ist das Handy weg.
 export const UPLOAD_LIMITS: UploadLimits = {
   maxBytes: 8 * 1024 ** 3,
   minFreeBytes: 2 * 1024 ** 3,
-  freeBytes: diskFree
+  freeBytes: diskFree,
+  stilleMs: 60_000
 }
 
 function fmtBytes(n: number): string {
@@ -155,18 +190,20 @@ export function receiveUpload(
     return
   }
 
-  zuEndeLassen(req)
-  // UUID-Unterordner -> kein Namenspräfix nötig, Titel bleibt der Originalname.
+  // UUID-Unterordner -> kein Namenspräfix nötig, Titel bleibt der Originalname. Bis alles da ist,
+  // liegt die Datei daneben unter einem vorläufigen Namen (raeumeHalbeUploads).
   const dir = join(base, randomUUID())
-  mkdirSync(dir, { recursive: true })
-  const dest = join(dir, fname)
-  const ws = createWriteStream(dest)
+  const teil = dir + UNFERTIG
+  const ws = createWriteStream(teil)
   let failed = false
+  // nur vor dem Umbenennen: `dir` ist dann höchstens ein leerer Ordner
   const cleanup = (): void => {
-    try {
-      rmSync(dir, { recursive: true, force: true })
-    } catch (e) {
-      logLine('[remote] Upload-Rest nicht entfernt:', e instanceof Error ? e.message : String(e))
+    for (const rest of [teil, dir]) {
+      try {
+        rmSync(rest, { recursive: true, force: true })
+      } catch (e) {
+        logLine('[remote] Upload-Rest nicht entfernt:', grund(e))
+      }
     }
   }
   const fail = (status: number, error: string, log: string): void => {
@@ -196,13 +233,26 @@ export function receiveUpload(
       if (now !== null && now < limits.minFreeBytes) fail(507, noSpace, `nur ${now} Bytes frei`)
     }
   })
-  // Verbindung weg, bevor alles da war (Handy gesperrt, WLAN weg) -> Rest wegräumen.
+  // Verbindung weg, bevor alles da war (Handy gesperrt, WLAN weg) -> Rest wegräumen. `complete`
+  // reicht dafür nicht: Es gilt schon, wenn das letzte Stück noch auf das Laufwerk wartet.
   req.on('close', () => {
-    if (!req.complete) fail(400, 'Upload unvollständig', 'Verbindung abgebrochen')
+    if (!req.readableEnded) fail(400, 'Upload unvollständig', 'Verbindung abgebrochen')
   })
+  const still = `${Math.round(limits.stilleMs / 1000)} Sekunden lang kam nichts mehr an`
+  zuEndeLassen(req, limits.stilleMs, () => fail(408, still, still))
   req.pipe(ws)
-  ws.on('finish', () => {
-    if (failed) return
+  const nichtGespeichert = (e: unknown): void =>
+    fail(500, 'Datei konnte nicht gespeichert werden', grund(e))
+  ws.on('error', nichtGespeichert)
+
+  const fertigstellen = async (): Promise<void> => {
+    const dest = join(dir, fname)
+    try {
+      mkdirSync(dir)
+      await renameWithRetry(teil, dest)
+    } catch (e) {
+      return nichtGespeichert(e)
+    }
     try {
       const p = getSettings().player
       convertManager.enqueue({
@@ -212,15 +262,15 @@ export function receiveUpload(
       })
       sendJsonRaw(res, '{"ok":true}')
     } catch (e) {
-      logLine(
-        '[remote] Upload-Konvertierung fehlgeschlagen:',
-        e instanceof Error ? e.message : String(e)
-      )
+      logLine('[remote] Upload-Konvertierung fehlgeschlagen:', grund(e))
       res.writeHead(500, { 'Content-Type': 'application/json' })
       res.end('{"ok":false}')
     }
+  }
+  // 'close', nicht 'finish': Umbenannt wird erst, wenn die Datei zu ist
+  ws.on('close', () => {
+    if (!failed) void fertigstellen()
   })
-  ws.on('error', (e) => fail(500, 'Datei konnte nicht gespeichert werden', e.message))
 }
 
 function serveMedia(req: IncomingMessage, res: ServerResponse, name: string): void {

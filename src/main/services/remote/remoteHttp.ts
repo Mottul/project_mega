@@ -140,21 +140,30 @@ export function nurEigeneHerkunft(logTag: string, handle: RemoteHandler): Remote
   }
 }
 
-/** Anfragen, die nach dem Ausschalten noch fertig werden dürfen (zuEndeLassen) */
+/** Anfragen, die fertig werden dürfen, solange noch etwas ankommt (zuEndeLassen) */
 const zuEnde = new WeakSet<IncomingMessage>()
 
 /**
- * Für einen Upload: Schaltet man die Fernsteuerung aus, kommt die laufende Datei noch ganz an. Ein
- * Video, das jemand direkt auf der Handy-Seite aufnimmt, hebt sie nicht auf – mit der Verbindung
- * wäre es womöglich verloren.
+ * Für einen Upload: Er darf dauern, solange etwas ankommt – über die Grenze für eine Anfrage hinaus
+ * (start) und auch, wenn man die Fernsteuerung ausschaltet. Ein Video, das jemand direkt auf der
+ * Handy-Seite aufnimmt, hebt sie nicht auf; mit der Verbindung wäre es womöglich verloren.
+ *
+ * Dafür endet er, wenn `stilleMs` lang nichts mehr kommt: Ein Handy, das aus dem WLAN geht, meldet
+ * sich nicht ab, und der Rechner wartete darauf bis zum Beenden der App. `beiStille` räumt dann auf.
  */
-export function zuEndeLassen(req: IncomingMessage): void {
+export function zuEndeLassen(req: IncomingMessage, stilleMs: number, beiStille: () => void): void {
   zuEnde.add(req)
+  // Diese Uhr stellt Node mit jedem Stück zurück, das ankommt. Ein eigener 'data'-Listener ließe die
+  // Daten schon laufen, bevor der Aufrufer sie abnimmt.
+  req.setTimeout(stilleMs, beiStille)
+  // Alles da: Was der Rechner jetzt noch damit tut, ist keine Stille des Handys
+  req.once('end', () => req.setTimeout(0))
 }
 
 /**
- * Beim Ausschalten: beendet eine laufende Anfrage, außer sie darf fertig werden. Ohne Antwort, denn
- * eine EventSource verbindet nur nach Netzwerk-Fehlern von selbst neu.
+ * Beendet eine laufende Anfrage, außer sie darf fertig werden – beim Ausschalten und wenn sie zu
+ * lange braucht (start). Ohne Antwort, denn eine EventSource verbindet nur nach Netzwerk-Fehlern von
+ * selbst neu.
  */
 export function kappen(req: IncomingMessage): void {
   if (!zuEnde.has(req)) req.socket.destroy()
@@ -261,11 +270,27 @@ export function createRemoteHost(logTag: string, defaultPort = 0): RemoteHost {
             // Ausgeschaltet, nur die Verbindung gibt es noch (in Reserve, nach einem Upload)
             if (!server) return void req.socket.destroy()
             laufend.add(req)
-            req.once('close', () => laufend.delete(req))
+            // Ganz da ist sie, sobald ihr Körper da ist: Ein offener Live-Strom oder ein langer
+            // Download zählt nicht, dort dauert nur die Antwort.
+            const uhr = setTimeout(() => {
+              if (!req.complete) kappen(req)
+            }, grenze)
+            req.once('close', () => {
+              clearTimeout(uhr)
+              laufend.delete(req)
+            })
             if (!servePwaAsset(req, res)) handle(req, res)
           })
         )
       )
+      // Node bricht jede Anfrage ab, die nach fünf Minuten nicht ganz da ist (408) – auch einen Upload,
+      // der noch läuft: Bei 40 MBit/s endete er nach 1,5 GB (B44). Ausnehmen lässt er sich dort nicht,
+      // deshalb zählt der Server oben je Anfrage selbst, mit demselben Wert. Für alle anderen muss die
+      // Grenze bleiben, sonst sammelten sich halb geschickte Anfragen bis zum Beenden der App an.
+      // Erst nach dem Anlegen auf 0: Als Option übergeben fiele auch die Grenze für die Kopfzeilen weg
+      // (60 s), Node nimmt dort den kleineren der beiden Werte.
+      const grenze = s.requestTimeout || 300_000
+      s.requestTimeout = 0
       s.on('error', (err) => {
         server = null
         logLine(`[${logTag}] Serverfehler:`, err.message)

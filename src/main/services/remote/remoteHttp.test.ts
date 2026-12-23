@@ -4,6 +4,8 @@ import type { AddressInfo } from 'node:net'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { freierPort, holen, leitung, schicken, type Leitung } from './testLeitung'
 
+const { kurz, mitKurzenGrenzen } = await vi.hoisted(() => import('./testGrenzen'))
+vi.mock('node:http', async (original) => mitKurzenGrenzen(await original()))
 // remoteHttp loggt über log.ts -> zieht `electron` (app.getPath) herein.
 vi.mock('electron', () => ({
   app: { getPath: () => '/tmp', isPackaged: false }
@@ -330,7 +332,7 @@ describe('stop() – über eine Verbindung von vorher geht nichts mehr', () => {
         bild = res
         return void res.write('halb')
       }
-      if (req.url === '/api/upload') zuEndeLassen(req)
+      if (req.url === '/api/upload') zuEndeLassen(req, 60_000, () => {})
       void readBody(req).then((body) => {
         if (req.url === '/api/upload') uploads.push(body)
         if (req.url === '/api/command' && body) befehle++
@@ -409,6 +411,73 @@ describe('stop() – über eine Verbindung von vorher geht nichts mehr', () => {
     } finally {
       f.handy.trenne()
       f.host.stop()
+    }
+  })
+})
+
+// Paket B44: Node beendet jede Anfrage, die nach fünf Minuten nicht ganz da ist – auch ein Video, das
+// noch lädt. Der Upload ist davon ausgenommen (zuEndeLassen), für alles andere muss die Grenze halten.
+describe('Zeitgrenzen – nur ein Upload darf dauern', () => {
+  let host: ReturnType<typeof createRemoteHost>
+  let port = 0
+  let ganz: string[] = []
+
+  beforeEach(async () => {
+    kurz.ms = 300
+    ganz = []
+    host = createRemoteHost('test-zeit')
+    port = await freierPort()
+    await host.start(port, (req, res) => {
+      if (req.url === '/api/events') return host.openSse(req, res, () => ({}))
+      if (req.url === '/api/upload') zuEndeLassen(req, 60_000, () => {})
+      void readBody(req).then((body) => {
+        // eine abgebrochene Anfrage liest readBody leer – sie löst nichts aus
+        if (body) ganz.push(`${req.url} ${body}`)
+        sendJson(res, {})
+      })
+    })
+  })
+  afterEach(() => {
+    host.stop()
+    kurz.ms = Infinity
+  })
+
+  it('ein Befehl, der nicht fertig wird, endet – auch tröpfelnd und neben einem Upload', async () => {
+    const laedt = await leitung(port)
+    const tropft = await leitung(port)
+    laedt.schreibe(schicken('/api/upload', 'halb', 8))
+    tropft.schreibe(schicken('/api/command', '{', 1000))
+    const tropfen = setInterval(() => tropft.schreibe(' '), 50)
+    try {
+      await tropft.bisZu(3000)
+      expect(tropft.offen()).toBe(false)
+      // Der Upload begann davor und ist noch da: Für ihn gilt die Grenze nicht
+      laedt.schreibe('ganz')
+      await vi.waitFor(() => expect(laedt.antwort()).toContain('200 OK'))
+      expect(ganz).toEqual(['/api/upload halbganz'])
+    } finally {
+      clearInterval(tropfen)
+      tropft.trenne()
+      laedt.trenne()
+    }
+  })
+
+  it('halbe Kopfzeilen enden wie bisher', async () => {
+    const handy = await leitung(port)
+    handy.schreibe(schicken('/api/command', '{}').slice(0, 30))
+    await handy.bisZu(3000)
+    expect(handy.offen()).toBe(false)
+  })
+
+  it('ein Live-Strom bleibt offen: Die Anfrage ist da, nur die Antwort dauert', async () => {
+    const handy = await leitung(port)
+    try {
+      handy.schreibe(holen('/api/events'))
+      await handy.bisZu(900)
+      expect(handy.offen()).toBe(true)
+      expect(host.clients.size).toBe(1)
+    } finally {
+      handy.trenne()
     }
   })
 })

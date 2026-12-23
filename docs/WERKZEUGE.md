@@ -1735,7 +1735,7 @@ Alles liegt im Benutzerordner der App: Windows `%APPDATA%\Mottulbox`, macOS
 | `settings.json`         | App-Einstellungen inkl. Zielordner, NDI, Timer-Ablauf und Fensterlage der Rechner |
 | `library.db`            | Bibliothek von Manuals und Video-Player (SQLite)                         |
 | `player-media/`         | konvertierte Player-Medien und Thumbnails                                |
-| `player-uploads/`       | vom Handy hochgeladene Originale                                         |
+| `player-uploads/`       | vom Handy hochgeladene Originale (`….unfertig` lädt noch; Reste räumt der nächste Start weg) |
 | `vgen-cache/`           | Video-Generator: Zwischenstücke (begrenzt, älteste zuerst gelöscht), Vorschaubilder, gerechnete Vorschauen (die neuesten 20) |
 | `jingles/`              | Audiodateien des Jingle-Players                                          |
 | `manuals/`              | importierte Handbücher                                                   |

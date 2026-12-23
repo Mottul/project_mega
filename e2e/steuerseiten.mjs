@@ -8,17 +8,20 @@
 // nichts um (B17), einer auf ✕ in der Playlist nimmt nur einen Titel weg (B40), und eine
 // Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar offen ist, erkennen alle vier
 // Seiten (B21; vorher nur der Timer). Und „aus“ heißt aus: Was beim Ausschalten noch unterwegs ist,
-// endet sofort, nur eine Datei, die gerade hochlädt, kommt noch an (B42).
+// endet sofort, nur eine Datei, die gerade hochlädt, kommt noch an (B42). Beendet man die App
+// mittendrin, ist die halbe Datei nach dem nächsten Start weg (B44).
 //
 // Die Seiten laufen in unsichtbaren Fenstern ohne Preload-Brücke (wie der Browser eines Handys);
 // die Ports weichen von den Standardports ab, damit eine laufende Mottulbox nicht stört. Nichts
 // spielt Ton (der Jingle des Tests ist eine Datei voller Stille), kein Fenster geht im Vollbild auf.
 
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  aufraeumen,
   findFfmpeg,
   frierbareWeiterleitung,
   launchApp,
@@ -235,6 +238,9 @@ function halbGeschickt(url, koerper, headers = {}) {
     }
   }
 }
+
+/** Ein kleines Bild zum Hochladen */
+const bild = readFileSync(join(root, 'src', 'pwa', 'public', 'icons', 'icon-192.png'))
 
 /** Seite einer Fernsteuerung öffnen, verbunden abwarten, `lauf(seite)`, alles wieder zu. */
 async function mitSeite(ns, lauf) {
@@ -558,7 +564,6 @@ try {
         try {
           const wege = [`http://127.0.0.1:${PORT.player}`, 'http://127.0.0.1:8090/player']
           const befehl = Buffer.from('{"type":"setShuffle","shuffle":true}')
-          const bild = readFileSync(join(root, 'src', 'pwa', 'public', 'icons', 'icon-192.png'))
           const befehle = wege.map((weg) => halbGeschickt(`${weg}/api/command`, befehl))
           const dateien = wege.map((weg, i) =>
             halbGeschickt(`${weg}/api/upload`, bild, { 'x-filename': namen[i] })
@@ -718,3 +723,39 @@ try {
 } finally {
   await ctx.close()
 }
+
+// Eine eigene App: Sie wird mittendrin beendet und startet im selben Benutzerordner noch einmal.
+await runSteps('Handy-Steuerseiten: App beim Hochladen beendet', [
+  [
+    'Nach dem nächsten Start ist die halbe Datei weg, die ganze liegt noch da (B44)',
+    async () => {
+      const userData = mkdtempSync(join(tmpdir(), 'mottulbox-e2e-hochladen-'))
+      writeFileSync(join(userData, 'settings.json'), JSON.stringify({ ytdlpAutoUpdate: false }))
+      const ordner = join(userData, 'player-uploads')
+      const url = `http://127.0.0.1:${PORT.player}/api/upload`
+      try {
+        const vorher = await launchApp({ userData })
+        try {
+          await vorher.page.evaluate((p) => window.api.player.remoteStart(p), PORT.player)
+          const ganz = halbGeschickt(url, bild, { 'x-filename': 'ganz.png' })
+          assert.equal(await ganz.rest(), '{"ok":true}')
+          halbGeschickt(url, bild, { 'x-filename': 'halb.png' })
+          assert.ok(await waitFor(() => readdirSync(ordner).length === 2), 'Upload beginnt nicht')
+        } finally {
+          await vorher.close()
+        }
+        assert.equal(readdirSync(ordner).length, 2, 'es blieb nichts Halbes liegen')
+
+        await (await launchApp({ userData })).close()
+        const dateien = readdirSync(ordner, { recursive: true, withFileTypes: true })
+          .filter((d) => d.isFile())
+          .map((d) => join(d.parentPath, d.name))
+        assert.equal(readdirSync(ordner).length, 1, `liegt noch da: ${dateien.join(', ')}`)
+        assert.ok(dateien[0].endsWith('ganz.png'), dateien[0])
+        assert.ok(readFileSync(dateien[0]).equals(bild), 'das Original hat sich verändert')
+      } finally {
+        aufraeumen(userData)
+      }
+    }
+  ]
+])

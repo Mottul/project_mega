@@ -1,16 +1,39 @@
 // Upload der Player-Fernsteuerung gegen einen echten HTTP-Server – mit kleinen Grenzen,
 // damit Größen-, Platz- und Abbruchfälle ohne Gigabytes prüfbar sind.
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
-import { createServer, request, type Server } from 'node:http'
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync
+} from 'node:fs'
+import { createServer, request, type IncomingMessage, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { freierPort, leitung, schicken } from '../remote/testLeitung'
+import { basename, join } from 'node:path'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createRemoteApp } from '../remote/remoteApp'
+import { freierPort, leitung, schicken, type Leitung } from '../remote/testLeitung'
 
 const userData = mkdtempSync(join(tmpdir(), 'mottulbox-upload-'))
 const enqueue = vi.fn()
+/** Läuft vor dem Umbenennen – etwa ein Virenscanner, der die Datei festhält */
+const vorDemUmbenennen = vi.fn(async () => {})
 
+const { kurz, mitKurzenGrenzen } = await vi.hoisted(() => import('../remote/testGrenzen'))
+vi.mock('node:http', async (original) => mitKurzenGrenzen(await original()))
+vi.mock('../fsAtomic', async (original) => {
+  const echt = await original<typeof import('../fsAtomic')>()
+  return {
+    ...echt,
+    renameWithRetry: async (von: string, nach: string) => {
+      await vorDemUmbenennen()
+      return echt.renameWithRetry(von, nach)
+    }
+  }
+})
 vi.mock('electron', () => ({ app: { getPath: () => userData, isPackaged: false } }))
 vi.mock('../log', () => ({ logLine: () => {} }))
 vi.mock('../store', () => ({
@@ -25,7 +48,15 @@ vi.mock('./convertManager', () => ({
 vi.mock('./mediaLibrary', () => ({ listMedia: () => [], resolveMediaFile: () => null }))
 vi.mock('./playerState', () => ({ applyCommand: () => {}, getPlayerState: () => ({}) }))
 
-const { receiveUpload, startRemote, stopRemote } = await import('./remoteServer')
+const {
+  handleRemote,
+  isRemoteRunning,
+  raeumeHalbeUploads,
+  receiveUpload,
+  startRemote,
+  stopRemote,
+  UPLOAD_LIMITS
+} = await import('./remoteServer')
 type Limits = Parameters<typeof receiveUpload>[2]
 
 let limits: NonNullable<Limits>
@@ -33,9 +64,13 @@ let server: Server
 let port = 0
 const uploads = join(userData, 'player-uploads')
 const leftovers = (): string[] => (existsSync(uploads) ? readdirSync(uploads) : [])
+let beimEmpfang: (req: IncomingMessage) => void
 
 beforeAll(async () => {
-  server = createServer((req, res) => receiveUpload(req, res, limits))
+  server = createServer((req, res) => {
+    beimEmpfang(req)
+    receiveUpload(req, res, limits)
+  })
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
   port = (server.address() as AddressInfo).port
 })
@@ -44,7 +79,8 @@ afterAll(async () => {
   rmSync(userData, { recursive: true, force: true })
 })
 beforeEach(() => {
-  limits = { maxBytes: 1000, minFreeBytes: 500, freeBytes: () => 1_000_000 }
+  limits = { maxBytes: 1000, minFreeBytes: 500, freeBytes: () => 1_000_000, stilleMs: 60_000 }
+  beimEmpfang = () => {}
   enqueue.mockClear()
   rmSync(uploads, { recursive: true, force: true })
 })
@@ -161,5 +197,153 @@ describe('Upload der Player-Fernsteuerung', () => {
     const res = await upload('tool.exe', Buffer.alloc(10))
     expect(res).toEqual({ status: 415, body: { ok: false, error: 'Dateityp nicht unterstützt' } })
     expect(leftovers()).toEqual([])
+  })
+
+  it('räumt auch auf, wenn alles da, aber noch nicht alles geschrieben ist', async () => {
+    // Node meldet eine Anfrage schon als ganz (complete), wenn ihr letztes Stück noch wartet
+    beimEmpfang = (req) => Object.defineProperty(req, 'complete', { get: () => true, set() {} })
+    await upload('halb.mp4', Buffer.alloc(900), 'abort')
+    await waitFor(() => leftovers().length === 0)
+    expect(leftovers()).toEqual([])
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  it('sagt es dem Handy, wenn sich die fertige Datei nicht ablegen lässt', async () => {
+    vorDemUmbenennen.mockRejectedValueOnce(new Error('EPERM'))
+    const res = await upload('fest.mp4', Buffer.alloc(800))
+    expect(res).toEqual({
+      status: 500,
+      body: { ok: false, error: 'Datei konnte nicht gespeichert werden' }
+    })
+    expect(leftovers()).toEqual([])
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  it('hält das Ablegen der fertigen Datei nicht für Stille', async () => {
+    limits.stilleMs = 100
+    vorDemUmbenennen.mockImplementationOnce(() => new Promise((r) => setTimeout(r, 400)))
+    expect(await upload('Clip.mp4', Buffer.alloc(800))).toEqual({ status: 200, body: { ok: true } })
+  })
+})
+
+// Paket B44: Nach fünf Minuten brach Node jeden Upload ab, der noch lief – bei 40 MBit/s nach 1,5 GB.
+// Begrenzt ist jetzt nicht die Dauer, sondern die Stille.
+describe('Dauer eines Uploads vom Handy (B44)', () => {
+  const stilleSonst = UPLOAD_LIMITS.stilleMs
+  let port = 0
+  let handys: Leitung[] = []
+
+  beforeEach(async () => {
+    port = await freierPort()
+  })
+  afterEach(() => {
+    for (const h of handys) h.trenne()
+    handys = []
+    stopRemote()
+    UPLOAD_LIMITS.stilleMs = stilleSonst
+    kurz.ms = Infinity
+  })
+
+  /** Beginnt einen Upload; was von den `laenge` Bytes fehlt, schickt der Test */
+  async function beginne(anfang: string, laenge: number, wo = port, pfad = ''): Promise<Leitung> {
+    const handy = await leitung(wo)
+    handys.push(handy)
+    const vorher = leftovers().length
+    handy.schreibe(schicken(`${pfad}/api/upload`, anfang, laenge, 'x-filename: Aufnahme.mp4\r\n'))
+    await waitFor(() => leftovers().length > vorher)
+    return handy
+  }
+
+  it('darf dauern, solange etwas ankommt – direkt und über die Fernsteuer-App', async () => {
+    kurz.ms = 300
+    UPLOAD_LIMITS.stilleMs = 1200
+    const appPort = await freierPort()
+    const app = createRemoteApp(
+      [
+        {
+          ...{ id: 'player', name: '', tool: '', description: '', icon: '' },
+          isRunning: isRemoteRunning,
+          handle: handleRemote
+        }
+      ],
+      appPort
+    )
+    await startRemote(port)
+    await app.sync()
+    try {
+      // 1,6 s in Stücken: länger als beide Grenzen, dazwischen nie lange still
+      const stuecke = Array.from({ length: 16 }, (_, i) => `Stück ${i}. `.padEnd(20))
+      const alles = Buffer.from(stuecke.join(''))
+      const laden = [
+        await beginne('', alles.length),
+        await beginne('', alles.length, appPort, '/player')
+      ]
+      for (const s of stuecke) {
+        await new Promise((r) => setTimeout(r, 100))
+        for (const handy of laden) handy.schreibe(s)
+      }
+      await waitFor(() => laden.every((h) => h.antwort().endsWith('{"ok":true}')))
+      for (const handy of laden) expect(handy.antwort()).toContain('200 OK')
+      const quellen = enqueue.mock.calls.map(([r]) => (r as { sources: string[] }).sources[0])
+      expect(quellen).toHaveLength(2)
+      for (const q of quellen) expect(readFileSync(q)).toEqual(alles)
+    } finally {
+      app.stop()
+    }
+  })
+
+  it.each([
+    ['an', () => {}],
+    ['inzwischen aus', stopRemote]
+  ])('endet ohne Rest, wenn nichts mehr kommt – Fernsteuerung %s', async (_lage, dann) => {
+    UPLOAD_LIMITS.stilleMs = 200
+    await startRemote(port)
+    const handy = await beginne('x'.repeat(400), 800)
+    dann()
+    await handy.bisZu(3000)
+    expect(handy.offen()).toBe(false)
+    expect(handy.antwort()).toContain('kam nichts mehr an')
+    await waitFor(() => leftovers().length === 0)
+    expect(leftovers()).toEqual([])
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  it('trägt ihren Namen erst, wenn sie ganz da ist', async () => {
+    const namen = (): string[] =>
+      readdirSync(uploads, { recursive: true, encoding: 'utf8' }).map((n) => basename(n))
+    await startRemote(port)
+    const handy = await beginne('halb', 8)
+    expect(namen()).toHaveLength(1)
+    expect(namen()).not.toContain('Aufnahme.mp4')
+    handy.schreibe('ganz')
+    await waitFor(() => handy.antwort().endsWith('{"ok":true}'))
+    // nur noch der Ordner und die Datei darin
+    expect(namen()).toHaveLength(2)
+    expect(namen()).toContain('Aufnahme.mp4')
+  })
+
+  it('beim nächsten Start ist die halbe Datei weg, die ganze bleibt', async () => {
+    const daten = Buffer.alloc(800, 7)
+    await upload('ganz.mp4', daten)
+    const [ganz] = (enqueue.mock.calls[0][0] as { sources: string[] }).sources
+    await startRemote(port)
+    const handy = await beginne('halb', 8)
+    // So liegt es da, wenn die App jetzt beendet wird – die Verbindung selbst räumte noch auf
+    const liegtDa = join(userData, 'liegt-da')
+    cpSync(uploads, liegtDa, { recursive: true })
+    handy.trenne()
+    await waitFor(() => leftovers().length === 1)
+    rmSync(uploads, { recursive: true })
+    renameSync(liegtDa, uploads)
+    expect(leftovers()).toHaveLength(2)
+
+    raeumeHalbeUploads()
+    expect(leftovers()).toHaveLength(1)
+    expect(readFileSync(ganz)).toEqual(daten)
+  })
+
+  it('hat noch nie jemand etwas hochgeladen, passiert beim Start nichts', () => {
+    raeumeHalbeUploads()
+    expect(existsSync(uploads)).toBe(false)
   })
 })

@@ -118,8 +118,24 @@ einen Test **mit** und **ohne** Schrägstrich.
   nicht mit `fetch`: Das sucht sie sich selbst aus. Muss nichts fertig werden, genügt
   `closeAllConnections()` (`stream/streamSender.ts`).
 - **Nodes Vorgaben gelten auch, wenn sie nirgends im Code stehen.** Ein Server bricht jede Anfrage ab,
-  die nach 300 s nicht ganz da ist (`requestTimeout`) – lange Uploads vom Handy scheitern daran
-  (gemessen bei B42, offen als B44). Bei allem, was lange laufen darf, danach fragen.
+  die nach 300 s nicht ganz da ist (`requestTimeout`) – lange Uploads vom Handy scheiterten daran
+  (B42, B44). Bei allem, was lange laufen darf, danach fragen. Wer so eine Grenze abschaltet, prüft, was
+  mit ihr wegfällt: `requestTimeout: 0` als Option nimmt die für die Kopfzeilen mit, und nach
+  `server.close()` gilt keine mehr.
+- **Dauer begrenzen oder Stille?** Was je nach Größe und Netz beliebig lange dauert, bekommt eine Grenze
+  für die Zeit, in der nichts passiert, nicht für das Ganze – und die muss auch dann noch laufen, wenn
+  das, was sie überwacht, schon ausgeschaltet ist (B44).
+- **Ein Test mit verkürzter Zeitgrenze kann grün sein, ohne etwas zu prüfen.** Der wichtigste Test zu B44
+  war es zuerst auch am alten Stand: Ist Nodes Grenze für die Kopfzeilen größer als die für die ganze
+  Anfrage, vertauscht Node beide, und statt 300 ms galt eine Minute. Aufgefallen ist es nur, weil die
+  Liste der roten Tests einzeln durchgesehen wurde – die Zahl allein („8 rot“) sah gut aus.
+- **`req.complete` heißt „alles empfangen“, nicht „alles verarbeitet“.** Schließt die Verbindung,
+  während das letzte Stück noch auf das Laufwerk wartet, ist es schon wahr. Ob der eigene Code alles
+  bekommen hat, sagt `readableEnded` (B44).
+- **Halbe Dateien erkennt nur, wer sie anders nennt.** Beendet man die App beim Schreiben, läuft kein
+  Aufräumen mehr, und eine halbe Datei unter ihrem richtigen Namen sieht wie eine ganze aus (B44, in der
+  App nachgestellt). Unter einem vorläufigen Namen schreiben, am Ende umbenennen (`renameWithRetry`),
+  Reste beim nächsten Start wegräumen, bevor neue entstehen können.
 
 Aus dem Review vom Dezember 2026 (R1 und R2, unter „Erledigt“ im Gesamtplan):
 

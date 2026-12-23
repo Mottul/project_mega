@@ -24,7 +24,7 @@ export const root = join(dirname(fileURLToPath(import.meta.url)), '..')
  * Virenscanner Dateien kurz fest (EPERM/EBUSY) – mehrmals versuchen, und klappt es nicht, den
  * Ordner liegen lassen: Aufräumen darf nie einen grünen Lauf rot machen.
  */
-function aufraeumen(dir) {
+export function aufraeumen(dir) {
   try {
     rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
   } catch (err) {
