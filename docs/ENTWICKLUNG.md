@@ -207,7 +207,8 @@ Git), `vendor/` (optionales NDI-Binding) und `docs/`.
   Doppelklicks träfe den nächsten Eintrag. Deshalb `ohneDoppelklick()` um das Löschen
   (`@renderer/lib/doppelklick`, 0,3 s Sperre) oder `useLoeschSperre(folge)`, wenn sich die Liste
   auch ohne diesen Klick ändert (Stand im main, Handy, Aufträge). Jede solche Liste hat eine Zeile
-  in `e2e/doppelklick.mjs`.
+  in `e2e/doppelklick.mjs`. Verschwindet dagegen nur ein Knopf nach dem Klick und sitzt daneben ein
+  anderer, bleibt sein Platz frei: `invisible` statt weg („Abbrechen“ im Video-Konverter).
 - **Fernsteuerungen:** abhängigkeitsfreie HTTP-Server je Werkzeug (`services/remote/remoteHttp.ts`),
   Steuerseiten als HTML-Strings. Die Fernsteuer-App (fester Port 8090) bindet sie unter `/<id>/`
   ein – Steuerseiten sprechen ihre API deshalb **immer relativ** an (`api/…`, nie `/api/…`).
