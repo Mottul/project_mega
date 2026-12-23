@@ -39,6 +39,8 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   Wie lange das Hochladen dauert, ist egal. Schließt du die Seite oder kommt eine Minute lang nichts
   mehr an (Handy aus dem WLAN), bricht der Rechner ab und behält nichts von der Datei – dann noch
   einmal hochladen. Lass das Display dabei an: Ein gesperrtes Handy hält das Hochladen womöglich an.
+  Der Rechner bleibt so lange von selbst wach, und beim Beenden fragt die Mottulbox vorher nach – auch
+  wenn die Fernsteuerung inzwischen aus ist.
   Dazu Übergang (Schnitt oder Überblenden samt Dauer), Bild-Standzeit und Aufbereitung neuer
   Uploads (Letterbox, Blur, Strecken, Unverändert).
 - **Jingle-Player:** Pad-Raster der aktuellen Bank mit Live-Status und „Alles stoppen“. Der Ton

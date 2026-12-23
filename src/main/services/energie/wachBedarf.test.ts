@@ -4,6 +4,7 @@ import { wachBedarf } from './wachBedarf'
 
 const ruhig: LaufendStand = {
   player: { ausgabe: false, spielt: false, ndi: false, stream: false },
+  uploads: 0,
   timer: { ausgabe: false, laeuft: false, ndi: false, stream: false },
   testbild: false,
   auftraege: 0,
@@ -34,6 +35,7 @@ describe('Wachhalten – wann darf der Rechner nicht einschlafen?', () => {
     const laeuft: Partial<LaufendStand>[] = [
       { auftraege: 1 }, // Konvertierung über Nacht
       { vorschau: true },
+      { uploads: 1 }, // eine Datei vom Handy lädt, auch bei ausgeschalteter Fernsteuerung (B47)
       { timer: { ausgabe: false, laeuft: true, ndi: false, stream: false } }, // Anzeige im Browser, am Handy
       { timer: { ausgabe: false, laeuft: false, ndi: true, stream: false } },
       { timer: { ausgabe: false, laeuft: false, ndi: false, stream: true } }, // Heimkino schaut zu
@@ -57,6 +59,7 @@ describe('Wachhalten – wann darf der Rechner nicht einschlafen?', () => {
       ruhig,
       { ...ruhig, fernsteuerung: { remote: 0 } },
       { ...ruhig, auftraege: 2 },
+      { ...ruhig, uploads: 2 },
       { ...ruhig, fernsteuerung: { unbekannt: 1 } },
       { ...ruhig, renderer: ['jingle', 'testton'] },
       { ...ruhig, timer: { ausgabe: true, laeuft: true, ndi: true, stream: false } }

@@ -108,6 +108,11 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    - Was dann noch fertig werden soll, meldet sich mit `zuEndeLassen(req, stilleMs, beiStille)` an,
      erst **nach** allen Prüfungen. Das tut nur der Upload, und dabei bleibt es ohne neue Entscheidung
      („Zu Ende laden“, 22. Dezember 2026): Ein Befehl gehört nie dazu.
+   - Es muss außerdem als laufend zählen, auch wenn die Fernsteuerung aus ist (B47): beim Upload
+     `laufendeUploads()` → `LaufendStand` (`services/beenden/`). Sonst schläft der Rechner ein, und
+     beim Beenden ist es ohne Rückfrage verloren – die offene Seite, die sonst als verbundenes Gerät
+     zählt, ist dann ja weg. Gezählt wird ab der Annahme, bis der Import die Datei hat; ein neuer
+     Ausgang aus `receiveUpload` läuft über `fail`, dort wird abgemeldet.
    - Getrennt statt abgewiesen, aus zwei Gründen: Eine Absage hält einen halb geschickten Befehl
      nicht auf, und `EventSource` verbindet nur nach einem Netzwerkfehler von selbst neu (Regel 4).
    - Unter der Fernsteuer-App gilt es je Werkzeug: `doSync()` in `remoteApp.ts` trennt nur, was zu
@@ -146,8 +151,9 @@ Stand ankommen). Die Seite selbst mit `/electron-e2e` im
 Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
 Fernsteuer-App; alle vier über `frierbareWeiterleitung`: ruhig ohne Neuaufbau, eingefroren →
 Banner, Netz zurück → neuer Stand; zwei Tipps ohne Abstand; ✕ noch einmal auf dieselbe Stelle,
-sobald die Liste nachgerückt ist; ausschalten, während Datei und Befehl erst halb da sind; die App
-beenden, während eine Datei hochlädt, und neu starten),
+sobald die Liste nachgerückt ist; ausschalten, während Datei und Befehl erst halb da sind; danach
+bleibt der Rechner wach, und „Wirklich beenden?“ nennt die Datei; die App beenden, während eine
+Datei hochlädt, und neu starten),
 `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Ausschalten: `remoteHttp.test.ts`,
 `remoteApp.test.ts` und `player/remoteUpload.test.ts` mit einer eigenen Verbindung aus
 `remote/testLeitung.ts` – `leitung(port)` öffnet sie, `schicken(pfad, koerper, laenge)` mit einer

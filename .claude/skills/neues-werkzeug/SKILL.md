@@ -281,8 +281,8 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      `AktivKennung`. Der Hook braucht kein `api`: Den Weg nach main setzt `main.tsx`
      (`setAktivMelder`), in der PWA bleibt er still. Ton erzeugen nur über den Kern in
      `tools/_tone` (`useToneEngine`), nie eine zweite Engine. Was main kennt
-     (Ausgabefenster, Aufträge, Fernsteuerung), sammelt `laufend.ts` selbst – ein neuer Dienst im
-     main, der läuft, bekommt dort ein Feld in `LaufendStand`.
+     (Ausgabefenster, Aufträge, Fernsteuerung, Uploads vom Handy), sammelt `laufend.ts` selbst –
+     ein neuer Dienst im main, der läuft, bekommt dort ein Feld in `LaufendStand`.
      Fertige Dateien an den Player: `inDenPlayer(path)` aus `@renderer/lib/inDenPlayer`.
      Listen mit Reihenfolge: `useSortable` + `Griff` aus `components/ui/sortable` (Ziehen nur
      am Griff, damit Text in den Feldern markierbar bleibt), umsortiert über Kennungen

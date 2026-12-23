@@ -8,8 +8,9 @@
 // nichts um (B17), einer auf ✕ in der Playlist nimmt nur einen Titel weg (B40), und eine
 // Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar offen ist, erkennen alle vier
 // Seiten (B21; vorher nur der Timer). Und „aus“ heißt aus: Was beim Ausschalten noch unterwegs ist,
-// endet sofort, nur eine Datei, die gerade hochlädt, kommt noch an (B42). Beendet man die App
-// mittendrin, ist die halbe Datei nach dem nächsten Start weg (B44).
+// endet sofort, nur eine Datei, die gerade hochlädt, kommt noch an (B42). So lange bleibt der Rechner
+// wach, und „Wirklich beenden?“ nennt sie (B47). Beendet man die App trotzdem, ist die halbe Datei
+// nach dem nächsten Start weg (B44).
 //
 // Die Seiten laufen in unsichtbaren Fenstern ohne Preload-Brücke (wie der Browser eines Handys);
 // die Ports weichen von den Standardports ab, damit eine laufende Mottulbox nicht stört. Nichts
@@ -241,6 +242,7 @@ function halbGeschickt(url, koerper, headers = {}) {
 
 /** Ein kleines Bild zum Hochladen */
 const bild = readFileSync(join(root, 'src', 'pwa', 'public', 'icons', 'icon-192.png'))
+const HOCHLADEN = `http://127.0.0.1:${PORT.player}/api/upload`
 
 /** Seite einer Fernsteuerung öffnen, verbunden abwarten, `lauf(seite)`, alles wieder zu. */
 async function mitSeite(ns, lauf) {
@@ -724,7 +726,75 @@ try {
   await ctx.close()
 }
 
-// Eine eigene App: Sie wird mittendrin beendet und startet im selben Benutzerordner noch einmal.
+// Eine eigene App: Fragt sie beim Beenden nicht nach, ist sie danach zu.
+const laedt = await launchApp()
+try {
+  const proc = laedt.app.process()
+  let datei = null
+  // Die letzte Zeile des Wachhaltens, nicht irgendeine (Muster e2e/haertung.mjs)
+  const wachZeile = () =>
+    readFileSync(join(laedt.userData, 'avtoolbox-debug.log'), 'utf8')
+      .split(/\r?\n/)
+      .filter((z) => z.includes('[wach]'))
+      .pop() ?? ''
+
+  await runSteps('Handy-Steuerseiten: Fernsteuerung aus, eine Datei lädt noch', [
+    [
+      'Der Rechner bleibt wach (B47)',
+      async () => {
+        const ordner = join(laedt.userData, 'player-uploads')
+        await laedt.page.evaluate((p) => window.api.player.remoteStart(p), PORT.player)
+        datei = halbGeschickt(HOCHLADEN, bild, { 'x-filename': 'unterwegs.png' })
+        assert.ok(
+          await waitFor(() => existsSync(ordner) && readdirSync(ordner).length === 1),
+          'Upload beginnt nicht'
+        )
+        await laedt.page.evaluate(() => window.api.player.remoteStop())
+        assert.ok(
+          await waitFor(
+            () =>
+              /Rechner bleibt wach: Video-Player: 1 Datei vom Handy lädt noch$/.test(wachZeile()),
+            15_000
+          ),
+          `im Protokoll steht: „${wachZeile()}“`
+        )
+      }
+    ],
+    [
+      '„Wirklich beenden?“ nennt die Datei; nach „Abbrechen“ kommt sie an, dann darf der Rechner wieder schlafen (B47)',
+      async () => {
+        await laedt.app.evaluate(({ app, dialog }) => {
+          globalThis.__rueckfragen = []
+          dialog.showMessageBox = async (...args) => {
+            const o = args.length > 1 ? args[1] : args[0]
+            globalThis.__rueckfragen.push(o.detail)
+            return { response: 1, checkboxChecked: false } // Abbrechen
+          }
+          setTimeout(() => app.quit(), 0)
+        })
+        const beendet = () => proc.exitCode !== null || proc.signalCode !== null
+        const fragen = await waitFor(async () => {
+          const f = await laedt.app.evaluate(() => globalThis.__rueckfragen).catch(() => [])
+          return f.length ? f : null
+        }, 5000)
+        assert.ok(fragen, `keine Rückfrage beim Beenden${beendet() ? ', die App ist zu' : ''}`)
+        // Sonst läuft nichts: Ohne den Upload fragte die App nicht
+        assert.equal(fragen[0].split('\n\n')[0], '• Video-Player: 1 Datei vom Handy lädt noch')
+        await sleep(500)
+        assert.ok(!beendet(), 'App trotz „Abbrechen“ beendet')
+        assert.equal(await datei.rest(), '{"ok":true}')
+        assert.ok(
+          await waitFor(() => /Energiesparen wieder frei/.test(wachZeile()), 60_000),
+          `nach dem Hochladen steht im Protokoll: „${wachZeile()}“`
+        )
+      }
+    ]
+  ])
+} finally {
+  await laedt.close()
+}
+
+// Noch eine eigene: Sie wird mittendrin beendet und startet im selben Benutzerordner noch einmal.
 await runSteps('Handy-Steuerseiten: App beim Hochladen beendet', [
   [
     'Nach dem nächsten Start ist die halbe Datei weg, die ganze liegt noch da (B44)',
@@ -732,14 +802,13 @@ await runSteps('Handy-Steuerseiten: App beim Hochladen beendet', [
       const userData = mkdtempSync(join(tmpdir(), 'mottulbox-e2e-hochladen-'))
       writeFileSync(join(userData, 'settings.json'), JSON.stringify({ ytdlpAutoUpdate: false }))
       const ordner = join(userData, 'player-uploads')
-      const url = `http://127.0.0.1:${PORT.player}/api/upload`
       try {
         const vorher = await launchApp({ userData })
         try {
           await vorher.page.evaluate((p) => window.api.player.remoteStart(p), PORT.player)
-          const ganz = halbGeschickt(url, bild, { 'x-filename': 'ganz.png' })
+          const ganz = halbGeschickt(HOCHLADEN, bild, { 'x-filename': 'ganz.png' })
           assert.equal(await ganz.rest(), '{"ok":true}')
-          halbGeschickt(url, bild, { 'x-filename': 'halb.png' })
+          halbGeschickt(HOCHLADEN, bild, { 'x-filename': 'halb.png' })
           assert.ok(await waitFor(() => readdirSync(ordner).length === 2), 'Upload beginnt nicht')
         } finally {
           await vorher.close()

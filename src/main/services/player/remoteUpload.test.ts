@@ -7,7 +7,8 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
-  rmSync
+  rmSync,
+  type WriteStream
 } from 'node:fs'
 import { createServer, request, type IncomingMessage, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -21,9 +22,18 @@ const userData = mkdtempSync(join(tmpdir(), 'mottulbox-upload-'))
 const enqueue = vi.fn()
 /** Läuft vor dem Umbenennen – etwa ein Virenscanner, der die Datei festhält */
 const vorDemUmbenennen = vi.fn(async () => {})
+/** Schreibt die zuletzt angenommene Datei – der Test lässt ihn scheitern */
+let schreibt: WriteStream
 
 const { kurz, mitKurzenGrenzen } = await vi.hoisted(() => import('../remote/testGrenzen'))
 vi.mock('node:http', async (original) => mitKurzenGrenzen(await original()))
+vi.mock('node:fs', async (original) => {
+  const echt = await original<typeof import('node:fs')>()
+  return {
+    ...echt,
+    createWriteStream: (pfad: string) => (schreibt = echt.createWriteStream(pfad))
+  }
+})
 vi.mock('../fsAtomic', async (original) => {
   const echt = await original<typeof import('../fsAtomic')>()
   return {
@@ -51,6 +61,7 @@ vi.mock('./playerState', () => ({ applyCommand: () => {}, getPlayerState: () => 
 const {
   handleRemote,
   isRemoteRunning,
+  laufendeUploads,
   raeumeHalbeUploads,
   receiveUpload,
   startRemote,
@@ -79,7 +90,13 @@ afterAll(async () => {
   rmSync(userData, { recursive: true, force: true })
 })
 beforeEach(() => {
-  limits = { maxBytes: 1000, minFreeBytes: 500, freeBytes: () => 1_000_000, stilleMs: 60_000 }
+  limits = {
+    maxBytes: 1000,
+    minFreeBytes: 500,
+    freeBytes: () => 1_000_000,
+    freeCheckBytes: 1_000_000,
+    stilleMs: 60_000
+  }
   beimEmpfang = () => {}
   enqueue.mockClear()
   rmSync(uploads, { recursive: true, force: true })
@@ -175,15 +192,18 @@ describe('Upload der Player-Fernsteuerung', () => {
     const port = await freierPort()
     await startRemote(port)
     const handy = await leitung(port)
+    const zuvor = laufendeUploads()
     try {
       const halb = 'x'.repeat(400)
       handy.schreibe(schicken('/api/upload', halb, 800, 'x-filename: Aufnahme.mp4\r\n'))
       await waitFor(() => leftovers().length === 1)
 
       stopRemote()
+      expect(laufendeUploads()).toBe(zuvor + 1) // hält den Rechner weiter wach (B47)
       handy.schreibe(halb)
       await waitFor(() => handy.antwort().endsWith('{"ok":true}'))
       expect(handy.antwort()).toContain('200 OK')
+      expect(laufendeUploads()).toBe(zuvor)
       expect(enqueue).toHaveBeenCalledTimes(1)
       const { sources } = enqueue.mock.calls[0][0] as { sources: string[] }
       expect(readFileSync(sources[0], 'utf8')).toBe(halb + halb)
@@ -223,6 +243,115 @@ describe('Upload der Player-Fernsteuerung', () => {
     limits.stilleMs = 100
     vorDemUmbenennen.mockImplementationOnce(() => new Promise((r) => setTimeout(r, 400)))
     expect(await upload('Clip.mp4', Buffer.alloc(800))).toEqual({ status: 200, body: { ok: true } })
+  })
+})
+
+// Paket B47: Solange eine Datei lädt, bleibt der Rechner wach, und „Wirklich beenden?“ nennt sie. Ein
+// Ausgang, der nicht herunterzählt, hielte den Rechner wach, bis man die App beendet.
+describe('Laufende Uploads zählen (B47)', () => {
+  const haelfte = 'x'.repeat(400)
+  let handys: Leitung[] = []
+  /** Gezählt wird ab hier: Vergisst ein Ausgang das Abmelden, ist nur sein Test rot */
+  let vorher = 0
+  const dazu = (): number => laufendeUploads() - vorher
+
+  beforeEach(() => {
+    vorher = laufendeUploads()
+  })
+  afterEach(() => {
+    for (const h of handys) h.trenne()
+    handys = []
+  })
+
+  /** Ein angenommener Upload, zur Hälfte da */
+  async function halb(): Promise<Leitung> {
+    const handy = await leitung(port)
+    handys.push(handy)
+    handy.schreibe(schicken('/api/upload', haelfte, 800, 'x-filename: Clip.mp4\r\n'))
+    await waitFor(() => leftovers().length === handys.length)
+    expect(dazu()).toBe(handys.length)
+    return handy
+  }
+
+  it.each<[string, string, (handy: Leitung) => void]>([
+    ['fertig', '200 OK', (handy) => handy.schreibe(haelfte)],
+    ['Verbindung abgebrochen', '', (handy) => handy.trenne()],
+    ['zu lange still', '408 ', () => {}],
+    [
+      'zu groß',
+      '413 ',
+      (handy) => {
+        limits.maxBytes = 500
+        handy.schreibe(haelfte)
+      }
+    ],
+    [
+      'zu wenig Platz auf dem Laufwerk',
+      '507 ',
+      (handy) => {
+        limits.freeCheckBytes = 500
+        limits.freeBytes = () => 0
+        handy.schreibe(haelfte)
+      }
+    ],
+    ['Schreibfehler', '500 ', () => schreibt.destroy(new Error('ENOSPC'))],
+    [
+      'lässt sich nicht ablegen',
+      '500 ',
+      (handy) => {
+        vorDemUmbenennen.mockRejectedValueOnce(new Error('EPERM'))
+        handy.schreibe(haelfte)
+      }
+    ],
+    [
+      'der Import nimmt sie nicht',
+      '500 ',
+      (handy) => {
+        enqueue.mockImplementationOnce(() => {
+          throw new Error('Import')
+        })
+        handy.schreibe(haelfte)
+      }
+    ]
+  ])('danach wieder null: %s', async (_ausgang, antwort, dann) => {
+    if (antwort === '408 ') limits.stilleMs = 200
+    const handy = await halb()
+    dann(handy)
+    await waitFor(() => dazu() === 0 && handy.antwort().includes(antwort))
+    expect(dazu()).toBe(0)
+    // sonst war es ein anderer Ausgang als der gemeinte
+    expect(handy.antwort()).toContain(antwort)
+  })
+
+  it('zählt, bis der Import die Datei hat – auch während sie abgelegt wird', async () => {
+    const dabei: number[] = []
+    vorDemUmbenennen.mockImplementationOnce(async () => void dabei.push(dazu()))
+    enqueue.mockImplementationOnce(() => dabei.push(dazu()))
+    expect(await upload('Clip.mp4', Buffer.alloc(800))).toMatchObject({ status: 200 })
+    expect(dabei).toEqual([1, 1])
+    expect(dazu()).toBe(0)
+  })
+
+  it('zählt erst nach der Annahme: abgewiesen wegen Dateityp, Größe oder Platz zählt nie', async () => {
+    const dabei: number[] = []
+    beimEmpfang = () => queueMicrotask(() => dabei.push(dazu()))
+    await upload('tool.exe', Buffer.alloc(10))
+    await upload('gross.mp4', Buffer.alloc(1500))
+    await upload('Clip.mp4', Buffer.alloc(800))
+    limits.freeBytes = () => 1200
+    await upload('knapp.mp4', Buffer.alloc(800))
+    expect(dabei).toEqual([0, 0, 1, 0])
+  })
+
+  it('zählt jede Datei für sich', async () => {
+    const [eins, zwei] = [await halb(), await halb()]
+    expect(dazu()).toBe(2)
+    eins.schreibe(haelfte)
+    await waitFor(() => dazu() === 1)
+    expect(dazu()).toBe(1)
+    zwei.trenne()
+    await waitFor(() => dazu() === 0)
+    expect(dazu()).toBe(0)
   })
 })
 

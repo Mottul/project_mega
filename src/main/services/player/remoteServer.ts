@@ -122,6 +122,8 @@ export interface UploadLimits {
   /** So viel muss danach frei bleiben (System, Konvertierung, Aufzeichnungen). */
   minFreeBytes: number
   freeBytes: (dir: string) => number | null
+  /** Alle so viel Bytes wird der Platz beim Schreiben noch einmal geprüft. */
+  freeCheckBytes: number
   /** So lange darf nichts ankommen. Wie lange der ganze Upload dauert, ist egal. */
   stilleMs: number
 }
@@ -133,8 +135,22 @@ export const UPLOAD_LIMITS: UploadLimits = {
   maxBytes: 8 * 1024 ** 3,
   minFreeBytes: 2 * 1024 ** 3,
   freeBytes: diskFree,
+  freeCheckBytes: 256 * 1024 ** 2,
   stilleMs: 60_000
 }
+
+/**
+ * Angenommene Uploads, die noch nicht beim Import sind. Eine Menge statt einer Zahl: Ein Upload kann
+ * auf vielen Wegen enden, und keiner davon darf ihn zweimal abziehen.
+ */
+const laedtNoch = new Set<IncomingMessage>()
+
+/**
+ * So viele Dateien laden gerade vom Handy hoch – auch bei ausgeschalteter Fernsteuerung, dort lädt
+ * Angefangenes zu Ende (zuEndeLassen). Solange bleibt der Rechner wach, und „Wirklich beenden?“
+ * nennt sie (beenden/laufend.ts).
+ */
+export const laufendeUploads = (): number => laedtNoch.size
 
 function fmtBytes(n: number): string {
   const gb = n / 1024 ** 3
@@ -142,8 +158,6 @@ function fmtBytes(n: number): string {
     ? `${gb.toLocaleString('de-DE', { maximumFractionDigits: 1 })} GB`
     : `${Math.round(n / 1024 ** 2)} MB`
 }
-/** Zwischen zwei Platzprüfungen beim Streamen (ohne Content-Length). */
-const FREE_CHECK_EVERY = 256 * 1024 ** 2
 
 // Datei-Upload vom Tablet/Handy: roher Body -> Datei -> Konvertierungs-Queue
 // (gleicher Weg wie der Desktop-Import). Header x-filename trägt den Namen.
@@ -195,6 +209,8 @@ export function receiveUpload(
   const dir = join(base, randomUUID())
   const teil = dir + UNFERTIG
   const ws = createWriteStream(teil)
+  // Ab hier zählt er als laufend. Abgemeldet wird er in `fail` oder am Ende von `fertigstellen`.
+  laedtNoch.add(req)
   let failed = false
   // nur vor dem Umbenennen: `dir` ist dann höchstens ein leerer Ordner
   const cleanup = (): void => {
@@ -209,6 +225,7 @@ export function receiveUpload(
   const fail = (status: number, error: string, log: string): void => {
     if (failed) return
     failed = true
+    laedtNoch.delete(req)
     logLine('[remote] Upload abgebrochen:', fname, log)
     req.unpipe(ws)
     ws.destroy()
@@ -227,7 +244,7 @@ export function receiveUpload(
     received += chunk.length
     if (received > limits.maxBytes) {
       fail(413, tooBig, `über ${limits.maxBytes} Bytes`)
-    } else if (received - checkedAt >= FREE_CHECK_EVERY) {
+    } else if (received - checkedAt >= limits.freeCheckBytes) {
       checkedAt = received
       const now = limits.freeBytes(base)
       if (now !== null && now < limits.minFreeBytes) fail(507, noSpace, `nur ${now} Bytes frei`)
@@ -265,6 +282,9 @@ export function receiveUpload(
       logLine('[remote] Upload-Konvertierung fehlgeschlagen:', grund(e))
       res.writeHead(500, { 'Content-Type': 'application/json' })
       res.end('{"ok":false}')
+    } finally {
+      // Erst jetzt: Der Import ist eingereiht und zählt selbst als laufend – dazwischen keine Lücke
+      laedtNoch.delete(req)
     }
   }
   // 'close', nicht 'finish': Umbenannt wird erst, wenn die Datei zu ist

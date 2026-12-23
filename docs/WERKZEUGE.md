@@ -204,16 +204,17 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Beenden mit Rückfrage:** Läuft beim Beenden noch etwas, fragt die App „Wirklich beenden?“
   und nennt es – Ausgaben von Video-Player, Stage-Timer und Testbild (auch NDI), laufende oder
   wartende Aufträge, die Vorschau des Video-Generators, verbundene Geräte der Fernsteuerungen
-  (auch die Bühnen-Anzeige des Timers), Testton und spielende Jingles. Gefragt wird beim
-  Schließen des letzten Fensters (das Hauptfenster nimmt Ausgaben und kleine Werkzeuge mit) und
-  bei Cmd+Q; beim Herunterfahren oder Abmelden des Rechners nie. „Abbrechen“ lässt alles laufen.
+  (auch die Bühnen-Anzeige des Timers), Dateien, die noch vom Handy hochladen (auch wenn die
+  Fernsteuerung schon aus ist), Testton und spielende Jingles. Gefragt wird beim Schließen des
+  letzten Fensters (das Hauptfenster nimmt Ausgaben und kleine Werkzeuge mit) und bei Cmd+Q; beim
+  Herunterfahren oder Abmelden des Rechners nie. „Abbrechen“ lässt alles laufen.
 - **Kein Energiesparen, solange etwas läuft:** Was die Rückfrage beim Beenden nennen würde, hält
   auch den Rechner wach – laufende Aufträge (eine Konvertierung über Nacht), ein laufender Timer,
-  NDI, Ton, verbundene Geräte der Fernsteuerungen. Ist eine Ausgabe von Video-Player, Stage-Timer
-  oder Testbild offen, bleibt zusätzlich der Bildschirm an (kein Abschalten, kein
-  Bildschirmschoner) – auch bei pausiertem Player. Läuft nichts mehr, gelten nach wenigen Sekunden
-  wieder die Energie-Einstellungen des Systems. Den Deckel des Laptops zu schließen oder den
-  Standby von Hand zu wählen, hält das nicht auf.
+  NDI, Ton, verbundene Geräte der Fernsteuerungen, eine Datei, die noch vom Handy hochlädt. Ist eine
+  Ausgabe von Video-Player, Stage-Timer oder Testbild offen, bleibt zusätzlich der Bildschirm an
+  (kein Abschalten, kein Bildschirmschoner) – auch bei pausiertem Player. Läuft nichts mehr, gelten
+  nach wenigen Sekunden wieder die Energie-Einstellungen des Systems. Den Deckel des Laptops zu
+  schließen oder den Standby von Hand zu wählen, hält das nicht auf.
 - **Ein Doppelklick auf ✕ oder den Papierkorb entfernt nur einen Eintrag**, auch wo ohne Rückfrage
   gelöscht wird und der nächste Eintrag sofort nachrückt: Playlist und Import-Liste des
   Video-Players, Abschnitte des Stage-Timers, Packliste, Mini-Manual, Video-Konverter, Musik im

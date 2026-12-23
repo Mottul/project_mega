@@ -3,6 +3,7 @@ import { laufendesAus, type LaufendStand } from './laufendText'
 
 const ruhig: LaufendStand = {
   player: { ausgabe: false, spielt: false, ndi: false, stream: false },
+  uploads: 0,
   timer: { ausgabe: false, laeuft: false, ndi: false, stream: false },
   testbild: false,
   auftraege: 0,
@@ -22,6 +23,7 @@ describe('Was läuft? (Rückfrage beim Beenden)', () => {
     expect(
       laufendesAus({
         player: { ausgabe: true, spielt: true, ndi: true, stream: false },
+        uploads: 2,
         timer: { ausgabe: false, laeuft: true, ndi: false, stream: false },
         testbild: true,
         auftraege: 3,
@@ -32,6 +34,7 @@ describe('Was läuft? (Rückfrage beim Beenden)', () => {
     ).toEqual([
       'Video-Player: Ausgabe offen, spielt',
       'Video-Player: NDI-Ausgabe',
+      'Video-Player: 2 Dateien vom Handy laden noch',
       'Stage-Timer läuft',
       'Testbild-Ausgabe offen',
       '3 Aufträge (Konvertierung, Import, Download oder Video-Generator)',
@@ -49,6 +52,12 @@ describe('Was läuft? (Rückfrage beim Beenden)', () => {
         player: { ausgabe: false, spielt: false, ndi: false, stream: true }
       })
     ).toEqual(['Video-Player: Stream fürs Heimnetz'])
+  })
+
+  it('eine Datei lädt noch vom Handy, die Fernsteuerung ist schon aus (B47)', () => {
+    expect(laufendesAus({ ...ruhig, uploads: 1 })).toEqual([
+      'Video-Player: 1 Datei vom Handy lädt noch'
+    ])
   })
 
   it('Einzahl und Ausgabe ohne Wiedergabe', () => {
