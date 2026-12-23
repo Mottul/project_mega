@@ -36,15 +36,18 @@ import { useNachruecken } from '@renderer/lib/useNachruecken'
 import { cn } from '@renderer/lib/utils'
 import type { MediaItem, PlayerState, SavedPlaylist } from '@shared/types'
 import { fmtTime } from './format'
-import { danachIndex, gesamtdauer, zeilenSchluessel, zielPlatz } from './layout'
+import { danachIndex, gesamtdauer, playlistReiter, zeilenSchluessel, zielPlatz } from './layout'
 
 /** Das Feld „Playlist“: Kopf mit Anzahl, Gesamtdauer, „Speichern“ und „⋯“; Reiter, Liste */
 export function PlaylistFeld({
   pstate,
+  library,
   saved,
   onSaveSaved
 }: {
   pstate: PlayerState
+  /** `null`, bis sie geladen ist */
+  library: MediaItem[] | null
   saved: SavedPlaylist[]
   onSaveSaved: (next: SavedPlaylist[]) => Promise<void>
 }): JSX.Element {
@@ -81,7 +84,7 @@ export function PlaylistFeld({
       }
       scroll={false}
     >
-      <PlaylistTabs saved={saved} onSave={onSaveSaved} />
+      <PlaylistTabs saved={saved} library={library} onSave={onSaveSaved} />
       <Playlist pstate={pstate} />
     </Pane>
   )
@@ -190,13 +193,16 @@ function PlaylistSpeichern({
 /**
  * Gespeicherte Playlists als Reiter (prominent mit Akzentfarbe + Anzahl) – in EINER Zeile, bei
  * vielen waagrecht scrollbar: Brächen sie um, nähmen sie der Liste darunter Zeilen weg. Ohne
- * gespeicherte Playlists fehlt die Zeile ganz.
+ * gespeicherte Playlists fehlt die Zeile ganz. Was ein Reiter zählt und wann er gesperrt ist:
+ * `playlistReiter`.
  */
 export function PlaylistTabs({
   saved,
+  library,
   onSave
 }: {
   saved: SavedPlaylist[]
+  library: MediaItem[] | null
   /** neue Liste merken (settings.json) */
   onSave: (next: SavedPlaylist[]) => Promise<void>
 }): JSX.Element | null {
@@ -209,47 +215,65 @@ export function PlaylistTabs({
   if (saved.length === 0) return null
   return (
     <div className="mb-2 flex shrink-0 items-center gap-2 overflow-x-auto pb-1">
-      {saved.map((p) => (
-        <span
-          key={p.name}
-          className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 py-1 pl-3 pr-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/70 hover:bg-primary/20"
-        >
-          <button
-            onClick={() => void loadSaved(p)}
-            title={`Playlist „${p.name}" laden (${p.mediaIds.length} Medien)`}
-            className="flex items-center gap-1.5"
+      {saved.map((p) => {
+        const { zahl, gesperrt, titel } = playlistReiter(p, library)
+        return (
+          <span
+            key={p.name}
+            className={cn(
+              'flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border py-1 pl-3 pr-1.5 text-sm font-medium transition-colors',
+              gesperrt
+                ? 'border-border bg-muted/40 text-muted-foreground'
+                : 'border-primary/40 bg-primary/10 text-foreground hover:border-primary/70 hover:bg-primary/20'
+            )}
           >
-            {p.name}
-            <span className="rounded-full bg-primary/25 px-1.5 text-xs tabular-nums text-primary">
-              {p.mediaIds.length}
-            </span>
-          </button>
-          <button
-            onClick={() =>
-              void api
-                .confirm({
-                  message: `Playlist „${p.name}“ löschen?`,
-                  detail: 'Die Medien bleiben in der Bibliothek.',
-                  confirmLabel: 'Löschen',
-                  danger: true
-                })
-                // erst nach der Rückfrage den aktuellen Stand lesen: Während der
-                // Dialog offen war, kann ein anderes Fenster eine Playlist gespeichert
-                // haben – die alte Liste würde sie wieder löschen
-                .then(async (ok) => {
-                  if (!ok) return
-                  const cur = (await api.getSettings()).player.savedPlaylists ?? []
-                  await onSave(cur.filter((x) => x.name !== p.name))
-                })
-            }
-            className="text-muted-foreground hover:text-danger"
-            title="Playlist löschen"
-            aria-label={`Playlist „${p.name}“ löschen`}
-          >
-            <X className="size-3.5" />
-          </button>
-        </span>
-      ))}
+            <button
+              // aria-disabled statt disabled: So sagen Info-Zeile und Tooltip, warum er gesperrt ist
+              aria-disabled={gesperrt || undefined}
+              onClick={() => {
+                if (!gesperrt) void loadSaved(p)
+              }}
+              title={titel}
+              data-info-name={p.name}
+              className={cn('flex items-center gap-1.5', gesperrt && 'cursor-not-allowed')}
+            >
+              {p.name}
+              <span
+                className={cn(
+                  'rounded-full px-1.5 text-xs tabular-nums',
+                  gesperrt ? 'bg-muted' : 'bg-primary/25 text-primary'
+                )}
+              >
+                {zahl}
+              </span>
+            </button>
+            <button
+              onClick={() =>
+                void api
+                  .confirm({
+                    message: `Playlist „${p.name}“ löschen?`,
+                    detail: 'Die Medien bleiben in der Bibliothek.',
+                    confirmLabel: 'Löschen',
+                    danger: true
+                  })
+                  // erst nach der Rückfrage den aktuellen Stand lesen: Während der
+                  // Dialog offen war, kann ein anderes Fenster eine Playlist gespeichert
+                  // haben – die alte Liste würde sie wieder löschen
+                  .then(async (ok) => {
+                    if (!ok) return
+                    const cur = (await api.getSettings()).player.savedPlaylists ?? []
+                    await onSave(cur.filter((x) => x.name !== p.name))
+                  })
+              }
+              className="text-muted-foreground hover:text-danger"
+              title="Playlist löschen"
+              aria-label={`Playlist „${p.name}“ löschen`}
+            >
+              <X className="size-3.5" />
+            </button>
+          </span>
+        )
+      })}
     </div>
   )
 }

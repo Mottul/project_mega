@@ -51,6 +51,12 @@ import { handle } from './kanal'
 
 let wired = false
 
+/** Ein Medium kam dazu, wurde anders oder ist weg: allen Fenstern und dem Handy sagen */
+function bibliothekGeaendert(): void {
+  broadcast(Channels.player.onLibraryChanged)
+  pushRemoteLibrary()
+}
+
 // Live-Updates (Konvertierung, Bibliothek, Zustand) an alle Fenster UND – falls
 // aktiv – an die Tablet-Clients (SSE) spiegeln.
 function wireSinks(): void {
@@ -59,8 +65,7 @@ function wireSinks(): void {
   convertManager.setSink((job) => broadcast(Channels.player.onConvertUpdate, job))
   convertManager.setLibrarySink(() => {
     refreshPlaylist() // Playlist-Snapshots nach Reconvert/Änderung auffrischen
-    broadcast(Channels.player.onLibraryChanged)
-    pushRemoteLibrary()
+    bibliothekGeaendert()
   })
   setStateSink((state) => {
     broadcast(Channels.player.onState, state)
@@ -92,12 +97,12 @@ export function registerPlayerHandlers(): void {
   handle(Channels.player.libraryDelete, (_e, id: string) => {
     deleteMedia(id)
     dropMediaFromPlaylist(id)
-    broadcast(Channels.player.onLibraryChanged)
+    bibliothekGeaendert()
   })
   handle(Channels.player.libraryClear, () => {
     clearLibrary()
     applyCommand({ type: 'clear' })
-    broadcast(Channels.player.onLibraryChanged)
+    bibliothekGeaendert()
   })
   handle(Channels.player.pickIdleMedia, async () => {
     const res = await showOpenDialog(null, {

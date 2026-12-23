@@ -23,7 +23,9 @@
 // 1120 px): Von 1200 auf 1000 px in 10-px-Schritten nie „schmal“. Seit B39 überdeckt sich auch in
 // der Stufe schmal nichts, wo der Platz für eine Zeile knapp wird (588 und 540 px). Seit B41
 // entfernt ein Doppelklick auf das ✕ einer Zeile nur einen Titel: Die Liste rückt nach wenigen
-// Millisekunden nach, der zweite Klick träfe das ✕ des nächsten.
+// Millisekunden nach, der zweite Klick träfe das ✕ des nächsten. Seit B48 zählen die Reiter
+// gespeicherter Playlists nur, was noch in der Bibliothek ist, und eine ohne ein einziges Medium
+// leert nicht mehr, was gerade läuft.
 // Braucht das gebündelte ffmpeg (Import); ohne wird übersprungen.
 
 import assert from 'node:assert/strict'
@@ -1829,6 +1831,65 @@ try {
         assert.ok(frage?.message.includes(opfer.title), `Frage: ${JSON.stringify(frage)}`)
         assert.equal(frage.type, 'warning', 'Rückfrage nicht als Warnung (danger)')
         await stubConfirm(app, true)
+      }
+    ],
+    [
+      'Gespeicherte Playlists: Gelöschtes zählt im Reiter nicht mehr mit („2 von 3“); ohne ein einziges Medium ist er gesperrt und sagt warum – was läuft, läuft weiter (B48)',
+      async () => {
+        await fenster(1366, 768)
+        const gespeichert = (await page.evaluate(() => window.api.getSettings())).player
+          .savedPlaylists
+        const inhalt = (name) => gespeichert.find((p) => p.name === name).mediaIds
+        const vorhandene = async (name) => {
+          const da = new Set((await bibliothek()).map((m) => m.id))
+          return inhalt(name).filter((id) => da.has(id))
+        }
+        // der Reiter selbst, nicht das ✕ daneben („Playlist „Pause“ löschen“)
+        const reiter = (name) =>
+          page.getByTestId('feld-playlist').getByRole('button', { name: new RegExp(`^${name}`) })
+        const zeigt = async (name, zahl) => {
+          const ist = () => reiter(name).locator('span').innerText({ timeout: 5_000 })
+          await waitFor(async () => (await ist()) === zahl, 5_000)
+          assert.equal(await ist(), zahl, `Reiter „${name}“`)
+        }
+        const loesche = (id) => page.evaluate((i) => window.api.player.libraryDelete(i), id)
+        const laeuft = async () => {
+          const s = await stand()
+          return { liste: s.playlist.map((m) => m.title), platz: s.index, spielt: s.playing }
+        }
+
+        await befehl({ type: 'replace', mediaIds: inhalt('Sponsoren') })
+        await befehl({ type: 'goto', index: 1 })
+        await befehl({ type: 'play' })
+        const vorher = await laeuft()
+        assert.equal(vorher.liste.length, 4, 'Vorbedingung: „Sponsoren“ läuft')
+        // Der Papierkorb im Schritt davor hat schon eines der drei aus „Pause“ gelöscht
+        const [erstes, ...rest] = await vorhandene('Pause')
+        assert.equal(rest.length, 1, 'Vorbedingung: zwei Medien aus „Pause“ sind noch da')
+        await zeigt('Pause', '2 von 3')
+        await loesche(erstes)
+        await zeigt('Pause', '1 von 3')
+        await zeigt('Sponsoren', '4')
+        await loesche(rest[0])
+        await zeigt('Pause', '0 von 3')
+        assert.equal(await reiter('Pause').getAttribute('aria-disabled'), 'true', 'nicht gesperrt')
+
+        // Ein Klick lädt nichts und hält nichts an. `force`: Playwright klickt sonst nicht auf Gesperrtes
+        await reiter('Pause').click({ force: true, timeout: 5_000 })
+        const zeile = page.getByTestId('info-zeile')
+        await zeile.waitFor({ timeout: 5_000 })
+        assert.match(await zeile.evaluate((el) => el.dataset.text), /gelöscht/, 'Info-Zeile')
+        // Auch von woanders nicht (ein Handy mit altem Stand, Companion)
+        await befehl({ type: 'replace', mediaIds: inhalt('Pause') })
+        await sleep(400)
+        assert.deepEqual(await laeuft(), vorher)
+
+        // Ein Teil fehlt: Geladen wird, was noch da ist
+        const uebrig = (await vorhandene('Gala Abend')).length
+        await zeigt('Gala Abend', `${uebrig} von ${inhalt('Gala Abend').length}`)
+        await reiter('Gala Abend').click({ timeout: 5_000 })
+        await waitFor(async () => (await titel()).length === uebrig, 5_000)
+        assert.equal((await titel()).length, uebrig, '„Gala Abend“ geladen')
       }
     ],
     [
