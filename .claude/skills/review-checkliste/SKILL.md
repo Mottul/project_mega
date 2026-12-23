@@ -310,6 +310,14 @@ wo nicht anders gesagt):
   Favoriten wegfiel. Und die Reihenfolge muss schon beim Öffnen stimmen: Der YouTube-Downloader
   ordnete seine Liste erst mit der ersten Meldung – das war der Abbruch selbst, und der zweite Klick
   brach einen anderen Download ab. Dort half keine Sperre, sondern gleich zu sortieren.
+- **Ein Knopf, der nach dem Klick verschwindet, macht seinem Nachbarn Platz** (B45, 23.12.2026):
+  Nach „Abbrechen“ rückte im Video-Konverter die Lupe 48 px weiter, genau unter den Zeiger, und der
+  zweite Klick eines Doppelklicks öffnete die Medien-Info. Eine Sperre hilft nicht, er gilt ja einem
+  anderen Knopf. Sitzt daneben etwas Klickbares, den Knopf unsichtbar machen statt entfernen
+  (`className={cn(!canCancel && 'invisible')}`): kein Klick, kein Tab, für Vorleser nicht da, und
+  der Rest der Zeile steht still. Dasselbe passiert, wenn **davor** etwas auftaucht: „Läuft“ schiebt
+  die Leiste um 53 px nach rechts, und am linken Rand von „Konvertieren“ liegt dann „Ausgabeordner
+  zurücksetzen“ (offen als B46). Im Review fragen: Was liegt nach dem Klick unter dem Zeiger?
 - **Eine Rückfrage gilt für den Stand, nach dem sie fragt.** „Playlist leeren (3 Einträge)?“ – lädt
   währenddessen das Handy eine andere Playlist, leerte „clear“ die neue. Nach der Antwort den Stand
   im main mit dem gefragten vergleichen und bei Abweichung neu fragen.

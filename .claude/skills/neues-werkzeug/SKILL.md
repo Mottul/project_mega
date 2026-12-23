@@ -290,7 +290,8 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      ✕ oder Papierkorb ohne Rückfrage, und der nächste Eintrag rückt nach:
      `onClick={() => ohneDoppelklick(() => …)}` aus `@renderer/lib/doppelklick` – kommt die
      Reihenfolge auch aus main oder vom Handy, `useLoeschSperre(folge)`. Dazu eine Zeile `liste(…)`
-     in `e2e/doppelklick.mjs` (B43).
+     in `e2e/doppelklick.mjs` (B43). Verschwindet nur ein Knopf („Abbrechen“) und sitzt daneben ein
+     anderer: `invisible` statt weg, sonst trifft der zweite Klick den Nachbarn (B45).
      Texte deutsch.
 5. **Speichern – vier Orte, nie ein eigener localStorage-Parser:**
    - Einstellungen, die main braucht (Pfade, Geräte): `settings.json` über `useSettings(sel)` und

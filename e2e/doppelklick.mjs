@@ -1,7 +1,8 @@
 // Doppelklick auf ✕ oder Papierkorb (docs/PLAN.md, B43): In diesen Listen löscht ein Klick ohne
 // Rückfrage, und die Liste rückt sofort nach – der zweite Klick eines Doppelklicks trifft dann das
 // ✕ des nächsten Eintrags. Je Liste: zwei Klicks auf dieselbe Stelle, 80 ms auseinander – genau
-// ein Eintrag ist weg; ein dritter nach 0,4 s entfernt den nächsten.
+// ein Eintrag ist weg; ein dritter nach 0,4 s entfernt den nächsten. Im Video-Konverter bleibt der
+// Eintrag stehen, dort rückte in der Zeile der Nachbarknopf nach (B45).
 //
 // Eigene Skripte haben die Playlist des Players (e2e/player-layout.mjs, B41) und die Abschnitte
 // des Stage-Timers (e2e/timer-layout.mjs): Ihr Stand lebt im main-Prozess.
@@ -348,6 +349,24 @@ const scheinDownloads = (titel) =>
     }))
   )
 
+const scheinKonvertierungen = (namen) =>
+  scheinAuftraege(
+    { liste: 'converter:list', abbrechen: 'converter:cancel', meldung: 'converter:update' },
+    namen.map((name) => ({
+      inputPath: `C:/Clips/${name}.mov`,
+      outputPath: null,
+      format: 'h264',
+      formatLabel: 'H.264',
+      width: 1920,
+      height: 1080,
+      fps: 25,
+      chunks: null,
+      encoder: null,
+      steps: [],
+      durationSec: 10
+    }))
+  )
+
 const anzahl = (eintrag, n) =>
   waitFor(async () => (await eintraege(w, eintrag)).length === n, 15_000, 50)
 
@@ -546,6 +565,37 @@ const schritte = [
       assert.equal(k.erstes, 0, 'der erste Klick traf kein ✕')
       await sleep(400)
       assert.deepEqual(await eintraege(w, eintrag), alt.slice(1), `Klicks: ${JSON.stringify(k)}`)
+    }
+  ],
+  [
+    'Video-Konverter: Ein Doppelklick auf „Abbrechen“ bricht einen Auftrag ab und öffnet nicht die Medien-Info',
+    async () => {
+      // Der Auftrag bleibt stehen, nur „Abbrechen“ verschwindet – daneben sitzt die Lupe „Quelle in
+      // Medien-Info“. Echte Mausklicks: `doppelklick` klickt nur, was wieder ein „Abbrechen“ ist
+      await scheinKonvertierungen(['Montag', 'Dienstag', 'Mittwoch'])
+      await oeffnen('/tool/hap-converter', 'Video-Konverter')
+      const zeile = (name) =>
+        w.locator(`[data-testid="tool-main"] div:has(> div > p[title$="/${name}.mov"])`)
+      const abbrechen = zeile('Montag').getByRole('button', { name: 'Abbrechen', exact: true })
+      const lupe = zeile('Montag').getByRole('button', { name: 'Quelle in Medien-Info' })
+      // Die Seite merkt sich, wo der erste Klick ankommt: `click()` wartet, bis der Knopf steht. Eine
+      // vorher gemessene Stelle stimmte nicht mehr, wenn darüber noch etwas erscheint
+      await w.evaluate(() => {
+        const merken = (e) => (window.klickstelle = [e.clientX, e.clientY])
+        window.addEventListener('click', merken, { capture: true, once: true })
+      })
+      const lupeVorher = (await lupe.boundingBox()).x
+      await abbrechen.click({ timeout: 5_000 })
+      // Der zweite Klick zählt erst, wenn die Zeile umgebaut ist – vorher träfe er noch „Abbrechen“
+      await zeile('Montag').getByText('Abgebrochen', { exact: true }).waitFor({ timeout: 5_000 })
+      await w.mouse.click(...(await w.evaluate(() => window.klickstelle)))
+      await sleep(400)
+      const wo = await w.evaluate(() => location.hash)
+      assert.equal(wo, '#/tool/hap-converter', 'der zweite Klick hat das Werkzeug verlassen')
+      for (const name of ['Dienstag', 'Mittwoch'])
+        assert.equal(await zeile(name).getByText('Warteschlange', { exact: true }).count(), 1, name)
+      assert.equal((await lupe.boundingBox()).x, lupeVorher, 'die Lupe ist nachgerückt')
+      assert.equal(await abbrechen.count(), 0, '„Abbrechen“ ist an einem abgebrochenen Auftrag da')
     }
   ],
   liste({

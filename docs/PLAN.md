@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B44, B45 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B44 und B45 vom 22. Dezember) |
+| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B44, B46 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B44 vom 22. Dezember, B46 vom 23. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -414,7 +414,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
 | **B44** | Hochladen vom Handy bricht nach fünf Minuten ab | S | – |
-| **B45** | Video-Konverter: Ein Doppelklick auf „Abbrechen“ öffnet die Medien-Info | S | Vorschlag bestätigen |
+| **B46** | Leiste: Ein Doppelklick auf „Konvertieren“ verstellt den Ausgabeordner | S | Vorschlag bestätigen, Bild zuerst |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -851,18 +851,24 @@ nächste Start solche Reste.
 länger dauert, kommt ganz an (scheitert heute); einer, von dem nichts mehr kommt, endet und
 hinterlässt keine halbe Datei – auch, wenn die Fernsteuerung inzwischen aus ist (B42).
 
-### B45 – Video-Konverter: Ein Doppelklick auf „Abbrechen“ öffnet die Medien-Info
+### B46 – Leiste: Ein Doppelklick auf „Konvertieren“ verstellt den Ausgabeordner
 
-**Heute** (gemessen bei B43 am 22. Dezember 2026 in der echten App, mit Schein-Aufträgen): Nach einem
-Klick auf „Abbrechen“ verschwindet der Knopf, und die Lupe „Quelle in Medien-Info“ rückt an seine
-Stelle. Der zweite Klick eines Doppelklicks trifft sie, und man steht in der Medien-Info statt im
-Video-Konverter. Verloren geht nichts: Abgebrochen ist nur der eine Auftrag.
+**Heute** (gemessen bei B45 am 23. Dezember 2026 in der echten App, mit Schein-Aufträgen): Sobald
+ein Auftrag läuft, erscheint vorn in der Leiste „Läuft“ und schiebt alles dahinter um 53 px nach
+rechts. Am linken Rand von „Konvertieren“ (Klick bei 10 % der Breite, bei 25 % nicht mehr) liegt
+dann der Knopf davor. Ist ein Ausgabeordner gewählt, setzt ihn der zweite Klick eines Doppelklicks
+zurück, und die nächsten Dateien landen neben der Quelle. Ohne gewählten Ordner öffnet er die
+Ordnerauswahl. Der gestartete Auftrag selbst läuft richtig. „Läuft“ und „Live“ stehen in allen
+Werkzeugen an dieser Stelle (`ToolBar` in `components/ToolShell.tsx`); ob dort ein Doppelklick etwas
+Falsches trifft, ist nicht gemessen.
 
-**So:** (Vorschlag: Der Platz von „Abbrechen“ bleibt frei, dann bleibt auch die Lupe stehen.)
+**So:** (Vorschlag: „Läuft“ und „Live“ stehen hinter den Knöpfen, vor dem Stand ganz rechts – dann
+verschiebt der Start nichts mehr. Das ändert die Leiste in allen Werkzeugen, deshalb zuerst ein
+Bild.)
 
-**Abnahme:** E2E-Schritt mit Schein-Aufträgen wie beim YouTube-Downloader in `e2e/doppelklick.mjs`:
-zwei Klicks auf „Abbrechen“, 80 ms auseinander – der Video-Konverter bleibt offen (scheitert heute),
-und genau ein Auftrag ist abgebrochen.
+**Abnahme:** E2E-Schritt in `e2e/doppelklick.mjs`: Ausgabeordner gesetzt, zwei Mausklicks auf den
+linken Rand von „Konvertieren“ – der Ordner bleibt (scheitert heute), und „Konvertieren“ steht nach
+dem Start an derselben Stelle.
 
 ## D – Rückgängig
 
@@ -2413,6 +2419,14 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Ein Doppelklick auf „Abbrechen“ im Video-Konverter öffnet nicht mehr die
+  Medien-Info (B45, 23. Dezember; Nebenbefund aus B43). Der Knopf verschwand nach dem Abbruch, und
+  die Lupe daneben rückte 48 px weiter, genau unter den Zeiger. Jetzt wird er unsichtbar, und sein
+  Platz bleibt frei – auch bei „Fehler“; bei „Fertig“ stehen dort die Knöpfe fürs Ergebnis. Nicht
+  betroffen, weil dort kein Knopf nachrückt: „Alle abbrechen“ (gemessen) und die Aufträge von
+  Video-Generator und YouTube-Downloader (am Code gesehen). Abnahme: ein Schritt in
+  `e2e/doppelklick.mjs` mit echten Mausklicks, am alten Stand rot; am Gerät ist nichts offen. Dabei
+  gefunden: B46.
 - **Dezember 2026:** Ein Doppelklick auf ✕ oder Papierkorb entfernt in allen Listen nur einen
   Eintrag (B43, 22. Dezember; Nebenbefund aus B41). Die Sperre der Playlist ist jetzt ein Baustein,
   `lib/doppelklick.ts`: `ohneDoppelklick()` überall, wo ein Klick ohne Rückfrage löscht und der
