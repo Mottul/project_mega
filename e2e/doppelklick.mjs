@@ -19,6 +19,7 @@ import {
   doppelklick,
   eintraege,
   launchApp,
+  mitStehenderUhr,
   openRoute,
   pruefeDoppelklick,
   runSteps,
@@ -435,7 +436,8 @@ async function doppelklickLeiste(name, dann, x) {
   assert.ok(await waitFor(() => leistenKnopf(name).isEnabled(), 10_000, 50), `„${name}“ gesperrt`)
   // Steht der Knopf erst seit eben da, zählte noch nicht einmal der erste Klick
   await sleep(400)
-  const k = await w.evaluate(
+  const k = await mitStehenderUhr(
+    w,
     async ([name, dann, x]) => {
       const { heisst, knopf, zeigt } = window.leiste
       const r = knopf(name).getBoundingClientRect()
@@ -447,11 +449,9 @@ async function doppelklickLeiste(name, dann, x) {
         return el ? heisst(el) : null
       }
       const umgebaut = zeigt(dann)
-      const start = performance.now()
       const erster = klick()
       const da = await umgebaut
-      // Den Rest warten, ohne die Seite freizugeben (siehe `doppelklick`)
-      while (performance.now() - start < 80);
+      window.uhrVor(80)
       const links = da ? knopf(dann[0]).getBoundingClientRect().left : NaN
       return { erster, da, verrutscht: Math.round(links - r.left), zweiter: klick() }
     },
