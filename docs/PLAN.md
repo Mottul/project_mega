@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B10 bis B13, B18 bis B20, B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember) |
+| **3 – Täglich spürbar** | B2, B12, B18 bis B20, B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -394,10 +394,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **B2** | Strg+K: Werkzeug wechseln von überall | M | – |
-| **B10** | Mini-Manual: Schritt-Texte ganz sichtbar | S | – |
-| **B11** | Kundenansicht ohne Aufblitzen des Startbildschirms | S | – |
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
-| **B13** | Helles Design: Akzent als Schrift lesbar | S | – |
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | – |
@@ -429,36 +426,6 @@ Kundenansicht nutzt Strg+**Shift**+K.)
 **Abnahme:** E2E: im Video-Konverter Strg+K, „timer“, Enter – Route `/tool/stage-timer`; in der
 Kundenansicht öffnet sich nichts.
 
-### B10 – Mini-Manual: Schritt-Texte ganz sichtbar
-
-**Heute:** Schritte und Fragen stehen in einzeiligen Feldern (`LiveInput` aus `textarea.tsx`,
-verwendet in `BloeckeEditor.tsx` und `FehlersucheEditor.tsx`). Ein Satz, der länger ist als das
-Feld, ist abgeschnitten; man sieht ihn nur in der Vorschau.
-
-**So:** `TextArea` bekommt eine Art „wächst mit“: eine Zeile hoch, wächst mit dem Inhalt
-(`field-sizing: content`, Chromium kann es), ohne Griff zum Ziehen. Für Schritt-Texte und
-Fragen zusätzlich „einzeilig“: Enter übernimmt und fügt keinen Umbruch ein, eingefügte
-Umbrüche werden zu Leerzeichen. Nur die Felder für Schritt-Text und Frage umstellen – Namen,
-Kurznamen und Ähnliches bleiben `LiveInput`.
-
-**Abnahme:** `e2e/mini-manual.mjs`: einen Schritt mit 120 Zeichen eintragen – das Feld ist
-danach höher als eine Zeile, `scrollWidth` gleich `clientWidth`; im gespeicherten Text steht
-kein Zeilenumbruch.
-
-### B11 – Kundenansicht ohne Aufblitzen des Startbildschirms
-
-**Heute:** In der Kundenansicht lädt das Hauptfenster erst den Startbildschirm; ein Effekt in
-`launcher/Launcher.tsx` liest danach die Einstellung und springt ins Werkzeug. Für einen Moment
-ist der Startbildschirm zu sehen und anklickbar.
-
-**So:** `createMainWindow()` in `src/main/index.ts` liest `kioskToolId` aus den Einstellungen
-und lädt gleich die Route `/tool/<id>?kiosk=1` (Kennung prüfen wie in `smallToolWindows.ts`:
-nur Kleinbuchstaben, Ziffern, Bindestrich). Der Effekt im Launcher bleibt als Netz.
-
-**Abnahme:** E2E mit `launchApp({ settings: { kioskToolId: 'media-info' } })`: Die erste
-geladene Adresse des Hauptfensters endet auf `kiosk=1`; „Werkzeug suchen…“ war nie im Dokument
-(im main die Navigationen mitschreiben).
-
 ### B12 – ATEM: Mischer im Netz suchen
 
 **Heute:** Die Adresse des Mischers tippt man in `AtemControl.tsx` von Hand. Der
@@ -475,28 +442,6 @@ er per Ethernet angeschlossen?“ Die Adressliste und das Gruppieren als reine F
 192.168.1.0/24 ohne die eigene Adresse; Netze größer als /24 werden auf das /24 um die eigene
 Adresse begrenzt, wie im Scanner). Am echten Mischer von Hand – der Schein-Mischer der E2E
 lauscht nur auf 127.0.0.1.
-
-### B13 – Helles Design: Akzent als Schrift lesbar
-
-**Heute:** Im hellen Design ist der Akzent als Schriftfarbe zu schwach: Gold
-(`--primary: 41 96% 44%` in `main.css`) hat auf Weiß einen Kontrast von 2,5 : 1. Betroffen sind
-alle Texte mit `text-primary` – Bereichstitel in Versalien, Kennzahlen, das Etikett der Leiste.
-Üblich sind 4,5 : 1.
-
-**So:** Eigene Variable für Akzent-**Schrift** im hellen Design, `--primary` bleibt für
-Flächen und Rahmen:
-
-- Reine Funktion neben den Akzenten in `accent.ts`: dunkelt eine Farbe (H S L) so weit ab, bis
-  ihr Kontrast auf Weiß mindestens 4,5 : 1 ist.
-- `cssFor()` setzt daraus `--primary-text` für `:root.light`; im dunklen Design ist
-  `--primary-text` gleich `--primary`.
-- Eine Regel in `main.css`: Im hellen Design nimmt `.text-primary` die neue Variable. So muss
-  keine der vielen Stellen angefasst werden.
-
-**Abnahme:** Unit-Test: Für alle 13 Akzente ist der Kontrast der Schrift-Variante auf Weiß
-mindestens 4,5 : 1, und der Farbton bleibt gleich. E2E: im hellen Design hat das Etikett der
-Ausgabe-Leiste eine dunklere Farbe als der Knopf „Vollbild starten“. Die PWA hat eigene Farben
-(`src/pwa/colors.ts`) – nachsehen, ob sie dieselbe Regel braucht, und `npm run pwa:build`.
 
 ### B18 – Startbildschirm: „Zuletzt benutzt“
 
@@ -2332,6 +2277,22 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Drei kleine Pakete vor 0.3.0 (24. Dezember, je ein Schritt im E2E, am alten Stand
+  rot). Am Gerät ist nur das helle Design noch einmal anzusehen.
+  - **Kundenansicht ohne Aufblitzen (B11):** Das Hauptfenster lädt gleich das gesperrte Werkzeug
+    (`kioskRoute()` in `toolWindows.ts`). Der Effekt im Startbildschirm bleibt als Netz. Ein Werkzeug,
+    das es nicht gibt, führt wie bisher zum Startbildschirm; den Umweg macht jetzt `ToolHost.tsx`, sonst
+    stünde dort eine Fehlerseite. `e2e/startMitschrift.cjs` schreibt ab dem ersten Moment mit, was das
+    Fenster lädt.
+  - **Schritt-Texte ganz sichtbar (B10):** Schritte und Fragen im Mini-Manual wachsen mit dem Text.
+    Statt zweier Schalter an `TextArea` ein eigener Baustein, `LiveSatz` in `textarea.tsx`: „wächst mit“
+    und „einzeilig“ braucht nur er. Erst im Bild gesehen: Neben der offenen Schublade blieben der Frage
+    im Fehlerfall 120 px, der Satz war zehn Zeilen hoch. Seitdem rücken die Knöpfe bei wenig Platz unter
+    das Feld (`SATZ_ZEILE` in `mini-manual/ui/teile.tsx`).
+  - **Akzent als Schrift lesbar (B13):** `--primary-text`, im hellen Design abgedunkelt, für alle Akzente
+    mindestens 4,5 : 1. Strenger als geplant: gerechnet nicht auf Weiß, sondern auf der eigenen Tönung mit
+    20 %, denn dort steht Akzentschrift oft. Statt einer CSS-Regel für `.text-primary` nimmt Tailwind die
+    Variable (`textColor.primary`), so gelten auch `hover:` und `marker:`, und die Handy-App bekommt es mit.
 - **Dezember 2026:** Vom Handy hochgeladene Originale gehen mit dem letzten Medium, das daraus
   entstand (B49, 24. Dezember), beim Löschen wie bei „Bibliothek leeren …“; beide Rückfragen sagen es
   dazu. Originale am Rechner fasst die App weiter nie an. Anders als geplant räumt der Start nicht

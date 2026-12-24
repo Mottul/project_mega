@@ -178,7 +178,8 @@ Jedes Werkzeug ist gleich aufgebaut:
   **„Zurücksetzen“** und holt sie zurück. RTA und Testtongenerator merken sich ihren Stand
   ohnehin selbst.
 - **Kundenansicht:** „Kundenansicht“ in der Kopfleiste eines Werkzeugs sperrt es
-  sofort und öffnet es auch bei jedem weiteren App-Start direkt – ohne „Zurück“ und ohne heikle
+  sofort und öffnet es auch bei jedem weiteren App-Start direkt, ohne dass der Startbildschirm
+  kurz zu sehen ist – ohne „Zurück“ und ohne heikle
   Einstellungen (der Video-Player verbirgt z. B. Wand/Auflösung, Encoder, Lautheit und Idle-Bild,
   Medien-Info und Video-Konverter die Sprünge in andere Werkzeuge, der Video-Konverter auch die
   Encoder-Wahl). **Strg+Shift+K** verlässt die Kundenansicht und hebt den Autostart auf. Die
@@ -187,7 +188,8 @@ Jedes Werkzeug ist gleich aufgebaut:
   (Standard), Hell oder wie das System; 13 Akzentfarben (Gold, Bernstein, Türkis, Blau, Violett,
   Pink, Grün, Limette, Cyan, Indigo, Orchidee, Rosé, Silber); eine kompakte Anzeige setzt die
   ganze Oberfläche etwas kleiner; die Gruppen in der Schublade der Werkzeuge mit Überschrift oder
-  feiner Linie. Ergebnisse in den Rechnern stehen in der Akzentfarbe.
+  feiner Linie. Ergebnisse in den Rechnern stehen in der Akzentfarbe. Im hellen Design ist Schrift
+  in der Akzentfarbe dunkler als Knöpfe und Flächen, damit man sie auf Weiß gut lesen kann.
 - **Version und „Was ist neu“:** Neben dem Namen auf dem Startbildschirm steht klein die Version
   und **„Was ist neu“** – es öffnet, was jede Version gebracht hat (neueste zuerst; dieselben
   Punkte stehen oben im Release auf GitHub). Bringt die laufende Version Neues seit dem letzten
@@ -1440,6 +1442,9 @@ sonst kommt ein Hinweis), dazu die **Handy-Fassung** (eine HTML-Datei).
   Planung, Stufe aus dem Modul; Gerät: IP, Hinweis, Signalweg). Was dort gesetzt ist, zeigt
   zugeklappt eine kleine Marke („Hinweis“, „bespielt 2 Wände“). Die Stufe je Schritt und Block
   ist ein kleiner Knopf mit drei Balken – ein Klick schaltet Bedienung → Betreuung → Technik.
+- **Schritte ganz zu lesen:** Das Feld eines Schritts und das der Frage im Fehlerfall wachsen mit dem
+  Text, bei wenig Platz rücken die Knöpfe darunter. Ein Schritt bleibt ein Satz ohne Umbruch: Enter
+  übernimmt ihn, eingefügte Umbrüche werden zu Leerzeichen.
 - **Was fehlt noch** (über der Vorschau, zugeklappt mit „x von y erledigt“ im Kopf; die Liste
   scrollt in sich, damit die Vorschau im Bild bleibt): Fortschritt über wenige Meilensteine – Projekt,
   LED-Wall, Geräte, Ein-/Ausschalten, Fehlerfälle, Kontakt, leere Platzhalter, Fehler der

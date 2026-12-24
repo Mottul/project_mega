@@ -162,7 +162,9 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
 - Deutsch für UI-Texte und Kommentare; Kommentare erklären das WARUM.
 - Theme: Dunkel ist Standard, Hell über `.light` am `<html>`; Akzentfarbe über
   CSS-Variablen (`@renderer/lib/accent`). Farben immer über Tailwind-Tokens
-  (`primary`, `border`, Status `success`/`warning`/`danger` …), nie hart kodieren. Rot: `danger`
+  (`primary`, `border`, Status `success`/`warning`/`danger` …), nie hart kodieren. `text-primary` ist
+  im hellen Design dunkler als `bg-primary` (`--primary-text`), auf festem Schwarz daher
+  `text-[hsl(var(--primary))]`. Rot: `danger`
   für Schrift, Rahmen und Tönung, `destructive` nur für volle Flächen (Knöpfe, „Live“); Hinweise
   im Inhalt als `Alert` (`components/ui/alert`); Symbol und Farbe je Statusstufe aus `STATUS`
   (`components/ui/status`).
