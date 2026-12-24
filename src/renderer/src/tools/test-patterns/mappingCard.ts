@@ -13,6 +13,7 @@
 // Gezeichnet wird in Zielkoordinaten: Ausgabe und Export sind pixelgenau, die kleinere
 // Vorschau zeigt dieselbe Zeichnung verkleinert (auch feste Rastergrößen in px stimmen).
 
+import { kontrast, leuchtdichte, type Rgb } from '@renderer/lib/kontrast'
 import {
   DEFAULT_PATTERN_CONFIG,
   MAPPING_DEFAULT_ACCENT,
@@ -370,24 +371,20 @@ function hexRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
-/** Relative Leuchtdichte (WCAG) einer Hex-Farbe, 0 = Schwarz … 1 = Weiß. */
-function luminance(hex: string): number {
-  const [r, g, b] = hexRgb(hex).map((v) => {
-    const c = v / 255
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+/** Hex-Farbe mit Kanälen 0 bis 1 (lib/kontrast) */
+function kanaele(hex: string): Rgb {
+  const [r, g, b] = hexRgb(hex)
+  return [r / 255, g / 255, b / 255]
 }
 
 /** Heller Grund? -> Linien und Schrift dunkel statt hell. */
 export function isLight(hex: string): boolean {
-  return luminance(hex) > 0.35
+  return leuchtdichte(kanaele(hex)) > 0.35
 }
 
-/** Kontrastverhältnis zweier Farben (WCAG, 1 … 21). */
+/** Kontrastverhältnis zweier Hex-Farben (WCAG, 1 … 21). */
 export function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (hi + 0.05) / (lo + 0.05)
+  return kontrast(kanaele(a), kanaele(b))
 }
 
 function rgba(hex: string, a: number): string {

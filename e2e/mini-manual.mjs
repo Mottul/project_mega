@@ -1005,6 +1005,91 @@ try {
       }
     ],
     [
+      'Schritt-Texte ganz zu sehen: Das Feld wächst mit, Enter und eingefügte Umbrüche brechen nicht um (B10)',
+      async () => {
+        // 120 Zeichen – länger als jedes dieser Felder bei 1366 px Fensterbreite
+        const LANG =
+          'Am Prozessor das Kabel von Port 1 abziehen, kurz warten, wieder fest einstecken und dann zehn Sekunden auf die Wand sehen'
+        assert.ok(LANG.length >= 120, `${LANG.length} Zeichen`)
+        const masse = (feld) =>
+          feld.evaluate((el) => ({
+            hoch: el.offsetHeight,
+            text: [el.scrollWidth, el.scrollHeight],
+            platz: [el.clientWidth, el.clientHeight]
+          }))
+        /** alle Schritt-Texte der Anleitung, wie der Store sie speichert */
+        const gespeichert = () =>
+          page.evaluate(() => {
+            const { anleitung } = JSON.parse(localStorage.getItem('mini-manual')).state
+            return [
+              ...anleitung.fehlerfaelle.flatMap((f) => f.schritte),
+              ...anleitung.kapitel.flatMap((k) => k.bloecke.flatMap((b) => b.schritte ?? []))
+            ].map((s) => s.text)
+          })
+        // die Frage im Fall, den der Schritt davor geöffnet hat, dann ein Schritt-Text
+        for (const [id, name] of [
+          ['fehlersuche', 'Schritt 1: Frage oder Anweisung'],
+          ['einAus', 'Schritt 1']
+        ]) {
+          await kapitel(id)
+          const feld = page.getByRole('textbox', { name, exact: true }).first()
+          await feld.fill('Kurz')
+          const kurz = await masse(feld)
+          await feld.fill(LANG)
+          const lang = await masse(feld)
+          assert.ok(
+            lang.text[0] <= lang.platz[0] && lang.text[1] <= lang.platz[1] + 1,
+            `${name}: Text abgeschnitten ${JSON.stringify(lang)}`
+          )
+          assert.ok(lang.hoch > kurz.hoch, `${name}: wächst nicht, ${kurz.hoch} → ${lang.hoch} px`)
+          // Enter übernimmt nur; ein eingefügter Umbruch wird zu einem Leerzeichen, und die
+          // Schreibmarke bleibt dahinter stehen (execCommand statt der Zwischenablage – die gehört
+          // dem, der am Rechner sitzt)
+          await feld.press('End')
+          await feld.press('Enter')
+          assert.equal(await feld.inputValue(), LANG, `${name}: Enter`)
+          // an den Anfang des Textes – „Pos1“ springt im umbrechenden Feld nur an den der Zeile
+          await feld.evaluate((el) => el.setSelectionRange(0, 0))
+          await feld.evaluate(() => document.execCommand('insertText', false, 'Erst\r\nso\n\n'))
+          await page.keyboard.type('dann ')
+          const soll = `Erst so dann ${LANG}`
+          assert.equal(await feld.inputValue(), soll, `${name}: eingefügt`)
+          await feld.press('Tab')
+          assert.ok(
+            await waitFor(async () => (await gespeichert()).includes(soll), 5_000),
+            `${name}: nicht gespeichert – ${JSON.stringify((await gespeichert()).slice(0, 3))}`
+          )
+          // ein Wort ohne Leerzeichen (Adresse) schiebt die Knöpfe der Zeile nicht hinaus
+          await feld.fill('https://' + 'x'.repeat(150))
+          const wort = await masse(feld)
+          assert.ok(wort.text[0] <= wort.platz[0], `${name}: langes Wort ${JSON.stringify(wort)}`)
+          const zeile = await feld.evaluate((el) => {
+            const z = el.parentElement
+            return [z.scrollWidth, z.clientWidth]
+          })
+          assert.ok(zeile[0] <= zeile[1], `${name}: Zeile läuft über ${zeile}`)
+          // wieder kurz: Das Feld gibt den Platz zurück
+          await feld.fill('Kurz')
+          assert.equal((await masse(feld)).hoch, kurz.hoch, `${name}: schrumpft nicht`)
+          await feld.press('Tab')
+        }
+        assert.ok(!(await gespeichert()).some((t) => /[\r\n]/.test(t)), 'Umbruch gespeichert')
+        // wenig Platz (Fall neben Liste und Vorschau): Die Knöpfe rücken unter das Feld – sonst
+        // wäre es eine schmale Säule, zehn Zeilen hoch
+        await kapitel('fehlersuche')
+        await page.setViewportSize({ width: 1024, height: 600 })
+        try {
+          const frage = page.getByRole('textbox', { name: 'Schritt 1: Frage oder Anweisung' })
+          await frage.fill(LANG)
+          const schmal = await masse(frage)
+          assert.ok(schmal.platz[0] >= 200, `Feld nur ${schmal.platz[0]} px breit`)
+          assert.ok(schmal.hoch <= 160, `Feld ${schmal.hoch} px hoch`)
+        } finally {
+          await page.setViewportSize({ width: 1366, height: 768 })
+        }
+      }
+    ],
+    [
       'Geführter Einstieg: neue Anleitung, Projekt, ohne Wand, Bedienfeld anlegen, Kapitel-Vorschlag',
       async () => {
         // eine frische Anleitung über „Datei → Neu“ (ungespeicherte Änderungen: Verwerfen = 1)

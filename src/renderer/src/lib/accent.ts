@@ -3,10 +3,14 @@
 // settings.json; localStorage spiegelt nur für den Boot.
 //
 // Technik: ein einziges <style id="accent-vars"> überschreibt --primary/--ring/
-// --primary-foreground für :root (dunkel) und :root.light (hell). So bleibt die
+// --primary-foreground/--primary-text für :root (dunkel) und :root.light (hell). So bleibt die
 // bestehende Hell/Dunkel-Logik aus main.css unangetastet – wir tauschen nur Werte.
+//
+// --primary ist die Farbe der Flächen, Rahmen und Regler, --primary-text dieselbe als Schrift
+// (`text-primary`, tailwind.config.js): Im hellen Design ist der Akzent dafür zu blass (B13).
 
 import type { AccentId } from '@shared/types'
+import { hslZuRgb, kontrast, liesHsl, ueber, type Hsl } from './kontrast'
 
 interface AccentVars {
   /** "H S% L%" für --primary und --ring */
@@ -117,11 +121,31 @@ export function accentSwatch(a: Accent): string {
   return `hsl(${a.dark.p})`
 }
 
-function cssFor(a: Accent): string {
-  return (
-    `:root{--primary:${a.dark.p};--ring:${a.dark.p};--primary-foreground:${a.dark.pf}}` +
-    `:root.light{--primary:${a.light.p};--ring:${a.light.p};--primary-foreground:${a.light.pf}}`
-  )
+/** Kontrast, den normale Schrift braucht (WCAG AA) */
+const LESBAR = 4.5
+/** Seite im hellen Design (`--background` in assets/main.css) */
+const SEITE_HELL: Hsl = [240, 20, 99]
+/** Kräftigster eigener Ton, auf dem Akzentschrift steht (`bg-primary/20`: Badge) */
+const TON = 0.2
+
+/**
+ * Akzent als Schrift im hellen Design: derselbe Farbton, so weit abgedunkelt, dass er auch auf
+ * dem eigenen Ton lesbar ist – dort steht er oft (gewählte Knöpfe, Badges), und der schluckt
+ * mehr Kontrast als Weiß.
+ */
+export function schriftAufHell(p: string): string {
+  const [h, s, l] = liesHsl(p)
+  const grund = ueber(hslZuRgb([h, s, l]), hslZuRgb(SEITE_HELL), TON)
+  let hell = l
+  while (hell > 0 && kontrast(hslZuRgb([h, s, hell]), grund) < LESBAR) hell--
+  return `${h} ${s}% ${hell}%`
+}
+
+/** Variablen eines Akzents für beide Designs */
+export function accentCss(a: Accent): string {
+  const block = (v: AccentVars, schrift: string): string =>
+    `{--primary:${v.p};--ring:${v.p};--primary-foreground:${v.pf};--primary-text:${schrift};}`
+  return `:root${block(a.dark, a.dark.p)}:root.light${block(a.light, schriftAufHell(a.light.p))}`
 }
 
 /** Akzent als CSS-Variablen am <head> setzen (überschreibt main.css-Werte). */
@@ -133,7 +157,7 @@ export function applyAccent(id: AccentId): void {
     el.id = STYLE_ID
     document.head.appendChild(el)
   }
-  el.textContent = cssFor(a)
+  el.textContent = accentCss(a)
 }
 
 export function persistAccent(id: AccentId): void {

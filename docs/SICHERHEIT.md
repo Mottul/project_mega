@@ -315,6 +315,9 @@ ESLint 10.14.0:
   kein Dateisystem, keine Kindprozesse) und gibt das Lösungsskript über stdin; es stammt aus dem
   yt-dlp-Paket selbst, die App lädt keine Skripte nach (kein `--remote-components`). Voraussetzung:
   die Electron-Fuse `RunAsNode` bleibt an.
+- **Kundenansicht ab dem ersten Bild:** Das Hauptfenster lädt gleich das gesperrte Werkzeug
+  (`kioskRoute` in `src/shared/toolWindows.ts`, die Kennung aus settings.json wird geprüft). Der
+  Startbildschirm ist beim Start nicht zu sehen und nicht anklickbar.
 - **Kein Programm-Menü, keine DevTools in der Kundenansicht:** Electrons Standardmenü ist
   entfernt (macOS: nur „Beenden“ und „Bearbeiten“). Seine Tastenkürzel galten auch unsichtbar –
   über „View“ kam man in der Kundenansicht an Neuladen und DevTools und damit an jede

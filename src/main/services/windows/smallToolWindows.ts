@@ -4,6 +4,7 @@ import { BrowserWindow, screen, type WebContents } from 'electron'
 import {
   fitHeight,
   isSmallTool,
+  isToolId,
   runsInBackground,
   OWN_WINDOW_PARAM,
   restoreBounds,
@@ -28,8 +29,7 @@ function showWhenFitted(win: BrowserWindow): void {
 
 /** Öffnet ein Tool in einem EIGENEN Fenster (parallel zum Hauptfenster). */
 export function openToolWindow(id: unknown): void {
-  // kommt aus dem Renderer -> nur eine schlichte Werkzeug-Kennung
-  if (typeof id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(id)) return
+  if (!isToolId(id)) return
   const hash = `/tool/${id}?${OWN_WINDOW_PARAM}=1`
   if (!isSmallTool(id)) {
     createWindow({ hash })

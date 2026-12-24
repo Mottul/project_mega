@@ -11,7 +11,7 @@ import { Field } from '@renderer/components/ui/field'
 import { Select } from '@renderer/components/ui/select'
 import { Griff, useSortable, type Sortable } from '@renderer/components/ui/sortable'
 import { STATUS } from '@renderer/components/ui/status'
-import { LiveInput } from '@renderer/components/ui/textarea'
+import { LiveInput, LiveSatz } from '@renderer/components/ui/textarea'
 import { api } from '@renderer/lib/api'
 import { toast } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
@@ -41,7 +41,16 @@ import { useMiniManual } from '../store'
 import { speichereBaustein } from './bausteinSpeichern'
 import { useEigeneBausteine } from './eigeneBausteine'
 import { NeuereFassungHinweis } from './NeuereFassung'
-import { FotoFeld, Mehr, StufeKnopf, StufeSelect, ZeilenKnoepfe } from './teile'
+import {
+  FotoFeld,
+  Mehr,
+  SATZ_FELD,
+  SATZ_KNOEPFE,
+  SATZ_ZEILE,
+  StufeKnopf,
+  StufeSelect,
+  ZeilenKnoepfe
+} from './teile'
 
 /** Ziel als Wert der Auswahlliste */
 function zielWert(z: Ziel | null): string {
@@ -151,27 +160,30 @@ function SchrittZeile({
       data-testid="fall-schritt"
     >
       {/* Frage über die ganze Breite – sie ist der längste Text des Schritts */}
-      <div className="flex items-center gap-2">
+      <div className={SATZ_ZEILE}>
         <Griff sort={sort} id={s.id} was="Schritt" />
         <span className="w-6 shrink-0 font-mono text-sm font-semibold text-primary">{nr}</span>
-        <LiveInput
+        <LiveSatz
           value={s.text}
           aria-label={`Schritt ${nr}: Frage oder Anweisung`}
           placeholder={s.nein ? 'Frage, z. B. Leuchtet die LED?' : 'Anweisung'}
           onCommit={(text) => set({ ...s, text })}
+          className={SATZ_FELD}
         />
-        {s.stufeAus ? (
-          <Badge tone="neutral" title="Stufe aus dem Modul (IM-Tausch)">
-            je Modul
-          </Badge>
-        ) : (
-          <StufeKnopf
-            was={`Schritt ${nr}`}
-            value={s.stufe}
-            onChange={(stufe) => set({ ...s, stufe })}
-          />
-        )}
-        <ZeilenKnoepfe was="Schritt" onUp={oben} onDown={unten} onDelete={weg} />
+        <div className={SATZ_KNOEPFE}>
+          {s.stufeAus ? (
+            <Badge tone="neutral" title="Stufe aus dem Modul (IM-Tausch)">
+              je Modul
+            </Badge>
+          ) : (
+            <StufeKnopf
+              was={`Schritt ${nr}`}
+              value={s.stufe}
+              onChange={(stufe) => set({ ...s, stufe })}
+            />
+          )}
+          <ZeilenKnoepfe was="Schritt" onUp={oben} onDown={unten} onDelete={weg} />
+        </div>
       </div>
       <div className="grid grid-cols-1 gap-2 pl-8 md:grid-cols-2">
         <div className="space-y-1">

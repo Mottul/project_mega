@@ -18,6 +18,8 @@
   --ring: 46 100% 59%;
   --primary: 46 100% 59%;
   --primary-foreground: 240 8% 8%;
+  /* Akzent als Schrift (`text-primary`): im hellen Design dunkler als Flächen und Rahmen */
+  --primary-text: 46 100% 59%;
   --accent: 240 4% 16%;
   --accent-foreground: 0 0% 98%;
   /* Rot: destructive = volle Fläche (Knöpfe, „Live“), danger = Schrift, Rahmen, Tönung */
@@ -39,10 +41,12 @@
   --muted-foreground: 240 6% 38%;
   --border: 240 10% 87%;
   --input: 240 12% 90%;
-  /* Gold etwas kräftiger -> auf hellem Grund noch lesbar (Icons/Fokus/Akzente) */
+  /* Gold etwas kräftiger -> hebt sich auf hellem Grund ab (Flächen, Rahmen, Fokus) */
   --ring: 41 96% 44%;
   --primary: 41 96% 44%;
   --primary-foreground: 40 45% 11%;
+  /* gerechnet von schriftAufHell (lib/accent.ts), hier nur bis der gewählte Akzent gesetzt ist */
+  --primary-text: 41 96% 28%;
   --accent: 240 12% 92%;
   --accent-foreground: 240 12% 12%;
   --destructive: 0 72% 48%;

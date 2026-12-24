@@ -14,6 +14,13 @@ import { toast } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { STUFEN, stufeLabel, type Stufe } from '../model'
 
+// Zeile mit einem Satz, der ganz zu lesen ist (LiveSatz): Griff, Nummer, Feld, Knöpfe. Ab 240 px
+// (`basis-60`) steht das Feld daneben, bei weniger Platz rücken die Knöpfe darunter – neben ihnen
+// blieben ihm im Fehlerfall bei offener Schublade 120 px, der Satz war zehn Zeilen hoch.
+export const SATZ_ZEILE = 'flex flex-wrap items-center gap-2'
+export const SATZ_FELD = 'grow basis-60'
+export const SATZ_KNOEPFE = 'ml-auto flex shrink-0 items-center gap-2'
+
 export function StufeSelect({
   value,
   onChange,

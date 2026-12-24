@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { APP_ID, APP_NAME, PREVIOUS_APP_NAMES } from '@shared/brand'
 import { FOTO_PROTOCOL } from '@shared/fotos'
 import { JINGLE_PROTOCOL, MANUAL_PROTOCOL, MEDIA_PROTOCOL } from '@shared/ipc-contracts'
+import { kioskRoute } from '@shared/toolWindows'
 import { registerFotoProtocol } from './ipc/fotos.handlers'
 import {
   registerIpcHandlers,
@@ -37,6 +38,7 @@ import { initAppUpdates } from './services/appUpdate/appUpdate'
 import { initFfmpegUpdates } from './services/ffmpeg/ffmpegUpdate'
 import { logLine } from './services/log'
 import { hasRunningWork, stopAllWork } from './services/shutdown'
+import { getSettings } from './services/store'
 import { disposeAtem } from './services/atem/atemService'
 import { disposeOsc } from './services/osc/oscService'
 import { stopJingleRemote } from './services/jingle/jingleRemoteServer'
@@ -141,7 +143,9 @@ if (process.platform === 'win32' && app.isPackaged) app.setAppUserModelId(APP_ID
 let mainWin: BrowserWindow | null = null
 
 function createMainWindow(): void {
-  const win = createWindow()
+  // Kundenansicht: gleich das gesperrte Werkzeug laden. Der Umweg über den Startbildschirm ließ
+  // ihn aufblitzen, und er war für einen Moment anklickbar (B11).
+  const win = createWindow({ hash: kioskRoute(getSettings().kioskToolId) ?? '' })
   mainWin = win
   win.on('closed', () => {
     if (mainWin === win) mainWin = null

@@ -17,7 +17,8 @@ export const NEUIGKEITEN: Neuigkeit[] = [
   {
     datum: '2026-12-24',
     punkte: [
-      'Eine Erklärung hinter dem ⓘ bleibt beim Wischen offen und läuft mit. Tippe daneben, dann schließt sie.'
+      'Eine Erklärung hinter dem ⓘ bleibt beim Wischen offen und läuft mit. Tippe daneben, dann schließt sie.',
+      'Im hellen Design ist Schrift in der Akzentfarbe dunkler und damit besser zu lesen.'
     ]
   },
   {

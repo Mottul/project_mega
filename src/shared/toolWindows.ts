@@ -85,6 +85,16 @@ export function pwaToolIds(): string[] {
 /** Kennzeichen in der Route (`/tool/<id>?fenster=1`): Das Werkzeug läuft in seinem eigenen Fenster. */
 export const OWN_WINDOW_PARAM = 'fenster'
 
+/** Schlichte Kennung eines Werkzeugs? Sie kommt aus dem Renderer oder aus settings.json. */
+export function isToolId(id: unknown): id is string {
+  return typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id)
+}
+
+/** Route der Kundenansicht (`kioskToolId`); null = keine gesetzt */
+export function kioskRoute(id: unknown): string | null {
+  return isToolId(id) ? `/tool/${id}?kiosk=1` : null
+}
+
 /** Läuft das kleine Werkzeug auch verdeckt weiter (Fenster ohne Hintergrund-Drosselung)? */
 export function runsInBackground(id: string): boolean {
   return isSmallTool(id) && SMALL_TOOLS[id].background === true

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   fitHeight,
   isSmallTool,
+  isToolId,
+  kioskRoute,
   pwaToolIds,
   runsInBackground,
   restoreBounds,
@@ -46,6 +48,31 @@ describe('toolWindowSize', () => {
     expect(runsInBackground('timecode')).toBe(false)
     expect(runsInBackground('video-player')).toBe(false)
     expect(runsInBackground('toString')).toBe(false)
+  })
+})
+
+describe('Kennung und Kundenansicht', () => {
+  it('nimmt nur schlichte Kennungen (sie kommt aus dem Renderer oder aus settings.json)', () => {
+    expect(isToolId('media-info')).toBe(true)
+    for (const bad of [
+      '',
+      'Media-Info',
+      '../x',
+      'a/b',
+      'a?b',
+      'a\n',
+      'x'.repeat(41),
+      7,
+      null,
+      undefined
+    ])
+      expect(isToolId(bad), JSON.stringify(bad)).toBe(false)
+  })
+
+  it('führt gleich ins gesperrte Werkzeug, ohne Kundenansicht nirgendwohin (B11)', () => {
+    expect(kioskRoute('media-info')).toBe('/tool/media-info?kiosk=1')
+    expect(kioskRoute(null)).toBeNull()
+    expect(kioskRoute('x?kiosk=0#/')).toBeNull()
   })
 })
 

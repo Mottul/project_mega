@@ -424,6 +424,16 @@ Aus dem Mini-Manual (B38, 21.12.2026; im E2E gemessen, `e2e/mini-manual-layout.m
   blieb trotzdem grün. Abhilfe: `maxHeight` aus der gemessenen Höhe des scrollenden Bereichs
   (nicht `100vh` – Leisten brechen um), Kopf `shrink-0`, nur das Blatt scrollt in sich; im Test
   jedes Teil der Spalte einzeln auf „ganz sichtbar“ prüfen.
+- **Ein Feld, das mit dem Text wächst, braucht eine Mindestbreite** (B10, 24.12.2026). Neben Griff,
+  Nummer und Knöpfen blieben ihm in der schmalsten Anordnung 120 px: Der Satz war ganz da, aber zehn
+  Zeilen hoch. Der Test bei 1366 px war grün, gesehen erst im Bild mit offener Schublade. Zeile
+  `flex-wrap`, Feld `grow basis-60`, die Knöpfe als eine Gruppe mit `ml-auto` – dann rücken sie
+  darunter (`SATZ_ZEILE` in `mini-manual/ui/teile.tsx`). Im Test die schmalste Anordnung mitmessen.
+- **Kontrast dort rechnen, wo die Schrift steht, nicht auf Weiß** (B13, 24.12.2026). Akzentschrift
+  steht oft auf der eigenen Tönung (`bg-primary/10` bis `/20`); was auf Weiß gerade 4,5 : 1 hat,
+  kommt dort nur auf 3,3 bis 3,9 (für alle Akzente nachgerechnet). `schriftAufHell()` in `lib/accent.ts` rechnet deshalb gegen die 20-%-Tönung. Umgekehrt
+  ist die abgedunkelte Schrift auf festem Schwarz zu dunkel (Knöpfe auf dem Videobild): dort
+  `text-[hsl(var(--primary))]`.
 - **Was erst sichtbar wird, wenn ein Rand ins Bild kommt.** Die Seiten der Seitenansicht waren
   so breit wie das ganze Feld (gemessene Breite), die Liste mit senkrechter Scroll-Leiste also
   zu schmal – die waagrechte Leiste lag unter dem Fenster, bis die Liste in die Spalte passte.

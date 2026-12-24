@@ -23,7 +23,7 @@ import { api } from '@renderer/lib/api'
 import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
 import { APP_NAME } from '@shared/brand'
-import { isSmallTool } from '@shared/toolWindows'
+import { isSmallTool, kioskRoute } from '@shared/toolWindows'
 import { MottulboxLogo } from '@renderer/components/MottulboxLogo'
 import { cn } from '@renderer/lib/utils'
 import { findTool, tools } from '@renderer/tools/registry'
@@ -124,12 +124,12 @@ export function Launcher(): JSX.Element {
     document.title = APP_NAME
   }, [])
 
-  // Kundenansicht: ist ein Start-Tool gesetzt, direkt (gesperrt) dorthin springen.
+  // Kundenansicht: Das Hauptfenster lädt das gesetzte Werkzeug gleich selbst (main/index.ts).
+  // Hier nur das Netz, falls doch der Startbildschirm geladen wird (Neuladen beim Entwickeln).
   useEffect(() => {
     void api.getSettings().then((s) => {
-      if (s.kioskToolId && findTool(s.kioskToolId)) {
-        navigate(`/tool/${s.kioskToolId}?kiosk=1`, { replace: true })
-      }
+      const route = kioskRoute(s.kioskToolId)
+      if (route && findTool(s.kioskToolId ?? '')) navigate(route, { replace: true })
     })
   }, [navigate])
 

@@ -238,6 +238,10 @@ Git), `vendor/` (optionales NDI-Binding) und `docs/`.
   aus CSS-Variablen (`@renderer/lib/accent`). Farben immer über Tailwind-Tokens (`primary`,
   `border`, …), nie hart kodiert. Statusfarben `success`, `warning` und `danger` (Rot für Schrift,
   Rahmen und Tönung; `destructive` nur für volle Flächen), Hinweise im Inhalt als `Alert`.
+  Akzent als Schrift (`text-primary`) nimmt eine eigene Variable, `--primary-text`: Im hellen Design
+  dunkelt `schriftAufHell()` in `lib/accent.ts` den Akzent ab, bis er auf seiner eigenen Tönung
+  4,5 : 1 erreicht. Auf fest schwarzem Grund (Knöpfe auf dem Videobild) steht deshalb
+  `text-[hsl(var(--primary))]`. Kontraste rechnet `lib/kontrast.ts`.
 
 ### Was wohin gehört
 

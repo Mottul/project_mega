@@ -192,7 +192,7 @@ export function FrontView({ d, buildMode }: { d: WallMetrics; buildMode: BuildMo
 
         {/* Beschriftung der Nutzfläche */}
         {content && content.width > 60 && content.height > 30 && (
-          <g textAnchor="middle" className="fill-primary font-semibold">
+          <g textAnchor="middle" className="fill-current font-semibold text-primary">
             <text
               x={content.x + content.width / 2}
               y={content.y + content.height / 2}

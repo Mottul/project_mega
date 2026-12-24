@@ -35,6 +35,9 @@ Leitbild und Teil K.
   Startbildschirms, B31). Neue Farben dafür in `tailwind.config.js` ändern die PWA nicht, solange
   keine Datei aus `sources.ts` sie benutzt – vor dem PR die Prüfsumme von `sw.js` aus
   `npm run pwa:build` gegen main vergleichen (gleich = keine neue Version; B26 am 8. Dezember 2026).
+  Umgekehrt gilt in der PWA, was App und PWA gemeinsam nutzen: Seit B13 nimmt `text-primary` die
+  Variable `--primary-text` (`main.css`, `lib/accent.ts`, `textColor` in `tailwind.config.js`), im
+  hellen Design ist Akzentschrift also auch am Handy dunkler – mit Eintrag in „Was ist neu“.
 - Neues Werkzeug: in `SMALL_TOOLS`, `tools/registry.ts` **und** `src/pwa/tools.ts`
   (`src/pwa/tools.test.ts` vergleicht); Beschreibung im Manifest (`src/pwa/build/plugin.ts`)
   und in `src/pwa/index.html` nachziehen. Jede Änderung, die die PWA erreicht, meldet sich am

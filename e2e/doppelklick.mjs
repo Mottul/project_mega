@@ -570,7 +570,7 @@ const schritte = [
     name: 'Mini-Manual, Schritte',
     vorbereiten: () => kapitel('einAus'),
     knopf: '[aria-label="Schritt entfernen"]',
-    eintrag: '[data-testid="block"] input[aria-label^="Schritt "]',
+    eintrag: '[data-testid="block"] :is(input, textarea)[aria-label^="Schritt "]',
     n: 4
   }),
   liste({
@@ -591,7 +591,7 @@ const schritte = [
     name: 'Mini-Manual, Schritte eines Fehlerfalls',
     vorbereiten: () => kapitel('fehlersuche'),
     knopf: '[data-testid="fall-schritt"] [aria-label="Schritt entfernen"]',
-    eintrag: '[data-testid="fall-schritt"] input[aria-label$="Frage oder Anweisung"]'
+    eintrag: '[data-testid="fall-schritt"] :is(input, textarea)[aria-label$="Frage oder Anweisung"]'
   }),
   liste({
     name: 'LED-Wall, Abschnitte des Builders',

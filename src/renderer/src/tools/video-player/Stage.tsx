@@ -388,7 +388,7 @@ function OverlayKnopf({
       }}
       className={cn(
         'flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[11px] transition-colors hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
-        an ? 'text-primary' : 'text-white/90'
+        an ? 'text-[hsl(var(--primary))]' : 'text-white/90'
       )}
     >
       {children}

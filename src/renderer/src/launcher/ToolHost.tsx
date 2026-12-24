@@ -12,7 +12,7 @@ import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
 import { cn } from '@renderer/lib/utils'
 import { useTitleDetail } from '@renderer/lib/windowTitle'
 import { windowTitle } from '@shared/brand'
-import { isSmallTool, OWN_WINDOW_PARAM } from '@shared/toolWindows'
+import { isSmallTool, kioskRoute, OWN_WINDOW_PARAM } from '@shared/toolWindows'
 import { findTool } from '@renderer/tools/registry'
 import { KioskContext } from './kiosk'
 import { useFitToolWindow } from './useFitToolWindow'
@@ -54,6 +54,13 @@ export function ToolHost(): JSX.Element {
     navigate('/', { replace: true })
   }, [redirect, tool, navigate])
 
+  // Kundenansicht mit einem Werkzeug, das es nicht (mehr) gibt (ältere Fassung, umbenannt): Das
+  // Hauptfenster lädt es ungeprüft – der Startbildschirm hilft weiter, eine Fehlerseite nicht.
+  const kioskLeer = kiosk && !tool
+  useEffect(() => {
+    if (kioskLeer) navigate('/', { replace: true })
+  }, [kioskLeer, navigate])
+
   // In der Kundenansicht: Strg+Shift+K verlässt sie (und hebt den Auto-Start auf).
   useEffect(() => {
     if (!kiosk) return
@@ -67,6 +74,8 @@ export function ToolHost(): JSX.Element {
     return () => window.removeEventListener('keydown', onKey)
   }, [kiosk, navigate])
 
+  if (redirect || kioskLeer) return <div className="h-full" />
+
   if (!tool) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4">
@@ -78,15 +87,13 @@ export function ToolHost(): JSX.Element {
     )
   }
 
-  if (redirect) return <div className="h-full" />
-
   const Icon = tool.icon
   const Tool = tool.component
 
   async function enableKiosk(): Promise<void> {
     if (!tool) return
     await api.setSettings({ kioskToolId: tool.id })
-    navigate(`/tool/${tool.id}?kiosk=1`, { replace: true })
+    navigate(kioskRoute(tool.id) ?? '/', { replace: true })
   }
 
   return (
