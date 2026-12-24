@@ -170,6 +170,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   für Schrift, Rahmen und Tönung, `destructive` nur für volle Flächen (Knöpfe, „Live“); Hinweise
   im Inhalt als `Alert` (`components/ui/alert`); Symbol und Farbe je Statusstufe aus `STATUS`
   (`components/ui/status`).
+- Knöpfe, die erst beim Darüberfahren erscheinen (`opacity-0 group-hover:opacity-100`), brauchen dazu
+  `has-[:focus-visible]:opacity-100` (Tastatur) und `finger:opacity-50` (Touch-Monitor, `lib/finger.ts`).
 - **Speichern – vier Orte, nie eigener localStorage-Parser** (Tabelle in docs/ENTWICKLUNG.md):
   Einstellungen (Pfade, Geräte/Ausgaben, Player/Timer, alles, was main braucht) in
   settings.json – Renderer: `useSettings(sel)` + `updateSettings(patch)` aus

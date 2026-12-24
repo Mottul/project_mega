@@ -5,6 +5,7 @@ import { applyTheme, storedThemeMode } from './lib/theme'
 import { applyAccent, storedAccent } from './lib/accent'
 import { applyDensity, storedDensity } from './lib/density'
 import { setAktivMelder } from './lib/aktivMelden'
+import { beobachteFinger } from './lib/finger'
 import { setStorageErrorHandler } from './lib/persistStorage'
 import { toast } from './lib/toast'
 import './assets/main.css'
@@ -22,6 +23,7 @@ applyAccent(storedAccent())
 // Vollbild-Ausgaben bleiben in Normaldichte -- ihre Größen kommen aus px/vw und
 // die Kompakt-Schriftgröße würde dort nichts bringen.
 applyDensity(isOutputWindow ? 'normal' : storedDensity())
+beobachteFinger()
 
 const container = document.getElementById('root')
 if (!container) throw new Error('#root nicht gefunden')
