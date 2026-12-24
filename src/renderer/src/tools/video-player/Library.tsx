@@ -39,11 +39,27 @@ import { sucheMedien } from './layout'
 
 type ViewMode = 'large' | 'small' | 'list'
 
-const ANSICHTEN: { id: ViewMode; label: string }[] = [
-  { id: 'large', label: 'Große Kacheln' },
-  { id: 'small', label: 'Kleine Kacheln' },
-  { id: 'list', label: 'Liste' }
+const ANSICHTEN: { id: ViewMode; label: string; info: string }[] = [
+  { id: 'large', label: 'Große Kacheln', info: 'Große Vorschaubilder mit Titel und Dauer.' },
+  { id: 'small', label: 'Kleine Kacheln', info: 'Mehr Medien auf einmal, nur als Bild.' },
+  { id: 'list', label: 'Liste', info: 'Eine Zeile je Medium, dazu die Dateigröße.' }
 ]
+
+/** Name und Satz für die Info-Zeile (lib/infoZeile.ts) */
+const infoZeile = (name: string, info: string): Record<string, string> => ({
+  'data-info-name': name,
+  'data-info': info
+})
+// Die Knöpfe an einem Medium nennen sich selbst: Sonst erbten sie Namen und Satz der Kachel
+const ZUR_PLAYLIST = infoZeile('Zur Playlist', 'Hängt das Medium hinten an die Playlist an.')
+const NEU_EINBACKEN = infoZeile(
+  'Neu einbacken',
+  'Rechnet das Medium aus dem Original neu, mit den jetzigen Einstellungen.'
+)
+const LOESCHEN = infoZeile(
+  'Löschen',
+  'Löscht das Medium nach einer Rückfrage aus Bibliothek und Playlist.'
+)
 
 /** Spalten nach dem Platz im Feld: so viele, wie mit der Mindestbreite hineinpassen */
 const KACHEL_SPALTEN: Record<Exclude<ViewMode, 'list'>, string> = {
@@ -170,6 +186,7 @@ export function Library({
   function libraryItemDnd(m: MediaItem): HTMLAttributes<HTMLElement> {
     return {
       draggable: true,
+      ...infoZeile(m.title, 'Doppelklick oder Ziehen legt das Medium in die Playlist.'),
       onDragStart: (e) => e.dataTransfer.setData('text/x-media-id', m.id),
       onDoubleClick: () => void cmd({ type: 'add', mediaIds: [m.id] })
     }
@@ -180,7 +197,13 @@ export function Library({
       area="bibliothek"
       testId="feld-bibliothek"
       title="Bibliothek"
-      count={leer ? undefined : library.length}
+      count={
+        leer ? undefined : (
+          <span {...infoZeile('Bibliothek', 'So viele Medien sind importiert.')}>
+            {library.length}
+          </span>
+        )
+      }
       ablage={ablage}
       actions={
         <>
@@ -197,39 +220,62 @@ export function Library({
             align="end"
             breite="w-44"
             className="h-6 gap-1 px-2"
+            info="Holt Videos und Bilder in die Bibliothek – oder einfach hierher ziehen."
           >
-            <MenuItem onSelect={() => void importFiles()}>Dateien …</MenuItem>
-            <MenuItem onSelect={() => void importFolder()}>Ordner …</MenuItem>
+            <MenuItem
+              info="Videos und Bilder auswählen, auch mehrere auf einmal."
+              onSelect={() => void importFiles()}
+            >
+              Dateien …
+            </MenuItem>
+            <MenuItem
+              info="Nimmt alle Videos und Bilder eines Ordners, auch aus Unterordnern."
+              onSelect={() => void importFolder()}
+            >
+              Ordner …
+            </MenuItem>
           </Menu>
           <Menu
             label="Bibliothek"
             knopf={<Ellipsis className="size-4" />}
             knopfLabel="Mehr zur Bibliothek"
             title="Mehr"
+            info="Ansicht wählen und Aktionen für die ganze Bibliothek."
             align="end"
             className="size-6 p-0 text-muted-foreground hover:text-foreground"
           >
             <MenuLabel>Ansicht</MenuLabel>
             {ANSICHTEN.map((a) => (
-              <MenuItem key={a.id} checked={view === a.id} onSelect={() => setView(a.id)}>
+              <MenuItem
+                key={a.id}
+                checked={view === a.id}
+                info={a.info}
+                onSelect={() => setView(a.id)}
+              >
                 {a.label}
               </MenuItem>
             ))}
             <MenuSeparator />
             <MenuItem
               disabled={leer}
+              info="Hängt alle Medien der Bibliothek hinten an die Playlist an."
               onSelect={() => void cmd({ type: 'add', mediaIds: library.map((m) => m.id) })}
             >
               Alle zur Playlist
             </MenuItem>
             <MenuItem
               title="Speicherort der konvertierten Medien"
+              info="Öffnet den Ordner, in dem die konvertierten Medien liegen."
               onSelect={() => void openMediaDir()}
             >
               Medienordner öffnen
             </MenuItem>
             <MenuSeparator />
-            <MenuItem disabled={leer} onSelect={() => void leeren(library)}>
+            <MenuItem
+              disabled={leer}
+              info="Löscht nach einer Rückfrage alle Medien und leert die Playlist."
+              onSelect={() => void leeren(library)}
+            >
               Bibliothek leeren …
             </MenuItem>
           </Menu>
@@ -254,6 +300,7 @@ export function Library({
               onChange={(e) => setSuche(e.target.value)}
               placeholder="Titel suchen …"
               aria-label="Bibliothek durchsuchen"
+              data-info="Zeigt nur Medien, in deren Titel jedes Wort vorkommt."
               className="h-8 pl-8"
             />
           </div>
@@ -271,7 +318,12 @@ export function Library({
           <span className="flex-1 text-warning">
             {staleItems.length} Medium/Medien ≠ Wand-Auflösung ({wallW}×{wallH}).
           </span>
-          <Button size="sm" variant="outline" onClick={() => void reconvertStale()}>
+          <Button
+            size="sm"
+            variant="outline"
+            data-info="Rechnet diese Medien aus dem Original neu auf die Größe der Wand um."
+            onClick={() => void reconvertStale()}
+          >
             Neu konvertieren
           </Button>
         </div>
@@ -320,6 +372,7 @@ export function Library({
                 className="shrink-0 rounded p-1 text-muted-foreground hover:bg-primary hover:text-primary-foreground"
                 onClick={() => void cmd({ type: 'add', mediaIds: [m.id] })}
                 title="Zur Playlist"
+                {...ZUR_PLAYLIST}
               >
                 <Plus className="size-4" />
               </button>
@@ -329,6 +382,7 @@ export function Library({
                   void api.player.reconvert([m.id], { width: wallW, height: wallH }, fit)
                 }
                 title="Neu einbacken aus dem Original (aktuelle Auflösung + Aufbereitung/Blur)"
+                {...NEU_EINBACKEN}
               >
                 <RefreshCw className="size-4" />
               </button>
@@ -337,6 +391,7 @@ export function Library({
                 onClick={() => void loeschen(m)}
                 title="Aus der Bibliothek löschen"
                 aria-label={`„${m.title}“ aus der Bibliothek löschen`}
+                {...LOESCHEN}
               >
                 <Trash2 className="size-4" />
               </button>
@@ -385,6 +440,7 @@ export function Library({
                   className="rounded bg-black/70 p-1 text-white hover:bg-primary hover:text-primary-foreground"
                   onClick={() => void cmd({ type: 'add', mediaIds: [m.id] })}
                   title="Zur Playlist hinzufügen"
+                  {...ZUR_PLAYLIST}
                 >
                   <Plus className="size-3.5" />
                 </button>
@@ -394,6 +450,7 @@ export function Library({
                     void api.player.reconvert([m.id], { width: wallW, height: wallH }, fit)
                   }
                   title="Neu einbacken aus dem Original (aktuelle Auflösung + Aufbereitung/Blur)"
+                  {...NEU_EINBACKEN}
                 >
                   <RefreshCw className="size-3.5" />
                 </button>
@@ -402,6 +459,7 @@ export function Library({
                   onClick={() => void loeschen(m)}
                   title="Aus der Bibliothek löschen"
                   aria-label={`„${m.title}“ aus der Bibliothek löschen`}
+                  {...LOESCHEN}
                 >
                   <Trash2 className="size-3.5" />
                 </button>

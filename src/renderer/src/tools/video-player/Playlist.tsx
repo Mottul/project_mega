@@ -58,9 +58,14 @@ export function PlaylistFeld({
       testId="feld-playlist"
       title="Playlist"
       count={
-        n > 0
-          ? `${n} · ${fmtTime(gesamtdauer(pstate.playlist, pstate.imageDurationSec))}`
-          : undefined
+        n > 0 ? (
+          <span
+            data-info-name="Playlist"
+            data-info="Wie viele Einträge es sind und wie lange sie zusammen dauern."
+          >
+            {n} · {fmtTime(gesamtdauer(pstate.playlist, pstate.imageDurationSec))}
+          </span>
+        ) : undefined
       }
       actions={
         <>
@@ -70,11 +75,13 @@ export function PlaylistFeld({
             knopf={<Ellipsis className="size-4" />}
             knopfLabel="Mehr zur Playlist"
             title="Mehr"
+            info="Weitere Aktionen für die ganze Playlist."
             align="end"
             className="size-6 p-0 text-muted-foreground hover:text-foreground"
           >
             <MenuItem
               disabled={n === 0}
+              info="Nimmt nach einer Rückfrage alle Einträge heraus – die Medien bleiben."
               onSelect={() => void leeren(pstate.playlist.map((m) => m.id))}
             >
               Playlist leeren …
@@ -157,6 +164,7 @@ function PlaylistSpeichern({
       <input
         autoFocus
         aria-label="Name der Playlist"
+        data-info="Enter speichert, Esc bricht ab – eine Playlist mit diesem Namen wird ersetzt."
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
@@ -268,6 +276,7 @@ export function PlaylistTabs({
               className="text-muted-foreground hover:text-danger"
               title="Playlist löschen"
               aria-label={`Playlist „${p.name}“ löschen`}
+              data-info="Löscht die gespeicherte Playlist nach einer Rückfrage – die Medien bleiben."
             >
               <X className="size-3.5" />
             </button>
@@ -387,6 +396,12 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
               <button
                 type="button"
                 className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                data-info-name={m.title}
+                data-info={
+                  laeuft
+                    ? 'Dieser Titel ist gerade dran – ein Klick spielt ihn von vorn.'
+                    : 'Ein Klick springt zu diesem Titel und spielt ihn ab.'
+                }
                 onClick={() => void cmd({ type: 'goto', index: i })}
               >
                 <span className="flex w-6 shrink-0 justify-end text-xs tabular-nums text-muted-foreground">
@@ -401,12 +416,22 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
                 <Badge
                   tone="neutral"
                   data-testid="playlist-danach"
+                  data-info-name="Danach"
+                  data-info="Dieser Titel kommt als Nächstes."
                   className="shrink-0 px-1.5 py-0 text-[10px]"
                 >
                   Danach
                 </Badge>
               )}
-              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+              <span
+                className="shrink-0 text-xs tabular-nums text-muted-foreground"
+                data-info-name="Dauer"
+                data-info={
+                  m.durationSec
+                    ? 'So lang ist das Video.'
+                    : `Ein Bild steht ${pstate.imageDurationSec} s – einstellbar unter „Wiedergabe“.`
+                }
+              >
                 {m.durationSec ? fmtTime(m.durationSec) : 'Bild'}
               </span>
               {/* Für die Tastatur: unsichtbar, bis ein Element der Zeile den Tastaturfokus hat –
@@ -420,6 +445,7 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
                   disabled={i === 0}
                   aria-label="Eintrag nach oben"
                   title="nach oben"
+                  data-info="Schiebt den Eintrag einen Platz nach oben."
                   onClick={() => verschiebe(i, 'hoch')}
                 >
                   <ArrowUp className="size-3.5" />
@@ -432,6 +458,7 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
                   disabled={i === liste.length - 1}
                   aria-label="Eintrag nach unten"
                   title="nach unten"
+                  data-info="Schiebt den Eintrag einen Platz nach unten."
                   onClick={() => verschiebe(i, 'runter')}
                 >
                   <ArrowDown className="size-3.5" />
@@ -443,6 +470,7 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
                 onClick={() => entferne(i)}
                 aria-label="Entfernen"
                 title="Aus der Playlist entfernen"
+                data-info="Nimmt den Titel aus der Playlist – in der Bibliothek bleibt er."
               >
                 <X className="size-4" />
               </button>

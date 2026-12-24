@@ -154,6 +154,12 @@ export function VideoPlayer(): JSX.Element {
           active={
             pstate.outputOpen || Boolean(ndi.status?.running) || Boolean(stream.status?.running)
           }
+          statusName={!current ? 'Playlist leer' : pstate.playing ? 'Läuft gerade' : 'Angehalten'}
+          statusInfo={
+            current
+              ? 'Das Medium, das gerade dran ist, mit Zeit und Dauer.'
+              : 'Ein Doppelklick in der Bibliothek legt ein Medium in die Playlist.'
+          }
           status={
             current ? (
               <>
