@@ -90,6 +90,14 @@ Schritt nennt. `haertung.mjs` war so in 9 von 10 Schritten rot – und zeigte ne
 Strg+R das Hauptfenster wirklich neu lud, was vorher nur aus dem Menü abgelesen war. Ein
 Schritt, der schon vorher grün ist, prüft nichts.
 
+**Nach einem neuen Schritt mitten im Skript auch alle Schritte danach laufen lassen**, nicht nur
+den neuen: Sie übernehmen, was er verstellt (Auswahl, Seite, Fenstergröße). Der Schritt zur
+Einfüge-Markierung (E6, `video-generator-layout.mjs`) ließ die erste Kachel gewählt. Ein späterer
+Schritt wählte deshalb erst selbst wieder den Clip, suchte dessen `<video>` 4–5 ms zu früh und war
+in der CI rot; ein anderer blieb grün, prüfte aber nicht mehr den engsten Fall (Ausschnitt unter
+der Vorschau). Was ein Schritt braucht, stellt er deshalb selbst her (`waehle(11)`), und auf
+alles, was erst nach einer Antwort aus main im Dokument steht, wartet er mit `waitFor`.
+
 ## Unsichtbar und stumm (lokal, während jemand am Rechner arbeitet)
 
 Die Skripte öffnen sonst Fenster, auch im Vollbild, holen sich den Fokus und spielen Testtöne. So
@@ -106,8 +114,8 @@ offen (`isVisible()`), gezeichnet wird mit voller Rate (gemessen 59 Bilder/s).
 
 - Skripte ohne Ausgaben und ohne echten Fensterfokus laufen so: `player-layout`, `layout`,
   `doppelklick`, `timer-layout`, `smoke`, `info-zeile`, `schublade-gruppen`, `mini-manual`,
-  `mini-manual-layout`. Braucht ein Schritt den echten Fokus oder prüft er das Vollbild auf dem
-  Monitor, entscheidet die CI.
+  `mini-manual-layout`, `video-generator-layout`. Braucht ein Schritt den echten Fokus oder prüft
+  er das Vollbild auf dem Monitor, entscheidet die CI.
 - **Mehrere zugleich:** Jedes Skript hat seinen eigenen Benutzerordner. Drei nebeneinander auf
   sechs Kernen waren stabil; `player-layout` allein braucht zwei Minuten.
 - **Erst den alten Stand:** Die neuen Schritte gegen das schon gebaute `out/` laufen lassen, bevor

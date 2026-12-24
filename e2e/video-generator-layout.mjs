@@ -436,6 +436,8 @@ try {
       'Aufträge: ohne Auftrag kein Feld; vier gescheiterte – höchstens drei Zeilen hoch, die Liste scrollt in sich, bei 1024 × 600 scrollt die Seite nicht',
       async () => {
         await fenster(1024, 600)
+        // der Clip: Sein Ausschnitt steht unter der Vorschau – enger wird es nicht
+        await waehle(11)
         assert.equal(await page.getByTestId('feld-auftraege').count(), 0, 'Feld ohne Auftrag')
         await gescheiterteAuftraege(4)
         await sleep(500)
@@ -510,7 +512,9 @@ try {
             const buehne = document.querySelector('[data-testid="vgen-stage"]')
             return buehne?.__marke === 1 && buehne.querySelector('video')?.__marke === 1
           })
-        assert.ok(await markieren(), 'kein <video> des Clips in der Vorschau')
+        // Das <video> steht erst da, wenn main die Adresse der Datei geschickt hat: Wechselt die
+        // Auswahl gerade erst zum Clip, einige Millisekunden nach der Kachel
+        assert.ok(await waitFor(markieren, 5_000, 50), 'kein <video> des Clips in der Vorschau')
         for (const [w, h, offen, stufe] of [
           [1366, 768, true, 'mittel'],
           // die Schublade wechselt von angeheftet zu schwebend, die Arbeitsfläche wird breiter
