@@ -5,10 +5,32 @@
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
+import { launchApp, openRoute, root, runSteps, Skip, sleep, waitFor } from './harness.mjs'
 
 const ctx = await launchApp()
 const { page } = ctx
+
+/**
+ * Zweite App mit gesetzter Kundenansicht starten; `was` bekommt sie samt der Mitschrift ab dem
+ * ersten Moment: `geladen()` = jede Adresse des Hauptfensters, `startbildschirm()` = stand sein
+ * Suchfeld je im Dokument?
+ */
+async function mitKundenansicht(kioskToolId, was) {
+  const kunde = await launchApp({
+    args: ['-r', join(root, 'e2e', 'startMitschrift.cjs')],
+    settings: { kioskToolId }
+  })
+  try {
+    await was({
+      page: kunde.page,
+      geladen: () => kunde.app.evaluate(() => globalThis.__geladen),
+      startbildschirm: () =>
+        kunde.page.evaluate(() => document.documentElement.dataset.startbildschirm === 'ja')
+    })
+  } finally {
+    await kunde.close()
+  }
+}
 
 /** Höhen aller Kacheln des Startbildschirms (gerundet) */
 const kachelHoehen = () =>
@@ -543,6 +565,30 @@ try {
         assert.equal(dirs.dateien, medien)
         assert.equal(dirs.speichern, exporte)
       }
+    ],
+    [
+      'Kundenansicht: Das Hauptfenster lädt gleich das Werkzeug, der Startbildschirm war nie da (B11)',
+      () =>
+        mitKundenansicht('media-info', async (kunde) => {
+          await kunde.page
+            .getByText('Kundenansicht · Strg+Shift+K zum Verlassen')
+            .waitFor({ timeout: 15_000 })
+          const geladen = await kunde.geladen()
+          assert.match(geladen[0].url, /#\/tool\/media-info\?kiosk=1$/, JSON.stringify(geladen))
+          assert.equal(await kunde.startbildschirm(), false, 'Startbildschirm war im Dokument')
+          // Strg+Shift+K verlässt sie wie bisher
+          await kunde.page.keyboard.press('Control+Shift+K')
+          await kunde.page.getByPlaceholder('Werkzeug suchen…').waitFor({ timeout: 5_000 })
+        })
+    ],
+    [
+      'Kundenansicht mit einem Werkzeug, das es nicht (mehr) gibt: Startbildschirm statt Fehlerseite (B11)',
+      () =>
+        mitKundenansicht('gibt-es-nicht', async (kunde) => {
+          await kunde.page.getByPlaceholder('Werkzeug suchen…').waitFor({ timeout: 15_000 })
+          // zugleich die Gegenprobe: Die Mitschrift sieht den Startbildschirm, wenn er da ist
+          assert.ok(await waitFor(kunde.startbildschirm, 5_000), 'Mitschrift sieht ihn nicht')
+        })
     ],
     [
       'keine Konsolenfehler im Hauptfenster',
