@@ -6,6 +6,9 @@
 // Eine Zeile: Nummer bzw. ▶ (Klick springt hin), Redner, Titel, Dauer, Pfeile, ✕. Der laufende
 // Abschnitt bleibt im sichtbaren Teil der Liste – auch, wenn er von selbst weiterschaltet; nicht,
 // solange die Hand an der Liste ist oder in einem ihrer Felder getippt wird (lib/useNachruecken.ts).
+//
+// Leer: Knöpfe mit fester Zeit (F3) legen den ersten Abschnitt an. Sie stehen unter dem Text, also
+// tiefer als die neue Zeile – sonst träfe der zweite Klick eines Doppelklicks deren ✕.
 
 import { useRef } from 'react'
 import { ArrowDown, ArrowUp, Play, Plus, X } from 'lucide-react'
@@ -20,8 +23,23 @@ import { DurationInput, SegText } from './Felder'
 import { fmtTimer } from './format'
 import { gesamtdauer } from './layout'
 
+/** Minuten der Knöpfe im leeren Feld */
+const SCHNELLSTART = [5, 10, 15, 20, 30]
+
 function setzen(segments: TimerSegment[]): void {
   void api.timer.command({ type: 'setSegments', segments })
+}
+
+function anhaengen(segs: TimerSegment[], minuten: number): void {
+  setzen([
+    ...segs,
+    {
+      id: crypto.randomUUID(),
+      speaker: `Redner ${segs.length + 1}`,
+      title: '',
+      durationSec: minuten * 60
+    }
+  ])
 }
 
 export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Element {
@@ -60,17 +78,7 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
           className={KOPF_KNOPF}
           title="Abschnitt hinzufügen"
           data-info="Hängt unten einen neuen Abschnitt mit 10 Minuten an."
-          onClick={() =>
-            setzen([
-              ...segs,
-              {
-                id: crypto.randomUUID(),
-                speaker: `Redner ${segs.length + 1}`,
-                title: '',
-                durationSec: 600
-              }
-            ])
-          }
+          onClick={() => anhaengen(segs, 10)}
         >
           <Plus className="size-3.5" /> Hinzufügen
         </Button>
@@ -84,10 +92,30 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
         {...hand}
       >
         {segs.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-            Noch keine Abschnitte. Sie laufen nacheinander – z. B. „Begrüßung 5:00“, „Vortrag
-            20:00“, „Q&amp;A 10:00“. „Hinzufügen“ oben rechts legt einen an.
-          </p>
+          <div className="px-4 py-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              Noch keine Abschnitte. Sie laufen nacheinander – z. B. „Begrüßung 5:00“, „Vortrag
+              20:00“, „Q&amp;A 10:00“. „Hinzufügen“ oben rechts legt einen an, diese Knöpfe gleich
+              mit fester Zeit:
+            </p>
+            <div
+              role="group"
+              aria-label="Schnellstart"
+              className="mt-4 flex flex-wrap justify-center gap-2"
+            >
+              {SCHNELLSTART.map((min) => (
+                <Button
+                  key={min}
+                  variant="outline"
+                  size="sm"
+                  data-info="Legt einen Abschnitt mit dieser Zeit an – danach genügt „Start“."
+                  onClick={() => anhaengen(segs, min)}
+                >
+                  {min} min
+                </Button>
+              ))}
+            </div>
+          </div>
         ) : (
           segs.map((seg, i) => {
             const laeuft = i === state.current
