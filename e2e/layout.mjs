@@ -749,6 +749,34 @@ try {
       }
     ],
     [
+      'ⓘ steht neben seiner Beschriftung, nicht darunter: höchstens 1 px Versatz (B51)',
+      async () => {
+        await tool('video-player')
+        await drawer().waitFor({ timeout: 10_000 })
+        /** Je `Field` mit ⓘ: wie weit dessen Mitte unter der Mitte der Beschriftung liegt (px) */
+        const felder = await drawer().evaluate((lade) =>
+          [...lade.querySelectorAll('[data-info-name]')].flatMap((feld) => {
+            const tip = feld.querySelector(':scope > span > [data-infotip]')
+            const text = [...feld.querySelectorAll('span')].find(
+              (s) => s.children.length === 0 && s.textContent === feld.dataset.infoName
+            )
+            if (!tip || !text) return []
+            const t = tip.getBoundingClientRect()
+            // Bricht die Beschriftung um (breitere Schrift), gehört das ⓘ zu ihrer ersten Zeile
+            const zeile = parseFloat(getComputedStyle(text).lineHeight)
+            const px = t.top + t.height / 2 - (text.getBoundingClientRect().top + zeile / 2)
+            return [{ feld: feld.dataset.infoName, px: Math.round(px * 10) / 10 }]
+          })
+        )
+        assert.ok(felder.length >= 3, `nur ${felder.length} Felder mit ⓘ in der Schublade`)
+        assert.deepEqual(
+          felder.filter((f) => Math.abs(f.px) > 1),
+          [],
+          `das ⓘ steht nicht auf der Höhe der Beschriftung (${felder.length} Felder gemessen)`
+        )
+      }
+    ],
+    [
       'Testbild: Leiste wird live; zweimal Esc oder Schließen von außen beendet „Live“, einmal Esc nicht',
       async () => {
         await tool('test-patterns')
