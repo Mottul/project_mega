@@ -5,14 +5,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { hslZuRgb, kontrast, ueber, type Hsl, type Rgb } from '@renderer/lib/kontrast'
 import { CATEGORY_LABELS } from '@renderer/tools/types'
 import { FARBE, FARBEN, KATEGORIE_FARBE } from './farben'
 
 const assets = join(__dirname, '..', 'assets')
 const css = (name: string): string => readFileSync(join(assets, name), 'utf8')
-
-type Hsl = [number, number, number]
-type Rgb = [number, number, number]
 
 /** Variablen „--name: H S% L%“ eines Blocks (`:root {` bzw. `:root.light {`) */
 function block(text: string, selector: string): Record<string, Hsl> {
@@ -24,32 +22,6 @@ function block(text: string, selector: string): Record<string, Hsl> {
     out[m[1]] = [Number(m[2]), Number(m[3]), Number(m[4])]
   }
   return out
-}
-
-/** HSL -> sRGB, Kanäle 0 bis 1 */
-function rgb([h, s, l]: Hsl): Rgb {
-  const sat = s / 100
-  const lig = l / 100
-  const a = sat * Math.min(lig, 1 - lig)
-  const kanal = (n: number): number => {
-    const k = (n + h / 30) % 12
-    return lig - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))
-  }
-  return [kanal(0), kanal(8), kanal(4)]
-}
-
-/** Farbe mit Deckkraft `alpha` über einem Grund (wie `bg-kat-blau/10`) */
-const mischen = (farbe: Rgb, grund: Rgb, alpha: number): Rgb =>
-  farbe.map((c, i) => alpha * c + (1 - alpha) * grund[i]) as Rgb
-
-function luminanz(c: Rgb): number {
-  const lin = c.map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-}
-
-function kontrast(a: Rgb, b: Rgb): number {
-  const [x, y] = [luminanz(a), luminanz(b)].sort((p, q) => q - p)
-  return (x + 0.05) / (y + 0.05)
 }
 
 const abstand = (a: number, b: number): number => {
@@ -89,8 +61,8 @@ describe('Farbreihe: Zuordnung', () => {
 describe.each(themen)('Farbreihe, $name', ({ selector }) => {
   const werte = block(css('kategorien.css'), selector)
   const grund = block(css('main.css'), selector)
-  const farben = Object.fromEntries(Object.entries(werte).map(([k, v]) => [k, rgb(v)]))
-  const flaeche = (name: string): Rgb => rgb(grund[name])
+  const farben = Object.fromEntries(Object.entries(werte).map(([k, v]) => [k, hslZuRgb(v)]))
+  const flaeche = (name: string): Rgb => hslZuRgb(grund[name])
 
   it('jede Farbe der Reihe hat einen Wert, keine mehr', () => {
     expect(Object.keys(werte).sort()).toEqual(FARBEN.map((f) => `kat-${f}`).sort())
@@ -110,7 +82,7 @@ describe.each(themen)('Farbreihe, $name', ({ selector }) => {
   it('getönter Block einer Favoriten-Kategorie: Schrift, Symbol und Strich bleiben lesbar', () => {
     for (const f of FARBEN) {
       const farbe = farben[`kat-${f}`]
-      const block = mischen(farbe, flaeche('background'), deckkraft(FARBE[f].flaeche))
+      const block = ueber(farbe, flaeche('background'), deckkraft(FARBE[f].flaeche))
       // Hinweis „Werkzeuge hierher ziehen“ und Zahl im Titel: gedämpfte Schrift, 4,5 : 1
       expect(
         kontrast(flaeche('muted-foreground'), block),

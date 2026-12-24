@@ -43,6 +43,12 @@ module.exports = {
         'kat-pink': 'hsl(var(--kat-pink) / <alpha-value>)',
         'kat-grau': 'hsl(var(--kat-grau) / <alpha-value>)'
       },
+      // Akzent als Schrift: im hellen Design dunkler als der Akzent der Flächen und Rahmen, sonst
+      // wäre er dort zu blass (lib/accent.ts). Gilt für `text-primary` samt hover:, marker: und /70;
+      // auf Schwarz `text-[hsl(var(--primary))]` nehmen
+      textColor: {
+        primary: 'hsl(var(--primary-text) / <alpha-value>)'
+      },
       borderRadius: {
         lg: '0.625rem',
         md: '0.5rem',

@@ -417,6 +417,66 @@ try {
       }
     ],
     [
+      'Helles Design: Akzent als Schrift dunkler als auf dem Knopf, mindestens 4,5 : 1 (B13)',
+      async () => {
+        await tool('video-player')
+        const design = async (name, hell) => {
+          await page.getByRole('button', { name: 'Mottulbox', exact: true }).click()
+          await page.getByRole('tab', { name: 'Darstellung' }).click()
+          await page.getByRole('button', { name, exact: true }).click()
+          await page.keyboard.press('Escape')
+          const istHell = () =>
+            page.evaluate(() => document.documentElement.classList.contains('light'))
+          assert.ok(
+            await waitFor(async () => (await istHell()) === hell, 5_000),
+            `Design „${name}“`
+          )
+        }
+        /** Etikett der Ausgabe-Leiste und Fläche des Startknopfs, dazu ihr Kontrast auf Weiß */
+        const farben = async () => {
+          // Knopf ohne Maus darüber, `transition-colors` zu Ende
+          await page.locator('header [data-info-aus]').hover()
+          await sleep(300)
+          return page.evaluate(() => {
+            const leiste = document.querySelector('[data-testid="tool-bar"]')
+            const etikett = [...leiste.querySelectorAll('span')].find(
+              (e) => e.children.length === 0 && e.textContent === 'Ausgabe'
+            )
+            const knopf = [...leiste.querySelectorAll('button')].find((b) =>
+              /Vollbild starten|Im Fenster starten/.test(b.textContent)
+            )
+            const kontrast = (farbe) => {
+              const [r, g, b] = farbe.match(/[\d.]+/g).map((x) => Number(x) / 255)
+              const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+              return 1.05 / (0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) + 0.05)
+            }
+            const schrift = getComputedStyle(etikett).color
+            const flaeche = getComputedStyle(knopf).backgroundColor
+            return {
+              schrift,
+              flaeche,
+              schriftKontrast: Math.round(kontrast(schrift) * 100) / 100,
+              flaecheKontrast: Math.round(kontrast(flaeche) * 100) / 100
+            }
+          })
+        }
+        const dunkel = await farben()
+        assert.equal(dunkel.schrift, dunkel.flaeche, 'dunkel: Schrift und Knopf in einer Farbe')
+        await design('Hell', true)
+        try {
+          const hell = await farben()
+          assert.ok(
+            hell.schriftKontrast > hell.flaecheKontrast,
+            `Etikett nicht dunkler als der Knopf: ${JSON.stringify(hell)}`
+          )
+          assert.ok(hell.schriftKontrast >= 4.5, `Etikett zu blass: ${JSON.stringify(hell)}`)
+        } finally {
+          await design('Dunkel', false)
+        }
+        assert.deepEqual(await farben(), dunkel, 'nach dem Zurückstellen wieder wie vorher')
+      }
+    ],
+    [
       'Einstellungs-Dialog (B7, B9): bei 1024 × 600 ganz im Fenster, kein Bereich scrollt, Fokus bleibt drin',
       async () => {
         const vorher = page.viewportSize()
