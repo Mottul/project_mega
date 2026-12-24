@@ -103,8 +103,9 @@ ohne Fokus, nicht in der Taskleiste, die Maus geht hindurch, der Ton ist aus. F�
 offen (`isVisible()`), gezeichnet wird mit voller Rate (gemessen 59 Bilder/s).
 
 - Skripte ohne Ausgaben und ohne echten Fensterfokus laufen so: `player-layout`, `layout`,
-  `doppelklick`, `timer-layout`, `smoke`, `info-zeile`, `schublade-gruppen`, `mini-manual`. Braucht ein Schritt den
-  echten Fokus oder prüft er das Vollbild auf dem Monitor, entscheidet die CI.
+  `doppelklick`, `timer-layout`, `smoke`, `info-zeile`, `schublade-gruppen`, `mini-manual`,
+  `mini-manual-layout`. Braucht ein Schritt den echten Fokus oder prüft er das Vollbild auf dem
+  Monitor, entscheidet die CI.
 - **Mehrere zugleich:** Jedes Skript hat seinen eigenen Benutzerordner. Drei nebeneinander auf
   sechs Kernen waren stabil; `player-layout` allein braucht zwei Minuten.
 - **Erst den alten Stand:** Die neuen Schritte gegen das schon gebaute `out/` laufen lassen, bevor
