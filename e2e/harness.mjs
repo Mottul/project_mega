@@ -245,14 +245,38 @@ export const eintraege = (page, eintrag) =>
   )
 
 /**
+ * `fn` in der Seite ausführen, während deren Uhr steht: `performance.now()` geht nur weiter, wenn
+ * `fn` `window.uhrVor(ms)` ruft. Für zwei Klicks kurz nacheinander: Die Sperre der App dagegen
+ * (`lib/doppelklick.ts`, 0,3 s) liest diese Uhr. Stockt der Rechner zwischen den Klicks länger, wäre
+ * sie sonst zu Recht vorbei und der Schritt rot (macOS in der CI, 344 ms, Lauf 51483886550).
+ */
+export async function mitStehenderUhr(page, fn, arg) {
+  await page.evaluate(() => {
+    let jetzt = performance.now()
+    performance.now = () => jetzt
+    window.uhrVor = (ms) => (jetzt += ms)
+  })
+  try {
+    return await page.evaluate(fn, arg)
+  } finally {
+    // Die eigene Funktion lag nur über der des Browsers – ohne sie gilt wieder diese
+    await page.evaluate(() => {
+      delete performance.now
+      delete window.uhrVor
+    })
+  }
+}
+
+/**
  * Doppelklick auf das erste ✕ (CSS `knopf`) einer Liste, die nach dem ersten Klick nachrückt: zwei
- * Klicks auf dieselbe Stelle, `abstand` ms auseinander – der zweite erst, wenn die Liste (CSS
- * `eintrag`, wie bei `eintraege`) neu dasteht. Alles in der Seite: Über Playwright hätte jeder
- * Klick seine eigene Laufzeit. Liefert, das wievielte ✕ der zweite Klick traf (-1 = keines – dann
- * prüft der Schritt nichts), und wie lange die neue Liste da schon stand (ms).
+ * Klicks auf dieselbe Stelle, nach der Uhr der Seite `abstand` ms auseinander – der zweite, sobald
+ * die Liste (CSS `eintrag`, wie bei `eintraege`) neu dasteht. Alles in der Seite: Über Playwright
+ * hätte jeder Klick seine eigene Laufzeit. Liefert, das wievielte ✕ der zweite Klick traf (-1 =
+ * keines – dann prüft der Schritt nichts).
  */
 export const doppelklick = (page, { knopf, eintrag, abstand = 80 }) =>
-  page.evaluate(
+  mitStehenderUhr(
+    page,
     async ([knopf, eintrag, abstand]) => {
       const texte = () =>
         [...document.querySelectorAll(eintrag)].map((el) => el.value ?? el.textContent).join('|')
@@ -272,7 +296,7 @@ export const doppelklick = (page, { knopf, eintrag, abstand = 80 }) =>
         const beobachter = new MutationObserver(() => {
           if (texte() === vorher) return
           beobachter.disconnect()
-          fertig(performance.now())
+          fertig(true)
         })
         beobachter.observe(document.body, {
           childList: true,
@@ -280,17 +304,12 @@ export const doppelklick = (page, { knopf, eintrag, abstand = 80 }) =>
           characterData: true,
           attributes: true
         })
-        setTimeout(() => fertig(null), 5_000)
+        setTimeout(() => fertig(false), 5_000)
       })
-      const start = performance.now()
       const erstes = klick()
-      const da = await neu
-      if (da === null) return { erstes, zweites: null, seit: null }
-      // Den Rest warten, ohne die Seite freizugeben: Ein setTimeout käme auf einem ausgelasteten
-      // CI-Rechner auch einmal erst, wenn die Sperre (0,3 s) schon vorbei ist
-      while (performance.now() - start < abstand);
-      const seit = Math.round(performance.now() - da)
-      return { erstes, zweites: klick(), seit }
+      if (!(await neu)) return { erstes, zweites: null }
+      window.uhrVor(abstand)
+      return { erstes, zweites: klick() }
     },
     [knopf, eintrag, abstand]
   )
@@ -321,8 +340,7 @@ export async function pruefeDoppelklick(page, { knopf, eintrag }) {
   assert.equal(k.zweites, 0, `der zweite Klick traf nicht das nächste ✕: ${JSON.stringify(k)}`)
   // Zählte der zweite Klick doch, fehlt nach 0,4 s einer mehr – und das ✕ nimmt wieder etwas an
   await sleep(400)
-  const nach = `zweiter Klick ${k.seit} ms nach dem Nachrücken der Liste`
-  await listeWird(page, eintrag, alt.slice(1), nach)
+  await listeWird(page, eintrag, alt.slice(1), 'nach dem Doppelklick')
   await page.locator(knopf).first().click({ timeout: 5_000 })
   await listeWird(page, eintrag, alt.slice(2), 'ein Klick nach 0,4 s')
 }

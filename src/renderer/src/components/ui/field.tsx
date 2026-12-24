@@ -45,7 +45,8 @@ export function Field({
         {children}
       </Huelle>
       {hint && (
-        <span className="absolute right-0 top-0.5">
+        // `flex`: In einer Textzeile stünde der Knopf auf der Grundlinie, 6 px zu tief (B51)
+        <span className="absolute right-0 top-0.5 flex">
           <InfoTip text={hint} label={`Erklärung zu „${label}“`} />
         </span>
       )}

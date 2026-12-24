@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18 bis B20, B25, B27, B30, B32 bis B35, B37, B50, B51 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B50 und B51 vom 24. Dezember) |
+| **3 – Täglich spürbar** | B2, B12, B18 bis B20, B25, B27, B30, B32 bis B35, B37, B52 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 vom 24. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -406,8 +406,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug – Video-Player und Stage-Timer erledigt, die übrigen offen | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B50** | Stage-Timer: Eine geänderte Dauer gilt sofort, solange der Abschnitt noch nicht lief | S | – |
-| **B51** | Das ⓘ neben einer Beschriftung sitzt 6 px zu tief | S | – |
+| **B52** | Doppelklick auf ✕: auch dann nur ein Eintrag weg, wenn das Fenster dazwischen kurz hängt | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -710,37 +709,26 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
 
-### B50 – Stage-Timer: geänderte Dauer gilt sofort
+### B52 – Doppelklick auf ✕, während das Fenster hängt
 
-**Heute** (gefunden bei B34 am 24. Dezember 2026, im Test nachgestellt): „Hinzufügen“ legt einen
-Abschnitt mit 10:00 an, der erste steht gleich bereit. Stellt man seine Dauer auf 5:00, bleibt die
-Anzeige bei 10:00, und „Start“ zählt ab 10:00 – doppelt so lang wie eingegeben. Erst „Abschnitt von
-vorn“ oder „Stopp“ nimmt die neue Dauer. Ursache: `setSegments` in
-`src/main/services/timer/stageTimer.ts` behält die Restzeit, solange der Abschnitt derselbe ist.
-Richtig ist das, wenn er läuft oder pausiert, falsch, solange er unberührt bereitsteht.
+**Heute** (gefunden am 24. Dezember 2026 beim Härten der E2E-Klicks; gemessen in der gebauten App am
+Stage-Timer mit echten Mausklicks, 120 ms auseinander): Hängt das Fenster nach dem ersten Klick 450 ms
+oder länger, entfernt ein Doppelklick auf ✕ doch zwei Einträge, bei 250 ms nur einen. Ursache: Die
+Sperre in `lib/doppelklick.ts` fragt `performance.now()`, also wann das Fenster den Klick verarbeitet,
+nicht wann er kam. Der zweite wartet, bis das Fenster wieder frei ist, und dann sind die 0,3 s vorbei.
+Aus dem Code gelesen, nicht gemessen: Dasselbe gilt für Start und Stopp in der Leiste
+(`useWechselSperre`) und für ✕ auf der Handy-Seite des Players (`xFreiAb` in `player/remotePage.ts`).
 
-**So:** Steht der Abschnitt noch mit seiner vollen alten Dauer bereit (läuft nicht, nicht pausiert,
-Restzeit gleich alte Dauer), gilt die neue sofort. Sonst bleibt die Restzeit, wie sie ist, auch nach
-„+1 min“ vor dem Start.
+**So:** mit der Zeit des Klicks rechnen. `window.event.timeStamp` läuft nach derselben Uhr wie
+`performance.now()` und nannte im selben Versuch die richtigen 120 ms, verarbeitet wurden die Klicks
+471 ms auseinander. Ohne Ereignis wie bisher. Ein Klick, der vor der neuen Liste kam, zählt damit
+nie: Er galt der alten.
 
-**Abnahme:** `src/main/services/timer/stageTimer.test.ts` – die Dauer ändern, während der Abschnitt
-bereitsteht, läuft und pausiert, dazu nach „+1 min“ vor dem Start; ein Schritt in
-`e2e/timer-layout.mjs` (Dauer im Feld ändern, die Vorschau zeigt sie), am alten Stand rot.
-
-### B51 – ⓘ neben einer Beschriftung sitzt zu tief
-
-**Heute** (gemessen bei B34 am 24. Dezember 2026 in der gebauten App): In jedem `Field`
-(`components/ui/field.tsx`) liegt die Mitte des ⓘ 6 px unter der Mitte der Beschriftung, in allen
-Schubladen und Dialogen. An einer `Checkbox` stimmt es. Ursache: Die Hülle des ⓘ ist ein Block mit
-der Zeilenhöhe ihrer Umgebung (24 px), und der Knopf (16 px) steht darin auf der Grundlinie statt
-oben.
-
-**So:** die Hülle als `flex`, dann beginnt der Knopf oben und steht neben der Beschriftung. Die
-Handy-App ist nicht betroffen, sie nimmt `Field` nicht.
-
-**Abnahme:** ein Schritt in `e2e/layout.mjs`: in einer Schublade je `Field` mit ⓘ die Mitten
-vergleichen, höchstens 1 px Unterschied, am alten Stand rot. Danach ein Blick auf den
-Einstellungs-Dialog und eine Schublade, hell und dunkel.
+**Abnahme:** ein Schritt in `e2e/timer-layout.mjs`: zwei echte Mausklicks (CDP,
+`Input.dispatchMouseEvent`) 120 ms auseinander, das Fenster hängt nach dem ersten 450 ms. Danach
+fehlt ein Abschnitt, am alten Stand zwei. Die übrigen Schritte klicken per `el.click()`; deren
+Ereignis trägt die echte Zeit, nicht die angehaltene aus `mitStehenderUhr` (`e2e/harness.mjs`) – der
+Helfer muss sie dann mitgeben.
 
 ## D – Rückgängig
 
@@ -2323,6 +2311,20 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Zwei Funde aus B34 behoben (B50, B51, 24. Dezember, je ein Schritt im E2E, am
+  alten Stand rot). Am Gerät ist nichts offen.
+  - **Geänderte Dauer gilt sofort (B50):** Steht ein Abschnitt des Stage-Timers noch mit voller Zeit
+    bereit, übernimmt er eine neue Dauer gleich, auch auf der Bühne; vorher zählte „Start“ ab der
+    alten. Läuft oder pausiert er, oder ist die Zeit mit −1/+1 min verstellt, bleibt sie.
+    `setSegments` in `timer/stageTimer.ts`, je Lage ein Test.
+  - **ⓘ auf Höhe der Beschriftung (B51):** Es saß in jedem `Field` 6 px zu tief, weil der Knopf in
+    seiner Hülle auf der Grundlinie der Textzeile stand. Nachgemessen in allen großen Werkzeugen mit
+    ganz aufgeklappter Schublade: 0 px, auch neben einer zweizeiligen Beschriftung.
+  - **Die E2E-Klicks messen die App, nicht den Rechner:** Ein macOS-Rechner der CI stockte zwischen
+    den zwei Klicks eines Doppelklicks 344 ms. Die Sperre von 0,3 s war zu Recht vorbei, der Schritt
+    rot. Jetzt steht die Uhr der Seite dabei still (`mitStehenderUhr` in `e2e/harness.mjs`).
+    Gegenprobe mit 400 ms Hänger: vorher 28 Schritte rot, jetzt keiner; ohne Sperre in der App
+    weiter 29 rot. Dabei gefunden: B52.
 - **Dezember 2026:** Info-Zeile mit einem Satz für alles in Video-Player und Stage-Timer (B34, 24.
   Dezember, die übrigen Werkzeuge bleiben in B34). Der Schritt im E2E klappt alles auf, fährt jedes
   Bedienelement an und nennt, was keinen Satz hat; am alten Stand rot. Am Gerät offen, samt der Frage
@@ -2334,7 +2336,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
     Jetzt sucht `InfoZeile.tsx` den gesperrten Knopf unter dem Zeiger. Gerade dort will man wissen, was fehlt.
   - **Die Sätze am Code nachgeprüft:** Zwei klangen richtig und waren falsch. Das Ruhebild kommt nicht,
     wenn die Playlist zu Ende ist (das letzte Bild bleibt stehen), und mit Zufall hat sie auch ohne Loop
-    kein Ende. Beim Nachsehen gefunden: B50.
+    kein Ende. Beim Nachsehen gefunden und am selben Tag behoben: B50.
 - **Dezember 2026:** Drei kleine Pakete vor 0.3.0 (24. Dezember, je ein Schritt im E2E, am alten Stand
   rot). Am Gerät ist nur das helle Design noch einmal anzusehen.
   - **Kundenansicht ohne Aufblitzen (B11):** Das Hauptfenster lädt gleich das gesperrte Werkzeug

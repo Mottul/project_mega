@@ -215,7 +215,11 @@ function goTo(index: number, keepRunning: boolean): void {
 export function applyTimerCommand(cmd: TimerCommand): void {
   switch (cmd.type) {
     case 'setSegments': {
-      const prevId = currentSegment()?.id ?? null
+      const vorher = currentSegment()
+      // Unberührt bereit: volle Zeit, läuft nicht, pausiert nicht. Dann gibt es keinen Stand zu
+      // bewahren – eine geänderte Dauer gilt sofort, „Start“ zählte sonst ab der alten (B50).
+      const bereit =
+        !!vorher && !state.running && !state.pausiert && state.remainingSec === vorher.durationSec
       state.segments = cmd.segments.map((s) => ({
         ...s,
         durationSec: Math.max(1, Math.round(s.durationSec))
@@ -228,10 +232,11 @@ export function applyTimerCommand(cmd: TimerCommand): void {
         stopTicking()
         break
       }
-      // Laeuft der aktuelle Abschnitt noch (gleiche id)? -> Restzeit behalten.
-      const keep = prevId ? state.segments.findIndex((s) => s.id === prevId) : -1
+      // Gibt es den aktuellen Abschnitt noch (gleiche id)? -> Restzeit behalten.
+      const keep = vorher ? state.segments.findIndex((s) => s.id === vorher.id) : -1
       if (keep >= 0) {
         state.current = keep
+        if (bereit) state.remainingSec = state.segments[keep].durationSec
       } else {
         state.current = Math.max(0, Math.min(state.current, state.segments.length - 1))
         state.remainingSec = state.segments[state.current].durationSec

@@ -37,6 +37,7 @@ import { isDeepStrictEqual } from 'node:util'
 import {
   findFfmpeg,
   launchApp,
+  mitStehenderUhr,
   openRoute,
   resolveConfirm,
   runSteps,
@@ -338,13 +339,14 @@ const danachZeilen = () =>
 
 /**
  * Das ✕ der ersten Zeile anklicken, sobald die Liste neu gezeichnet ist und `rows` Zeilen hat.
- * Was sie ändert: ohne `cmd` ein erster Klick auf dieselbe Stelle (Doppelklick, der zweite
- * frühestens nach `abstand` ms), sonst der Befehl – so kommt eine Änderung vom Handy an. Alles in
- * der Seite: Über Playwright hätte jeder Klick seine eigene Laufzeit. Liefert den Titel, dessen ✕
- * der Klick traf, und wie lange die neue Liste da schon stand (ms).
+ * Was sie ändert: ohne `cmd` ein erster Klick auf dieselbe Stelle (Doppelklick, der zweite nach
+ * der Uhr der Seite `abstand` ms danach), sonst der Befehl – so kommt eine Änderung vom Handy an.
+ * Alles in der Seite: Über Playwright hätte jeder Klick seine eigene Laufzeit. Liefert den Titel,
+ * dessen ✕ der Klick traf.
  */
 const klickSobaldNeu = ({ cmd, rows, abstand = 0 }) =>
-  page.evaluate(
+  mitStehenderUhr(
+    page,
     async ([sel, cmd, rows, abstand]) => {
       const x = '[aria-label="Entfernen"]'
       const r = document.querySelector(`${sel} ${x}`).getBoundingClientRect()
@@ -360,20 +362,15 @@ const klickSobaldNeu = ({ cmd, rows, abstand = 0 }) =>
       const liste = document.querySelector('[data-testid="playlist-liste"]')
       const neu = new Promise((fertig) => {
         new MutationObserver(() => {
-          if (liste.children.length === rows) fertig(performance.now())
+          if (liste.children.length === rows) fertig(true)
         }).observe(liste, { childList: true, subtree: true })
-        setTimeout(() => fertig(null), 5_000)
+        setTimeout(() => fertig(false), 5_000)
       })
-      const start = performance.now()
       if (cmd) void window.api.player.command(cmd)
       else klick()
-      const da = await neu
-      if (da === null) return { getroffen: 'nichts, die Liste hat sich nicht geändert' }
-      // Den Rest warten, ohne die Seite freizugeben: Ein setTimeout käme auf einem ausgelasteten
-      // CI-Rechner auch einmal erst, wenn die Sperre (0,3 s) schon vorbei ist
-      while (performance.now() - start < abstand);
-      const seit = Math.round(performance.now() - da)
-      return { getroffen: klick(), seit }
+      if (!(await neu)) return 'nichts, die Liste hat sich nicht geändert'
+      window.uhrVor(abstand)
+      return klick()
     },
     [ZEILEN, cmd ?? null, rows, abstand]
   )
@@ -1155,12 +1152,8 @@ try {
 
           const zweiter = await klickSobaldNeu({ rows: alt.length - 1, abstand: 80 })
           // sonst prüfte der Schritt nichts: Dort liegt jetzt das ✕ des nächsten Titels
-          assert.equal(zweiter.getroffen, alt[1])
-          assert.deepEqual(
-            await nachDemEntfernen(alt.length - 1),
-            nach(1),
-            `zweiter Klick ${zweiter.seit} ms nach dem Nachrücken der Liste`
-          )
+          assert.equal(zweiter, alt[1])
+          assert.deepEqual(await nachDemEntfernen(alt.length - 1), nach(1), 'nach dem Doppelklick')
 
           await zeilen()
             .first()
@@ -1187,12 +1180,12 @@ try {
           const alt = await titel()
 
           const gesperrt = await klickSobaldNeu({ cmd: { type: 'remove', index: 0 }, rows: 3 })
-          assert.equal(gesperrt.getroffen, alt[1])
+          assert.equal(gesperrt, alt[1])
           assert.deepEqual((await nachDemEntfernen(3)).titel, alt.slice(1))
 
           // Loop „Eines“ setzt die Marke „Danach“ um und lässt die Reihenfolge, wie sie ist
           const frei = await klickSobaldNeu({ cmd: { type: 'setLoop', loop: 'one' }, rows: 3 })
-          assert.equal(frei.getroffen, alt[1])
+          assert.equal(frei, alt[1])
           assert.deepEqual((await nachDemEntfernen(2)).titel, alt.slice(2))
         } finally {
           await befehl({ type: 'setLoop', loop: 'all' })
