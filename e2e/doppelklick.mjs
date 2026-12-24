@@ -852,6 +852,13 @@ const schritte = [
       assert.ok(await spielt(false), 'der Jingle läuft weiter')
       assert.equal((await stopp.boundingBox()).x, vorher.x, '„Stopp“ ist verrutscht')
       assert.equal(await angekommen('jingle:remoteStart'), 0, 'der Klick hat „Handy“ getroffen')
+      // Das kleine „Stoppen“ gibt es nur am laufenden Pad: ein gefülltes Quadrat (B4)
+      await w.getByRole('button', { name: /Tusch/ }).first().click()
+      assert.ok(await spielt(true), 'der Jingle startet kein zweites Mal')
+      const quadrat = w.getByTitle('Stoppen', { exact: true }).locator('svg rect')
+      assert.notEqual(await quadrat.evaluate((r) => getComputedStyle(r).fill), 'none')
+      await stopp.click()
+      assert.ok(await spielt(false), 'der Jingle läuft weiter')
     }
   ],
   [

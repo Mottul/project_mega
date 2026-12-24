@@ -209,7 +209,7 @@ offener Tastatur sichtbar bleibt, ist am Gerät zu prüfen.
 
 ## So wird ein Paket umgesetzt
 
-Ein Auftrag lautet: **„Setze Paket B3 aus docs/PLAN.md um.“** Mehr braucht es nicht – alles
+Ein Auftrag lautet: **„Setze Paket B2 aus docs/PLAN.md um.“** Mehr braucht es nicht – alles
 Weitere steht hier und in den genannten Dateien. So lässt sich ein Paket auch einem anderen Modell
 geben, das die Vorgeschichte nicht kennt.
 
@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2 bis B4, B10 bis B14, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember) |
+| **3 – Täglich spürbar** | B2, B10 bis B13, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B48, B49 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B48 und B49 vom 23. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -394,13 +394,10 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **B2** | Strg+K: Werkzeug wechseln von überall | M | – |
-| **B3** | Netzwerk-Scanner: sinnvoller Adapter vorgewählt | S | – |
-| **B4** | Stopp-Symbole gefüllt | S | – |
 | **B10** | Mini-Manual: Schritt-Texte ganz sichtbar | S | – |
 | **B11** | Kundenansicht ohne Aufblitzen des Startbildschirms | S | – |
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
 | **B13** | Helles Design: Akzent als Schrift lesbar | S | – |
-| **B14** | Bibliothek des Players: Zustände auf Deutsch, Knöpfe per Tastatur, „Bibliothek leeren“ nennt die Playlist | S | – |
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | – |
@@ -413,6 +410,8 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
+| **B48** | Gespeicherte Playlists: Reiter zählen gelöschte Medien nicht mehr mit, eine leere leert nicht die laufende | S | Vorschlag bestätigen |
+| **B49** | Vom Handy hochgeladene Originale gehen mit ihrem Medium | S | Vorschlag bestätigen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -432,27 +431,6 @@ Kundenansicht nutzt Strg+**Shift**+K.)
 
 **Abnahme:** E2E: im Video-Konverter Strg+K, „timer“, Enter – Route `/tool/stage-timer`; in der
 Kundenansicht öffnet sich nichts.
-
-### B3 – Netzwerk-Scanner: sinnvoller Adapter vorgewählt
-
-**Heute:** `NetScan.tsx` wählt den ersten Adapter der Liste vor
-(`setIface((cur) => cur || list[0]?.address || '')`). Auf dem Entwicklungsrechner war das
-„Ethernet 2 · 169.254.213.138“ – ein Anschluss ohne DHCP – statt des WLANs.
-
-**So:** reine Funktion im Ordner des Werkzeugs: zuerst der zuletzt gewählte Adapter, wenn es
-ihn noch gibt (gemerkt per `usePersistentState`), sonst der erste, dessen Adresse nicht mit
-`169.254.` beginnt, sonst der erste. Die Auswahl selbst bleibt unverändert.
-
-**Abnahme:** Unit-Test der Funktion (drei Fälle). `e2e/layout.mjs` prüft die Adapter-Liste
-schon – dort darf nichts rot werden.
-
-### B4 – Stopp-Symbole gefüllt
-
-**Heute:** Das Stopp-Zeichen ist ein leeres Quadrat und sieht aus wie eine Checkbox – im
-Stage-Timer steht es direkt über der echten Checkbox „blinkend“.
-
-**So:** `fill-current` an den drei `Square`-Symbolen: `StageTimer.tsx` („Stopp“) und
-`JinglePlayer.tsx` („Stopp (Esc)“ in der Leiste und das kleine am Pad). Sonst nichts.
 
 ### B10 – Mini-Manual: Schritt-Texte ganz sichtbar
 
@@ -523,30 +501,6 @@ mindestens 4,5 : 1, und der Farbton bleibt gleich. E2E: im hellen Design hat das
 Ausgabe-Leiste eine dunklere Farbe als der Knopf „Vollbild starten“. Die PWA hat eigene Farben
 (`src/pwa/colors.ts`) – nachsehen, ob sie dieselbe Regel braucht, und `npm run pwa:build`.
 
-### B14 – Bibliothek des Players: Zustände auf Deutsch, Knöpfe per Tastatur, „Bibliothek leeren“ nennt die Playlist
-
-**Heute** (beim Bau von P5 gesehen, 15. November 2026, nicht geändert):
-
-- Die Import-Liste (`video-player/ConvertQueue.tsx`) zeigt den Zustand eines Auftrags roh:
-  „queued“, „probing“, „thumbnail“, dazu „45%“. Video-Konverter und Video-Generator sagen
-  „Warteschlange“, „Analyse“ (`STATUS_META` in `VideoConverter.tsx`, `STATUS` in
-  `video-generator/JobList.tsx`).
-- Die Knöpfe an einer Kachel der Bibliothek (zur Playlist, neu einbacken, löschen) erscheinen nur
-  beim Darüberfahren (`opacity-0 group-hover:opacity-100` in `video-player/Library.tsx`); mit der
-  Tastatur erreicht, bleiben sie unsichtbar.
-- „Bibliothek leeren …“ fragt „Gesamte Bibliothek löschen? Die konvertierten Dateien werden
-  entfernt.“ Der main leert dabei auch die Playlist (Befehl `clear` nach `libraryClear`), was
-  läuft, stoppt – das sagt die Frage nicht.
-
-**So:** deutsche Wörter für jeden Zustand des Imports, Prozent mit Leerzeichen („45 %“); die
-Knöpfe der Kachel auch mit dem Tastaturfokus zeigen (`focus-within:opacity-100`, wie die Knöpfe
-oben in der Vorschau der Bühne); die Frage nennt die Zahl der Medien und sagt, dass die Playlist
-mitgeht und stoppt, was läuft (wie „Playlist leeren …“).
-
-**Abnahme:** Unit-Test der Bezeichnungen (jeder `ConvertStatus` hat ein deutsches Wort).
-`e2e/player-layout.mjs`: Tab bis auf den Papierkorb einer Kachel – seine Knopfleiste hat die
-Deckkraft 1; die Rückfrage von „Bibliothek leeren …“ (Stub schreibt mit) nennt die Playlist.
-
 ### B18 – Startbildschirm: „Zuletzt benutzt“
 
 **Heute:** `useToolActivity.ts` zeigt nur, was gerade läuft. Wer vor zehn Minuten ein Werkzeug
@@ -568,11 +522,14 @@ Reihenfolge; nach einem Neustart der App noch da.
 **Heute:** Stern und „Neues Fenster“ auf den Kacheln erscheinen erst beim Überfahren mit der
 Maus (`ToolCard.tsx`; der Stern eines Favoriten unter „Alle“ bleibt sichtbar, in den
 Favoriten-Kategorien seit B26 nicht) – auf Touch-Monitoren unsichtbar und trotzdem antippbar.
+Mit der Tastatur erreicht, bleiben sie ebenso unsichtbar, wie auch „Duplizieren“ und „Entfernen“
+an einer Kachel der OSC-Steuerung (`WidgetTile.tsx`; beides beim Bau von B14 gesehen).
 Der Dialog des App-Menüs (`AppMenu.tsx`) setzt keinen Fokus, hält den Tab nicht im Dialog und
 hat kein sichtbares ✕.
 
 **So:** Bei `pointer:coarse` (Muster in `info-tip.tsx` und `segmented.tsx`) sind die Knöpfe der
-Kacheln halb sichtbar. Der Dialog des App-Menüs fokussiert beim Öffnen sein erstes Element, Tab
+Kacheln halb sichtbar, mit der Tastatur ganz (`has-[:focus-visible]` wie in der Bibliothek des
+Players). Der Dialog des App-Menüs fokussiert beim Öffnen sein erstes Element, Tab
 bleibt im Dialog, ein ✕ oben rechts schließt; Esc schließt wie bisher.
 
 **Abnahme:** E2E: Dialog öffnen, Fokus liegt im Dialog, zehnmal Tab verlässt ihn nicht; im
@@ -826,6 +783,36 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 **Abnahme:** im Browser-Bereich mit `*{font-family:Tahoma !important}` alle acht Vollkreise
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
+
+### B48 – Gespeicherte Playlists: gelöschte Medien
+
+**Heute** (beim Bau von B14 gesehen, 23. Dezember 2026, nicht geändert): Eine gespeicherte Playlist
+merkt sich nur die Kennungen ihrer Medien (`SavedPlaylist.mediaIds`). Löscht man ein Medium oder
+leert die Bibliothek, bleiben Reiter und Zahl stehen, in der App wie auf der Handy-Seite. Ein Klick
+darauf lädt, was es noch gibt; den Rest lässt `replace` (`player/playerState.ts`) still weg. Ist
+nichts mehr da, leert der Klick die laufende Playlist, und die Ausgabe zeigt das Ausweichbild.
+
+**So (Vorschlag):** Die Reiter zählen, was noch da ist („3 von 10“), in der App und am Handy. Der
+main weist ein `replace` ab, von dessen Medien es keines mehr gibt: Was läuft, läuft weiter. Der
+Reiter einer solchen Playlist ist gesperrt und sagt, warum.
+
+**Abnahme:** Unit-Test: `replace` mit lauter unbekannten Kennungen ändert nichts, ein leeres leert
+wie bisher. `e2e/player-layout.mjs`: ein Medium löschen – der Reiter zählt eins weniger.
+
+### B49 – Vom Handy hochgeladene Originale gehen mit ihrem Medium
+
+**Heute** (beim Bau von B14 am Code gesehen, 23. Dezember 2026, nicht geändert): Eine Datei vom Handy
+bleibt als Original in `player-uploads/` im Benutzerordner, damit „Neu einbacken“ sie wieder findet.
+Löscht man das Medium oder leert die Bibliothek, gehen nur die konvertierte Datei und ihr Vorschaubild
+(`deleteMedia()`, `clearLibrary()` in `player/mediaLibrary.ts`). Das Original bleibt liegen, und die
+App zeigt es nirgends mehr – bei Videos sind das schnell mehrere GB.
+
+**So (Vorschlag):** Mit dem letzten Medium, das aus einem Original in `player-uploads/` entstand, geht
+auch das Original. Nur dort: Was am Rechner importiert wurde, fasst die App nie an. Beim Start räumt
+sie Originale weg, die kein Medium mehr nennt; das nimmt auch die Reste früherer Versionen mit.
+
+**Abnahme:** Unit-Tests mit einem temporären Benutzerordner: zwei Medien aus einem Original – erst mit
+dem zweiten geht es; eine Quelle außerhalb von `player-uploads/` bleibt; der Start räumt nur Verwaiste.
 
 ## D – Rückgängig
 
@@ -2397,6 +2384,28 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Die Bibliothek des Players spricht Deutsch, ihre Knöpfe gehen mit der Tastatur,
+  und „Bibliothek leeren …“ sagt, was mitgeht (B14, 23. Dezember). In der Import-Liste standen
+  „queued“, „probing“, „thumbnail“ und „45%“, jetzt „Warteschlange“, „Analyse“, „Vorschaubild“ und
+  „45 %“ (`importZustand()` in `video-player/format.ts`, dieselben Wörter wie im Video-Konverter).
+  Steht man mit Tab auf einem Knopf einer Kachel, ist er zu sehen – anders als geplant per
+  `has-[:focus-visible]` statt `focus-within`: Nach einem Mausklick behält der Knopf den Fokus, die
+  Leiste bliebe über dem Bild stehen. Sichtbar allein genügte nicht: Neben der Import-Liste rollte
+  der Browser alle Knöpfe unter das Suchfeld, das oben klebt (17 von 17, in der Listenansicht 9);
+  `scroll-margin-top` hält den Streifen frei. Die Rückfrage nennt die Zahl der Medien, dass die Playlist
+  mitgeht und stoppt, was läuft, und dass gespeicherte Playlists danach nichts mehr laden (dazu B48).
+  Ändert sich die Bibliothek, während die Frage offen ist, kommt sie mit der neuen Zahl noch einmal,
+  wie bei „Playlist leeren …“. Abnahme: `format.test.ts` und vier Schritte in
+  `e2e/player-layout.mjs`, ohne die Änderungen alle rot. Am Gerät ist nichts offen.
+- **Dezember 2026:** Jedes Stopp-Symbol ist ein gefülltes Quadrat (B4, 23. Dezember): im Stage-Timer,
+  in der Leiste des Jingle-Players und klein am laufenden Pad. Leer sah es aus wie eine Checkbox.
+  Abnahme: je eine Prüfung in `e2e/timer-layout.mjs`, `e2e/layout.mjs` und `e2e/doppelklick.mjs`.
+- **Dezember 2026:** Der Netzwerk-Scanner wählt einen brauchbaren Adapter vor (B3, 23. Dezember): den
+  zuletzt gewählten, sonst den ersten mit einem Netz. Vorher war es der erste der Liste, auf dem
+  Entwicklungsrechner ein Anschluss ohne DHCP (169.254.…) statt des WLANs. Gemerkt sind Name und
+  Adresse (`netscan/adapter.ts`), denn in jedem Netz hat derselbe Adapter eine andere Adresse. Wer
+  einen Anschluss ohne DHCP selbst wählt – das Kabel direkt zum Mischpult –, behält ihn. Abnahme:
+  `adapter.test.ts` und ein Schritt in `e2e/layout.mjs`, am alten Stand rot.
 - **Dezember 2026:** Solange eine Datei vom Handy hochlädt, bleibt der Rechner wach, und „Wirklich
   beenden?“ nennt sie (B47, 23. Dezember; Nebenbefund aus B44). Schaltet man die Fernsteuerung aus,
   lädt eine angefangene Datei zu Ende (B42), nur wusste die App nichts davon: Der Rechner durfte

@@ -355,6 +355,17 @@ wo nicht anders gesagt):
 - **Eine Rückfrage gilt für den Stand, nach dem sie fragt.** „Playlist leeren (3 Einträge)?“ – lädt
   währenddessen das Handy eine andere Playlist, leerte „clear“ die neue. Nach der Antwort den Stand
   im main mit dem gefragten vergleichen und bei Abweichung neu fragen.
+  Nennt die Frage eine Zahl, gilt das doppelt („Bibliothek leeren (13 Medien)?“, B14).
+- **Knöpfe, die erst beim Darüberfahren erscheinen, brauchen auch `has-[:focus-visible]`.** Mit
+  `opacity-0 group-hover:opacity-100` allein steht der Tastaturfokus auf einem unsichtbaren Knopf.
+  `focus-within` hilft, lässt sie aber nach jedem Mausklick stehen, weil der Knopf den Fokus behält –
+  über einem Bild oder Titel stört das (Kacheln der Bibliothek, B14). Prüfen: Tab darauf, dann
+  klicken und mit der Maus wegfahren.
+- **Klebt oben in einem Feld etwas (`sticky`), brauchen die Knöpfe darunter `scroll-mt-…` in dessen
+  Höhe.** Der Browser rollt ein Element mit Tastaturfokus nur bis an den Rand des Felds, und dort
+  liegt es unter dem Klebenden: In der Bibliothek waren es neben der Import-Liste 17 von 17 Knöpfen
+  (B14, erst im Bild gesehen, die Deckkraft stimmte). Prüfen: das Feld niedrig machen, vom letzten
+  Knopf mit Umschalt+Tab zurück und jedes Mal `elementFromPoint`.
 - **`sr-only` in einer scrollenden Liste braucht einen positionierten Vorfahren.** `position:
   absolute` ohne `relative` darüber entkommt dem `overflow` der Liste: Die versteckten Pfeile der
   Zeilen unter dem Rand machten bei 1024 × 600 die ganze Seite 40 px höher (rot im alten Schritt

@@ -183,8 +183,8 @@ README = kurzer Einstieg; Details in `docs/`: WERKZEUGE (Funktionen je Tool), FE
 NDI, ENTWICKLUNG (Setup, Aufbau, Paketierung), SICHERHEIT, PLAN (Gesamtplan), INSTALL (Anwender).
 Was ansteht, steht NUR im Gesamtplan `docs/PLAN.md`: Leitbild (sieben Regeln und zwei Muster für
 die Bedienung – Arbeitsfläche nach dem Video-Player, kleines Werkzeug nach Testtongenerator und
-RTA – mit Messwerten je Werkzeug), Pakete mit Kennung (B3, K5, W1 …), Reihenfolge, Abnahmen am
-Gerät, Entscheidungen. Ein Auftrag lautet „Setze Paket B3 aus docs/PLAN.md um“; der Ablauf steht
+RTA – mit Messwerten je Werkzeug), Pakete mit Kennung (B2, F3, S1 …), Reihenfolge, Abnahmen am
+Gerät, Entscheidungen. Ein Auftrag lautet „Setze Paket B2 aus docs/PLAN.md um“; der Ablauf steht
 dort, Erledigtes wird dort gestrichen. Große Vorhaben haben zusätzlich einen Entwurf
 `docs/PLAN-*.md` (Messwerte, Festlegungen, Stolpersteine – heute ATEM, Mini-Manual,
 Video-Generator, Einstellungen der Werkzeuge; Stand und Reihenfolge stehen auch für sie im Gesamtplan) – vor der Umsetzung

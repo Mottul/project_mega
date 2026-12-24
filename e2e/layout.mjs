@@ -991,6 +991,45 @@ try {
       }
     ],
     [
+      'Netzwerk-Scanner: Vorgewählt ist ein Adapter mit Netz, beim nächsten Öffnen der zuletzt gewählte (B3)',
+      async () => {
+        // Der Anschluss ohne DHCP steht vorn – so nennt Windows sie auf dem Entwicklungsrechner
+        const ohneDhcp = '169.254.213.138'
+        const wlan = '192.168.178.20'
+        await app.evaluate(
+          ({ ipcMain }, liste) => {
+            ipcMain.removeHandler('netscan:interfaces')
+            ipcMain.handle('netscan:interfaces', () =>
+              liste.map(([label, address]) => ({
+                label,
+                address,
+                netmask: '255.255.255.0',
+                mac: '02:00:00:00:00:01',
+                hosts: 254
+              }))
+            )
+          },
+          [
+            ['Ethernet 2', ohneDhcp],
+            ['WLAN', wlan]
+          ]
+        )
+        const wahl = bar().getByRole('combobox', { name: 'Netzwerk-Adapter' })
+        const gewaehlt = async (soll, wann) => {
+          await waitFor(async () => (await wahl.inputValue()) === soll, 5_000, 50)
+          assert.equal(await wahl.inputValue(), soll, wann)
+        }
+        await tool('netscan')
+        await gewaehlt(wlan, 'beim ersten Öffnen')
+        // selbst gewählt (Kabel direkt zum Mischpult): bleibt, auch ohne DHCP
+        await wahl.selectOption(ohneDhcp)
+        await gewaehlt(ohneDhcp, 'nach der Wahl')
+        await tool('packing-list')
+        await tool('netscan')
+        await gewaehlt(ohneDhcp, 'beim nächsten Öffnen')
+      }
+    ],
+    [
       'Packliste: langer Blocktitel nutzt die Breite, Farbe je Block, Drucken in der Leiste',
       async () => {
         await tool('packing-list')
@@ -1042,6 +1081,9 @@ try {
         // Jingle-Player wirklich ein- und ausschalten – auf eigenem Port, damit eine laufende
         // Mottulbox nicht stört
         await tool('jingle-player')
+        // Gefülltes Quadrat (B4): Ein leeres sieht aus wie eine Checkbox
+        const quadrat = bar().getByRole('button', { name: 'Stopp (Esc)' }).locator('svg rect')
+        assert.notEqual(await quadrat.evaluate((r) => getComputedStyle(r).fill), 'none')
         const section = drawer().locator('section > button[data-info-name="Handy"]')
         if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
         const port = drawer().getByLabel('Port', { exact: true })

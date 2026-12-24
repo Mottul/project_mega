@@ -14,6 +14,7 @@ import { Progress } from '@renderer/components/ui/progress'
 import { api } from '@renderer/lib/api'
 import { useLoeschSperre } from '@renderer/lib/doppelklick'
 import type { ConvertJob } from '@shared/types'
+import { importZustand } from './format'
 
 /** Aufträge des Player-Imports, nach ihrer id */
 function fetchJobs(): Promise<Record<string, ConvertJob>> {
@@ -115,7 +116,7 @@ export function ConvertQueue({ auftraege }: { auftraege: ImportAuftraege }): JSX
                   className="h-1.5 w-16 shrink-0"
                 />
                 <span className="shrink-0 tabular-nums text-muted-foreground">
-                  {j.status === 'converting' ? `${Math.round(j.progress * 100)}%` : j.status}
+                  {importZustand(j)}
                 </span>
               </>
             )}

@@ -247,6 +247,16 @@ const schritte = [
     ]
   }),
   [
+    'Bühne: „Stopp“ ist ein gefülltes Quadrat – ein leeres sieht aus wie eine Checkbox (B4)',
+    async () => {
+      const quadrat = w
+        .getByTestId('feld-buehne')
+        .getByRole('button', { name: 'Stopp', exact: true })
+        .locator('svg rect')
+      assert.notEqual(await quadrat.evaluate((r) => getComputedStyle(r).fill), 'none')
+    }
+  ],
+  [
     'Der laufende Abschnitt bleibt sichtbar – „goto“ auf den letzten, dann auf den ersten (1024 × 600, 16 Abschnitte)',
     async () => {
       await fenster(1024, 600)
