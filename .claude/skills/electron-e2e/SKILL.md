@@ -425,7 +425,14 @@ offen (`isVisible()`), gezeichnet wird mit voller Rate (gemessen 59 Bilder/s).
   Ebenso **Zustand, den ein anderer Teil nachmeldet**: Der Stand der OSC-Fernsteuerung
   (`api/state`) kommt erst nach dem OSC-Paket vom Renderer zurück – einmal gelesen stand die
   Auswahl in der macOS-CI noch auf 0 (17.10.2026, `e2e/osc.mjs`). Ein Ereignis abwarten heißt
-  nicht, dass alles danach Gemeldete schon da ist. Feste Pausen (`sleep(900)`, dann einmal
+  nicht, dass alles danach Gemeldete schon da ist.
+  Ebenso **eine Anzeige, die schon dasteht**: `waitFor()` auf die Info-Zeile war sofort zufrieden,
+  weil sie noch vom Schritt davor da war (die Maus ruhte auf dem Papierkorb einer Kachel). Gelesen
+  wurde der alte Satz, bevor React den neuen gezeichnet hatte: `main` nach PR 349 nur unter Linux
+  rot, im Pull Request überall grün (24.12.2026, `e2e/player-layout.mjs`). Auf den Inhalt warten,
+  nicht auf das Element, und in der Meldung nennen, was da stand. Nachgestellt mit verzögertem
+  `MessagePort.postMessage` (siehe unten, „Nach dem Löschen“).
+  Feste Pausen (`sleep(900)`, dann einmal
   messen) kippen unter Last: In der vollen Suite blendete der Testton nach 900 ms noch ein
   (`e2e/testton.mjs`). Liegt der Zielwert auf dem Weg einer Rampe (Einblenden, Pegel-Deckel),
   **zweimal in Folge** treffen lassen – sonst besteht ein kaputter Wert, der nur durchläuft.
