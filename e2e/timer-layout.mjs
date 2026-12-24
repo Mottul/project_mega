@@ -9,7 +9,8 @@
 // liegt im sichtbaren Teil der Liste; nicht, solange die Maus über der Liste arbeitet (wie die
 // Playlist des Players) oder in einem ihrer Felder getippt wird. Im Modus „Uhr“ ein Feld. Bei
 // 700 × 600 eine Spalte, Bühne vor
-// Abschnitten; ein Wechsel der Stufe baut Vorschau und Felder der Liste nicht neu auf.
+// Abschnitten; ein Wechsel der Stufe baut Vorschau und Felder der Liste nicht neu auf. Eine geänderte
+// Dauer gilt sofort, solange der Abschnitt bereitsteht (B50).
 //
 // Gemessen am Stand vor dem Umbau (21. Dezember 2026): siehe docs/PLAN.md, W2 unter „Erledigt“.
 //
@@ -388,6 +389,49 @@ const schritte = [
         assert.equal(await dauer.inputValue(), '7:30', 'die eingetippte Dauer ging verloren')
       } finally {
         await timer({ type: 'setSegments', segments: abschnitte() })
+      }
+    }
+  ],
+  [
+    'Dauer ändern, solange der Abschnitt bereitsteht: Die Vorschau zeigt sie sofort, „Start“ zählt von dort – läuft er, bleibt seine Zeit (B50)',
+    async () => {
+      await fenster(1366, 768)
+      await timer({ type: 'setSegments', segments: abschnitte() })
+      await timer({ type: 'goto', index: 0 })
+      const stand = () => w.evaluate(() => window.api.timer.getState())
+      /** Die große Zeit der Vorschau, dieselbe Anzeige wie auf der Bühne (die Uhr hat Sekunden) */
+      const zeit = async () =>
+        (await w.getByTestId('timer-vorschau').innerText())
+          .split('\n')
+          .find((z) => /^\d+:\d\d$/.test(z.trim()))
+      const dauer = w.getByTestId('abschnitte-liste').locator('input[inputmode="numeric"]').first()
+      try {
+        await waitFor(async () => (await zeit()) === '5:00', 5_000, 50)
+        assert.equal(await zeit(), '5:00', 'Vorbedingung: der erste Abschnitt steht bereit')
+        await dauer.fill('7:30')
+        await dauer.press('Enter')
+        await waitFor(async () => (await zeit()) === '7:30', 3_000, 50)
+        assert.equal(await zeit(), '7:30', 'die Vorschau zeigt nicht die geänderte Dauer')
+        await w.getByTestId('feld-buehne').getByRole('button', { name: 'Start' }).click()
+        assert.ok(await waitFor(async () => (await stand()).running, 5_000, 50), 'startet nicht')
+        // Wie viel schon vergangen ist, entscheidet der Rechner – mehr als eingestellt nie
+        const start = (await stand()).remainingSec
+        assert.ok(start > 300 && start <= 450, `zählt ab ${start} s statt ab 450 s`)
+        await dauer.fill('20:00')
+        await dauer.press('Enter')
+        assert.ok(
+          await waitFor(async () => (await stand()).segments[0].durationSec === 1200, 3_000, 50),
+          'die Dauer kam nicht an'
+        )
+        const s = await stand()
+        assert.ok(
+          s.running && s.remainingSec <= start,
+          `die laufende Zeit sprang: ${s.remainingSec} s`
+        )
+      } finally {
+        await timer({ type: 'resetAll' })
+        await timer({ type: 'setSegments', segments: abschnitte() })
+        await timer({ type: 'goto', index: 0 })
       }
     }
   ],

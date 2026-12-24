@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { TimerSegment } from '@shared/types'
+import type { TimerCommand, TimerSegment } from '@shared/types'
 import {
   applyTimerCommand,
   disposeTimer,
@@ -251,6 +251,105 @@ describe('stageTimer – Pause', () => {
     restoreTimerSetup({ segments: [seg('eins', 120)] })
     expect(pausiert()).toBe(false)
     expect(st().running).toBe(false)
+  })
+})
+
+// Steht ein Abschnitt noch unberührt bereit, gilt eine neue Dauer sofort – „Start“ zählte sonst ab
+// der alten (B50). In jeder anderen Lage bleibt die Zeit, die auf der Bühne steht.
+describe('stageTimer – Dauer ändern', () => {
+  const dauer = (durationSec: number): void =>
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', durationSec), seg('b', 30)] })
+
+  it('ein frischer Abschnitt startet mit der geänderten Dauer', () => {
+    dauer(600)
+    dauer(300)
+    expect(st().remainingSec).toBe(300)
+    applyTimerCommand({ type: 'start' })
+    expect(st().running).toBe(true)
+    expect(st().remainingSec).toBe(300)
+  })
+
+  it.each<[string, TimerCommand[]]>([
+    [
+      '„Abschnitt von vorn“ in der Pause',
+      [{ type: 'start' }, { type: 'adjust', deltaSec: -100 }, { type: 'pause' }, { type: 'reset' }]
+    ],
+    ['„Stopp“', [{ type: 'start' }, { type: 'adjust', deltaSec: -100 }, { type: 'resetAll' }]],
+    ['einem Sprung zum nächsten und zurück', [{ type: 'next' }, { type: 'prev' }]],
+    [
+      '„+1 min“ und „−1 min“',
+      [
+        { type: 'adjust', deltaSec: 60 },
+        { type: 'adjust', deltaSec: -60 }
+      ]
+    ]
+  ])('nach %s steht er wieder voll bereit: Die neue Dauer gilt sofort', (_, befehle) => {
+    dauer(600)
+    befehle.forEach(applyTimerCommand)
+    expect(st()).toMatchObject({ current: 0, running: false, pausiert: false, remainingSec: 600 })
+    dauer(300)
+    expect(st().remainingSec).toBe(300)
+  })
+
+  it('ein gemerkter Ablauf steht nach dem Start der App ebenso bereit', () => {
+    restoreTimerSetup({ segments: [seg('a', 600), seg('b', 30)] })
+    dauer(300)
+    expect(st().remainingSec).toBe(300)
+  })
+
+  it('umsortiert im selben Befehl: es gilt die Dauer des Abschnitts, nicht die des Platzes', () => {
+    dauer(600)
+    applyTimerCommand({ type: 'setSegments', segments: [seg('b', 30), seg('a', 300)] })
+    expect(st().current).toBe(1)
+    expect(st().remainingSec).toBe(300)
+  })
+
+  it('läuft er, bleibt die Restzeit – auch vor dem ersten Takt, solange sie noch voll ist', () => {
+    vi.useFakeTimers()
+    dauer(600)
+    applyTimerCommand({ type: 'start' })
+    dauer(300)
+    expect(st().remainingSec).toBe(600)
+    vi.advanceTimersByTime(2000)
+    dauer(1200)
+    expect(st().remainingSec).toBeCloseTo(598, 1)
+    expect(st().running).toBe(true)
+  })
+
+  it('pausiert er, bleibt die Restzeit – auch, wenn sie noch voll ist', () => {
+    dauer(600)
+    applyTimerCommand({ type: 'start' })
+    applyTimerCommand({ type: 'pause' })
+    expect(st().remainingSec).toBe(600)
+    dauer(300)
+    expect(st().remainingSec).toBe(600)
+    expect(st().pausiert).toBe(true)
+  })
+
+  it('eine vor dem Start verstellte Zeit bleibt („+1 min“)', () => {
+    dauer(600)
+    applyTimerCommand({ type: 'adjust', deltaSec: 60 })
+    dauer(300)
+    expect(st().remainingSec).toBe(660)
+  })
+
+  it('bei 0:00 angehalten bleibt 0:00 stehen', () => {
+    vi.useFakeTimers()
+    applyTimerCommand({ type: 'setEndBehavior', behavior: 'stop' })
+    dauer(1)
+    applyTimerCommand({ type: 'start' })
+    vi.advanceTimersByTime(1500)
+    expect(st()).toMatchObject({ running: false, remainingSec: 0 })
+    dauer(300)
+    expect(st().remainingSec).toBe(0)
+  })
+
+  it('die Dauer eines anderen Abschnitts ändert die Zeit des bereitstehenden nicht', () => {
+    dauer(600)
+    applyTimerCommand({ type: 'setSegments', segments: [seg('a', 600), seg('b', 900)] })
+    expect(st().remainingSec).toBe(600)
+    applyTimerCommand({ type: 'next' })
+    expect(st().remainingSec).toBe(900)
   })
 })
 

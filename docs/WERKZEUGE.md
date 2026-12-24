@@ -473,7 +473,10 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   von selbst, rückt die Liste nach (nur die Liste) – nicht, während die Maus über der Liste bewegt
   wird oder in einem Feld der Liste getippt wird; das holt sie nach, sobald die Maus geht, drei
   Sekunden still liegt oder das Feld verlassen ist. Ein Doppelklick auf ✕ entfernt nur einen
-  Abschnitt, wie in der Playlist des Video-Players.
+  Abschnitt, wie in der Playlist des Video-Players. **Eine neue Dauer gilt sofort**, solange der
+  Abschnitt noch mit voller Zeit bereitsteht. Läuft oder pausiert er schon, oder ist seine Zeit mit
+  −1/+1 min verstellt, ändert sich auf der Bühne nichts: Die neue Dauer gilt dann ab „Abschnitt von
+  vorn“.
 - **Timer oder Uhr** wählt die Knopfgruppe über der Vorschau; die Schublade stellt nur noch ein
   (Inhalt: Anzeige; Ablauf: Ablauf und Farben, nur als Timer; Ausgaben: NDI, Stream fürs
   Heimnetz und „Handy & Browser“ – Port, Steuerseite und Bühnenanzeige in einem Bereich, ein und
