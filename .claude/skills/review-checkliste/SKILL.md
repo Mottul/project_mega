@@ -238,7 +238,8 @@ Aus dem RTA im Querformat (K10, 27.11.2026):
   `addVariant`.** Plugin-Varianten stehen im CSS vor den Bildschirmen: `quer:h-full` verlor gegen
   `sm:h-72`, am Handy quer (844 px breit, also auch `sm`) galten die festen Höhen. `quer` steht
   deshalb in `tailwind.config.js` unter `theme.extend.screens` (`raw`). Nachprüfen im gebauten
-  CSS: Steht `.quer\:…` hinter `.sm\:…`?
+  CSS: Steht `.quer\:…` hinter `.sm\:…`? Umgekehrt nimmt `:where(…)` einer Variante das Gewicht, wenn
+  sie nur den Ruhezustand ändern soll und `group-hover:` weiter gewinnen muss (`finger:`, B19).
 - **Raster mit fester Höhe und Elementen mit `overflow-hidden` staucht `auto`-Zeilen.** Die
   automatische Mindestgröße solcher Elemente ist 0, das Raster verteilt nur seine Höhe auf die
   Zeilen; mit `items-start` behält jede Karte ihre volle Höhe und liegt über der nächsten
@@ -367,6 +368,13 @@ wo nicht anders gesagt):
   `focus-within` hilft, lässt sie aber nach jedem Mausklick stehen, weil der Knopf den Fokus behält –
   über einem Bild oder Titel stört das (Kacheln der Bibliothek, B14). Prüfen: Tab darauf, dann
   klicken und mit der Maus wegfahren.
+- **… und `finger:opacity-50` für den Touch-Monitor** (B19, 24.12.2026). Dort fährt nichts darüber,
+  die Knöpfe waren unsichtbar und trotzdem antippbar. `pointer: coarse` hilft nicht: Es fragt nach dem
+  Hauptzeiger, und das ist an einem Rechner mit Touch-Monitor die Maus. `any-pointer: coarse` träfe
+  jedes Notebook mit Touchscreen, auch wenn ihn niemand berührt. `lib/finger.ts` merkt sich darum,
+  womit zuletzt bedient wurde. Halb, damit nicht jede Kachel voller Knöpfe steht; ganz (`opacity-100`),
+  wo sie über Text liegen – halb durchsichtig las man dort beides nicht. In der PWA greift sie nicht
+  (`beobachteFinger` ruft nur die App auf), dort genügt `pointer: coarse`.
 - **Klebt oben in einem Feld etwas (`sticky`), brauchen die Knöpfe darunter `scroll-mt-…` in dessen
   Höhe.** Der Browser rollt ein Element mit Tastaturfokus nur bis an den Rand des Felds, und dort
   liegt es unter dem Klebenden: In der Bibliothek waren es neben der Import-Liste 17 von 17 Knöpfen
@@ -481,7 +489,8 @@ Aus dem Video-Generator als Arbeitsfläche (W1, 25.11.2026; gemessen in der geba
   die Kachel das Ereignis an (`stopPropagation`), bliebe der gestrichelte Rahmen des Felds stehen,
   bis `dragover` ausbleibt (1 s). Darum ruft das innere Ziel `preventDefault()` und lässt das
   Ereignis weiterlaufen; jedes äußere prüft `defaultPrevented` und nimmt nicht ein zweites Mal
-  (Storyboard und `useDateiAblage`).
+  (Storyboard und `useDateiAblage`). Das gilt für `dragover` genauso wie für `drop`: Dort fehlte die
+  Prüfung, Kachel und Feld setzten abwechselnd ihre Stelle, und die Einfüge-Markierung flackerte (E6).
 - **Was man gerade einstellt, bleibt im Feld sichtbar.** Geht die Schublade „Auswahl“ auf, bricht
   das Storyboard neu um, und das gewählte Element lag unter dem Rand. Nach der Wahl und bei jeder
   Größenänderung (`ResizeObserver`) `scrollIntoView` mit `container: 'nearest'` – nicht während
@@ -742,6 +751,10 @@ Gemeinsam ist ihnen: Der eigene Code war richtig, die Vorgabe darunter nicht.
   weiterläuft: Seit B42 lädt ein Upload zu Ende, gezählt wurde aber nur die offene Handy-Seite. War
   die Fernsteuerung aus, durfte der Rechner einschlafen, und die App ging ohne Rückfrage zu (B47,
   23.12.2026). Bei jeder Ausnahme von „aus“ fragen: Wer weiß, dass das noch läuft?
+- **Und wer weiß, dass es zu Ende ist?** Was kein Ende meldet, hielte den Rechner für immer wach. Es
+  zählt deshalb befristet (`ebenNoch` in `beenden/laufend.ts`, zehn Minuten, F26): OSC nach der letzten
+  Nachricht, der ATEM nach einem Abriss. Sofort aufhören wäre auch falsch: Schläft der Rechner nach
+  einem Aussetzer gleich ein, kommt die Verbindung nie wieder. Im Test beide Seiten der Frist.
 - **Wer einen Stand im Takt abfragt, liest nach, was die Abfrage auslöst.** `getTimerNdiStatus()`
   und `getPlayerNdiStatus()` laden über `available` das NDI-Modul; im Takt gefragt, wäre es bei
   jedem Start geladen worden. Dafür gibt es `isTimerNdiRunning()`/`isPlayerNdiRunning()`.

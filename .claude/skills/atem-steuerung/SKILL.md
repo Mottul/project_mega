@@ -25,7 +25,9 @@ Fenster  ◀──AtemView────   atemViewAus(roh), gedrosselt          �
   dynamischem `import()` erst beim Verbinden, sie zieht das native FreeType mit.
 - `services/atem/atemSimulator.ts`: dieselbe Schnittstelle für den Probebetrieb.
 - `services/atem/atemService.ts`: die eine Verbindung, nacheinander gestartet (`reihe`), alte
-  Meldungen fallen über `aktuell` weg.
+  Meldungen fallen über `aktuell` weg. Solange sie steht, bleibt der Rechner wach, und „Wirklich
+  beenden?“ nennt sie, auch im Probebetrieb; nach einem Abriss noch zehn Minuten (`atemVerlorenUm`,
+  gelesen in `beenden/laufend.ts`, F26).
 - `tools/atem-control/`: `AtemControl` (Leiste, Schublade, Status), `Seiten` darin hält Reiter und M/E,
   das `fieldset` für Sperre und Verlust liegt um Seite und Spalte. Links die Seite (`Seite*.tsx`,
   scrollt), rechts auf jeder Seite `UebergangSpalte` (Stil, Dauer, Cut, Auto, Hebel, FTB; volle Höhe,
