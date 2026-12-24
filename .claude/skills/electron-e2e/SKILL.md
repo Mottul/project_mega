@@ -110,6 +110,11 @@ offen (`isVisible()`), gezeichnet wird mit voller Rate (gemessen 59 Bilder/s).
 - **Erst den alten Stand:** Die neuen Schritte gegen das schon gebaute `out/` laufen lassen, bevor
   der Code neu gebaut wird – so sieht man ohne zweiten Ordner, ob sie aus dem richtigen Grund rot
   sind. Solange sie laufen, nicht bauen.
+- **Vor dem Pull Request alle Skripte, die das Geänderte anfassen**, nicht nur das des Werkzeugs:
+  im Ordner `e2e` nach Beschriftung und Element suchen. B10 machte aus den Schritten des Mini-Manuals
+  mehrzeilige Felder; `doppelklick` suchte sie weiter als `input` und war zweimal rot, bemerkt erst
+  beim nächsten Paket (24.12.2026). Textfelder im Selektor deshalb als
+  `:is(input, textarea)[aria-label…]`.
 - Fenster, die ein Skript in `app.evaluate` selbst öffnet, sind die echte Klasse: dort immer
   `show: false`.
 - Fernsteuer-Server lösen die Rückfrage der Windows-Firewall trotzdem aus (siehe „Fernsteuerung
