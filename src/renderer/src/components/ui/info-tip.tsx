@@ -1,7 +1,7 @@
 // Kurze Erklärung hinter einem ⓘ statt eines Absatzes unter jeder Option – so bleiben die
 // Einstellungen ruhig. Maus: Darüberfahren zeigt die Blase, ein Klick hält sie offen. Finger: ein
 // Tipp öffnet, ein zweiter oder einer daneben schließt (auf dem Handy kommt beim Tippen daneben
-// oft kein blur, die Blase blieb sonst stehen). Die Blase hängt am <body> (fixed) – im
+// oft kein blur, die Blase blieb sonst stehen), Wischen nicht. Die Blase hängt am <body> (fixed) – im
 // scrollenden Einstellungs-Panel würde sie sonst abgeschnitten – und läuft beim Scrollen und bei
 // einer neuen Fenstergröße mit. Schließen beim Scrollen ging nicht: Ein Klick auf ein ⓘ weiter
 // unten scrollt es erst ins Bild, und die Blase ging gleich wieder zu (e2e/layout.mjs).
@@ -12,6 +12,8 @@ import { cn } from '@renderer/lib/utils'
 
 const WIDTH = 256
 const GAP = 6
+/** So weit (px) darf ein Finger beim Tippen verrutschen – darüber ist es ein Wischen */
+const TIPP_SPIEL = 10
 
 /** Fokus per Tastatur? (Safari vor 15.4 kennt :focus-visible nicht – dann wie bisher: ja) */
 function keyboardFocus(el: Element): boolean {
@@ -53,25 +55,46 @@ export function InfoTip({
   }, [open, place])
 
   // Offen: Tippen oder Klicken daneben schließt; Scrollen (auch eines Bereichs, daher capture)
-  // und eine neue Fenstergröße rücken die Blase nach – einmal je Bild
+  // und eine neue Fenstergröße rücken die Blase nach – einmal je Bild.
+  // Finger und Stift schließen erst beim Loslassen: Auch jedes Wischen beginnt mit pointerdown,
+  // damit ging die Blase zu, bevor etwas scrollte. Nimmt der Browser den Finger zum Scrollen,
+  // kommt pointercancel statt pointerup.
   useEffect(() => {
     if (!open) return
-    const outside = (e: PointerEvent): void => {
-      if (ref.current?.contains(e.target as Node)) return
+    const close = (): void => {
       setHover(false)
       setPinned(false)
+    }
+    /** Finger und Stifte, die daneben aufgesetzt haben: wo, je `pointerId` */
+    const pressed = new Map<number, { x: number; y: number }>()
+    const down = (e: PointerEvent): void => {
+      if (ref.current?.contains(e.target as Node)) return
+      if (e.pointerType === 'mouse') close()
+      else pressed.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    }
+    const up = (e: PointerEvent): void => {
+      const from = pressed.get(e.pointerId)
+      pressed.delete(e.pointerId)
+      if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) < TIPP_SPIEL) close()
+    }
+    const cancel = (e: PointerEvent): void => {
+      pressed.delete(e.pointerId)
     }
     let frame = 0
     const follow = (): void => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(place)
     }
-    document.addEventListener('pointerdown', outside, true)
+    document.addEventListener('pointerdown', down, true)
+    document.addEventListener('pointerup', up, true)
+    document.addEventListener('pointercancel', cancel, true)
     window.addEventListener('scroll', follow, true)
     window.addEventListener('resize', follow)
     return () => {
       cancelAnimationFrame(frame)
-      document.removeEventListener('pointerdown', outside, true)
+      document.removeEventListener('pointerdown', down, true)
+      document.removeEventListener('pointerup', up, true)
+      document.removeEventListener('pointercancel', cancel, true)
       window.removeEventListener('scroll', follow, true)
       window.removeEventListener('resize', follow)
     }

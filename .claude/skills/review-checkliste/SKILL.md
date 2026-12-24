@@ -643,8 +643,10 @@ Aus dem Review von Phase 0 (16. Oktober 2026, alle mit Test oder E2E-Schritt bel
   zuletzt eingeplanten, schon Eingeplantes bleibt. E2E: Jeder Abstand ist der alte oder der neue.
 - **Overlays am `<body>` beim Scrollen mitlaufen lassen, nicht schließen.** Das ⓘ schloss beim
   Scrollen – ein Klick auf ein ⓘ weiter unten scrollt es aber erst ins Bild, und die gerade
-  geöffnete Blase ging wieder zu (`e2e/layout.mjs`). Schließen beim Tippen daneben
-  (`pointerdown`, capture): Auf dem Handy kommt dabei oft kein `blur`.
+  geöffnete Blase ging wieder zu (`e2e/layout.mjs`). Schließen beim Tippen daneben (capture), denn
+  auf dem Handy kommt dabei oft kein `blur` – aber nur mit der Maus schon bei `pointerdown`: Damit
+  beginnt auch jedes Wischen, und die Blase ging zu, bevor etwas scrollte. Mit Finger und Stift
+  zählt ein `pointerup` nahe am Aufsetzen; `pointercancel` lässt sie offen (B22, `info-tip.tsx`).
 - **Wer nach Mausklicks den Fokus wegräumt (Tastenkürzel), lässt Elemente aus, die beim
   Fokusverlust schließen** – das ⓘ trägt dafür `data-infotip`.
 - **Ein `error` am `AudioContext` heißt nicht immer „Gerät weg“.** Chromium meldet einen Rechner

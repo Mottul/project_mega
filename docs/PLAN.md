@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B10 bis B13, B18 bis B20, B22, B25, B27, B30, B32 bis B35, B37, B48, B49 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B48 und B49 vom 23. Dezember) |
+| **3 – Täglich spürbar** | B2, B10 bis B13, B18 bis B20, B25, B27, B30, B32 bis B35, B37, B48, B49 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B48 und B49 vom 23. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -401,7 +401,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | – |
-| **B22** | ⓘ am Handy: Blase läuft beim Wischen mit | S | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | Skizze |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
@@ -546,26 +545,6 @@ abgeschrieben, sonst läuft sie auseinander. Mit F23 kommt das Kürzel des Notfa
 
 **Abnahme:** Unit-Test: Jedes Kürzel der Liste ist eindeutig je Bereich; E2E: Übersicht öffnen,
 der Ausgang der Kundenansicht steht darin.
-
-### B22 – ⓘ am Handy: Blase läuft beim Wischen mit
-
-**Heute:** Am Rechner rückt die Blase eines ⓘ beim Scrollen nach – `info-tip.tsx` hört auf
-`scroll` mit capture, also auch in Bereichen, die in sich scrollen. Am Handy nicht: Bei der
-Abnahme unter Android (6. Dezember 2026) gingen Antippen und der Tipp daneben, aber „Blase scrollt
-nicht mit“. Ursache nach dem Code, noch nicht nachgestellt: Jedes Wischen beginnt mit einem
-`pointerdown`, und das nimmt die Blase als Tipp daneben (`outside` in `info-tip.tsx`) – sie geht
-zu, bevor gescrollt wird.
-
-**So:** Mit Finger und Stift schließt nur ein Tipp daneben, kein Wischen: ein `pointerup` nahe an
-seinem `pointerdown` (unter etwa 10 px). Übernimmt der Browser den Finger zum Scrollen, kommt
-`pointercancel` – die Blase bleibt offen und rückt mit. Mit der Maus bleibt es beim
-`pointerdown`. Warum die Blase nicht auf `blur` wartet (Kommentar in `info-tip.tsx`), gilt
-weiter. Skill `rechner-pwa`.
-
-**Abnahme:** E2E mit Touch-Eingabe (Chrome DevTools Protocol, `Input.synthesizeScrollGesture`
-mit `gestureSourceType: 'touch'`): ⓘ antippen, wischen – die Blase ist noch da und steht unter
-ihrem ⓘ; ein Tipp daneben schließt sie, ein Mausklick daneben auch. Am Handy (iPhone und
-Android): ⓘ antippen, scrollen – sie läuft mit; daneben tippen – weg.
 
 ### B25 – Video-Player: Vorschau ausblendbar
 
@@ -1697,7 +1676,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
 | Seit B17, B21, B40, B42 und B44: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten und langes Hochladen | ⏳ | alle fünf Punkte |
 | Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; seit B46 Doppelklick auf „Vollbild starten“; Wunsch B25 |
-| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android B22 (Blase), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
+| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android die Blase beim Wischen (seit B22), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
 | Mini-Manual und LED-Wall | ⏳ | alles |
@@ -1755,11 +1734,12 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
 - ✅ **Android (Chrome):** Das Metronom läuft beim Sperren und Entsperren sauber weiter, der Ton
   auch nach einem App-Wechsel; solange das Metronom läuft, bleibt der Bildschirm an, und nach
   einem App-Wechsel misst der RTA wieder (Matthias, 6. Dezember 2026). Unter Android ist damit
-  nichts mehr offen.
+  nur noch die Blase aus B22 offen (nächster Punkt).
 - 🟡 **Beide** (offen: iPhone)**:** Metronom mit „Tippen“; Knopfgruppen ohne Querscrollen; der Testtongenerator passt
   ohne Scrollen; im RTA Karten auf- und zuklappen – der Zustand bleibt gemerkt. ⓘ antippen –
   Blase da; daneben tippen – weg; scrollen – sie läuft mit. Unter Android (6. Dezember 2026)
-  passt alles bis auf das Letzte: Die Blase scrollt nicht mit – Paket B22. Der Testtongenerator
+  passte alles bis auf das Letzte: Die Blase ging beim Wischen zu. Seit B22 (23. Dezember 2026)
+  bleibt sie offen – das ist auf beiden Handys neu zu prüfen. Der Testtongenerator
   passt dort hochkant ohne Scrollen, der RTA auch quer.
 - 🟡 **Seit K3** (offen: iPhone)**:** Timecode nur mit Ziffern eintippen – die drei Timecode-Felder öffnen die
   Zifferntastatur (`digits`, `inputMode="numeric"`), „1020312“ ergibt 01:02:03:12. Zeigt sie am
@@ -2384,6 +2364,14 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Am Handy bleibt die Blase eines ⓘ beim Wischen offen und läuft mit (B22,
+  23. Dezember). Nachgestellt mit rohen Berührungen: Jedes Wischen beginnt mit `pointerdown`, und das
+  nahm die Blase als Tipp daneben. Mit Finger und Stift schließt jetzt erst das Loslassen, und nur
+  weniger als 10 px neben dem Aufsetzen; nimmt der Browser den Finger zum Scrollen, kommt
+  `pointercancel`, und sie bleibt (`info-tip.tsx`). Mit der Maus schließt wie bisher das Drücken.
+  Abnahme: ein Schritt in `e2e/layout.mjs`, am alten Stand rot. Die im Plan genannten fertigen Gesten
+  (`Input.synthesizeScrollGesture`) lösten in Electron kein Scrollen aus, der Schritt schickt deshalb
+  einzelne Berührungen (`mitFinger()`). Am Handy offen, iPhone und Android.
 - **Dezember 2026:** Die Bibliothek des Players spricht Deutsch, ihre Knöpfe gehen mit der Tastatur,
   und „Bibliothek leeren …“ sagt, was mitgeht (B14, 23. Dezember). In der Import-Liste standen
   „queued“, „probing“, „thumbnail“ und „45%“, jetzt „Warteschlange“, „Analyse“, „Vorschaubild“ und

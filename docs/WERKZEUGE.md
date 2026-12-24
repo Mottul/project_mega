@@ -1662,7 +1662,8 @@ passen hochkant ohne Scrollen, der RTA quer; Eingaben und aufgeklappte Karten st
 Schließen der Web-App noch da; Knopfgruppen passen ohne Querscrollen; die Timecode-Felder öffnen
 die Zifferntastatur, die Temperatur nimmt ein Minus; Testton und Metronom laufen bei gesperrtem
 Bildschirm weiter, solange sie laufen, bleibt der Bildschirm an, und nach einem App-Wechsel misst
-der RTA wieder. Noch nicht: Die Blase eines ⓘ läuft am Handy beim Wischen nicht mit. Am iPhone
+der RTA wieder. Seitdem geändert, am Gerät noch zu prüfen: Die Blase eines ⓘ bleibt beim Wischen
+offen und läuft mit; ein Tipp daneben schließt sie. Am iPhone
 ist bisher nur die Kopfzeile unter der Statusleiste geprüft.
 
 ## Übergaben zwischen Werkzeugen

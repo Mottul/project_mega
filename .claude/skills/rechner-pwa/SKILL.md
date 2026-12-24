@@ -249,10 +249,12 @@ Leitbild und Teil K.
   der Akzentfarbe verdeckte einen roten Rahmen – `NumField` färbt bei einer Fehleingabe auch den
   Ring rot.
 - **ⓘ:** schließt beim Tippen daneben (auf dem Handy kommt dabei oft kein `blur`), hat eine
-  unsichtbar größere Tippfläche; Darüberfahren zählt nur mit der Maus. Am Rechner rückt die Blase
-  beim Scrollen nach, am Handy nicht (Android, 6. Dezember 2026: „Blase scrollt nicht mit“) –
-  vermutlich, weil jedes Wischen mit `pointerdown` beginnt und sie das als Tipp daneben nimmt
-  (Paket B22). Ändert eine Wahl, was ein Ergebnis bedeutet, sagt es das ⓘ der Karte nur bei
+  unsichtbar größere Tippfläche; Darüberfahren zählt nur mit der Maus. Beim Scrollen und Wischen
+  rückt die Blase nach. **Jedes Wischen beginnt mit `pointerdown`:** Wer am Handy etwas beim Tippen
+  daneben schließt, wartet auf `pointerup` nahe am Aufsetzen (unter 10 px) und lässt es bei
+  `pointercancel` offen – das kommt, sobald der Browser den Finger zum Scrollen nimmt (B22; vorher
+  ging die Blase zu, bevor etwas scrollte). Nachstellen im E2E: `mitFinger()` in `e2e/layout.mjs`.
+  Ändert eine Wahl, was ein Ergebnis bedeutet, sagt es das ⓘ der Karte nur bei
   dieser Wahl (Stromlast dreiphasig) – keine Zeile mehr in der Karte. Die Blase klappt nicht nach
   oben: Einen langen Text am Handy prüfen.
 - Was sich beim Umschalten ändert, nach unten: Was man im Betrieb greift, steht oben immer an
