@@ -8,7 +8,7 @@ import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { Select } from '@renderer/components/ui/select'
-import { LiveInput, TextArea } from '@renderer/components/ui/textarea'
+import { LiveInput, LiveSatz, TextArea } from '@renderer/components/ui/textarea'
 import { toast } from '@renderer/lib/toast'
 import { Griff, useSortable, type Sortable } from '@renderer/components/ui/sortable'
 import { cn } from '@renderer/lib/utils'
@@ -29,7 +29,7 @@ import { projektText, treffer, vorschlaege } from '../vorschlaege'
 import { speichereBaustein } from './bausteinSpeichern'
 import { useEigeneBausteine } from './eigeneBausteine'
 import { NeuereFassungHinweis } from './NeuereFassung'
-import { FotoFeld, StufeKnopf, ZeilenKnoepfe } from './teile'
+import { FotoFeld, SATZ_FELD, SATZ_KNOEPFE, SATZ_ZEILE, StufeKnopf, ZeilenKnoepfe } from './teile'
 
 export const AUSZEICHNUNG_HILFE =
   'Leerzeile = neuer Absatz · „- “ Aufzählung · „1. “ nummeriert · „> “ Hinweis (bis zur Leerzeile, Listen darin erlaubt) · **fett** · Platzhalter wie {pc.name}, {prozessor.ip}, {wand.aufloesung}, {kontakt.mobil}, {projekt.ort}'
@@ -54,33 +54,38 @@ function SchritteListe({
       {schritte.map((s, i) => {
         const it = sort.item(s.id)
         return (
-          <div key={s.id} {...it} className={cn('flex items-center gap-2 rounded', it.className)}>
+          <div key={s.id} {...it} className={cn(SATZ_ZEILE, 'rounded', it.className)}>
             <Griff sort={sort} id={s.id} was="Schritt" />
             <span className="w-5 shrink-0 text-right font-mono text-sm text-primary">{i + 1}</span>
-            <LiveInput
+            <LiveSatz
               value={s.text}
               aria-label={`Schritt ${i + 1}`}
               placeholder="Was ist zu tun?"
               onCommit={(text) => onChange(ersetze(schritte, s.id, (x) => ({ ...x, text })))}
+              className={SATZ_FELD}
             />
-            <StufeKnopf
-              was={`Schritt ${i + 1}`}
-              value={s.stufe}
-              onChange={(stufe) => onChange(ersetze(schritte, s.id, (x) => ({ ...x, stufe })))}
-            />
-            <FotoFeld
-              klein
-              hash={s.foto}
-              onChange={(foto) => onChange(ersetze(schritte, s.id, (x) => ({ ...x, foto })))}
-            />
-            <ZeilenKnoepfe
-              was="Schritt"
-              onUp={i > 0 ? () => onChange(verschiebe(schritte, s.id, -1)) : undefined}
-              onDown={
-                i < schritte.length - 1 ? () => onChange(verschiebe(schritte, s.id, 1)) : undefined
-              }
-              onDelete={() => onChange(entferne(schritte, s.id))}
-            />
+            <div className={SATZ_KNOEPFE}>
+              <StufeKnopf
+                was={`Schritt ${i + 1}`}
+                value={s.stufe}
+                onChange={(stufe) => onChange(ersetze(schritte, s.id, (x) => ({ ...x, stufe })))}
+              />
+              <FotoFeld
+                klein
+                hash={s.foto}
+                onChange={(foto) => onChange(ersetze(schritte, s.id, (x) => ({ ...x, foto })))}
+              />
+              <ZeilenKnoepfe
+                was="Schritt"
+                onUp={i > 0 ? () => onChange(verschiebe(schritte, s.id, -1)) : undefined}
+                onDown={
+                  i < schritte.length - 1
+                    ? () => onChange(verschiebe(schritte, s.id, 1))
+                    : undefined
+                }
+                onDelete={() => onChange(entferne(schritte, s.id))}
+              />
+            </div>
           </div>
         )
       })}
