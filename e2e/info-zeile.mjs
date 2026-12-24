@@ -2,11 +2,26 @@
 // Maus und Tab, nichts hinter einem modalen Dialog, keine in Ausgaben, Kopfzeile gleich hoch – auch
 // wenn ein langer Satz auf zwei Zeilen umbricht (im kleinen Fenster wüchse sonst das Fenster) –,
 // und mit der Akku-Warnung: Tönung bleibt, ihr Text weicht nur, solange die Zeile etwas zeigt.
-// Woher der Text kommt, prüft lib/infoZeile.test.ts. Still: kein Ausgabefenster, kein Ton
-// (MOTTULBOX_TEST_AKKU=1 spielt den Akku, „etwas läuft“ meldet api.setAktiv wie in show-check).
+// Dazu im Video-Player und im Stage-Timer jedes Bedienelement mit der Maus angefahren: Die Zeile
+// zeigt einen Satz, und er passt in ihre zwei Zeilen (`ohneSatz`).
+// Woher der Text kommt, prüft lib/infoZeile.test.ts. Kein Ton, keine Fernsteuerung; die Ausgabe des
+// Timers geht im letzten Schritt kurz als Fenster auf, nie im Vollbild (MOTTULBOX_TEST_AKKU=1
+// spielt den Akku, „etwas läuft“ meldet api.setAktiv wie in show-check).
 
 import assert from 'node:assert/strict'
-import { launchApp, openRoute, runSteps, waitFor } from './harness.mjs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import {
+  aufraeumen,
+  findFfmpeg,
+  launchApp,
+  openRoute,
+  runSteps,
+  Skip,
+  waitFor
+} from './harness.mjs'
 
 const ctx = await launchApp({ env: { MOTTULBOX_TEST_AKKU: '1' } })
 const { app, page } = ctx
@@ -26,6 +41,119 @@ async function wegfahren(p) {
   await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
   await zeile(p).waitFor({ state: 'detached', timeout: 5_000 })
 }
+
+/** Bedienelemente der Kopfzeile, der Leiste, der Schublade und der Arbeitsfläche */
+const BEDIENBAR = ['header', ...['tool-bar', 'settings-drawer', 'tool-main'].map(testId)]
+  .flatMap((wo) =>
+    ['button', 'input', 'select', 'textarea', 'a[href]'].map((was) => `${wo} ${was}`)
+  )
+  .join()
+function testId(id) {
+  return `[data-testid="${id}"]`
+}
+
+/**
+ * Fährt alle sichtbaren Elemente zu `auswahl` mit der Maus an und liefert die, zu denen die Zeile
+ * keinen Satz zeigt oder einen, der nicht in ihre zwei Zeilen passt (Schriften sind je System
+ * verschieden breit: nur unter Windows). Was die Maus nicht trifft (die Pfeile der Playlist, erst
+ * mit der Tastatur sichtbar), bekommt den Fokus. Das ⓘ prüft ein eigener Schritt.
+ */
+async function ohneSatz(p, auswahl) {
+  const n = await p.evaluate((sel) => {
+    document.querySelectorAll('[data-e2e-nr]').forEach((el) => el.removeAttribute('data-e2e-nr'))
+    const alle = [...document.querySelectorAll(sel)].filter(
+      (el) => el.checkVisibility() && !('infotip' in el.dataset)
+    )
+    alle.forEach((el, i) => (el.dataset.e2eNr = String(i)))
+    return alle.length
+  }, auswahl)
+  assert.ok(n > 0, `nichts zu „${auswahl}“`)
+  const fehlt = []
+  let vorher = ''
+  await p.keyboard.press('Tab') // Fokus aus dem Skript zählt danach als Tastaturfokus
+  for (let i = 0; i < n; i++) {
+    const ort = await p.evaluate((nr) => {
+      const el = document.querySelector(`[data-e2e-nr="${nr}"]`)
+      if (!el) return null // inzwischen weg (Auftrag fertig)
+      const gesperrt = el.matches(':disabled')
+      // gesperrt und erst mit der Tastatur sichtbar (Pfeile am Rand der Playlist): Dorthin kommen
+      // weder Maus noch Fokus
+      if (gesperrt && el.parentElement.getBoundingClientRect().width <= 1) return null
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      const r = el.getBoundingClientRect()
+      const [x, y] = [r.x + r.width / 2, r.y + r.height / 2]
+      const da = document.elementFromPoint(x, y)
+      const maus = gesperrt || el.contains(da)
+      if (!maus) el.focus({ preventScroll: true })
+      const name =
+        el.getAttribute('aria-label') ||
+        (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)
+          ? el.closest('[data-info-name]')?.dataset.infoName
+          : el.textContent.trim())
+      return { x, y, maus, name: name || el.title || el.tagName, gesperrt }
+    }, i)
+    if (!ort) continue
+    if (ort.maus) await p.mouse.move(ort.x, ort.y)
+    const lies = () =>
+      p.evaluate(() => {
+        const z = document.querySelector('[data-testid="info-zeile"]')
+        return z
+          ? {
+              name: z.dataset.name,
+              text: z.dataset.text,
+              passt: z.scrollHeight <= z.clientHeight + 1
+            }
+          : { name: '', text: '', passt: true }
+      })
+    await p.waitForTimeout(25)
+    let da = await lies()
+    // dasselbe wie eben: Steht es noch vom Element davor da (Nachlauf 400 ms)?
+    if (`${da.name}|${da.text}` === vorher) {
+      await p.waitForTimeout(450)
+      da = await lies()
+    }
+    vorher = `${da.name}|${da.text}`
+    const wie = ort.gesperrt ? ' (gesperrt)' : ''
+    if (!da.text) fehlt.push(`${ort.name}${wie}`)
+    else if (!da.passt && process.platform === 'win32')
+      fehlt.push(`${ort.name}: zu lang – ${da.text}`)
+    if (process.env.E2E_SAETZE) console.log(`    ${ort.name}${wie} → ${da.name} | ${da.text}`)
+  }
+  return fehlt
+}
+
+/** Wie `ohneSatz` für Anzeigen: Jede Auswahl muss auch etwas treffen */
+async function anzeigenOhneSatz(p, auswahlen) {
+  const fehlt = []
+  for (const a of auswahlen) {
+    if ((await p.locator(a).count()) === 0) fehlt.push(`nichts zu „${a}“`)
+    else fehlt.push(...(await ohneSatz(p, a)))
+  }
+  return fehlt
+}
+/** was gerade läuft, rechts in der Leiste – und Anzahl und Dauer im Kopf eines Felds */
+const IN_LEISTE = `${testId('tool-bar')} > [data-info-name]`
+const imKopf = (feld) => `${testId(feld)} [data-pane-kopf] > span [data-info-name]`
+
+/** Schublade auf, alle Bereiche darin aufgeklappt */
+async function allesAuf(p) {
+  const knopf = p.getByRole('button', { name: 'Einstellungen', exact: true })
+  if ((await knopf.getAttribute('aria-expanded')) !== 'true') await knopf.click()
+  const zu = p.locator(`${testId('settings-drawer')} section > button[aria-expanded="false"]`)
+  while ((await zu.count()) > 0) await zu.first().click()
+}
+
+/** Menü öffnen, seine Einträge anfahren, mit Esc schließen */
+async function menue(p, knopf) {
+  await p.getByRole('button', { name: knopf, exact: true }).click()
+  await p.getByRole('menu').waitFor()
+  const fehlt = await ohneSatz(p, '[role="menu"] [role^="menuitem"]')
+  await p.keyboard.press('Escape')
+  await p.getByRole('menu').waitFor({ state: 'detached' })
+  return fehlt.map((f) => `Menü „${knopf}“ › ${f}`)
+}
+
+const probe = mkdtempSync(join(tmpdir(), 'mottulbox-e2e-info-'))
 
 await runSteps('Info-Zeile (B34)', [
   [
@@ -189,7 +317,112 @@ await runSteps('Info-Zeile (B34)', [
         await page.evaluate(() => window.api.setAktiv('jingle', false))
       }
     }
+  ],
+  [
+    'Stage-Timer: zu jedem Bedienelement ein Satz – leer, mit Abschnitten und als Uhr',
+    async () => {
+      await page.setViewportSize({ width: 1366, height: 768 })
+      const befehl = (c) => page.evaluate((x) => window.api.timer.command(x), c)
+      await openRoute(page, '/tool/stage-timer')
+      await page.getByTestId('feld-abschnitte').waitFor()
+      const fehlt = [
+        ...(await ohneSatz(page, BEDIENBAR)),
+        ...(await anzeigenOhneSatz(page, [IN_LEISTE]))
+      ].map((f) => `ohne Abschnitte: ${f}`)
+      await befehl({
+        type: 'setSegments',
+        segments: ['Begrüßung', 'Vortrag', 'Fragen'].map((title, i) => ({
+          ...{ id: `s${i}`, speaker: `Redner ${i + 1}`, title, durationSec: 300 }
+        }))
+      })
+      await befehl({ type: 'goto', index: 1 })
+      await befehl({ type: 'message', text: 'Bitte zum Ende kommen', flash: false })
+      await page.getByTestId('danach').waitFor()
+      await allesAuf(page)
+      fehlt.push(...(await ohneSatz(page, BEDIENBAR)))
+      const anzeigen = [IN_LEISTE, imKopf('feld-abschnitte')]
+      anzeigen.push(...['timer-vorschau', 'danach'].map(testId))
+      fehlt.push(...(await anzeigenOhneSatz(page, anzeigen)))
+      await page
+        .getByRole('group', { name: 'Timer oder Uhr' })
+        .getByRole('button', { name: 'Uhr' })
+        .click()
+      await page.getByTestId('feld-abschnitte').waitFor({ state: 'detached' })
+      await allesAuf(page)
+      fehlt.push(...(await ohneSatz(page, BEDIENBAR)).map((f) => `als Uhr: ${f}`))
+      assert.deepEqual([...new Set(fehlt)], [])
+    }
+  ],
+  [
+    'Video-Player: zu jedem Bedienelement ein Satz – Bibliothek, Playlist, Bühne, Schublade, Menüs',
+    async () => {
+      const ffmpeg = findFfmpeg()
+      if (!ffmpeg) throw new Skip('ffmpeg fehlt (npm run ff:fetch)')
+      const [clip, foto, kaputt] = ['Clip.mp4', 'Foto.png', 'Kaputt.mp4'].map((f) => join(probe, f))
+      const bild = ['-f', 'lavfi', '-i', 'color=c=teal:s=320x180:r=25:d=30']
+      // Ton ist Stille – der Player startet ohnehin stumm
+      const ton = ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-shortest']
+      const h264 = ['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'aac']
+      execFileSync(ffmpeg, ['-v', 'error', '-y', ...bild, ...ton, ...h264, clip])
+      execFileSync(ffmpeg, ['-v', 'error', '-y', ...bild, '-frames:v', '1', foto])
+      writeFileSync(kaputt, 'kein Video') // bleibt als Fehler in der Import-Liste stehen
+      const medien = () => page.evaluate(() => window.api.player.libraryList())
+      await page.evaluate(
+        (sources) =>
+          window.api.player.import({ sources, fitMode: 'blur', wall: { width: 320, height: 180 } }),
+        [clip, foto, kaputt]
+      )
+      assert.ok(await waitFor(async () => (await medien()).length === 2, 60_000), 'Import')
+      await page.evaluate(async () => {
+        const mediaIds = (await window.api.player.libraryList()).map((m) => m.id)
+        const player = {
+          savedPlaylists: [{ name: 'Abend', mediaIds }],
+          loudnormEnabled: true
+        }
+        await window.api.setSettings({ player })
+        const { command } = window.api.player
+        await command({ type: 'add', mediaIds })
+        await command({ type: 'pause' })
+        await command({ type: 'setTransition', transition: 'crossfade', transitionMs: 1000 })
+        await command({ type: 'setIdleMedia', url: 'media://fehlt', kind: 'image' })
+      })
+      await openRoute(page, '/tool/video-player')
+      await page.getByTestId('danach').waitFor()
+      await allesAuf(page)
+      const fehlt = await ohneSatz(page, BEDIENBAR)
+      const anzeigen = [IN_LEISTE, imKopf('feld-playlist'), imKopf('feld-bibliothek')]
+      anzeigen.push(...['vorschau', 'restzeit', 'ton', 'danach'].map(testId))
+      fehlt.push(...(await anzeigenOhneSatz(page, anzeigen)))
+      for (const knopf of ['Mehr zur Playlist', 'Importieren', 'Mehr zur Bibliothek'])
+        fehlt.push(...(await menue(page, knopf)))
+      // die Bibliothek als Liste hat eigene Knöpfe je Medium
+      await page.getByRole('button', { name: 'Mehr zur Bibliothek', exact: true }).click()
+      await page.getByRole('menuitemradio', { name: 'Liste' }).click()
+      const liste = await ohneSatz(page, `${testId('feld-bibliothek')} button`)
+      fehlt.push(...liste.map((f) => `Bibliothek als Liste: ${f}`))
+      assert.deepEqual([...new Set(fehlt)], [])
+    }
+  ],
+  [
+    'Offene Ausgabe: auch „Fenster schließen“ und „Monitor wechseln“ sagen, was sie tun',
+    async () => {
+      await openRoute(page, '/tool/stage-timer')
+      await page.getByTestId('feld-buehne').waitFor()
+      const auf = app.waitForEvent('window')
+      await page.evaluate(() => window.api.timer.openOutput('fenster'))
+      await auf
+      try {
+        await page
+          .getByTestId('tool-bar')
+          .getByRole('button', { name: /wechseln$/ })
+          .waitFor()
+        assert.deepEqual(await ohneSatz(page, `${testId('tool-bar')} button`), [])
+      } finally {
+        await page.evaluate(() => window.api.timer.closeOutput())
+      }
+    }
   ]
 ])
 
 await ctx.close()
+aufraeumen(probe)

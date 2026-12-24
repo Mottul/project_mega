@@ -39,9 +39,24 @@ function cmd(c: TimerCommand): void {
 const QUICK_MESSAGES = ['Bitte zum Ende kommen', 'Letzte Minute!', 'Zeit ist um']
 
 /** Timer oder Uhr: die Grundwahl der Show, als Knopfgruppe über der Vorschau (B35) */
-const MODI: { value: StageTimerState['displayMode']; label: string; Icon: typeof Clock }[] = [
-  { value: 'timer', label: 'Timer', Icon: TimerIcon },
-  { value: 'clock', label: 'Uhr', Icon: Clock }
+const MODI: {
+  value: StageTimerState['displayMode']
+  label: string
+  Icon: typeof Clock
+  info: string
+}[] = [
+  {
+    value: 'timer',
+    label: 'Timer',
+    Icon: TimerIcon,
+    info: 'Zeigt auf der Bühne die Restzeit des Abschnitts.'
+  },
+  {
+    value: 'clock',
+    label: 'Uhr',
+    Icon: Clock,
+    info: 'Zeigt auf der Bühne die Uhrzeit – ein laufender Timer zählt unsichtbar weiter.'
+  }
 ]
 
 /**
@@ -100,6 +115,8 @@ export function Buehne({
       >
         <div
           data-testid="timer-vorschau"
+          data-info-name="Vorschau"
+          data-info="Dasselbe Bild wie auf der Bühne, auch wenn noch keine Ausgabe läuft."
           className="relative aspect-video overflow-hidden rounded-md border border-border bg-black"
           style={{ width: 'min(100cqw, calc(100cqh * 16 / 9))' }}
         >
@@ -123,6 +140,7 @@ export function Buehne({
               onClick={() => cmd({ type: 'adjust', deltaSec: -60 })}
               disabled={state.current < 0}
               title="Eine Minute weniger"
+              data-info="Nimmt dem Abschnitt eine Minute weg, auch während er läuft."
             >
               −1 min
             </Button>
@@ -133,6 +151,7 @@ export function Buehne({
               onClick={() => cmd({ type: 'adjust', deltaSec: 60 })}
               disabled={state.current < 0}
               title="Eine Minute mehr"
+              data-info="Gibt dem Abschnitt eine Minute dazu, auch während er läuft."
             >
               +1 min
             </Button>
@@ -146,6 +165,7 @@ export function Buehne({
               disabled={state.current <= 0}
               aria-label="Voriger Abschnitt"
               title="Voriger Abschnitt"
+              data-info="Wechselt zum Abschnitt davor, mit voller Zeit – ein laufender Timer läuft weiter."
             >
               <SkipBack className="size-5" />
             </Button>
@@ -156,6 +176,15 @@ export function Buehne({
               disabled={segs.length === 0}
               aria-label={state.running ? 'Pause' : 'Start'}
               title={state.running ? 'Pause' : 'Start'}
+              data-info={
+                state.running
+                  ? 'Hält die Zeit an – auf der Bühne steht dann PAUSE.'
+                  : segs.length === 0
+                    ? 'Erst einen Abschnitt hinzufügen, dann startet hier die Zeit.'
+                    : state.pausiert
+                      ? 'Lässt die Zeit dort weiterlaufen, wo sie angehalten wurde.'
+                      : 'Startet die Zeit dieses Abschnitts.'
+              }
             >
               {state.running ? <Pause className="size-6" /> : <Play className="size-6" />}
             </Button>
@@ -166,6 +195,7 @@ export function Buehne({
               disabled={state.current >= segs.length - 1}
               aria-label="Nächster Abschnitt"
               title="Nächster Abschnitt"
+              data-info="Wechselt zum nächsten Abschnitt, mit voller Zeit – ein laufender Timer läuft weiter."
             >
               <SkipForward className="size-5" />
             </Button>
@@ -180,6 +210,7 @@ export function Buehne({
               disabled={state.current < 0}
               aria-label="Abschnitt von vorn"
               title="Abschnitt von vorn – wieder die volle Zeit"
+              data-info="Gibt dem Abschnitt wieder die volle Zeit – ein laufender Timer läuft weiter."
             >
               <RotateCcw className="size-4" />
             </Button>
@@ -191,6 +222,7 @@ export function Buehne({
               disabled={segs.length === 0}
               aria-label="Stopp"
               title="Stoppen und zurück zum ersten Abschnitt"
+              data-info="Hält den Timer an und geht zurück zum ersten Abschnitt."
             >
               <Square className="size-4 fill-current" />
             </Button>
@@ -203,6 +235,11 @@ export function Buehne({
           data-testid="danach"
           className="shrink-0 truncate text-center text-xs text-muted-foreground"
           title={naechster}
+          data-info={
+            state.current >= segs.length - 1
+              ? 'Das ist der letzte Abschnitt.'
+              : 'Dieser Abschnitt kommt als Nächstes.'
+          }
         >
           Danach: <span className="text-foreground/80">{naechster}</span>
         </p>
@@ -215,19 +252,27 @@ export function Buehne({
           <Input
             value={msgText}
             placeholder="z.B. Bitte lauter sprechen"
+            aria-label="Nachricht an die Bühne"
+            data-info="Erscheint auf der Bühne, bis sie ausgeblendet wird – Enter sendet."
             className="min-w-0"
             onChange={(e) => setMsgText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') senden(msgText)
             }}
           />
-          <Button className="shrink-0" onClick={() => senden(msgText)} disabled={!msgText.trim()}>
+          <Button
+            className="shrink-0"
+            onClick={() => senden(msgText)}
+            disabled={!msgText.trim()}
+            data-info="Zeigt die Nachricht unten auf der Bühne."
+          >
             <MessageSquare className="size-4" /> Senden
           </Button>
           {state.message && (
             <Button
               variant="outline"
               className="shrink-0"
+              data-info="Nimmt die Nachricht wieder von der Bühne."
               onClick={() => cmd({ type: 'clearMessage' })}
             >
               <X className="size-4" /> Ausblenden
@@ -235,12 +280,16 @@ export function Buehne({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Checkbox checked={msgFlash} onChange={setMsgFlash} label="blinkend" />
+          {/* nur für die Info-Zeile: ein ⓘ (`hint`) bräche die Zeile bei 424 px um */}
+          <span data-info="Die nächste Nachricht blinkt auf der Bühne.">
+            <Checkbox checked={msgFlash} onChange={setMsgFlash} label="blinkend" />
+          </span>
           <span className="h-4 w-px bg-border" />
           {QUICK_MESSAGES.map((q) => (
             <button
               key={q}
               type="button"
+              data-info="Schickt diesen Text sofort auf die Bühne."
               onClick={() => senden(q)}
               className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-primary hover:text-primary"
             >

@@ -59,6 +59,21 @@ const EINZEILIG_AB = 2 * TON_BREITE + TRANSPORT_BREITE + 2 * GRUPPEN_ABSTAND
 
 const LOOP_FOLGE: LoopMode[] = ['all', 'one', 'none']
 const LOOP_NAME: Record<LoopMode, string> = { all: 'Alle', one: 'Eines', none: 'Aus' }
+/**
+ * Info-Zeile: was die Wahl bewirkt und was der nächste Klick (LOOP_FOLGE) macht. Mit Zufall hat
+ * die Playlist kein Ende, auch ohne Loop (nextIndex in shared/player.ts).
+ */
+function loopInfo(loop: LoopMode, zufall: boolean): string {
+  if (loop === 'one')
+    return 'Dieser Titel läuft immer wieder – ein Klick schaltet das Wiederholen aus.'
+  if (loop === 'all')
+    return zufall
+      ? 'Mit Zufall geht es immer weiter – ein Klick wiederholt nur diesen Titel.'
+      : 'Am Ende beginnt die Playlist von vorn – ein Klick wiederholt nur diesen Titel.'
+  return zufall
+    ? 'Mit Zufall geht es auch ohne Loop immer weiter.'
+    : 'Nach dem letzten Titel hält der Player an – ein Klick wiederholt die Playlist.'
+}
 
 /** Tastenkürzel aus usePlayback – hinter dem ⓘ statt als eigene Zeile */
 const KUERZEL = [
@@ -132,6 +147,14 @@ export function Stage({
             if (pstate.outputOpen) togglePreviewLive()
           }}
           title={pstate.outputOpen ? 'Klick: Live-Vorschau ein/aus' : undefined}
+          data-info-name="Vorschau"
+          data-info={
+            !pstate.outputOpen
+              ? 'So sieht es auf der Wand aus – die Ausgabe ist noch aus.'
+              : previewLive
+                ? 'Zeigt live, was auf der Wand läuft – ein Klick macht daraus ein Standbild.'
+                : 'Zeigt nur ein Standbild – ein Klick zeigt live, was auf der Wand läuft.'
+          }
           style={{ aspectRatio: verhaeltnis, width: `min(100cqw, calc(100cqh * ${verhaeltnis}))` }}
           className={cn(
             'group relative overflow-hidden rounded-md border border-border bg-black',
@@ -171,6 +194,8 @@ export function Stage({
               an={showFps}
               onClick={() => setShowFps((v) => !v)}
               title="FPS-Anzeige (dargestellte Videobilder/s) über der Vorschau ein-/ausblenden"
+              name="FPS"
+              info="Zeigt in der Vorschau, wie viele Bilder je Sekunde wirklich laufen."
             >
               <Gauge className="size-3.5" /> FPS
             </OverlayKnopf>
@@ -179,6 +204,8 @@ export function Stage({
                 an={previewLive}
                 onClick={togglePreviewLive}
                 title="Bewegte Live-Vorschau des Wandbilds (stumm) – sonst Standbild"
+                name="Live-Vorschau"
+                info="Zeigt das laufende Wandbild ohne Ton, sonst nur ein Standbild."
               >
                 <MonitorPlay className="size-3.5" /> Live-Vorschau
               </OverlayKnopf>
@@ -195,7 +222,15 @@ export function Stage({
       {/* Jetzt-Zeile: was läuft, und groß, wie lange noch – bei Bildern die Standzeit */}
       <div className="mb-2 flex shrink-0 items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium" title={current?.title}>
+          <p
+            className="truncate text-sm font-medium"
+            title={current?.title}
+            data-info={
+              current
+                ? 'Dieses Medium ist gerade dran – darunter Größe und Einpassung.'
+                : 'Hier steht das Medium, das gerade dran ist.'
+            }
+          >
             {current?.title ?? 'Nichts ausgewählt'}
           </p>
           <p className="truncate text-xs text-muted-foreground">
@@ -208,6 +243,8 @@ export function Stage({
           <span
             data-testid="restzeit"
             title="Restzeit"
+            data-info-name="Restzeit"
+            data-info="So lange läuft das Medium noch, bei Bildern die Standzeit."
             className={cn(
               'shrink-0 text-2xl font-semibold leading-none tabular-nums',
               !pstate.playing && 'text-muted-foreground'
@@ -220,7 +257,11 @@ export function Stage({
 
       {/* Suchleiste */}
       <div className="mb-2 flex shrink-0 items-center gap-2">
-        <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
+        <span
+          className="w-10 text-right text-xs tabular-nums text-muted-foreground"
+          data-info-name="Position"
+          data-info="So lange läuft das Medium schon."
+        >
           {fmtTime(position)}
         </span>
         <input
@@ -233,9 +274,16 @@ export function Stage({
           onChange={(e) => playback.scrubTo(Number(e.target.value))}
           onPointerUp={playback.commitSeek}
           aria-label="Position"
+          data-info="Ziehen springt an eine andere Stelle im Video."
           className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-muted accent-[hsl(var(--primary))] disabled:opacity-50"
         />
-        <span className="w-10 text-xs tabular-nums text-muted-foreground">{fmtTime(duration)}</span>
+        <span
+          className="w-10 text-xs tabular-nums text-muted-foreground"
+          data-info-name="Dauer"
+          data-info="So lang ist das ganze Medium."
+        >
+          {fmtTime(duration)}
+        </span>
       </div>
 
       {/* Ton · Transport · Modi – die Bereiche wandern, die Reihenfolge im DOM bleibt */}
@@ -255,6 +303,11 @@ export function Stage({
             onClick={() => void cmd({ type: 'setMuted', muted: !pstate.muted })}
             title={pstate.muted ? 'Ton einschalten (M)' : 'Stummschalten (M)'}
             aria-label={pstate.muted ? 'Ton einschalten' : 'Stummschalten'}
+            data-info={
+              pstate.muted
+                ? 'Schaltet den Ton am Rechner wieder ein (Taste M).'
+                : 'Schaltet den Ton am Rechner stumm, nicht in NDI und Stream (Taste M).'
+            }
           >
             {pstate.muted || pstate.volume === 0 ? (
               <VolumeX className={cn('size-4', pstate.muted && 'text-warning')} />
@@ -277,10 +330,17 @@ export function Stage({
               if (pstate.muted && v > 0) void cmd({ type: 'setMuted', muted: false })
             }}
             aria-label="Lautstärke"
+            data-info="Wie laut der Rechner spielt – NDI und Stream bekommen den Ton unverändert."
             className="h-1.5 w-24 min-w-0 shrink cursor-pointer appearance-none rounded-full bg-muted accent-[hsl(var(--primary))]"
           />
           <span
             data-testid="ton"
+            data-info-name="Lautstärke"
+            data-info={
+              pstate.muted
+                ? 'Der Rechner spielt ohne Ton – der Knopf links schaltet ihn ein.'
+                : 'So laut spielt der Rechner den Ton.'
+            }
             className={cn(
               'w-11 shrink-0 text-right text-xs tabular-nums',
               pstate.muted ? 'font-medium text-warning' : 'text-muted-foreground'
@@ -297,6 +357,7 @@ export function Stage({
             onClick={() => void cmd({ type: 'prev' })}
             aria-label="Zurück"
             title="Voriger Titel (P)"
+            data-info="Springt zum vorigen Titel der Playlist (Taste P)."
           >
             <SkipBack className="size-5" />
           </Button>
@@ -307,6 +368,15 @@ export function Stage({
             disabled={pstate.index < 0}
             aria-label={pstate.playing ? 'Pause' : 'Play'}
             title="Play/Pause (Leertaste)"
+            data-info={
+              pstate.playing
+                ? 'Hält die Wiedergabe an, das Bild bleibt stehen (Leertaste).'
+                : pstate.index < 0
+                  ? pstate.playlist.length === 0
+                    ? 'Erst ein Medium in die Playlist legen – es läuft dann gleich los.'
+                    : 'Erst einen Titel in der Playlist anklicken – er läuft dann gleich los.'
+                  : 'Setzt die Wiedergabe fort (Leertaste).'
+            }
           >
             {pstate.playing ? <Pause className="size-6" /> : <Play className="size-6" />}
           </Button>
@@ -316,6 +386,7 @@ export function Stage({
             onClick={() => void cmd({ type: 'next' })}
             aria-label="Weiter"
             title="Nächster Titel (N)"
+            data-info="Springt zum nächsten Titel, der unter „Danach“ steht (Taste N)."
           >
             <SkipForward className="size-5" />
           </Button>
@@ -330,6 +401,7 @@ export function Stage({
             onClick={() => void cmd({ type: 'setLoop', loop: loopNext })}
             aria-label={`Loop: ${LOOP_NAME[pstate.loop]}`}
             title={`Loop: ${LOOP_NAME[pstate.loop]} – Klick: ${LOOP_NAME[loopNext]}`}
+            data-info={loopInfo(pstate.loop, pstate.shuffle)}
           >
             {pstate.loop === 'one' ? <Repeat1 className="size-4" /> : <Repeat className="size-4" />}
           </Button>
@@ -341,10 +413,20 @@ export function Stage({
             aria-label="Zufall"
             aria-pressed={pstate.shuffle}
             title={pstate.shuffle ? 'Zufall: an' : 'Zufall: aus'}
+            data-info={
+              pstate.shuffle
+                ? 'Die Titel kommen in zufälliger Folge – ein Klick spielt sie der Reihe nach.'
+                : 'Die Titel kommen der Reihe nach – ein Klick spielt sie in zufälliger Folge.'
+            }
           >
             <Shuffle className="size-4" />
           </Button>
-          <InfoTip label="Tastenkürzel" text={KUERZEL} className="ml-1" />
+          <InfoTip
+            label="Tastenkürzel"
+            text={KUERZEL}
+            info="Alle Tasten des Players – sie gelten, solange kein Eingabefeld aktiv ist."
+            className="ml-1"
+          />
         </div>
       </div>
 
@@ -354,6 +436,7 @@ export function Stage({
           data-testid="danach"
           className="shrink-0 truncate text-center text-xs text-muted-foreground"
           title={naechster}
+          data-info="Das kommt als Nächstes – auch bei Zufall steht es schon fest."
         >
           Danach: <span className="text-foreground/80">{naechster}</span>
         </p>
@@ -365,16 +448,23 @@ export function Stage({
 /** Eingeschalteter Modus (Loop, Zufall): Akzentfarbe, damit „an“ auch aus Abstand erkennbar ist */
 const MODUS_AN = 'bg-primary/15 text-primary hover:bg-primary/25 hover:text-primary'
 
-/** Kleiner Knopf auf dem Videobild (FPS, Live-Vorschau) – auf Schwarz, daher feste Farben */
+/**
+ * Kleiner Knopf auf dem Videobild (FPS, Live-Vorschau) – auf Schwarz, daher feste Farben. `name`
+ * und `info` für die Info-Zeile: Sonst erbte er beides von der Vorschau um ihn herum.
+ */
 function OverlayKnopf({
   an,
   onClick,
   title,
+  name,
+  info,
   children
 }: {
   an: boolean
   onClick: () => void
   title: string
+  name: string
+  info: string
   children: ReactNode
 }): JSX.Element {
   return (
@@ -382,6 +472,8 @@ function OverlayKnopf({
       type="button"
       aria-pressed={an}
       title={title}
+      data-info-name={name}
+      data-info={info}
       onClick={(e) => {
         e.stopPropagation()
         onClick()

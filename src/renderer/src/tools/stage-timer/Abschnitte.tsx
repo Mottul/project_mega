@@ -43,13 +43,23 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
       area="abschnitte"
       testId="feld-abschnitte"
       title="Abschnitte"
-      count={segs.length > 0 ? `${segs.length} · ${fmtTimer(gesamtdauer(segs))}` : undefined}
+      count={
+        segs.length > 0 ? (
+          <span
+            data-info-name="Abschnitte"
+            data-info="Wie viele es sind und wie lange sie zusammen dauern."
+          >
+            {segs.length} · {fmtTimer(gesamtdauer(segs))}
+          </span>
+        ) : undefined
+      }
       actions={
         <Button
           variant="ghost"
           size="sm"
           className={KOPF_KNOPF}
           title="Abschnitt hinzufügen"
+          data-info="Hängt unten einen neuen Abschnitt mit 10 Minuten an."
           onClick={() =>
             setzen([
               ...segs,
@@ -93,6 +103,12 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
                 <button
                   type="button"
                   title="Zu diesem Abschnitt springen"
+                  data-info-name={`Abschnitt ${i + 1}`}
+                  data-info={
+                    laeuft
+                      ? 'Dieser Abschnitt ist gerade dran – ein Klick beginnt ihn von vorn.'
+                      : 'Springt zu diesem Abschnitt, mit seiner vollen Zeit.'
+                  }
                   onClick={() => void api.timer.command({ type: 'goto', index: i })}
                   className={cn(
                     'flex h-8 w-6 shrink-0 items-center justify-end text-xs tabular-nums',
@@ -106,17 +122,23 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
                 <SegText
                   value={seg.speaker}
                   placeholder="Redner"
+                  aria-label="Redner"
+                  data-info="Steht auf der Bühne klein über dem Titel."
                   className="h-8 w-40 min-w-16 text-xs"
                   onCommit={(v) => aendern(i, { speaker: v })}
                 />
                 <SegText
                   value={seg.title}
                   placeholder="Titel / Beitrag"
+                  aria-label="Titel"
+                  data-info="Steht oben links auf der Bühne."
                   className="h-8 min-w-24 flex-1 text-sm font-medium"
                   onCommit={(v) => aendern(i, { title: v })}
                 />
                 <DurationInput
                   seconds={seg.durationSec}
+                  aria-label="Dauer"
+                  data-info="Minuten und Sekunden, z. B. 7:30 – eine Zahl allein zählt als Minuten."
                   className="h-8 w-20 shrink-0 text-center text-sm tabular-nums"
                   onCommit={(sec) => aendern(i, { durationSec: sec })}
                 />
@@ -128,6 +150,7 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
                     disabled={i === 0}
                     aria-label="Abschnitt nach oben"
                     title="nach oben"
+                    data-info="Schiebt den Abschnitt einen Platz nach oben."
                     onClick={() => tauschen(i - 1, i)}
                   >
                     <ArrowUp className="size-3.5" />
@@ -139,6 +162,7 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
                     disabled={i === segs.length - 1}
                     aria-label="Abschnitt nach unten"
                     title="nach unten"
+                    data-info="Schiebt den Abschnitt einen Platz nach unten."
                     onClick={() => tauschen(i, i + 1)}
                   >
                     <ArrowDown className="size-3.5" />
@@ -150,6 +174,11 @@ export function AbschnitteFeld({ state }: { state: StageTimerState }): JSX.Eleme
                   onClick={() => loeschen(() => setzen(segs.filter((_, j) => j !== i)))}
                   aria-label="Abschnitt löschen"
                   title="Abschnitt löschen"
+                  data-info={
+                    laeuft && state.running
+                      ? 'Löscht den laufenden Abschnitt sofort – der Timer hält dann an.'
+                      : 'Löscht den Abschnitt sofort, ohne Rückfrage.'
+                  }
                 >
                   <X className="size-4" />
                 </button>

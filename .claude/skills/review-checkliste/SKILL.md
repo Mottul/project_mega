@@ -429,6 +429,16 @@ Aus dem Mini-Manual (B38, 21.12.2026; im E2E gemessen, `e2e/mini-manual-layout.m
   Zeilen hoch. Der Test bei 1366 px war grün, gesehen erst im Bild mit offener Schublade. Zeile
   `flex-wrap`, Feld `grow basis-60`, die Knöpfe als eine Gruppe mit `ml-auto` – dann rücken sie
   darunter (`SATZ_ZEILE` in `mini-manual/ui/teile.tsx`). Im Test die schmalste Anordnung mitmessen.
+- **Ein erklärender Satz ist eine Behauptung über das Verhalten – am Code nachprüfen** (B34,
+  24.12.2026). Von rund 140 Sätzen der Info-Zeile klangen zwei richtig und waren falsch: „Am Ende der
+  Playlist ist Schluss“ (mit Zufall geht es auch ohne Loop weiter) und das Ruhebild „wenn die Playlist
+  zu Ende ist“ (das letzte Bild bleibt stehen). Zwei ließen sich falsch verstehen: „Startet den Timer,
+  sobald es einen Abschnitt gibt“ klingt, als liefe er von selbst los. Beim Nachsehen fiel ein echter
+  Fehler auf (B50). Im Review je Satz fragen: Stimmt er in jedem Zustand, in dem er erscheint?
+- **Ein gesperrter Knopf nimmt keine Maus an** (`disabled:pointer-events-none` in `Button`, B34).
+  `pointerover` trifft seine Umgebung, und zwischen zwei gesperrten Knöpfen kommt gar kein neues. Was
+  beim Darüberfahren etwas zeigen soll, sucht den Knopf unter dem Zeiger selbst
+  (`gesperrtUnter` in `components/InfoZeile.tsx`).
 - **Kontrast dort rechnen, wo die Schrift steht, nicht auf Weiß** (B13, 24.12.2026). Akzentschrift
   steht oft auf der eigenen Tönung (`bg-primary/10` bis `/20`); was auf Weiß gerade 4,5 : 1 hat,
   kommt dort nur auf 3,3 bis 3,9 (für alle Akzente nachgerechnet). `schriftAufHell()` in `lib/accent.ts` rechnet deshalb gegen die 20-%-Tönung. Umgekehrt

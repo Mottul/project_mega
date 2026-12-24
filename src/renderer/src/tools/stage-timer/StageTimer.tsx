@@ -84,7 +84,13 @@ function BrowserAnzeige({ remote }: { remote: RemoteStatus | null }): JSX.Elemen
       </p>
       {urls.length > 0 && (
         <div className="flex items-start gap-3 rounded-md border border-border bg-muted/30 p-2">
-          <QrCode text={urls[0]} size={96} />
+          <span
+            className="flex shrink-0"
+            data-info-name="QR-Code"
+            data-info="Mit der Kamera gescannt, öffnet er die Bühnenanzeige im Browser."
+          >
+            <QrCode text={urls[0]} size={96} />
+          </span>
           <div className="min-w-0 space-y-1 text-xs">
             <p className="text-muted-foreground">Im Browser öffnen (QR scannen oder eintippen):</p>
             {urls.map((u) => (
@@ -93,6 +99,7 @@ function BrowserAnzeige({ remote }: { remote: RemoteStatus | null }): JSX.Elemen
                 type="button"
                 onClick={() => void navigator.clipboard?.writeText(u)}
                 title="Adresse kopieren"
+                data-info="Kopiert die Adresse in die Zwischenablage."
                 className="block max-w-full break-all text-left font-mono text-[11px] text-primary hover:underline"
               >
                 {u}
@@ -142,6 +149,12 @@ const END_LABEL: Record<StageTimerState['endBehavior'], string> = {
   overtime: 'Überziehung zählen',
   stop: 'bei 0:00 stehen',
   next: 'automatisch weiter'
+}
+/** was die gewählte Möglichkeit bewirkt */
+const END_HINT: Record<StageTimerState['endBehavior'], string> = {
+  overtime: 'Zählt nach 0:00 weiter und zeigt in Rot, wie lange schon überzogen wird.',
+  stop: 'Bleibt bei 0:00 stehen, bis jemand weiterschaltet.',
+  next: 'Startet bei 0:00 von selbst den nächsten Abschnitt. Nach dem letzten bleibt der Timer stehen.'
 }
 
 export function StageTimer(): JSX.Element {
@@ -205,6 +218,22 @@ export function StageTimer(): JSX.Element {
           label="Ausgabe"
           active={
             state.outputOpen || Boolean(ndi.status?.running) || Boolean(stream.status?.running)
+          }
+          statusName={
+            isClock
+              ? 'Uhr'
+              : !seg
+                ? 'Kein Abschnitt'
+                : state.running
+                  ? 'Läuft gerade'
+                  : 'Angehalten'
+          }
+          statusInfo={
+            isClock
+              ? 'Auf der Bühne steht gerade die Uhrzeit statt des Timers.'
+              : seg
+                ? 'Der Abschnitt, der gerade dran ist, und seine Restzeit.'
+                : '„Hinzufügen“ im Feld „Abschnitte“ legt den ersten an.'
           }
           status={
             isClock ? (
@@ -272,6 +301,7 @@ export function StageTimer(): JSX.Element {
               id="behavior"
               title="Anzeige"
               icon={isClock ? Clock : TimerIcon}
+              info={`Was neben der ${isClock ? 'Uhrzeit' : 'Restzeit'} auf der Bühne steht.`}
               summary={
                 isClock
                   ? [state.clockShowSeconds && 'Sekunden', state.clockShowDate && 'Datum']
@@ -288,11 +318,13 @@ export function StageTimer(): JSX.Element {
                     checked={state.clockShowSeconds}
                     onChange={(v) => cmd({ type: 'setClockOptions', showSeconds: v })}
                     label="Sekunden anzeigen"
+                    hint="Zeigt die Uhrzeit mit Sekunden, sonst nur Stunden und Minuten."
                   />
                   <Checkbox
                     checked={state.clockShowDate}
                     onChange={(v) => cmd({ type: 'setClockOptions', showDate: v })}
                     label="Datum anzeigen"
+                    hint="Zeigt Wochentag und Datum klein unter der Uhrzeit."
                   />
                 </>
               ) : (
@@ -300,6 +332,7 @@ export function StageTimer(): JSX.Element {
                   checked={state.showClockInTimer}
                   onChange={(v) => cmd({ type: 'setShowClock', show: v })}
                   label="Uhrzeit klein einblenden"
+                  hint="Zeigt die Uhrzeit oben rechts neben Redner und Titel."
                 />
               )}
             </PanelSection>
@@ -311,9 +344,10 @@ export function StageTimer(): JSX.Element {
                 id="flow"
                 title="Ablauf und Farben"
                 icon={Hourglass}
+                info="Was bei 0:00 passiert und ab wann die Zeit gelb und rot wird."
                 summary={`${END_LABEL[state.endBehavior]} · Gelb ab ${fmtTimer(state.warnSec)} · Rot ab ${fmtTimer(state.alertSec)}`}
               >
-                <Field label="Wenn die Zeit abgelaufen ist">
+                <Field label="Wenn die Zeit abgelaufen ist" hint={END_HINT[state.endBehavior]}>
                   <Select
                     className="w-full"
                     value={state.endBehavior}
@@ -334,11 +368,14 @@ export function StageTimer(): JSX.Element {
                     checked={state.overtimeFlash}
                     onChange={(v) => cmd({ type: 'setOvertimeFlash', flash: v })}
                     label="Beim Überziehen rot blinken"
-                    hint="Aus: Nur die Ziffern sind rot, das Bild blinkt nicht."
+                    hint="Das ganze Bild blinkt, sonst sind nur die Ziffern rot."
                   />
                 )}
                 <div className="grid grid-cols-2 gap-2">
-                  <Field label="Gelb ab Rest">
+                  <Field
+                    label="Gelb ab Rest"
+                    hint="Ab dieser Restzeit sind Ziffern und Balken gelb. Eine Zahl allein zählt als Minuten."
+                  >
                     <DurationInput
                       seconds={state.warnSec}
                       onCommit={(sec) =>
@@ -346,7 +383,10 @@ export function StageTimer(): JSX.Element {
                       }
                     />
                   </Field>
-                  <Field label="Rot ab Rest">
+                  <Field
+                    label="Rot ab Rest"
+                    hint="Ab dieser Restzeit sind Ziffern und Balken rot – höchstens so viel wie „Gelb ab Rest“."
+                  >
                     <DurationInput
                       seconds={state.alertSec}
                       onCommit={(sec) =>
@@ -391,7 +431,7 @@ export function StageTimer(): JSX.Element {
             <RemoteSection
               rc={rc}
               title="Handy & Browser"
-              hint="Das Handy startet und pausiert den Timer, wechselt Abschnitte und schickt Nachrichten an die Bühne; derselbe Server zeigt die Bühnenanzeige im Browser. Ein/Aus mit „Handy & Browser“ in der Ausgabe-Leiste."
+              hint="Das Handy startet und pausiert den Timer, wechselt Abschnitte und schickt Nachrichten. Derselbe Server zeigt die Bühnenanzeige im Browser. Ein/Aus mit „Handy & Browser“ in der Ausgabe-Leiste."
             >
               <BrowserAnzeige remote={rc.remote} />
             </RemoteSection>

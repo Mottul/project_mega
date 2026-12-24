@@ -96,6 +96,7 @@ export function NdiSection<A extends string>({
       id="ndi"
       title="NDI"
       icon={Radio}
+      info="Name, Größe und Bildrate der NDI-Quelle – ein und aus mit „NDI“ oben."
       defaultOpen={false}
       summary={[`„${name}“`, kurz, `${fps} fps`].filter(Boolean).join(' · ')}
       right={status?.running ? <Badge tone="success">sendet</Badge> : undefined}
@@ -113,7 +114,10 @@ export function NdiSection<A extends string>({
         </div>
       ) : (
         <>
-          <Field label="Quellenname im Netz">
+          <Field
+            label="Quellenname im Netz"
+            hint="Unter diesem Namen finden NDI-Empfänger das Bild."
+          >
             <TextField
               value={name}
               disabled={status.running}
@@ -123,7 +127,10 @@ export function NdiSection<A extends string>({
           </Field>
           {/* Bildrate schmal: die Auflösung des Players nennt die Maße der Wand mit */}
           <div className="grid grid-cols-[1fr_5.5rem] gap-2">
-            <Field label="Auflösung" hint={aufloesungHint}>
+            <Field
+              label="Auflösung"
+              hint={aufloesungHint ?? 'So groß wird das Bild ins Netz gesendet.'}
+            >
               <Select
                 className="w-full"
                 disabled={status.running}
@@ -137,7 +144,7 @@ export function NdiSection<A extends string>({
                 ))}
               </Select>
             </Field>
-            <Field label="Bildrate">
+            <Field label="Bildrate" hint="So viele Bilder je Sekunde werden gesendet.">
               <Select
                 className="w-full"
                 disabled={status.running}

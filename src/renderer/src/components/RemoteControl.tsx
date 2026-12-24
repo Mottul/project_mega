@@ -115,6 +115,7 @@ export function RemoteSection({
       id={id}
       title={title}
       icon={Smartphone}
+      info={`Port, Adresse und QR-Code fürs Handy – ein und aus mit „${title}“ oben.`}
       defaultOpen={false}
       summary={`Port ${rc.remote?.port ?? rc.port} · ${rc.running ? 'an' : 'aus'}`}
       right={rc.running ? <Badge tone="success">an</Badge> : undefined}

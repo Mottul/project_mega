@@ -43,6 +43,10 @@ const FIT_OPTIONS: { value: FitMode; label: string; short: string }[] = [
   }
 ]
 
+/** Zweiter Satz hinter dem ⓘ bei allem, was erst beim Einbacken wirkt */
+const NEUE_IMPORTE =
+  'Gilt für neue Importe, „Vorhandene neu einbacken“ wendet es auf die Bibliothek an.'
+
 /** Kurzname der Einpass-Art für Anzeigen (Bühne, Zusammenfassung) – nie die interne Kennung */
 export function fitKurz(mode: FitMode): string {
   return FIT_OPTIONS.find((o) => o.value === mode)?.short ?? mode
@@ -61,7 +65,13 @@ export function WallSection({
   monitor: DisplayInfo | null
 }): JSX.Element {
   return (
-    <PanelSection id="wall" title="Wand" icon={Ratio} summary={`${wallW} × ${wallH}`}>
+    <PanelSection
+      id="wall"
+      title="Wand"
+      icon={Ratio}
+      info="Wie groß die Wand in Pixeln ist – danach richten sich Import und Vorschau."
+      summary={`${wallW} × ${wallH}`}
+    >
       <AufloesungFeld
         label="Wand-Auflösung"
         hint="Auf diese Größe werden neue Medien beim Import gebacken. „Vom Monitor“ übernimmt die Auflösung des Ausgabe-Monitors, „Aus LED-Wall“ die der im Konfigurator gewählten Wand."
@@ -104,6 +114,7 @@ export function FitSection({
       id="prep"
       title="Bild einpassen"
       icon={ImageIcon}
+      info="Was mit Medien passiert, die ein anderes Format haben als die Wand."
       summary={
         fit === 'blur'
           ? `Blur-Fill · Blur ${blurStrength} % · Abdunkeln ${blurDarken} %`
@@ -131,7 +142,11 @@ export function FitSection({
       </Field>
       {fit === 'blur' && (
         <>
-          <Field label="Blur-Stärke" aside={`${blurStrength} %`}>
+          <Field
+            label="Blur-Stärke"
+            hint={`Wie unscharf der Hintergrund um das Bild herum wird. ${NEUE_IMPORTE}`}
+            aside={`${blurStrength} %`}
+          >
             <input
               type="range"
               min={0}
@@ -147,7 +162,11 @@ export function FitSection({
               className="w-full accent-primary"
             />
           </Field>
-          <Field label="Abdunkelung" aside={`${blurDarken} %`}>
+          <Field
+            label="Abdunkelung"
+            hint={`Wie dunkel der unscharfe Hintergrund wird – 0 % lässt ihn hell. ${NEUE_IMPORTE}`}
+            aside={`${blurDarken} %`}
+          >
             <input
               type="range"
               min={0}
@@ -219,6 +238,7 @@ export function ImportSection({
       id="import"
       title="Import"
       icon={Gauge}
+      info="Wie neue Medien umgerechnet werden: Encoder, wie viele zugleich, Lautheit."
       defaultOpen={false}
       summary={`${encoderSummary} · ${importConcurrency === 1 ? 'nacheinander' : `${importConcurrency} parallel`} · Lautheit ${loudnorm ? 'an' : 'aus'}`}
     >
@@ -251,10 +271,13 @@ export function ImportSection({
           void persist({ loudnormEnabled: v })
         }}
         label="Lautheit angleichen (EBU R128)"
-        hint="Gleicht beim Einbacken unterschiedlich laute Clips an: erst messen, dann gleichmäßig verstärken – die Dynamik bleibt erhalten, nur übersteuernde Spitzen werden begrenzt. Wirkt auf neue Importe."
+        hint="Bringt unterschiedlich laute Clips beim Einbacken auf dieselbe Lautheit. Erst messen, dann gleichmäßig verstärken – die Dynamik bleibt erhalten, nur übersteuernde Spitzen werden begrenzt. Wirkt auf neue Importe."
       />
       {loudnorm && (
-        <Field label="Ziel-Lautheit">
+        <Field
+          label="Ziel-Lautheit"
+          hint="Auf diesen Wert kommen alle Clips – je näher an 0, desto lauter."
+        >
           <Select
             value={loudnormI}
             onChange={(e) => {
@@ -304,6 +327,7 @@ export function WiedergabeSection({ pstate }: { pstate: PlayerState }): JSX.Elem
       id="wiedergabe"
       title="Wiedergabe"
       icon={Blend}
+      info="Wie ein Medium ins nächste wechselt und wie lange Bilder stehen."
       summary={`${ueberblenden ? `Überblenden ${fmtSekunden(pstate.transitionMs)} s` : 'Schnitt'} · Bilder ${pstate.imageDurationSec} s`}
     >
       <Field
@@ -321,7 +345,10 @@ export function WiedergabeSection({ pstate }: { pstate: PlayerState }): JSX.Elem
         </Select>
       </Field>
       {ueberblenden && (
-        <Field label="Dauer der Überblendung">
+        <Field
+          label="Dauer der Überblendung"
+          hint="So lange sind beide Medien übereinander zu sehen. 1000 ms sind eine Sekunde."
+        >
           <span className="flex items-center gap-2">
             <NumberField
               value={pstate.transitionMs}
@@ -378,6 +405,7 @@ export function IdleSection({ pstate }: { pstate: PlayerState }): JSX.Element {
       id="idle"
       title="Wenn nichts läuft"
       icon={Clock}
+      info="Was auf der Ausgabe steht, solange kein Titel gewählt ist, z. B. bei leerer Playlist."
       defaultOpen={false}
       summary={
         pstate.idlePattern === 'off'
@@ -412,12 +440,17 @@ export function IdleSection({ pstate }: { pstate: PlayerState }): JSX.Element {
       {pstate.idlePattern === 'custom' && (
         <span className="text-xs text-muted-foreground">
           Eigenes {pstate.idleMediaKind === 'video' ? 'Video' : 'Bild'} aktiv ·{' '}
-          <button className="underline" onClick={() => void pickIdleMedia()}>
+          <button
+            className="underline"
+            data-info="Wählt ein anderes Bild oder Video aus."
+            onClick={() => void pickIdleMedia()}
+          >
             ändern
           </button>{' '}
           ·{' '}
           <button
             className="underline"
+            data-info="Nimmt es weg – die Ausgabe ist dann schwarz, solange nichts läuft."
             onClick={() => void cmd({ type: 'setIdlePattern', pattern: 'off' })}
           >
             entfernen

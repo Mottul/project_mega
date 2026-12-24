@@ -1,16 +1,25 @@
 // Eingabefelder des Stage-Timers mit Puffer (useDraft): Dauer als mm:ss und Text der Abschnitte.
-// Genutzt in der Liste der Abschnitte und in der Schublade (Farbschwellen).
+// Genutzt in der Liste der Abschnitte und in der Schublade (Farbschwellen). In der Liste stehen
+// sie ohne Beschriftung: Name und Erklärung kommen dort als `aria-label` und `data-info` mit.
 
 import { Input } from '@renderer/components/ui/input'
 import { useDraft } from '@renderer/lib/useDraft'
 import { fmtTimer, parseDuration } from './format'
 
+interface Beschriftung {
+  /** Name für Vorlesewerkzeuge und die Info-Zeile, wo kein `Field` darum steht */
+  'aria-label'?: string
+  /** ein Satz für die Info-Zeile */
+  'data-info'?: string
+}
+
 /** mm:ss-Eingabe, geparst beim Verlassen/Enter (erlaubt auch "5" = 5 Minuten). */
 export function DurationInput({
   seconds,
   onCommit,
-  className
-}: {
+  className,
+  ...beschriftung
+}: Beschriftung & {
   seconds: number
   onCommit: (sec: number) => void
   className?: string
@@ -23,6 +32,7 @@ export function DurationInput({
   }
   return (
     <Input
+      {...beschriftung}
       ref={ref}
       value={text}
       inputMode="numeric"
@@ -46,8 +56,9 @@ export function SegText({
   value,
   onCommit,
   className,
-  placeholder
-}: {
+  placeholder,
+  ...beschriftung
+}: Beschriftung & {
   value: string
   onCommit: (v: string) => void
   className?: string
@@ -56,6 +67,7 @@ export function SegText({
   const { ref, text, setText } = useDraft(value)
   return (
     <Input
+      {...beschriftung}
       ref={ref}
       value={text}
       placeholder={placeholder}

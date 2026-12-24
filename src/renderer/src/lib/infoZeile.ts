@@ -96,6 +96,7 @@ export function beschreibe(start: InfoKnoten | null): Info | null {
   let name: string | null = null
   let text: string | null = null
   let ueberZiel = 0
+  let amKnopf = false
   for (let k = start, tiefe = 0; k && tiefe < MAX_TIEFE; k = k.parentElement, tiefe++) {
     // modale Dialoge decken die Kopfzeile ab: Die Zeile änderte sich unsichtbar dahinter
     if (k.getAttribute('data-info-aus') != null || k.getAttribute('aria-modal') === 'true') {
@@ -108,12 +109,17 @@ export function beschreibe(start: InfoKnoten | null): Info | null {
       else continue
     } else {
       ueberZiel++
-      // nicht in ein anderes Bedienelement weitersuchen (Knopf in einer klickbaren Zeile)
-      if (interaktiv(k) || ueberZiel > SUCHE_NACH_OBEN) break
+      if (ueberZiel > SUCHE_NACH_OBEN) break
+      if (interaktiv(k)) {
+        // nicht in ein anderes Bedienelement weitersuchen (Knopf in einer klickbaren Zeile) – ein
+        // bloßer `title` gehört aber zu dem Knopf um ihn herum (Titel in einer Zeile der Playlist)
+        if (interaktiv(ziel)) break
+        amKnopf = true
+      }
     }
     if (di && !text) text = ersterSatz(di)
     if (dn && !name) name = sauber(dn)
-    if (name && text) break
+    if ((name && text) || amKnopf) break
   }
   if (!ziel) return null
   if (!name) {

@@ -112,7 +112,12 @@ export function ToolHost(): JSX.Element {
           <>
             <AppMenu />
             <span className="mx-1 h-6 w-px bg-border" aria-hidden="true" />
-            <Button variant="ghost" size="sm" onClick={() => navigate('/')}>
+            <Button
+              variant="ghost"
+              size="sm"
+              data-info="Zurück zum Startbildschirm mit allen Werkzeugen."
+              onClick={() => navigate('/')}
+            >
               <ArrowLeft className="size-4" /> Start
             </Button>
           </>
@@ -140,7 +145,12 @@ export function ToolHost(): JSX.Element {
         {!kiosk && !compact && (
           <>
             {!ownWindow && (
-              <Button variant="ghost" size="sm" onClick={() => void api.openToolWindow(tool.id)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                data-info="Öffnet das Werkzeug zusätzlich in einem eigenen Fenster."
+                onClick={() => void api.openToolWindow(tool.id)}
+              >
                 <ExternalLink className="size-4" /> Eigenes Fenster
               </Button>
             )}

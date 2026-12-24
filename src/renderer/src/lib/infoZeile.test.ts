@@ -92,6 +92,23 @@ describe('beschreibe', () => {
     expect(beschreibe(innen)).toEqual({ name: 'Löschen', text: null })
   })
 
+  it('ein title im Knopf (abgeschnittener Titel einer Zeile) gehört zu diesem Knopf', () => {
+    const titel = el('SPAN', { title: 'Intro.mp4' }, ['Intro.mp4'])
+    const knopf = el(
+      'BUTTON',
+      { 'data-info-name': 'Intro.mp4', 'data-info': 'Springt zu diesem Titel. Mehr …' },
+      ['1', titel]
+    )
+    el('LI', { 'data-info': 'Ganze Zeile.' }, [knopf])
+    const soll = { name: 'Intro.mp4', text: 'Springt zu diesem Titel.' }
+    expect(beschreibe(titel)).toEqual(soll)
+    expect(beschreibe(knopf)).toEqual(soll)
+    // ohne Erklärung am Knopf sucht er nicht darüber hinaus weiter
+    const nackt = el('SPAN', { title: 'Intro.mp4' }, ['Intro.mp4'])
+    el('LI', { 'data-info': 'Ganze Zeile.' }, [el('BUTTON', {}, [nackt])])
+    expect(beschreibe(nackt)).toEqual({ name: 'Intro.mp4', text: null })
+  })
+
   it('reiner Text und data-info-aus geben nichts', () => {
     const text = el('P', {}, ['Nur ein Absatz'])
     el('MAIN', {}, [text])

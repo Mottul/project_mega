@@ -77,7 +77,12 @@ export function ConvertQueue({ auftraege }: { auftraege: ImportAuftraege }): JSX
       <div className="flex shrink-0 items-center justify-between gap-2 text-muted-foreground">
         <span>Konvertierung · {aktive.length} aktiv</span>
         {erledigt > 0 && (
-          <button type="button" className="hover:text-foreground" onClick={erledigteEntfernen}>
+          <button
+            type="button"
+            className="hover:text-foreground"
+            data-info="Räumt fertige und gescheiterte Importe aus dieser Liste."
+            onClick={erledigteEntfernen}
+          >
             Erledigte entfernen
           </button>
         )}
@@ -126,6 +131,7 @@ export function ConvertQueue({ auftraege }: { auftraege: ImportAuftraege }): JSX
               onClick={() => abbrechen(() => void api.player.convertCancel(j.id))}
               aria-label={`Import von „${j.title}“ abbrechen`}
               title="Abbrechen"
+              data-info="Bricht den Import ab – die Quelldatei bleibt, wie sie ist."
             >
               <X className="size-3.5" />
             </button>

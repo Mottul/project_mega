@@ -114,6 +114,8 @@ export function Griff({
       role="img"
       aria-label={`${was} ziehen zum Verschieben`}
       title="Ziehen zum Verschieben"
+      data-info-name={`${was} verschieben`}
+      data-info="Mit der Maus ziehen und an der neuen Stelle loslassen."
       className="flex shrink-0 cursor-grab touch-none items-center text-muted-foreground hover:text-foreground active:cursor-grabbing"
     >
       <GripVertical className="size-4" />

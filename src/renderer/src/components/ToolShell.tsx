@@ -164,6 +164,7 @@ export function ToolShell({
                   size="icon"
                   aria-label="Einstellungen schließen"
                   title="Einstellungen schließen"
+                  data-info="Blendet die Schublade aus – „Einstellungen“ oben holt sie zurück."
                   onClick={() => setOpen(false)}
                 >
                   <X className="size-4" />
@@ -189,6 +190,11 @@ export function ToolShell({
             variant="outline"
             size="sm"
             aria-expanded={open}
+            data-info={
+              open
+                ? 'Blendet die Schublade links aus – mehr Platz für die Arbeitsfläche.'
+                : 'Öffnet links die Schublade mit den Einstellungen dieses Werkzeugs.'
+            }
             onClick={() => setOpen((o) => !o)}
             className={cn(
               open && 'border-primary/50 bg-primary/10 text-primary hover:bg-primary/15'
@@ -266,6 +272,7 @@ export function PanelSection({
   id,
   title,
   icon: Icon,
+  info,
   summary,
   right,
   defaultOpen = true,
@@ -274,6 +281,8 @@ export function PanelSection({
   id: string
   title: string
   icon?: LucideIcon
+  /** ein Satz für die Info-Zeile: worum es in dem Bereich geht */
+  info?: string
   /** Kurzfassung der Werte, z. B. „Blur-Fill · Blur 50 % · Abdunkeln 0 %“ */
   summary?: ReactNode
   /** kleine, nicht-interaktive Anzeige rechts im Kopf (z. B. Status-Badge) */
@@ -291,6 +300,7 @@ export function PanelSection({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         data-info-name={title}
+        data-info={info}
         className="flex w-full items-center gap-3 rounded-lg bg-muted/40 px-3 py-2.5 text-left transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:outline-none"
       >
         {Icon && (
@@ -334,6 +344,8 @@ export function ToolBar({
   kind = 'output',
   active = false,
   status,
+  statusName,
+  statusInfo,
   children
 }: {
   label: string
@@ -341,6 +353,9 @@ export function ToolBar({
   active?: boolean
   /** rechts: was gerade läuft (Titel, Restzeit, Fortschritt) */
   status?: ReactNode
+  /** Name und ein Satz zu dieser Anzeige für die Info-Zeile */
+  statusName?: string
+  statusInfo?: string
   children: ReactNode
 }): JSX.Element {
   const live = kind === 'output'
@@ -381,7 +396,13 @@ export function ToolBar({
       </span>
       {children}
       {status != null && (
-        <div className="ml-auto flex min-w-0 items-center gap-2 text-sm tabular-nums">{status}</div>
+        <div
+          className="ml-auto flex min-w-0 items-center gap-2 text-sm tabular-nums"
+          data-info-name={statusName}
+          data-info={statusInfo}
+        >
+          {status}
+        </div>
       )}
     </div>
   )
