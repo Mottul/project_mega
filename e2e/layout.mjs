@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
-import { launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
+import { beendenNennt, launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
 
 const ctx = await launchApp()
 const { app, page } = ctx
@@ -2255,6 +2255,9 @@ try {
             await waitFor(async () => prozessor.roh().equals(soll), 5_000),
             `Roh-Befehl kam als ${prozessor.roh().toString('hex')} statt ${soll.toString('hex')}`
           )
+          // Die Verbindung zählt als „läuft“: Die App fragt vor dem Beenden, „Abbrechen“ lässt sie (F26)
+          assert.deepEqual(await beendenNennt(app), ['NovaStar-Steuerung verbunden'])
+          assert.equal(prozessor.verbunden(), 1, 'nach „Abbrechen“ getrennt')
           // wieder zu (gemerkt), trennen: Das IP-Feld ist zurück, mit der IP
           await roh.click()
           await expectAttr(roh, 'aria-expanded', 'false', 'Roh-Befehl zugeklappt')

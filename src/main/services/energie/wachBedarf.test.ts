@@ -10,6 +10,7 @@ const ruhig: LaufendStand = {
   auftraege: 0,
   vorschau: false,
   fernsteuerung: {},
+  verbindungen: { atem: null, novastar: false, osc: false },
   renderer: []
 }
 
@@ -43,6 +44,11 @@ describe('Wachhalten – wann darf der Rechner nicht einschlafen?', () => {
       { player: { ausgabe: false, spielt: false, ndi: true, stream: false } },
       { player: { ausgabe: false, spielt: true, ndi: false, stream: false } },
       { fernsteuerung: { 'jingle-remote': 1 } }, // Jingles vom Handy, dazwischen läuft nichts
+      // Schliefe der Laptop neben dem Mischer ein, risse die Verbindung ab (F26)
+      { verbindungen: { atem: 'mischer', novastar: false, osc: false } },
+      { verbindungen: { atem: 'verloren', novastar: false, osc: false } },
+      { verbindungen: { atem: null, novastar: true, osc: false } },
+      { verbindungen: { atem: null, novastar: false, osc: true } },
       { renderer: ['jingle'] },
       { renderer: ['testton'] }
     ]
@@ -61,6 +67,7 @@ describe('Wachhalten – wann darf der Rechner nicht einschlafen?', () => {
       { ...ruhig, auftraege: 2 },
       { ...ruhig, uploads: 2 },
       { ...ruhig, fernsteuerung: { unbekannt: 1 } },
+      { ...ruhig, verbindungen: { atem: 'probe', novastar: true, osc: true } },
       { ...ruhig, renderer: ['jingle', 'testton'] },
       { ...ruhig, timer: { ausgabe: true, laeuft: true, ndi: true, stream: false } }
     ]

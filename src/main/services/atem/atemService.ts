@@ -30,6 +30,7 @@ let verbindung: AtemVerbindung | null = null
 /** Zählt Verbindungen hoch: Meldungen einer ersetzten gehen ins Leere */
 let aktuell = 0
 let status: AtemStatus = ATEM_GETRENNT
+let verlorenUm = 0
 let view: AtemView | null = null
 let roh: AtemRoh | null = null
 let spuren: HebelSpur[] = []
@@ -58,6 +59,8 @@ export function setAtemSinks(sinks: {
 
 export const getAtemStatus = (): AtemStatus => status
 export const getAtemView = (): AtemView | null => view
+/** Wann die Verbindung zuletzt abriss (ms) – gilt, solange die Phase `verloren` ist */
+export const atemVerlorenUm = (): number => verlorenUm
 
 function setStatus(patch: Partial<AtemStatus>): AtemStatus {
   const neu = { ...status, ...patch }
@@ -139,6 +142,7 @@ function meldungenFuer(nummer: number, name: string): AtemMeldungen {
     verloren() {
       if (veraltet() || status.phase !== 'verbunden') return
       logLine('[atem] Verbindung verloren:', name)
+      verlorenUm = Date.now()
       setStatus({ phase: 'verloren' })
     },
     zustand(neu) {

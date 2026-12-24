@@ -9,6 +9,7 @@ const ruhig: LaufendStand = {
   auftraege: 0,
   vorschau: false,
   fernsteuerung: {},
+  verbindungen: { atem: null, novastar: false, osc: false },
   renderer: []
 }
 
@@ -29,6 +30,7 @@ describe('Was läuft? (Rückfrage beim Beenden)', () => {
         auftraege: 3,
         vorschau: true,
         fernsteuerung: { remote: 2, 'timer-remote': 1, unbekannt: 1 },
+        verbindungen: { atem: 'mischer', novastar: true, osc: true },
         renderer: ['jingle', 'testton']
       })
     ).toEqual([
@@ -40,6 +42,9 @@ describe('Was läuft? (Rückfrage beim Beenden)', () => {
       '3 Aufträge (Konvertierung, Import, Download oder Video-Generator)',
       'Video-Generator rechnet die Vorschau',
       'Fernsteuerung verbunden: Video-Player (2 Geräte), Stage-Timer (1 Gerät), unbekannt (1 Gerät)',
+      'ATEM-Steuerung verbunden',
+      'NovaStar-Steuerung verbunden',
+      'OSC-Steuerung: Nachrichten in den letzten zehn Minuten',
       'Testton läuft',
       'Jingle-Player spielt'
     ])
@@ -58,6 +63,13 @@ describe('Was läuft? (Rückfrage beim Beenden)', () => {
     expect(laufendesAus({ ...ruhig, uploads: 1 })).toEqual([
       'Video-Player: 1 Datei vom Handy lädt noch'
     ])
+  })
+
+  it('Mischer im Probebetrieb und kurz nach einem Abriss (F26)', () => {
+    const mit = (atem: LaufendStand['verbindungen']['atem']): string[] =>
+      laufendesAus({ ...ruhig, verbindungen: { atem, novastar: false, osc: false } })
+    expect(mit('probe')).toEqual(['ATEM-Steuerung verbunden (Probebetrieb)'])
+    expect(mit('verloren')).toEqual(['ATEM-Steuerung: Verbindung verloren, wird wieder aufgebaut'])
   })
 
   it('Einzahl und Ausgabe ohne Wiedergabe', () => {

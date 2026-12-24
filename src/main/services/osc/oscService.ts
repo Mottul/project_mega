@@ -23,6 +23,7 @@ let listening = false
 let lastError: string | null = null
 let sentCount = 0
 let recvCount = 0
+let zuletzt = 0
 
 // Gemeinsam für alle Empfangs-Sockets: ein Neustart des Empfangs setzt die Welle nicht zurück
 const drossel = new FeedbackDrossel((text) => logLine(text))
@@ -43,6 +44,9 @@ export function oscStatus(): OscStatus {
     recvCount
   }
 }
+
+/** Wann zuletzt eine Nachricht hinausging oder hereinkam (ms, 0 = noch keine): OSC kennt keine Verbindung */
+export const oscZuletzt = (): number => zuletzt
 
 function emitStatus(): void {
   broadcast(Channels.osc.onStatus, oscStatus())
@@ -80,6 +84,7 @@ export function oscSend(msg: OscMessage): void {
       emitStatus()
     } else {
       sentCount++
+      zuletzt = Date.now()
       if (lastError) {
         lastError = null
         emitStatus()
@@ -123,6 +128,7 @@ function startRecv(): void {
     recvCount++
     const feedbacks = decodeOsc(data)
     if (feedbacks.length === 0) return
+    zuletzt = Date.now()
     if (!drossel.einraeumen(feedbacks.length)) return
     for (const fb of feedbacks) broadcast(Channels.osc.onFeedback, fb)
   })
