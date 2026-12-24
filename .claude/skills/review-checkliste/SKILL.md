@@ -327,7 +327,9 @@ wo nicht anders gesagt):
   Papierkorb ohne Rückfrage fragen: Was trifft der zweite Klick? Vor B43 waren es an 24 Stellen zwei
   Einträge. Zwei davon (Medien-Info, Import-Liste des Players) zeigten es erst, wenn die Liste lang
   genug war, um in sich zu scrollen; der Stern unter „Alle“ erst, wenn darüber eine ganze Reihe
-  Favoriten wegfiel. Und die Reihenfolge muss schon beim Öffnen stimmen: Der YouTube-Downloader
+  Favoriten wegfiel. Offen: Hängt das Fenster zwischen den Klicks, zählt der zweite doch, denn die
+  Sperre fragt, wann er verarbeitet wird, nicht wann er kam (450 ms Hänger, gemessen 24.12.2026, B52).
+  Und die Reihenfolge muss schon beim Öffnen stimmen: Der YouTube-Downloader
   ordnete seine Liste erst mit der ersten Meldung – das war der Abbruch selbst, und der zweite Klick
   brach einen anderen Download ab. Dort half keine Sperre, sondern gleich zu sortieren.
 - **Ein Knopf, der nach dem Klick verschwindet, macht seinem Nachbarn Platz** (B45, 23.12.2026):
@@ -435,6 +437,17 @@ Aus dem Mini-Manual (B38, 21.12.2026; im E2E gemessen, `e2e/mini-manual-layout.m
   zu Ende ist“ (das letzte Bild bleibt stehen). Zwei ließen sich falsch verstehen: „Startet den Timer,
   sobald es einen Abschnitt gibt“ klingt, als liefe er von selbst los. Beim Nachsehen fiel ein echter
   Fehler auf (B50). Im Review je Satz fragen: Stimmt er in jedem Zustand, in dem er erscheint?
+- **„Behalten“ braucht etwas, das es wert ist** (B50, 24.12.2026). `setSegments` im Stage-Timer behielt
+  die Restzeit, solange der Abschnitt derselbe war. Im Lauf ist das richtig, vor dem Start falsch: Die
+  Dauer stand auf 5:00, „Start“ zählte ab 10:00. Im Review bei jedem „gleiche Kennung, also bleibt der
+  Wert“ fragen: Ist an ihm schon etwas geschehen, oder ist er nur die alte Vorgabe? Dann folgt er der
+  neuen. Je Lage ein Test: bereit, läuft (auch vor dem ersten Takt, mit voller Zeit), pausiert, von
+  Hand verstellt, am Ende.
+- **Ein Symbol in einer Hülle ohne `flex` steht auf der Grundlinie der Textzeile** (B51, 24.12.2026).
+  Die `absolute`-Hülle des ⓘ war ein Block mit der Zeilenhöhe ihrer Umgebung (24 px), der
+  `inline-flex`-Knopf (16 px) saß darin 6 px zu tief, in jedem `Field` der App. Hülle `flex`. Gemessen
+  wird Mitte gegen Mitte der ersten Textzeile, nicht des ganzen Elements – sonst stimmt eine
+  zweizeilige Beschriftung nie.
 - **Ein gesperrter Knopf nimmt keine Maus an** (`disabled:pointer-events-none` in `Button`, B34).
   `pointerover` trifft seine Umgebung, und zwischen zwei gesperrten Knöpfen kommt gar kein neues. Was
   beim Darüberfahren etwas zeigen soll, sucht den Knopf unter dem Zeiger selbst
@@ -1023,6 +1036,7 @@ Aus ST9 (Import ließ den Stream stocken, 18. Dezember 2026; gemessen in der ech
   Zeitstempeln, die die App sieht – bei Takten in der Zeit des Audio-Kontexts, nicht der Wanduhr?
   Lässt er zu, was die App mit Absicht tut (einen verpassten Schlag auslassen)?
   Misst er nach einer gestörten Messung den nächsten Zyklus, statt die Erwartung aufzuweichen?
+  Liest die App selbst eine Uhr (Sperre nach einem Klick), hält er diese an (`mitStehenderUhr`)?
   Und wird er weiter rot, wenn die App wirklich falsch liegt (Neubeginn, Doppelklick, vertauschte
   Kanäle)? Muster und Nachstellen: Skill `electron-e2e`, „Zeitabstände“.
 
