@@ -1876,9 +1876,13 @@ try {
 
         // Ein Klick lädt nichts und hält nichts an. `force`: Playwright klickt sonst nicht auf Gesperrtes
         await reiter('Pause').click({ force: true, timeout: 5_000 })
-        const zeile = page.getByTestId('info-zeile')
-        await zeile.waitFor({ timeout: 5_000 })
-        assert.match(await zeile.evaluate((el) => el.dataset.text), /gelöscht/, 'Info-Zeile')
+        // Auf ihren Satz warten, nicht auf die Zeile: Sie steht oft noch vom Schritt davor da
+        const satz = () =>
+          page.getByTestId('info-zeile').evaluateAll((z) => z.map((el) => el.dataset.text).join())
+        assert.ok(
+          await waitFor(async () => /gelöscht/.test(await satz()), 5_000),
+          `Info-Zeile: „${await satz()}“`
+        )
         // Auch von woanders nicht (ein Handy mit altem Stand, Companion)
         await befehl({ type: 'replace', mediaIds: inhalt('Pause') })
         await sleep(400)
