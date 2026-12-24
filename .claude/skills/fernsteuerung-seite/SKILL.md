@@ -42,6 +42,10 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    - `onState` bekommt jeden Stand. Der Server schickt ihn bei JEDER Verbindung mit (`openSse`),
      nach einer Rückkehr ist die Seite also ohne eigenen Abruf aktuell. Was nicht im Stand steckt
      (Bibliothek des Players), lädt `onOpen(wieder)` nach; andere Meldungen gehen an `onMessage`.
+     Jeder Weg, der so etwas ändert, meldet es Fenstern und Handy zugleich, auch das Löschen
+     (`bibliothekGeaendert()` in `ipc/player.handlers.ts` – bis B48 erfuhr das Handy nichts, wenn am
+     Rechner ein Medium gelöscht wurde). Bis die Liste da ist, ist sie `null`, nicht leer: Sonst steht
+     kurz „0 von 3“ da.
    - Ohne Verbindung setzt der Baustein nach 2 s `mb-offline` am `<html>` (kurze Aussetzer bleiben
      still): Banner sichtbar, alles außer dem Kopf und die Knöpfe im Kopf außer `.navbtn`
      abgeblendet und gesperrt, Elemente mit `data-online-only` ausgeblendet. Dorthin gehören die
@@ -130,8 +134,9 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
       Minute, `UPLOAD_LIMITS.stilleMs`). Die braucht es auch bei ausgeschalteter Fernsteuerung: Nach
       `server.close()` prüft Node gar nichts mehr, der Rechner wartete ewig auf ein Handy, das weg ist.
     - Eine Datei heißt bis zum Schluss `<Kennung>.unfertig` und bekommt ihren Namen erst, wenn sie ganz
-      da ist; Reste räumt `raeumeHalbeUploads()` beim Start weg. Fertige Originale liegen in
-      Unterordnern und bleiben: Daraus konvertiert die Bibliothek neu.
+      da ist; Reste räumt `raeumeHalbeUploads()` beim Start weg (`player/uploads.ts`). Fertige Originale
+      liegen in Unterordnern, daraus konvertiert die Bibliothek neu. Sie gehen mit dem letzten Medium,
+      das daraus entstand (B49, `player/mediaLibrary.ts`).
     - Reißt ein Upload ab, versucht Chromium es einmal von selbst neu, erst danach meldet die Seite
       „Verbindung abgebrochen“. Der Status der Antwort ändert daran nichts (408 und 400 gemessen).
 
@@ -143,15 +148,17 @@ Unit-Tests wie `timerRemoteServer.test.ts` (Routen, Redirect, `api/time`, keine 
 ein Knopf je Zustand schickt: `steuerBefehle.test.ts` – `oeffnen(SEITE)` lässt das Skript der Seite
 in einer kleinen Nachbildung des Browsers laufen, `zustand(…)` gibt den Stand, `tippen('play')`
 tippt, `befehle()` liest mit; neue Knöpfe dort eintragen. Auch Listen, die die Seite per
-`innerHTML` baut, sind dort Elemente mit ihren `data-…` (`element('playlist').kinder`, antippen mit
-`tippen(knopf)`, der Klick steigt zu den Eltern auf), und die Uhr stellt `warten(ms)` (Muster „✕
+`innerHTML` baut, sind dort Elemente mit ihren `data-…`, Text und `disabled`
+(`element('playlist').kinder`, antippen mit `tippen(knopf)`, der Klick steigt zu den Eltern auf).
+`bibliothek('A B')` gibt der Seite neue Medien, die Uhr stellt `warten(ms)` (Muster „✕
 entfernt nur den Titel“: Seite und echter `playerState`, der Test bestimmt, wann Befehl und neuer
 Stand ankommen). Die Seite selbst mit `/electron-e2e` im
 „fremden Browser“ prüfen: `e2e/steuerseiten.mjs` (je Steuerseite Fernsteuerung aus → Banner,
 Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
 Fernsteuer-App; alle vier über `frierbareWeiterleitung`: ruhig ohne Neuaufbau, eingefroren →
 Banner, Netz zurück → neuer Stand; zwei Tipps ohne Abstand; ✕ noch einmal auf dieselbe Stelle,
-sobald die Liste nachgerückt ist; ausschalten, während Datei und Befehl erst halb da sind; danach
+sobald die Liste nachgerückt ist; am Rechner ein Medium löschen → am Handy weg, Reiter zählen weniger,
+sein Original vom Handy geht mit; ausschalten, während Datei und Befehl erst halb da sind; danach
 bleibt der Rechner wach, und „Wirklich beenden?“ nennt die Datei; die App beenden, während eine
 Datei hochlädt, und neu starten),
 `e2e/timer.mjs` (Anzeige: Verbindungsabbruch, Zeitzone, toter Strom). Ausschalten: `remoteHttp.test.ts`,

@@ -33,9 +33,12 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
 ## Was die Steuerseiten können
 
 - **Video-Player:** Transport, Playlists wechseln, Playlist ordnen (ziehen, entfernen), Medien aus
-  der Bibliothek hinzufügen. **Hochladen** von Dateien sowie Fotos und Videos direkt mit der
+  der Bibliothek hinzufügen. Was am Rechner aus der Bibliothek gelöscht wird, verschwindet auch am
+  Handy. Gespeicherte Playlists zählen dann weniger („2 von 3“); ist von einer nichts mehr da, ist sie
+  ausgegraut. **Hochladen** von Dateien sowie Fotos und Videos direkt mit der
   Kamera – sie werden wie beim Import auf die Wand gerechnet. Höchstens 8 GB je Datei, und auf dem
   Rechner müssen danach noch 2 GB frei bleiben; abgewiesene Dateien meldet die Seite mit Grund.
+  Das Original bleibt am Rechner, bis dort das letzte Medium gelöscht wird, das daraus entstand.
   Wie lange das Hochladen dauert, ist egal. Schließt du die Seite oder kommt eine Minute lang nichts
   mehr an (Handy aus dem WLAN), bricht der Rechner ab und behält nichts von der Datei – dann noch
   einmal hochladen. Lass das Display dabei an: Ein gesperrtes Handy hält das Hochladen womöglich an.

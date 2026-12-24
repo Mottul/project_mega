@@ -1,15 +1,20 @@
 // Verwaltete Player-Bibliothek: konvertierte Medien liegen als Dateien in
 // userData/player-media, die Metadaten in SQLite (media_items). Der renderer lädt
 // die Dateien ausschließlich über das media://-Protocol (kein file://-Zugriff).
+// Originale bleiben, wo sie sind; nur die vom Handy liegen hier (uploads.ts) und gehen mit dem
+// letzten Medium, das sie nennt.
 
 import { app } from 'electron'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { MEDIA_PROTOCOL } from '@shared/ipc-contracts'
+import { uploadKennung } from '@shared/player'
 import type { FitMode, MediaItem, MediaKind } from '@shared/types'
-import { getDb } from '../db'
+import { datenbankWarDefekt, getDb } from '../db'
+import { logLine } from '../log'
 import { istGespeicherterName } from '@shared/dateiname'
+import { alteUploads, loescheUpload } from './uploads'
 
 interface MediaRow {
   id: string
@@ -208,40 +213,67 @@ export function getMedia(id: string): MediaItem | null {
   return row ? rowToItem(row) : null
 }
 
-export function deleteMedia(id: string): void {
-  const row = getDb()
-    .prepare('SELECT stored_name, thumb_name FROM media_items WHERE id = ?')
-    .get(id) as { stored_name: string; thumb_name: string | null } | undefined
-  if (!row) return
-  getDb().prepare('DELETE FROM media_items WHERE id = ?').run(id)
-  for (const name of [row.stored_name, row.thumb_name]) {
+/** Nennt ein Medium dieses Original vom Handy? */
+function wirdGenannt(kennung: string): boolean {
+  const treffer = getDb().prepare('SELECT 1 FROM media_items WHERE instr(source_path, ?) > 0')
+  return treffer.get(kennung) !== undefined
+}
+
+type Dateien = Pick<MediaRow, 'stored_name' | 'thumb_name' | 'source_path'>
+
+/** Dateien eines Eintrags, der eben gelöscht wurde – Aufräumen ist best effort */
+function loescheDateien(r: Dateien): void {
+  for (const name of [r.stored_name, r.thumb_name]) {
     if (!name) continue
     try {
       const abs = mediaFilePath(name)
       if (existsSync(abs)) rmSync(abs)
     } catch {
-      // Datei-Cleanup ist best effort
+      // gesperrt oder schon weg
     }
   }
+  const kennung = uploadKennung(r.source_path)
+  if (kennung && !wirdGenannt(kennung)) void loescheUpload(kennung)
+}
+
+export function deleteMedia(id: string): void {
+  const row = getDb()
+    .prepare('SELECT stored_name, thumb_name, source_path FROM media_items WHERE id = ?')
+    .get(id) as Dateien | undefined
+  if (!row) return
+  getDb().prepare('DELETE FROM media_items WHERE id = ?').run(id)
+  loescheDateien(row)
 }
 
 /** Löscht die komplette Bibliothek (DB-Einträge + Dateien). */
 export function clearLibrary(): void {
-  const rows = getDb().prepare('SELECT stored_name, thumb_name FROM media_items').all() as {
-    stored_name: string
-    thumb_name: string | null
-  }[]
+  const rows = getDb()
+    .prepare('SELECT stored_name, thumb_name, source_path FROM media_items')
+    .all() as Dateien[]
   getDb().prepare('DELETE FROM media_items').run()
-  for (const r of rows) {
-    for (const name of [r.stored_name, r.thumb_name]) {
-      if (!name) continue
-      try {
-        const abs = mediaFilePath(name)
-        if (existsSync(abs)) rmSync(abs)
-      } catch {
-        // best effort
-      }
-    }
+  rows.forEach(loescheDateien)
+}
+
+/** Tage nach dem Hochladen, bevor der Start ein Original löscht, das kein Medium nennt */
+const VERWAIST_TAGE = 30
+
+/**
+ * Beim Start: Originale vom Handy, die kein Medium nennt. Sie blieben, als ihr Medium gelöscht wurde
+ * (bis Dezember 2026 gingen sie nicht mit) oder ihr Import scheiterte.
+ *
+ * Erst nach 30 Tagen, denn wird die App mitten im Import beendet, ist eine Aufnahme aus der
+ * Handy-Seite vielleicht nur noch hier. Und gar nicht, wenn die Datenbank einmal defekt war: Die neue
+ * kennt die alten Medien nicht, jedes ihrer Originale sähe verwaist aus.
+ */
+export async function raeumeVerwaisteOriginale(): Promise<void> {
+  try {
+    const alt = await alteUploads(VERWAIST_TAGE)
+    if (alt.length === 0) return // dafür nicht die Datenbank öffnen
+    getDb() // eine defekte sichert das weg, erst danach fragen
+    if (datenbankWarDefekt()) return
+    for (const kennung of alt) if (!wirdGenannt(kennung)) await loescheUpload(kennung)
+  } catch (e) {
+    logLine('[player] Originale vom Handy nicht aufgeräumt:', e instanceof Error ? e.message : e)
   }
 }
 

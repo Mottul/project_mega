@@ -5,6 +5,7 @@ import {
   danach,
   danachIndex,
   gesamtdauer,
+  playlistReiter,
   sucheMedien,
   PLAYER_RASTER,
   zeilenSchluessel,
@@ -217,6 +218,54 @@ describe('danach', () => {
     expect(danachIndex(stand(2, { loop: 'none' }))).toBe(-1)
     expect(danachIndex(stand(-1, { loop: 'none' }))).toBe(-1)
     expect(danachIndex({ ...stand(0), playlist: [] })).toBe(-1)
+  })
+})
+
+describe('playlistReiter – gelöschte Medien zählen nicht mehr mit (B48)', () => {
+  const lib = (ids: string): { id: string }[] => [...ids].map((id) => ({ id }))
+  const gala = { name: 'Gala', mediaIds: ['A', 'B', 'A'] }
+
+  it('alles da: nur die Zahl; dasselbe Medium zweimal zählt zweimal', () => {
+    expect(playlistReiter(gala, lib('ABC'))).toEqual({
+      zahl: '3',
+      gesperrt: false,
+      titel: 'Playlist „Gala“ laden (3 Medien)'
+    })
+    expect(playlistReiter({ name: 'Logo', mediaIds: ['C'] }, lib('C')).titel).toBe(
+      'Playlist „Logo“ laden (ein Medium)'
+    )
+  })
+
+  it('ein Teil fehlt: „2 von 3“, laden geht weiter', () => {
+    expect(playlistReiter(gala, lib('AC'))).toEqual({
+      zahl: '2 von 3',
+      gesperrt: false,
+      titel: 'Playlist „Gala“ laden (2 Medien, eines ist gelöscht)'
+    })
+    expect(playlistReiter(gala, lib('BC'))).toEqual({
+      zahl: '1 von 3',
+      gesperrt: false,
+      titel: 'Playlist „Gala“ laden (ein Medium, 2 sind gelöscht)'
+    })
+  })
+
+  it('nichts mehr da: gesperrt und sagt, warum', () => {
+    expect(playlistReiter(gala, [])).toEqual({
+      zahl: '0 von 3',
+      gesperrt: true,
+      titel: '„Gala“ lässt sich nicht laden: Alle Medien darin sind aus der Bibliothek gelöscht'
+    })
+  })
+
+  it('Bibliothek noch nicht geladen: Jede andere Zahl wäre geraten', () => {
+    expect(playlistReiter(gala, null)).toMatchObject({ zahl: '3', gesperrt: false })
+  })
+
+  it('leer gespeichert: nicht gesperrt, sie leert die Liste wie bisher', () => {
+    expect(playlistReiter({ name: 'Leer', mediaIds: [] }, lib('A'))).toMatchObject({
+      zahl: '0',
+      gesperrt: false
+    })
   })
 })
 

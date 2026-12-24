@@ -54,6 +54,10 @@ Zusätzlich gilt der allgemeine `/code-review`.
   weil er die eigenen Bausteine nur beim Aufbau las (22.10.2026). Ein Hook für alle
   (`useEigeneBausteine` in `mini-manual/ui/eigeneBausteine.ts`): lädt bei einem Fenster-Ereignis
   nach jeder Änderung und beim Fokus (anderes Fenster); nur die letzte Anfrage darf setzen.
+- **„Noch nicht geladen“ ist nicht „leer“.** Mit `[]` als Anfangswert der Bibliothek hätten die
+  Reiter gespeicherter Playlists beim Öffnen kurz „0 von 3“ gezeigt und gesperrt ausgesehen (B48,
+  24.12.2026). Zählt oder sperrt etwas nach einer Liste, ist sie `null`, bis sie da ist (`geladen` in
+  `VideoPlayer.tsx`, `lib` in `player/remotePage.ts`), und ein Test prüft den Stand davor.
 - **`key` von Listen mit Medien nicht aus der Position bilden**, wenn Einträge den Platz
   wechseln: Das `<video>` wird sonst neu geladen und hakt (Live-Vorschau beim Übergang).
 - **Und umgekehrt: einen Platz in einer Liste mit doppelten Einträgen nie über die Kennung
@@ -559,6 +563,26 @@ Aus dem Review von Phase 0 (16. Oktober 2026, alle mit Test oder E2E-Schritt bel
   bei einer .exe mit längeren Pausen (`AFTER_SELFTEST_WAITS` in `ffmpegUpdate.ts`). Nachstellen:
   PowerShell öffnet die Datei mit `[System.IO.File]::Open(pfad, 'Open', 'Read', 'Read')` – ohne
   Löschfreigabe; eine laufende .exe allein sperrt den Ordner nicht.
+
+Aus dem Löschen der Originale vom Handy (B49, 24.12.2026; im Test mit echter Datenbank in einem
+temporären Benutzerordner, `player/mediaLibrary.test.ts` und `db.test.ts`):
+
+- **Wegräumen, „was niemand mehr nennt“, braucht eine vollständige Liste.** Nach einer defekten
+  `library.db` ist die neue leer, und jedes Original sähe verwaist aus. Im Review fragen: Woran merkt
+  der Code, dass die Liste alles kennt? Hier räumt er nie, wenn eine defekte Datenbank weggesichert
+  daliegt (`datenbankWarDefekt`), erst ab 30 Tagen und nur Ordner, die wie ein Upload heißen
+  (`raeumeVerwaisteOriginale`).
+- **Gespeicherte Pfade überleben den Umzug des Benutzerordners nicht.** Medien von vor der Umbenennung
+  der App nennen noch den alten Ordner; ein Vergleich ganzer Pfade hätte ihre Originale für verwaist
+  gehalten. Am eigenen Ordnernamen erkennen (`uploadKennung`), nicht am Pfad.
+- **Vor dem Wegsichern schließen.** Scheitert eine Datenbank erst beim ersten Befehl, hält der Zugriff
+  die Datei offen, und Windows benennt sie nicht um (EBUSY). Die Wiederherstellung einer defekten
+  `library.db` lief dort deshalb nie, obwohl sie im Code stand: Einen Notweg einmal wirklich auslösen.
+- **Wer einen toten Weg gangbar macht, macht auch seine Fehler wirksam.** Weggesichert wurde bei JEDEM
+  Fehler; unter Windows blieb das nur wegen der offenen Datei ohne Folgen. Mit der Korrektur allein
+  wäre eine heile Bibliothek verschwunden, sobald sie schreibgeschützt oder die Platte voll war (im
+  eigenen Review gefunden, dann im Test gesehen). Codes unterscheiden – SQLite meldet einen Defekt als
+  `SQLITE_CORRUPT` oder `SQLITE_NOTADB` – und fragen: Was hat das Scheitern bisher verhindert?
 
 ## Fenster (Oktober 2026)
 

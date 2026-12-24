@@ -18,7 +18,8 @@ import {
   deleteMedia,
   getMedia,
   listMedia,
-  mediaDir
+  mediaDir,
+  raeumeVerwaisteOriginale
 } from '../services/player/mediaLibrary'
 import {
   applyCommand,
@@ -41,15 +42,21 @@ import {
   pushRemoteLibrary,
   pushRemoteState,
   pushRemoteTick,
-  raeumeHalbeUploads,
   startRemote,
   stopRemote
 } from '../services/player/remoteServer'
+import { raeumeHalbeUploads } from '../services/player/uploads'
 import { registerRemoteControl } from './remoteControls'
 import { getSettings, setSettings } from '../services/store'
 import { handle } from './kanal'
 
 let wired = false
+
+/** Ein Medium kam dazu, wurde anders oder ist weg: allen Fenstern und dem Handy sagen */
+function bibliothekGeaendert(): void {
+  broadcast(Channels.player.onLibraryChanged)
+  pushRemoteLibrary()
+}
 
 // Live-Updates (Konvertierung, Bibliothek, Zustand) an alle Fenster UND – falls
 // aktiv – an die Tablet-Clients (SSE) spiegeln.
@@ -59,8 +66,7 @@ function wireSinks(): void {
   convertManager.setSink((job) => broadcast(Channels.player.onConvertUpdate, job))
   convertManager.setLibrarySink(() => {
     refreshPlaylist() // Playlist-Snapshots nach Reconvert/Änderung auffrischen
-    broadcast(Channels.player.onLibraryChanged)
-    pushRemoteLibrary()
+    bibliothekGeaendert()
   })
   setStateSink((state) => {
     broadcast(Channels.player.onState, state)
@@ -90,14 +96,16 @@ export function registerPlayerHandlers(): void {
   handle(Channels.player.convertClearFinished, () => convertManager.clearFinished())
   handle(Channels.player.libraryList, () => listMedia())
   handle(Channels.player.libraryDelete, (_e, id: string) => {
+    convertManager.cancelReconvert(id)
     deleteMedia(id)
     dropMediaFromPlaylist(id)
-    broadcast(Channels.player.onLibraryChanged)
+    bibliothekGeaendert()
   })
   handle(Channels.player.libraryClear, () => {
+    convertManager.cancelReconvert()
     clearLibrary()
     applyCommand({ type: 'clear' })
-    broadcast(Channels.player.onLibraryChanged)
+    bibliothekGeaendert()
   })
   handle(Channels.player.pickIdleMedia, async () => {
     const res = await showOpenDialog(null, {
@@ -181,6 +189,7 @@ export function registerPlayerHandlers(): void {
   // Fernsteuerung (Tablet) – gemerkt unter player.remoteEnabled/remotePort. War sie an, startet sie
   // hier gleich wieder: Aufräumen vorher, danach lädt vielleicht schon ein Handy.
   raeumeHalbeUploads()
+  void raeumeVerwaisteOriginale()
   registerRemoteControl({
     id: 'player',
     channels: Channels.player,

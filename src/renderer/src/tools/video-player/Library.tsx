@@ -34,7 +34,7 @@ import { cn } from '@renderer/lib/utils'
 import { MEDIA_EXTENSIONS } from '@shared/mediaExtensions'
 import type { FitMode, MediaItem } from '@shared/types'
 import { ConvertQueue, useImportAuftraege } from './ConvertQueue'
-import { fmtBytes, fmtTime } from './format'
+import { fmtBytes, fmtTime, leerenHinweis, loeschHinweis } from './format'
 import { sucheMedien } from './layout'
 
 type ViewMode = 'large' | 'small' | 'list'
@@ -116,13 +116,13 @@ export function Library({
    * währenddessen ein Medium (Handy, anderes Fenster), gilt die Antwort nicht für die neue
    * Bibliothek: dann noch einmal fragen, wie bei „Playlist leeren …“.
    */
-  async function leeren(ids: string[]): Promise<void> {
-    const n = ids.length
+  async function leeren(medien: MediaItem[]): Promise<void> {
+    const n = medien.length
     const gespeicherte = (await api.getSettings()).player.savedPlaylists
     const ok = await api.confirm({
       message: `Bibliothek leeren (${n === 1 ? 'ein Medium' : `${n} Medien`})?`,
       detail: [
-        'Die Dateien in der Bibliothek werden entfernt, die Originaldateien bleiben erhalten.',
+        leerenHinweis(medien),
         'Die Playlist wird mit geleert: Was gerade läuft, stoppt.',
         ...(gespeicherte.length > 0 ? ['Gespeicherte Playlists laden danach nichts mehr.'] : [])
       ].join(' '),
@@ -130,8 +130,8 @@ export function Library({
       danger: true
     })
     if (!ok) return
-    const jetzt = (await api.player.libraryList()).map((m) => m.id)
-    if (jetzt.length !== n || jetzt.some((id) => !ids.includes(id))) {
+    const jetzt = await api.player.libraryList()
+    if (jetzt.length !== n || jetzt.some((m) => !medien.some((x) => x.id === m.id))) {
       if (jetzt.length > 0) await leeren(jetzt)
       return
     }
@@ -142,8 +142,7 @@ export function Library({
   async function loeschen(m: MediaItem): Promise<void> {
     const ok = await api.confirm({
       message: `„${m.title}“ aus der Bibliothek löschen?`,
-      detail:
-        'Die Datei in der Bibliothek wird entfernt, die Originaldatei bleibt erhalten. Steht das Medium in der Playlist, verschwindet es auch dort.',
+      detail: `${loeschHinweis(m, library)} Steht das Medium in der Playlist, verschwindet es auch dort.`,
       confirmLabel: 'Löschen',
       danger: true
     })
@@ -230,7 +229,7 @@ export function Library({
               Medienordner öffnen
             </MenuItem>
             <MenuSeparator />
-            <MenuItem disabled={leer} onSelect={() => void leeren(library.map((m) => m.id))}>
+            <MenuItem disabled={leer} onSelect={() => void leeren(library)}>
               Bibliothek leeren …
             </MenuItem>
           </Menu>

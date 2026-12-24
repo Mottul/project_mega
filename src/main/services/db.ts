@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3'
 import { app } from 'electron'
-import { existsSync, renameSync } from 'node:fs'
+import { existsSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { logLine } from './log'
 
@@ -10,28 +10,43 @@ let db: DB | null = null
 
 function openAndMigrate(dbPath: string): DB {
   const d = new Database(dbPath)
-  d.pragma('journal_mode = WAL')
-  d.pragma('foreign_keys = ON')
-  // Konkurrierende Zugriffe (IPC-Handler-Stacks, FTS-Trigger-Write während eines
-  // Reads) sollen kurz warten statt sofort SQLITE_BUSY zu werfen.
-  d.pragma('busy_timeout = 3000')
-  migrate(d)
-  return d
+  try {
+    d.pragma('journal_mode = WAL')
+    d.pragma('foreign_keys = ON')
+    // Konkurrierende Zugriffe (IPC-Handler-Stacks, FTS-Trigger-Write während eines
+    // Reads) sollen kurz warten statt sofort SQLITE_BUSY zu werfen.
+    d.pragma('busy_timeout = 3000')
+    migrate(d)
+    return d
+  } catch (e) {
+    d.close() // offen ließe Windows sie nicht umbenennen, also auch nicht wegsichern
+    throw e
+  }
 }
+
+/**
+ * Defekt ist nur, was SQLite so meldet. „Gesperrt“, „schreibgeschützt“ oder „Platte voll“ gehen
+ * vorbei: Die Daten sind heil, weggesichert wären sie für den Nutzer verschwunden.
+ */
+const istDefekt = (e: unknown): boolean =>
+  e instanceof Database.SqliteError && /^SQLITE_(CORRUPT|NOTADB)/.test(e.code)
 
 /** Oeffnet die SQLite-DB (einmalig) und fuehrt Migrationen aus. Ist die Datei
  *  defekt (z.B. Stromausfall im WAL-Write), wird sie samt WAL/SHM weggesichert
- *  und neu angelegt – statt jeden Bibliotheks-Zugriff dauerhaft zu blockieren. */
+ *  und neu angelegt – statt jeden Bibliotheks-Zugriff dauerhaft zu blockieren.
+ *  Bei jedem anderen Fehler bleibt sie, der nächste Zugriff versucht es wieder. */
 export function getDb(): DB {
   if (db) return db
   const dbPath = join(app.getPath('userData'), 'library.db')
   try {
     db = openAndMigrate(dbPath)
   } catch (err) {
-    logLine(
-      '[db] library.db defekt – sichere und lege neu an:',
-      err instanceof Error ? err.message : String(err)
-    )
+    const grund = err instanceof Error ? err.message : String(err)
+    if (!istDefekt(err)) {
+      logLine('[db] library.db lässt sich gerade nicht öffnen:', grund)
+      throw err
+    }
+    logLine('[db] library.db defekt – sichere und lege neu an:', grund)
     const ts = Date.now()
     for (const ext of ['', '-wal', '-shm']) {
       try {
@@ -44,6 +59,14 @@ export function getDb(): DB {
     db = openAndMigrate(dbPath)
   }
   return db
+}
+
+/**
+ * Wurde hier schon einmal eine defekte Datenbank weggesichert? Dann kennt die heutige nicht mehr
+ * alles: Wer Dateien löscht, die sie nicht nennt, träfe auch die von damals.
+ */
+export function datenbankWarDefekt(): boolean {
+  return readdirSync(app.getPath('userData')).some((n) => /^library\.db.*\.corrupt-/.test(n))
 }
 
 function migrate(d: DB): void {

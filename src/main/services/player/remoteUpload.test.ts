@@ -62,12 +62,12 @@ const {
   handleRemote,
   isRemoteRunning,
   laufendeUploads,
-  raeumeHalbeUploads,
   receiveUpload,
   startRemote,
   stopRemote,
   UPLOAD_LIMITS
 } = await import('./remoteServer')
+const { raeumeHalbeUploads } = await import('./uploads')
 type Limits = Parameters<typeof receiveUpload>[2]
 
 let limits: NonNullable<Limits>

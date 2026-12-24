@@ -279,7 +279,11 @@ ESLint 10.14.0:
   geprüft vorab und beim Schreiben, denn die Größenangabe kann fehlen oder falsch sein.
   Abgebrochene oder abgewiesene Uploads hinterlassen keine Dateien. Bis alles da ist, trägt die Datei
   einen vorläufigen Namen (`.unfertig`); wird die App mittendrin beendet, räumt der nächste Start sie
-  weg. Der Dateiname kommt vom Handy: ohne Pfadanteile, ohne Punkte und Leerzeichen am Ende,
+  weg. Ein fertiges Original geht mit dem letzten Medium, das daraus entstand
+  (`player/mediaLibrary.ts`). Nennt keines es, löscht es der Start, sobald es älter als 30 Tage ist –
+  nur Ordner, die wie ein Upload heißen (UUID), und nie, wenn `library.db` hier einmal defekt war: Die
+  neue kennt die alten Medien nicht. Originale am Rechner fasst die App nie an.
+  Der Dateiname kommt vom Handy: ohne Pfadanteile, ohne Punkte und Leerzeichen am Ende,
   Windows-Gerätenamen (`CON`, `NUL`, `COM1` … auch als
   `con.x.mp4`) bekommen einen Unterstrich davor (`player/uploadName.ts`).
 - **Halb geschickte Anfragen enden:** Eine Anfrage an die Fernsteuerung muss nach fünf Minuten ganz
@@ -323,3 +327,6 @@ ESLint 10.14.0:
   Zwischenspeicher und überschrieben einander.
 - **Robust bei Fehlern:** Fehlergrenze je Werkzeug, globale Fehler-Handler mit Debug-Log und
   Wiederherstellung korrupter `settings.json`/`library.db` (Kopie sichern, neu anlegen, melden).
+  Korrupt ist die Datenbank nur, wenn SQLite es so meldet (`SQLITE_CORRUPT`, `SQLITE_NOTADB`): Ist sie
+  gerade gesperrt, schreibgeschützt oder die Platte voll, bleibt sie, und der nächste Zugriff versucht
+  es wieder (`services/db.ts`, getestet).

@@ -188,6 +188,9 @@ export function applyCommand(cmd: PlayerCommand): void {
       // Playlist in EINEM Zustandswechsel austauschen (nahtloser Playlist-Wechsel,
       // kein Zwischenschritt über eine leere Liste -> keine Idle-Blende, kein Pause).
       const items = cmd.mediaIds.map(getMedia).filter((m): m is MediaItem => m !== null)
+      // Gespeicherte Playlist, deren Medien alle gelöscht sind: Was läuft, läuft weiter. Eine leer
+      // gespeicherte leert die Liste
+      if (items.length === 0 && cmd.mediaIds.length > 0) break
       state.playlist = items
       state.shuffleNext = -1 // der gewürfelte Eintrag stand in der alten Liste: neu würfeln
       goToIndex(items.length ? 0 : -1, items.length > 0)

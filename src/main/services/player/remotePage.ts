@@ -77,6 +77,8 @@ ${pwaHead('#09090b')}
   .chip { background:var(--muted); border:1px solid #3f3f46; border-radius:999px;
     padding:10px 16px; font-size:15px; color:var(--fg); cursor:pointer; }
   .chip .n { color:var(--sub); font-size:12px; margin-left:7px; }
+  .chip:disabled { opacity:.5; cursor:default; filter:none; }
+  #plhint { margin-top:8px; font-size:12px; color:var(--sub); }
   .setcard { display:flex; flex-direction:column; gap:14px; }
   .setlabel { font-size:12px; color:var(--sub); margin-bottom:6px; }
   .setpanel { margin-bottom:14px; }
@@ -185,6 +187,7 @@ ${pwaHead('#09090b')}
   <div id="plwrap" style="display:none">
     <h3>Playlists</h3>
     <div id="playlists" class="chips"></div>
+    <div id="plhint" style="display:none">Ausgegraute Playlists lassen sich nicht laden: Alle Medien darin sind gelöscht.</div>
   </div>
 
   <h3>Playlist</h3>
@@ -210,7 +213,7 @@ ${pwaHead('#09090b')}
 
 <script>
 (function(){
-  var state=null, lib=[], seeking=false, volSeeking=false, volLast=0;
+  var state=null, lib=null, seeking=false, volSeeking=false, volLast=0; // lib: null = noch nicht geladen
   var dragging=false, dragEl=null, dragFrom=-1;
   // ✕ in der Playlist: Nach dem Tipp rückt die Liste nach, und der nächste Titel liegt unter dem
   // Finger (gemessen nach 25 bis 55 ms, bei 20 bis 50 ms Laufzeit im Netz). Ein doppelter Tipp nähme
@@ -288,16 +291,25 @@ ${pwaHead('#09090b')}
     renderPlaylist();
   }
 
+  // Ein Reiter zählt, was ein Tipp lädt: Gelöschtes nicht. Ist nichts mehr da, ist er gesperrt – wie
+  // am Rechner (playlistReiter in tools/video-player/layout.ts)
   function renderSaved(){
     var wrap=el('plwrap'), box=el('playlists');
     var pls=(state&&state.savedPlaylists)||[];
     if(!pls.length){ wrap.style.display='none'; box.innerHTML=''; return; }
     wrap.style.display='';
-    var h='';
+    var da={}, h='', leere=false;
+    if(lib) lib.forEach(function(m){ da[m.id]=true; });
     for(var i=0;i<pls.length;i++){
-      h += '<button class="chip" data-pl="'+i+'">'+esc(pls[i].name)+'<span class="n">'+pls[i].mediaIds.length+'</span></button>';
+      var ids=pls[i].mediaIds, alle=ids.length;
+      var n=lib ? ids.filter(function(id){ return da[id]; }).length : alle;
+      var gesperrt=n===0&&alle>0;
+      if(gesperrt) leere=true;
+      h += '<button class="chip" data-pl="'+i+'"'+(gesperrt?' disabled':'')+'>'+esc(pls[i].name)
+        + '<span class="n">'+(n===alle?alle:n+' von '+alle)+'</span></button>';
     }
     box.innerHTML=h;
+    el('plhint').style.display=leere?'':'none';
   }
 
   function renderPlaylist(){
@@ -323,6 +335,7 @@ ${pwaHead('#09090b')}
   function renderLib(){
     var box=el('library');
     box.className = libView==='grid' ? 'grid' : 'list';
+    if(!lib) return;
     if(lib.length===0){ box.innerHTML='<div class="empty">Bibliothek leer</div>'; return; }
     var h='';
     for(var i=0;i<lib.length;i++){
@@ -471,7 +484,7 @@ ${pwaHead('#09090b')}
     next();
   }
 
-  function loadLib(){ fetch('api/library').then(function(r){return r.json();}).then(function(l){ lib=l; renderLib(); }).catch(function(){}); }
+  function loadLib(){ fetch('api/library').then(function(r){return r.json();}).then(function(l){ lib=l; renderLib(); renderSaved(); }).catch(function(){}); }
 
   // Zustand und Ticks über den Verbindungs-Baustein. Die Bibliothek schickt der Server beim
   // Verbinden nicht mit -> bei jedem (Wieder-)Verbinden neu holen, unterwegs Verpasstes inklusive

@@ -319,6 +319,18 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
     return { jobIds }
   }
 
+  /**
+   * „Neu einbacken“ abbrechen, das noch wartet oder läuft: für ein Medium oder, ohne Angabe, für
+   * alle. Vor dem Löschen, denn mit dem Medium geht auch die Quelle, wenn sie vom Handy kam.
+   */
+  cancelReconvert(mediaId?: string): void {
+    for (const job of this.list()) {
+      // Ein Import kennt sein Medium erst, wenn er fertig ist
+      if (job.mediaId === null) continue
+      if (mediaId === undefined || job.mediaId === mediaId) this.cancel(job.id)
+    }
+  }
+
   /** Plan ausführen (Fortschritt am Auftrag, Abbrechen über den AbortController). */
   private async convert(
     job: ConvertJob,

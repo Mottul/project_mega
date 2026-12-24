@@ -57,13 +57,17 @@ const STREAM_RATEN: [number, string][] = [
   [10000, 'Hoch (10 Mbit/s)']
 ]
 
+const KEINE_MEDIEN: MediaItem[] = []
+
 export function VideoPlayer(): JSX.Element {
   // Kundenansicht: technische Setup-Optionen ausblenden (Wand/Auflösung, Encoder,
   // Idle-Bild). Bibliothek, Import, Fit-Modus, Fernsteuerung, Ausgabe und Playlist
   // bleiben voll bedienbar.
   const locked = useKiosk()
   const [enc, setEnc] = useState<PlayerEncoderStatus | null>(null)
-  const [library, setLibrary] = useState<MediaItem[]>([])
+  // null, bis die Bibliothek geladen ist – die Reiter gespeicherter Playlists zählen sonst null Medien
+  const [geladen, setLibrary] = useState<MediaItem[] | null>(null)
+  const library = geladen ?? KEINE_MEDIEN
   const [pstate, setPstate] = useState<PlayerState>(EMPTY_PLAYER_STATE)
 
   const [wallW, setWallW] = useState(1920)
@@ -277,7 +281,12 @@ export function VideoPlayer(): JSX.Element {
                 wallH={wallH}
                 onReload={loadLibrary}
               />
-              <PlaylistFeld pstate={pstate} saved={saved} onSaveSaved={persistSaved} />
+              <PlaylistFeld
+                pstate={pstate}
+                library={geladen}
+                saved={saved}
+                onSaveSaved={persistSaved}
+              />
               <Stage pstate={pstate} playback={playback} wand={{ width: wallW, height: wallH }} />
             </WorkArea>
           </div>

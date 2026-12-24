@@ -1,11 +1,12 @@
 // Anordnung des Video-Players – rein und getestet (layout.test.ts): die Raster je Stufe der
 // Arbeitsfläche (components/workAreaRaster.ts), die Gesamtdauer der Playlist, stabile
-// Schlüssel für ihre Zeilen, der Platz beim Umsortieren, „Danach“ in Bühne und Playlist und die
-// Suche in der Bibliothek. Muster und Messungen: docs/PLAN.md („Muster 1: Arbeitsfläche“).
+// Schlüssel für ihre Zeilen, der Platz beim Umsortieren, „Danach“ in Bühne und Playlist, die
+// Reiter gespeicherter Playlists und die Suche in der Bibliothek. Muster und Messungen:
+// docs/PLAN.md („Muster 1: Arbeitsfläche“).
 
 import { BUEHNE_BREITE, type Raster, type Stufe } from '@renderer/components/workAreaRaster'
 import { nextIndex } from '@shared/player'
-import type { MediaItem, PlayerState } from '@shared/types'
+import type { MediaItem, PlayerState, SavedPlaylist } from '@shared/types'
 
 /** Namen der drei Felder (CSS grid-template-areas) */
 export type PlayerFeld = 'bibliothek' | 'playlist' | 'buehne'
@@ -98,6 +99,39 @@ export function danach(state: DanachStand): string | null {
   if (state.playlist.length === 0 || state.index < 0) return null
   const i = danachIndex(state)
   return i < 0 ? 'Ende' : state.playlist[i].title
+}
+
+export interface PlaylistReiter {
+  zahl: string
+  gesperrt: boolean
+  titel: string
+}
+
+/**
+ * Reiter einer gespeicherten Playlist: Er zählt, was ein Klick lädt – „2 von 3“, sobald Medien
+ * daraus gelöscht sind (B48). Ist keines mehr da, ist er gesperrt und sagt, warum; eine leer
+ * gespeicherte bleibt frei, sie leert die Liste. `bibliothek` ist `null`, bis sie geladen ist:
+ * Solange zählt er voll, sonst stünde beim Öffnen kurz „0 von 3“ da.
+ * Dieselbe Regel hat die Handy-Seite (main/services/player/remotePage.ts).
+ */
+export function playlistReiter(
+  { name, mediaIds }: SavedPlaylist,
+  bibliothek: Pick<MediaItem, 'id'>[] | null
+): PlaylistReiter {
+  const vorhanden = new Set(bibliothek?.map((m) => m.id))
+  const alle = mediaIds.length
+  const da = bibliothek ? mediaIds.filter((id) => vorhanden.has(id)).length : alle
+  const weg = alle - da
+  const gesperrt = da === 0 && alle > 0
+  const medien = da === 1 ? 'ein Medium' : `${da} Medien`
+  const fehlt = weg === 0 ? '' : weg === 1 ? ', eines ist gelöscht' : `, ${weg} sind gelöscht`
+  return {
+    zahl: weg === 0 ? String(alle) : `${da} von ${alle}`,
+    gesperrt,
+    titel: gesperrt
+      ? `„${name}“ lässt sich nicht laden: Alle Medien darin sind aus der Bibliothek gelöscht`
+      : `Playlist „${name}“ laden (${medien}${fehlt})`
+  }
 }
 
 /**

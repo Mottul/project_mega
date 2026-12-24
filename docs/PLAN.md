@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B10 bis B13, B18 bis B20, B25, B27, B30, B32 bis B35, B37, B48, B49 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B48 und B49 vom 23. Dezember) |
+| **3 – Täglich spürbar** | B2, B10 bis B13, B18 bis B20, B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -409,8 +409,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B48** | Gespeicherte Playlists: Reiter zählen gelöschte Medien nicht mehr mit, eine leere leert nicht die laufende | S | Vorschlag bestätigen |
-| **B49** | Vom Handy hochgeladene Originale gehen mit ihrem Medium | S | Vorschlag bestätigen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -762,36 +760,6 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 **Abnahme:** im Browser-Bereich mit `*{font-family:Tahoma !important}` alle acht Vollkreise
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
-
-### B48 – Gespeicherte Playlists: gelöschte Medien
-
-**Heute** (beim Bau von B14 gesehen, 23. Dezember 2026, nicht geändert): Eine gespeicherte Playlist
-merkt sich nur die Kennungen ihrer Medien (`SavedPlaylist.mediaIds`). Löscht man ein Medium oder
-leert die Bibliothek, bleiben Reiter und Zahl stehen, in der App wie auf der Handy-Seite. Ein Klick
-darauf lädt, was es noch gibt; den Rest lässt `replace` (`player/playerState.ts`) still weg. Ist
-nichts mehr da, leert der Klick die laufende Playlist, und die Ausgabe zeigt das Ausweichbild.
-
-**So (Vorschlag):** Die Reiter zählen, was noch da ist („3 von 10“), in der App und am Handy. Der
-main weist ein `replace` ab, von dessen Medien es keines mehr gibt: Was läuft, läuft weiter. Der
-Reiter einer solchen Playlist ist gesperrt und sagt, warum.
-
-**Abnahme:** Unit-Test: `replace` mit lauter unbekannten Kennungen ändert nichts, ein leeres leert
-wie bisher. `e2e/player-layout.mjs`: ein Medium löschen – der Reiter zählt eins weniger.
-
-### B49 – Vom Handy hochgeladene Originale gehen mit ihrem Medium
-
-**Heute** (beim Bau von B14 am Code gesehen, 23. Dezember 2026, nicht geändert): Eine Datei vom Handy
-bleibt als Original in `player-uploads/` im Benutzerordner, damit „Neu einbacken“ sie wieder findet.
-Löscht man das Medium oder leert die Bibliothek, gehen nur die konvertierte Datei und ihr Vorschaubild
-(`deleteMedia()`, `clearLibrary()` in `player/mediaLibrary.ts`). Das Original bleibt liegen, und die
-App zeigt es nirgends mehr – bei Videos sind das schnell mehrere GB.
-
-**So (Vorschlag):** Mit dem letzten Medium, das aus einem Original in `player-uploads/` entstand, geht
-auch das Original. Nur dort: Was am Rechner importiert wurde, fasst die App nie an. Beim Start räumt
-sie Originale weg, die kein Medium mehr nennt; das nimmt auch die Reste früherer Versionen mit.
-
-**Abnahme:** Unit-Tests mit einem temporären Benutzerordner: zwei Medien aus einem Original – erst mit
-dem zweiten geht es; eine Quelle außerhalb von `player-uploads/` bleibt; der Start räumt nur Verwaiste.
 
 ## D – Rückgängig
 
@@ -2364,6 +2332,26 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Vom Handy hochgeladene Originale gehen mit dem letzten Medium, das daraus
+  entstand (B49, 24. Dezember), beim Löschen wie bei „Bibliothek leeren …“; beide Rückfragen sagen es
+  dazu. Originale am Rechner fasst die App weiter nie an. Anders als geplant räumt der Start nicht
+  alles weg, was kein Medium nennt, sondern nur, was älter als 30 Tage ist: Wird die App mitten im
+  Import beendet, liegt eine Aufnahme aus der Handy-Seite vielleicht nur noch hier. Und gar nichts, wenn
+  die Datenbank hier einmal defekt war – die neue kennt die alten Medien nicht, jedes Original sähe
+  verwaist aus. Dabei gefunden: Unter Windows ließ sich eine defekte `library.db` nie wegsichern, weil
+  der gescheiterte Zugriff sie offen hielt; Bibliothek und Anleitungen blieben gesperrt, bei jedem
+  Start. Jetzt schließt er sie vorher. Und weggesichert wird nur noch, was SQLite als defekt meldet:
+  Vorher galt jeder Fehler beim Öffnen als Defekt, auch „gesperrt“ oder „Platte voll“ (am Code gesehen).
+  Abnahme: `mediaLibrary.test.ts` und `db.test.ts` mit echter Datenbank in einem temporären
+  Benutzerordner, zwei Schritte in `e2e/steuerseiten.mjs`, am alten Stand rot. Am Gerät ist nichts offen.
+- **Dezember 2026:** Gespeicherte Playlists zählen Gelöschtes nicht mehr mit, und eine ohne ein
+  einziges Medium leert nicht mehr, was gerade läuft (B48, 24. Dezember). Ihr Reiter zeigt „2 von 3“;
+  ist nichts mehr da, ist er gesperrt und sagt, warum – in der App (`playlistReiter()` in
+  `video-player/layout.ts`) wie am Handy. Der main weist ein solches `replace` ab, von wo es auch kommt;
+  eine leer gespeicherte Playlist leert die Liste wie bisher. Dabei gefunden: Löschte man am Rechner ein
+  Medium, erfuhr das Handy nichts davon und zeigte es bis zur nächsten Verbindung weiter an. Abnahme:
+  `playerState.test.ts`, `layout.test.ts`, `steuerBefehle.test.ts` und je ein Schritt in
+  `e2e/player-layout.mjs` und `e2e/steuerseiten.mjs`, am alten Stand alle rot. Am Gerät ist nichts offen.
 - **Dezember 2026:** Am Handy bleibt die Blase eines ⓘ beim Wischen offen und läuft mit (B22,
   23. Dezember). Nachgestellt mit rohen Berührungen: Jedes Wischen beginnt mit `pointerdown`, und das
   nahm die Blase als Tipp daneben. Mit Finger und Stift schließt jetzt erst das Loslassen, und nur

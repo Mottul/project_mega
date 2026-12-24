@@ -41,19 +41,22 @@ class Element {
   get innerHTML(): string {
     return ''
   }
-  /** Baut die Elemente mit ihren data-Attributen nach – genug, um Knöpfe darin anzutippen */
+  /** Baut die Elemente mit data-Attributen, `disabled` und ihrem eigenen Text nach – genug, um
+   *  Knöpfe darin zu lesen und anzutippen */
   set innerHTML(html: string) {
     this.kinder = []
     const offen: Element[] = [this] // das innerste zuerst
-    for (const [, zu, tag, attribute, leer] of html.matchAll(/<(\/?)(\w+)([^>]*?)(\/?)>/g)) {
-      if (zu) {
-        offen.shift()
-        continue
+    const teile = html.matchAll(/<(\/?)(\w+)([^>]*?)(\/?)>([^<]*)/g)
+    for (const [, zu, tag, attribute, leer, text] of teile) {
+      if (zu) offen.shift()
+      else {
+        const e = new Element(tag)
+        for (const [, k, v] of attribute.matchAll(/data-([\w-]+)="([^"]*)"/g)) e.dataset[k] = v
+        e.disabled = /\sdisabled(?=\s|$)/.test(attribute)
+        offen[0].appendChild(e)
+        if (!leer) offen.unshift(e)
       }
-      const e = new Element(tag)
-      for (const [, k, v] of attribute.matchAll(/data-([\w-]+)="([^"]*)"/g)) e.dataset[k] = v
-      offen[0].appendChild(e)
-      if (!leer) offen.unshift(e)
+      offen[0].textContent += text
     }
   }
   addEventListener(art: string, f: Handler): void {
@@ -81,6 +84,8 @@ function oeffnen(html: string): {
   element: (id: string) => Element
   /** Die Uhr der Seite (`performance.now`) weiterstellen */
   warten: (ms: number) => void
+  /** Der Rechner meldet eine neue Bibliothek, die Seite holt sie sich */
+  bibliothek: (ids: string) => Promise<void>
   gesendet: string[]
   befehle: () => unknown[]
 } {
@@ -104,6 +109,8 @@ function oeffnen(html: string): {
   const bereiche = new Map<string, Element>()
   const gesendet: string[] = []
   let zustand: (s: unknown) => void = () => {}
+  let nachricht: (m: { type: string }) => void = () => {}
+  let medien: MediaItem[] = []
   let uhr = 1000
   runInNewContext(js, {
     document: {
@@ -115,12 +122,16 @@ function oeffnen(html: string): {
         return bereiche.get(sel)
       }
     },
-    mbVerbindung: (o: { onState: (s: unknown) => void }) => {
+    mbVerbindung: (o: {
+      onState: (s: unknown) => void
+      onMessage?: (m: { type: string }) => void
+    }) => {
       zustand = o.onState
+      if (o.onMessage) nachricht = o.onMessage
     },
     fetch: (url: string, init?: { body: string }) => {
       if (url === 'api/command' && init) gesendet.push(init.body)
-      return Promise.resolve({ json: () => [] })
+      return Promise.resolve({ json: () => (url === 'api/library' ? medien : []) })
     },
     localStorage: { getItem: () => null, setItem: () => {} },
     confirm: () => true,
@@ -145,6 +156,11 @@ function oeffnen(html: string): {
     element,
     warten: (ms) => {
       uhr += ms
+    },
+    bibliothek: async (ids) => {
+      medien = ids.split(' ').flatMap((id) => (id ? [{ ...MEDIUM, id, title: id }] : []))
+      nachricht({ type: 'library' })
+      await new Promise((r) => setImmediate(r)) // die Antwort auf „fetch“ ist verarbeitet
     },
     gesendet,
     befehle: () => gesendet.map((b) => JSON.parse(b) as unknown)
@@ -234,6 +250,61 @@ describe('Video-Player am Handy: jeder Knopf schickt, was er zeigt', () => {
     s.tippen('play')
     s.gesendet.splice(0).forEach(befehl)
     expect(stand().playing).toBe(false)
+  })
+})
+
+describe('Video-Player am Handy: gespeicherte Playlists zählen, was noch da ist (B48)', () => {
+  const GESPEICHERT = {
+    ...PLAYER,
+    savedPlaylists: [
+      { name: 'Gala', mediaIds: ['A', 'B', 'A'] },
+      { name: 'Pause', mediaIds: ['C', 'D'] }
+    ]
+  }
+  let s: ReturnType<typeof oeffnen>
+  /** Name und Zahl je Reiter */
+  const reiter = (): string[] =>
+    s
+      .element('playlists')
+      .kinder.map(
+        (k) => `${k.textContent} ${k.kinder[0]?.textContent ?? ''}${k.disabled ? ', gesperrt' : ''}`
+      )
+  const hinweis = (): boolean => s.element('plhint').style.display !== 'none'
+
+  beforeEach(() => {
+    s = oeffnen(MOBILE_PAGE)
+    s.zustand(GESPEICHERT)
+  })
+
+  it('Bibliothek noch nicht geladen: alle zählen voll, keine ist gesperrt', () => {
+    expect(reiter()).toEqual(['Gala 3', 'Pause 2'])
+    expect(hinweis()).toBe(false)
+  })
+
+  it('alles da: nur die Zahl; dasselbe Medium zweimal zählt zweimal', async () => {
+    await s.bibliothek('A B C D')
+    expect(reiter()).toEqual(['Gala 3', 'Pause 2'])
+    expect(hinweis()).toBe(false)
+  })
+
+  it('am Rechner gelöscht: Der Reiter zählt weniger, ohne neuen Stand vom Player', async () => {
+    await s.bibliothek('A B C D')
+    await s.bibliothek('A C D')
+    expect(reiter()).toEqual(['Gala 2 von 3', 'Pause 2'])
+    s.tippen(s.element('playlists').kinder[0])
+    expect(s.befehle()).toEqual([{ type: 'replace', mediaIds: ['A', 'B', 'A'] }])
+  })
+
+  it('keines mehr da: gesperrt, die Seite sagt warum, ein Tipp schickt nichts', async () => {
+    await s.bibliothek('A B')
+    expect(reiter()).toEqual(['Gala 3', 'Pause 0 von 2, gesperrt'])
+    expect(hinweis()).toBe(true)
+    s.tippen(s.element('playlists').kinder[1])
+    expect(s.befehle()).toEqual([])
+    // wieder importiert: wieder frei
+    await s.bibliothek('A B C')
+    expect(reiter()).toEqual(['Gala 3', 'Pause 1 von 2'])
+    expect(hinweis()).toBe(false)
   })
 })
 

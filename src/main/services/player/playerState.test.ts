@@ -71,6 +71,28 @@ function starte(ids: string, laufend: number): void {
   expect(zustand().index).toBe(laufend)
 }
 
+describe('gespeicherte Playlist laden, aus der Medien gelöscht sind (B48)', () => {
+  it('keines gibt es mehr: Was läuft, läuft weiter', () => {
+    starte('A B C', 1)
+    const vorher = structuredClone(zustand())
+    befehl({ type: 'replace', mediaIds: ['weg', 'auch weg'] })
+    expect(zustand()).toEqual(vorher)
+  })
+
+  it('ein Teil fehlt: geladen wird, was noch da ist', () => {
+    starte('A B C', 1)
+    befehl({ type: 'replace', mediaIds: ['weg', 'D', 'X'] })
+    expect(liste()).toBe('D X')
+    expect(zustand()).toMatchObject({ index: 0, playing: true })
+  })
+
+  it('eine leere Playlist leert wie bisher', () => {
+    starte('A B C', 1)
+    befehl({ type: 'replace', mediaIds: [] })
+    expect(zustand()).toMatchObject({ playlist: [], index: -1, playing: false })
+  })
+})
+
 describe('laufender Eintrag bei doppelten Medien', () => {
   it('verschieben davor: A B A, das zweite A läuft, B nach vorn – Platz 2', () => {
     starte('A B A', 2)
