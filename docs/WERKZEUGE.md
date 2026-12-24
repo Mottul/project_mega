@@ -58,7 +58,10 @@ Jedes Werkzeug ist gleich aufgebaut:
   Kopfzeile wächst dabei nicht; eine feine Linie trennt die Zeile vom Titel davor. Die ganze Erklärung bleibt hinter dem ⓘ. Mit Tab schreibt auch der
   Fokus hinein; auf leerer Fläche und hinter einem offenen Dialog bleibt sie leer. Auf dem
   Startbildschirm zeigt sie die Beschreibung jeder Kachel, auch der kleinen; beim Kopf einer
-  zuklappbaren Karte nennt sie deren Titel. Abschalten lässt sie
+  zuklappbaren Karte nennt sie deren Titel. In **Video-Player und Stage-Timer** hat jeder Knopf,
+  jedes Feld und jede Anzeige einen eigenen Satz: was passiert, bei Schaltern auch, was der nächste
+  Klick macht. Das gilt auch für gesperrte Knöpfe, etwa „Erst einen Abschnitt hinzufügen, dann
+  startet hier die Zeit.“ In den übrigen Werkzeugen steht oft nur der Name. Abschalten lässt sie
   sich nicht – sie belegt nur Platz, der sonst leer wäre.
 - **Ausgaben** (Testbild, Video-Player, Stage-Timer) verhalten sich gleich: In der Auswahl stehen
   die Monitore und **„Als Fenster“** – dann öffnet sich statt des Vollbilds ein normales Fenster

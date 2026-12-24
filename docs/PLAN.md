@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18 bis B20, B25, B27, B30, B32 bis B35, B37 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember) |
+| **3 – Täglich spürbar** | B2, B12, B18 bis B20, B25, B27, B30, B32 bis B35, B37, B50, B51 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B50 und B51 vom 24. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -403,9 +403,11 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
 | **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
-| **B34** | Info-Zeile: kurze Erklärungen je Werkzeug, zuerst Video-Player und Stage-Timer | S je Werkzeug | – |
+| **B34** | Info-Zeile: kurze Erklärungen je Werkzeug – Video-Player und Stage-Timer erledigt, die übrigen offen | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
+| **B50** | Stage-Timer: Eine geänderte Dauer gilt sofort, solange der Abschnitt noch nicht lief | S | – |
+| **B51** | Das ⓘ neben einer Beschriftung sitzt 6 px zu tief | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -635,17 +637,19 @@ wenigstens der Name – wie die Info-Ansicht unten links in MadMapper oder Ablet
 **Heute:** Der Mechanismus steht (10. Dezember 2026, s. „Erledigt“, auch Linie und zwei Zeilen):
 Die Info-Zeile zeigt fett den Namen und den ersten Satz der Erklärung des Elements unter der Maus
 oder im Tab-Fokus (`components/InfoZeile.tsx`, Suche in `lib/infoZeile.ts`), fließend über
-höchstens zwei Zeilen. Den Namen hat fast alles; eine Erklärung nur, wo es schon einen `hint`
-(ⓘ), einen `title` oder eine Beschreibung gibt – viele Knöpfe und Felder haben keine.
+höchstens zwei Zeilen. Den Namen hat fast alles. Video-Player und Stage-Timer haben seit dem
+24. Dezember 2026 überall einen Satz (s. „Erledigt“), in den übrigen Werkzeugen steht einer nur,
+wo es schon einen `hint` (ⓘ), einen `title` oder eine Beschreibung gibt.
 
-**So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung, beginnend mit
-Video-Player und Stage-Timer: an Feldern als `hint` (dann auch hinter dem ⓘ), an Knöpfen und
-Anzeigen als `data-info` (nur die Info-Zeile). Ein Satz, der sagt, was passiert, nicht was das
-Element ist („Blendet über die eingestellte Zeit zum nächsten Clip“). Danach entscheidet
-Matthias am Gerät, ob die verzögerten Tooltips (`title`) wegfallen.
+**So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung: an Feldern als `hint`
+(dann auch hinter dem ⓘ), an Knöpfen und Anzeigen als `data-info` (nur die Info-Zeile), an den
+Bausteinen als `info` (Skill `neues-werkzeug`). Ein Satz, der sagt, was passiert, nicht was das
+Element ist („Blendet über die eingestellte Zeit zum nächsten Clip“), am Code nachgeprüft. Ob die
+verzögerten Tooltips (`title`) wegfallen, entscheidet Matthias an Video-Player und Stage-Timer
+([Abnahme](#abnahmen-am-gerät) „Seit B34“), bevor die übrigen Werkzeuge drankommen.
 
 **Abnahme:** im jeweiligen Werkzeug jedes Bedienelement anfahren – die Zeile zeigt einen Satz;
-`e2e/info-zeile.mjs` um je einen Schritt ergänzen.
+`e2e/info-zeile.mjs` um je einen Schritt ergänzen (`ohneSatz()` nennt, was fehlt).
 
 ### B35 – Einstellungen der Werkzeuge aufräumen
 
@@ -705,6 +709,38 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 **Abnahme:** im Browser-Bereich mit `*{font-family:Tahoma !important}` alle acht Vollkreise
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
+
+### B50 – Stage-Timer: geänderte Dauer gilt sofort
+
+**Heute** (gefunden bei B34 am 24. Dezember 2026, im Test nachgestellt): „Hinzufügen“ legt einen
+Abschnitt mit 10:00 an, der erste steht gleich bereit. Stellt man seine Dauer auf 5:00, bleibt die
+Anzeige bei 10:00, und „Start“ zählt ab 10:00 – doppelt so lang wie eingegeben. Erst „Abschnitt von
+vorn“ oder „Stopp“ nimmt die neue Dauer. Ursache: `setSegments` in
+`src/main/services/timer/stageTimer.ts` behält die Restzeit, solange der Abschnitt derselbe ist.
+Richtig ist das, wenn er läuft oder pausiert, falsch, solange er unberührt bereitsteht.
+
+**So:** Steht der Abschnitt noch mit seiner vollen alten Dauer bereit (läuft nicht, nicht pausiert,
+Restzeit gleich alte Dauer), gilt die neue sofort. Sonst bleibt die Restzeit, wie sie ist, auch nach
+„+1 min“ vor dem Start.
+
+**Abnahme:** `src/main/services/timer/stageTimer.test.ts` – die Dauer ändern, während der Abschnitt
+bereitsteht, läuft und pausiert, dazu nach „+1 min“ vor dem Start; ein Schritt in
+`e2e/timer-layout.mjs` (Dauer im Feld ändern, die Vorschau zeigt sie), am alten Stand rot.
+
+### B51 – ⓘ neben einer Beschriftung sitzt zu tief
+
+**Heute** (gemessen bei B34 am 24. Dezember 2026 in der gebauten App): In jedem `Field`
+(`components/ui/field.tsx`) liegt die Mitte des ⓘ 6 px unter der Mitte der Beschriftung, in allen
+Schubladen und Dialogen. An einer `Checkbox` stimmt es. Ursache: Die Hülle des ⓘ ist ein Block mit
+der Zeilenhöhe ihrer Umgebung (24 px), und der Knopf (16 px) steht darin auf der Grundlinie statt
+oben.
+
+**So:** die Hülle als `flex`, dann beginnt der Knopf oben und steht neben der Beschriftung. Die
+Handy-App ist nicht betroffen, sie nimmt `Field` nicht.
+
+**Abnahme:** ein Schritt in `e2e/layout.mjs`: in einer Schublade je `Field` mit ⓘ die Mitten
+vergleichen, höchstens 1 px Unterschied, am alten Stand rot. Danach ein Blick auf den
+Einstellungs-Dialog und eine Schublade, hell und dunkel.
 
 ## D – Rückgängig
 
@@ -1605,6 +1641,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit W4: NovaStar-Steuerung als kleines Werkzeug | ⏳ | alle vier Punkte, mit echtem Prozessor |
 | Seit B29: Curving-Zeichnung ohne Überlappung | ⏳ | Handy (iPhone und Android), Konfigurator und PDF |
 | Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
+| Seit B34: Sätze der Info-Zeile in Video-Player und Stage-Timer | ⏳ | beide Punkte, danach die Entscheidung zu den Tooltips |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
@@ -1961,6 +1998,15 @@ PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter W
   ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
   „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
 
+⏳ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer** (24. Dezember 2026; das E2E prüft,
+dass überall einer steht, nicht ob er hilft):
+
+- ⏳ **Durchfahren:** mit der Maus einmal über alles in beiden Werkzeugen, auch über gesperrte Knöpfe
+  und mit offener Schublade. Sagt der Satz, was passiert? Welcher ist unklar, zu lang oder überflüssig?
+- ⏳ **Tooltips:** Nach kurzem Warten erscheint an vielen Knöpfen weiter das kleine Fenster des Systems
+  (`title`), oft mit demselben Inhalt. Stört es neben der Info-Zeile? Fällt es weg, dann überall,
+  außer wo es mehr sagt: volle Dateinamen, Tastenkürzel, Moduldaten.
+
 ⏳ **Seit B17, B21, B40, B42 und B44, Handy-Steuerseiten** (23. Dezember 2026; das E2E prüft alles mit
 eingefrorener Verbindung, zwei Tipps ohne Abstand und halb geschickten Dateien, aber nicht mit
 echtem WLAN und Handy-Browser):
@@ -2277,6 +2323,18 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Info-Zeile mit einem Satz für alles in Video-Player und Stage-Timer (B34, 24.
+  Dezember, die übrigen Werkzeuge bleiben in B34). Der Schritt im E2E klappt alles auf, fährt jedes
+  Bedienelement an und nennt, was keinen Satz hat; am alten Stand rot. Am Gerät offen, samt der Frage
+  nach den Tooltips.
+  - **Bausteine:** `PanelSection`, `Menu`, `MenuItem`, `InfoTip` und die Möglichkeiten von `Segmented`
+    nehmen `info`, die `ToolBar` `statusName` und `statusInfo` für das, was rechts gerade läuft. NDI,
+    Stream, Handy und die Ausgabe-Leiste haben ihre Sätze damit in jedem Werkzeug.
+  - **Gesperrte Knöpfe** nehmen keine Maus an (`disabled:pointer-events-none`), die Zeile blieb dort leer.
+    Jetzt sucht `InfoZeile.tsx` den gesperrten Knopf unter dem Zeiger. Gerade dort will man wissen, was fehlt.
+  - **Die Sätze am Code nachgeprüft:** Zwei klangen richtig und waren falsch. Das Ruhebild kommt nicht,
+    wenn die Playlist zu Ende ist (das letzte Bild bleibt stehen), und mit Zufall hat sie auch ohne Loop
+    kein Ende. Beim Nachsehen gefunden: B50.
 - **Dezember 2026:** Drei kleine Pakete vor 0.3.0 (24. Dezember, je ein Schritt im E2E, am alten Stand
   rot). Am Gerät ist nur das helle Design noch einmal anzusehen.
   - **Kundenansicht ohne Aufblitzen (B11):** Das Hauptfenster lädt gleich das gesperrte Werkzeug

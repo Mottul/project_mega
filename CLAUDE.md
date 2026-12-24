@@ -52,8 +52,10 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   live – oder `kind="job"` für den Auftrag) und `aside` (Schublade links aus `PanelSection`s mit
   `summary` in `PanelGroup`s: Auswahl – nur mit Auswahl –, Inhalt, Ablauf, Ausgaben, Erweitert;
   Felder per `Field`/`Checkbox` mit `hint` = ⓘ – Beschriftung und erster Satz des `hint`
-  erscheinen auch in der Info-Zeile der Kopfzeile, `lib/infoZeile.ts`; Knöpfe ohne `hint` per
-  `data-info`). Aktionen nie in die Schublade (gespeicherte Stände: `components/VorlagenMenu.tsx`);
+  erscheinen auch in der Info-Zeile der Kopfzeile, `lib/infoZeile.ts`). Was keinen `hint` hat,
+  bekommt seinen Satz dafür als `data-info`, an `PanelSection`, `Menu`, `MenuItem` und den
+  Möglichkeiten von `Segmented` als `info`, an der `ToolBar` als `statusName`/`statusInfo`.
+  Aktionen nie in die Schublade (gespeicherte Stände: `components/VorlagenMenu.tsx`);
   App-weites (Design, Akzent, ffmpeg, yt-dlp, Encoder) ins App-Menü `components/app/AppMenu.tsx` (Dialog mit
   Reitern: `EinstellungenDialog.tsx`).
   Mehrere Bereiche, die in der Show gleichzeitig sichtbar sein müssen: `main` als `WorkArea` aus
