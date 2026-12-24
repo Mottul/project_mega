@@ -378,6 +378,61 @@ try {
       }
     ],
     [
+      'Kachel über einer anderen halten: Die Einfüge-Markierung steht still, nur vor dieser Kachel (E6)',
+      async () => {
+        await fenster(1366, 768)
+        /** Vor welcher Kachel steht der Balken (ihr Platz, „Ende“ = hinter der letzten)? */
+        const balken = () =>
+          page.evaluate(() => {
+            const feld = document.querySelector('[data-testid="feld-storyboard"]')
+            const kacheln = [...feld.querySelectorAll('button[draggable="true"]')]
+            return [...feld.querySelectorAll('div')]
+              .filter((d) => d.offsetWidth === 4 && !d.childElementCount)
+              .filter((d) => !/, 0\)$/.test(getComputedStyle(d).backgroundColor))
+              .map((d) => kacheln.indexOf(d.nextElementSibling) + 1 || 'Ende')
+          })
+        const reihenfolge = () =>
+          kacheln().evaluateAll((els) => els.map((e) => e.dataset.elementId))
+        const mitte = async (i) => {
+          const b = await kacheln().nth(i).boundingBox()
+          return [b.x + b.width / 2, b.y + b.height / 2]
+        }
+        await waehle(0) // die erste Kachel ins Bild
+        const vorher = await reihenfolge()
+        assert.deepEqual(await balken(), [], 'Balken, ohne dass etwas gezogen wird')
+        const [x, y] = await mitte(0)
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        try {
+          await page.mouse.move(x + 8, y + 4, { steps: 4 })
+          const [zx, zy] = await mitte(2)
+          await page.mouse.move(zx, zy, { steps: 6 })
+          // Die erste Bewegung über einer Kachel ist ihr `dragenter`, jede weitere ein `dragover` –
+          // die schickt das System sonst auch, während die Hand ruht
+          await page.mouse.move(zx + 3, zy)
+          await sleep(400) // der Balken blendet um
+          const gesehen = [await balken()]
+          for (let i = 2; i <= 7; i++) {
+            await page.mouse.move(zx + 3 * i, zy)
+            await sleep(200)
+            gesehen.push(await balken())
+          }
+          assert.deepEqual(
+            gesehen,
+            gesehen.map(() => [3]),
+            `Balken je Bewegung: ${JSON.stringify(gesehen)}`
+          )
+        } finally {
+          // Loslassen über der zweiten Kachel: Die erste bleibt davor, die Reihenfolge wie sie war
+          await page.mouse.move(...(await mitte(1)), { steps: 4 })
+          await page.mouse.up()
+        }
+        await sleep(300)
+        assert.deepEqual(await reihenfolge(), vorher)
+        assert.deepEqual(await balken(), [], 'Balken nach dem Loslassen')
+      }
+    ],
+    [
       'Aufträge: ohne Auftrag kein Feld; vier gescheiterte – höchstens drei Zeilen hoch, die Liste scrollt in sich, bei 1024 × 600 scrollt die Seite nicht',
       async () => {
         await fenster(1024, 600)

@@ -105,11 +105,14 @@ try {
         const st = await page.evaluate((c) => window.api.player.ndiStart(c), cfg)
         assert.equal(st.running, true, st.error ?? '')
         assert.deepEqual(st.config, cfg)
+        const imZustand = () => page.evaluate(async () => (await api.player.getState()).ndiActive)
+        assert.equal(await imZustand(), true)
         await page.evaluate((c) => window.api.timer.ndiStart(c), { ...small, name: 'E2E Timer' })
         assert.equal(await offscreenWindows(), 2)
         await waitFor(async () => (await playerStatus()).framesSent >= 10)
         await page.evaluate(() => window.api.player.ndiStop())
         assert.equal((await playerStatus()).running, false)
+        assert.equal(await imZustand(), false)
         assert.equal((await timerStatus()).running, true)
       }
     ],

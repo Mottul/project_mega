@@ -891,6 +891,8 @@ export interface PlayerState {
   idleMediaUrl: string | null // bei 'custom': media://-URL des eigenen Bilds/Videos
   idleMediaKind: 'image' | 'video' | null
   outputOpen: boolean
+  /** NDI-Ausgabe sendet – der Startbildschirm zeigt dann „Ausgabe“, ohne das NDI-Modul zu laden */
+  ndiActive: boolean
   /** Stream fürs Heimnetz läuft – der Startbildschirm zeigt dann „Ausgabe“ */
   streamActive: boolean
   wall: WallResolution

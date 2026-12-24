@@ -300,6 +300,14 @@ export function setOutputOpen(open: boolean): void {
   emitState()
 }
 
+/** NDI-Ausgabe an/aus (playerNdi.ts) – nur für die Anzeige am Startbildschirm. */
+export function setPlayerNdiActive(active: boolean): void {
+  ensureInit()
+  if (state.ndiActive === active) return
+  state.ndiActive = active
+  emitState()
+}
+
 /** Stream fürs Heimnetz an/aus (playerStream.ts) – nur für die Anzeige am Startbildschirm. */
 export function setPlayerStreamActive(active: boolean): void {
   ensureInit()
