@@ -62,7 +62,14 @@ function useFitCount(ref: RefObject<HTMLElement>, minRem: number, count: number)
   return fit
 }
 
-type Option<T> = { value: T; label: string; Icon?: LucideIcon; iconOnly?: boolean }
+type Option<T> = {
+  value: T
+  label: string
+  Icon?: LucideIcon
+  iconOnly?: boolean
+  /** ein Satz für die Info-Zeile: was die Wahl bewirkt */
+  info?: string
+}
 
 /**
  * Umschalter aus mehreren Knöpfen (Text und/oder Symbol). `wrap`: Die Knöpfe brechen in Reihen
@@ -99,6 +106,7 @@ export function Segmented<T extends string>({
       disabled={disabled}
       aria-pressed={value === o.value}
       title={o.label}
+      data-info={o.info}
       aria-label={o.iconOnly ? o.label : undefined}
       onClick={() => onChange(o.value)}
       className={cn(segmentButtonClass(value === o.value, size), 'flex-1', equal && 'min-w-0 px-1')}

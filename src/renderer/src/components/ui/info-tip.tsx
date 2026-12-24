@@ -27,11 +27,14 @@ function keyboardFocus(el: Element): boolean {
 export function InfoTip({
   text,
   label = 'Erklärung',
+  info,
   className
 }: {
   text: string
   /** Name für Screenreader, z. B. „Erklärung zu Chunks“ */
   label?: string
+  /** eigener Satz für die Info-Zeile, wenn `text` eine Liste ist (Tastenkürzel) */
+  info?: string
   className?: string
 }): JSX.Element {
   const ref = useRef<HTMLButtonElement>(null)
@@ -111,7 +114,7 @@ export function InfoTip({
         // Es schlösse sonst gleich wieder
         data-infotip=""
         // die Info-Zeile (B34) zeigt beim Darüberfahren den ersten Satz
-        data-info={text}
+        data-info={info ?? text}
         // In einem <label> (Checkbox) darf der Klick die Option nicht umschalten.
         onClick={(e) => {
           e.preventDefault()

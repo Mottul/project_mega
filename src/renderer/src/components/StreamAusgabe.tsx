@@ -68,6 +68,7 @@ export function StreamSection({
       id="stream"
       title="Stream fürs Heimnetz"
       icon={Tv}
+      info="Größe, Bildrate und Qualität des Streams – ein und aus mit „Stream“ oben."
       defaultOpen={false}
       summary={
         status?.running
@@ -99,7 +100,10 @@ function StreamPanel({
   return (
     <>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Auflösung">
+        <Field
+          label="Auflösung"
+          hint="So groß wird das Bild gesendet – kleiner hilft bei schwachem WLAN."
+        >
           <Select
             className="w-full"
             disabled={running}
@@ -116,7 +120,7 @@ function StreamPanel({
             ))}
           </Select>
         </Field>
-        <Field label="Bildrate">
+        <Field label="Bildrate" hint="So viele Bilder je Sekunde werden gesendet.">
           <Select
             className="w-full"
             disabled={running}
@@ -130,7 +134,10 @@ function StreamPanel({
             ))}
           </Select>
         </Field>
-        <Field label="Qualität">
+        <Field
+          label="Qualität"
+          hint="Mehr Datenrate sieht besser aus, braucht aber ein schnelleres Netz."
+        >
           <Select
             className="w-full"
             disabled={running}

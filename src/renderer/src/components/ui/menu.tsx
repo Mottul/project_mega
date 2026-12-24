@@ -44,6 +44,7 @@ export function Menu({
   label,
   knopfLabel,
   title,
+  info,
   align = 'start',
   breite = 'w-56',
   variant = 'ghost',
@@ -59,6 +60,8 @@ export function Menu({
   /** Name des Knopfs, wenn er nur ein Symbol zeigt */
   knopfLabel?: string
   title?: string
+  /** ein Satz zum Knopf für die Info-Zeile */
+  info?: string
   /** an welcher Kante des Knopfs die Liste ausgerichtet ist */
   align?: 'start' | 'end'
   /** Breite der Liste (Tailwind-Klasse) */
@@ -185,6 +188,7 @@ export function Menu({
         className={className}
         disabled={disabled}
         title={title}
+        data-info={info}
         aria-label={knopfLabel}
         aria-haspopup="menu"
         aria-expanded={offen}
@@ -235,6 +239,7 @@ export function MenuItem({
   onSelect,
   disabled,
   title,
+  info,
   shortcut,
   checked,
   aktion,
@@ -243,6 +248,8 @@ export function MenuItem({
   onSelect: () => void
   disabled?: boolean
   title?: string
+  /** ein Satz für die Info-Zeile: was der Eintrag tut */
+  info?: string
   /** Tastenkürzel rechts, nur zur Anzeige – oder ein kurzer Wert („12 Positionen“) */
   shortcut?: string
   checked?: boolean
@@ -258,6 +265,7 @@ export function MenuItem({
       aria-checked={checked}
       disabled={disabled}
       title={title}
+      data-info={info}
       onClick={() => {
         schliessen()
         onSelect()

@@ -13,7 +13,15 @@ export function RemoteAccess({ status }: { status: RemoteStatus }): JSX.Element 
   return (
     <div className="space-y-2 rounded-md border border-border bg-muted/30 p-2">
       <div className="flex items-start gap-3">
-        {urls[0] && <QrCode text={urls[0]} size={96} />}
+        {urls[0] && (
+          <span
+            className="flex shrink-0"
+            data-info-name="QR-Code"
+            data-info="Mit der Kamera des Handys gescannt, öffnet er die Fernsteuerung."
+          >
+            <QrCode text={urls[0]} size={96} />
+          </span>
+        )}
         <div className="min-w-0 space-y-1 text-xs">
           <p className="text-muted-foreground">Im Browser öffnen (QR scannen oder eintippen):</p>
           {urls.map((u) => (
@@ -22,6 +30,7 @@ export function RemoteAccess({ status }: { status: RemoteStatus }): JSX.Element 
               type="button"
               onClick={() => void navigator.clipboard?.writeText(u)}
               title="Adresse kopieren"
+              data-info="Kopiert die Adresse in die Zwischenablage."
               className="block max-w-full break-all text-left font-mono text-[11px] text-primary hover:underline"
             >
               {u}

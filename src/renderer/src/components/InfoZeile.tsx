@@ -28,6 +28,18 @@ function tastaturFokus(el: Element): boolean {
   }
 }
 
+/**
+ * Der gesperrte Knopf unter dem Zeiger: `disabled:pointer-events-none` lässt ihn die Maus nicht
+ * annehmen, getroffen wird seine Umgebung. Gerade dort will man aber wissen, was er täte oder
+ * warum er gesperrt ist (NDI ohne Modul, Start ohne Abschnitt).
+ */
+function gesperrtUnter(e: PointerEvent, gesperrte: Element[]): Element | undefined {
+  return gesperrte.find((k) => {
+    const r = k.getBoundingClientRect()
+    return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom
+  })
+}
+
 export function useInfoZeile(): Info | null {
   const [info, setInfo] = useState<Info | null>(null)
   useEffect(() => {
@@ -46,10 +58,21 @@ export function useInfoZeile(): Info | null {
     }
     // Die Maus löst den Tab-Fokus ab: Wer sie bewegt, will lesen, worauf sie zeigt – auch eine
     // leere Stelle leert die Zeile
-    const ueber = (e: PointerEvent): void => {
-      hover = e.target instanceof Element ? beschreibe(e.target) : null
+    let gesperrte: Element[] = []
+    const lesen = (e: PointerEvent): void => {
+      hover =
+        e.target instanceof Element ? beschreibe(gesperrtUnter(e, gesperrte) ?? e.target) : null
       fokus = null
       zeigen()
+    }
+    const ueber = (e: PointerEvent): void => {
+      gesperrte =
+        e.target instanceof Element ? [...e.target.querySelectorAll(':scope > :disabled')] : []
+      lesen(e)
+    }
+    // Von einem gesperrten Knopf zum nächsten wechselt das Ziel nicht, es kommt kein pointerover
+    const bewegt = (e: PointerEvent): void => {
+      if (gesperrte.length > 0) lesen(e)
     }
     const raus = (e: PointerEvent): void => {
       if (e.relatedTarget) return // innerhalb des Fensters folgt gleich ein pointerover
@@ -69,12 +92,14 @@ export function useInfoZeile(): Info | null {
       zeigen()
     }
     document.addEventListener('pointerover', ueber)
+    document.addEventListener('pointermove', bewegt, { passive: true })
     document.addEventListener('pointerout', raus)
     document.addEventListener('focusin', fokusRein)
     document.addEventListener('focusout', fokusRaus)
     return () => {
       clearTimeout(timer)
       document.removeEventListener('pointerover', ueber)
+      document.removeEventListener('pointermove', bewegt)
       document.removeEventListener('pointerout', raus)
       document.removeEventListener('focusin', fokusRein)
       document.removeEventListener('focusout', fokusRaus)

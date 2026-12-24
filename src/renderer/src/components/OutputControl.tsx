@@ -73,6 +73,7 @@ export function OutputControls({
         size="sm"
         className="w-64 max-w-full"
         aria-label="Ausgabe-Monitor"
+        data-info="Wo die Ausgabe erscheint: auf einem der Monitore oder als normales Fenster."
         value={ziel ?? ''}
         onChange={(e) => setZiel(e.target.value === 'fenster' ? 'fenster' : Number(e.target.value))}
       >
@@ -85,7 +86,12 @@ export function OutputControls({
       </Select>
       {open ? (
         <>
-          <Button size="sm" variant="destructive" onClick={() => sperre(() => void onStop())}>
+          <Button
+            size="sm"
+            variant="destructive"
+            data-info={`${alsFenster ? 'Schließt das Ausgabefenster' : 'Beendet die Ausgabe auf dem Monitor'} – zweimal Esc darin tut dasselbe.`}
+            onClick={() => sperre(() => void onStop())}
+          >
             <MonitorX className="size-4" /> {alsFenster ? 'Fenster schließen' : 'Vollbild beenden'}
           </Button>
           <Button
@@ -94,6 +100,7 @@ export function OutputControls({
             onClick={() => sperre(start)}
             disabled={ziel == null}
             title="Laufende Ausgabe auf das gewählte Ziel legen"
+            data-info="Legt die laufende Ausgabe auf das links gewählte Ziel."
           >
             {ziel === 'fenster' ? 'Ins Fenster wechseln' : 'Monitor wechseln'}
           </Button>
@@ -111,6 +118,11 @@ export function OutputControls({
           ]
             .filter(Boolean)
             .join(' ')}
+          data-info={
+            ziel === 'fenster'
+              ? 'Öffnet die Ausgabe als normales Fenster, z. B. zum Testen oder für OBS.'
+              : 'Zeigt die Ausgabe bildschirmfüllend auf dem gewählten Monitor.'
+          }
         >
           {ziel === 'fenster' ? (
             <>
