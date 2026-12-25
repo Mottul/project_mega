@@ -462,8 +462,14 @@ export class Skip extends Error {}
  * er `Skip` wirft. Schlägt einer fehl, wird der Exit-Code 1 (nie zurück auf 0 gesetzt, damit
  * mehrere Läufe in einem Prozess zusammenzählen).
  */
-export async function runSteps(title, steps) {
-  console.log(title)
+export async function runSteps(title, alle) {
+  // Beim Schreiben eines Schritts: E2E_NUR="B55|Balken" nimmt nur, was passt, und die Vorbereitung.
+  // Vor dem Pull Request immer ohne – ein neuer Schritt stört gern die danach.
+  const nur = process.env.E2E_NUR ? new RegExp(process.env.E2E_NUR) : null
+  const steps = nur
+    ? alle.filter(([name]) => name.startsWith('Vorbereitung') || nur.test(name))
+    : alle
+  console.log(nur ? `${title} (nur ${steps.length} von ${alle.length} Schritten)` : title)
   let failed = 0
   for (const [name, fn] of steps) {
     try {

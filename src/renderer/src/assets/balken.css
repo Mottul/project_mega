@@ -1,0 +1,26 @@
+/* Fortschrittsbalken ohne Zahl (components/ui/progress.tsx): Ein Stück von einem Drittel der Breite
+   läuft von links nach rechts durch. Nur die App lädt diese Datei (renderer/src/main.tsx), nicht die
+   Rechner-PWA: Dort zeigt kein Werkzeug einen Balken, und stünde das hier in main.css, wäre jede
+   Änderung eine neue Version am Handy. */
+@keyframes balken-laeuft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.balken-laeuft {
+  animation: balken-laeuft 1.6s ease-in-out infinite;
+}
+
+/* „Bewegung reduzieren“ hält Dauer-Animationen an (wie in main.css). Dann blass über die ganze
+   Breite: Ein stehendes Stück läse sich wieder wie ein Drittel. */
+@media (prefers-reduced-motion: reduce) {
+  .balken-laeuft {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+}

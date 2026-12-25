@@ -20,6 +20,7 @@ import { stat } from 'node:fs/promises'
 import { pipeline } from 'node:stream/promises'
 import { randomUUID } from 'node:crypto'
 import { basename, extname, join } from 'node:path'
+import { rechenSchritt } from '@shared/auftragsSchritt'
 import { planConversion, type ConvertPlan } from '@shared/convertPlan'
 import type { LoudnessTarget } from '@shared/loudness'
 import { dotted, STILL_IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from '@shared/mediaExtensions'
@@ -257,6 +258,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
         // nach dem Prüfen der Quell-Auflösung fest (siehe run()).
         title: basename(src, extname(src)),
         status: 'queued',
+        schritt: null,
         progress: 0,
         fitMode: req.fitMode,
         targetWidth: width,
@@ -297,6 +299,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
         sourcePath: it.sourcePath,
         title: it.title,
         status: 'queued',
+        schritt: null,
         progress: 0,
         fitMode: it.fit,
         targetWidth: Math.max(2, Math.round(it.width)),
@@ -354,14 +357,16 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
           : 'normale Priorität (keine Ausgabe läuft)'
       )
     }
-    // Lautheit vorab messen (noch Status „Analyse“) – der Lauf braucht die Messwerte
+    // Lautheit vorab messen – der Lauf braucht die Messwerte
     const loudness = await measureLoudness(p.plan, job.sourcePath, {
-      signal
+      signal,
+      onProgress: (v) => this.update(job, { schritt: 'messen', progress: v })
     })
     if (this.isCanceled(job)) throw new FfmpegCanceledError()
     const run = async (enc: string | undefined): Promise<void> => {
       this.update(job, {
         status: 'converting',
+        schritt: rechenSchritt(p.plan),
         progress: 0,
         encoder: copy ? 'copy' : (enc ?? null)
       })
@@ -390,7 +395,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
     m: { durationSec: number | null; kind: MediaKind },
     signal: AbortSignal
   ): Promise<boolean> {
-    this.update(job, { status: 'thumbnail' })
+    this.update(job, { status: 'thumbnail', schritt: 'vorschaubild', progress: 1 })
     try {
       const seek = Math.min(1, (m.durationSec ?? 1) * 0.1)
       await runFfmpeg(
@@ -440,7 +445,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
     signal: AbortSignal
   ): Promise<Made | null> {
     const base = basename(job.sourcePath, extname(job.sourcePath))
-    this.update(job, { status: 'probing' })
+    this.update(job, { status: 'probing', schritt: 'pruefen' })
     if (spec.fit === 'original') {
       const res = await probeMediaInfo(job.sourcePath, { deep: true })
       if (this.isCanceled(job)) return null
@@ -455,6 +460,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
         title: titleWithSuffix(base, analyzeFit('original', null, null, 0, 0).suffix),
         kind,
         status: 'converting',
+        schritt: 'kopieren',
         progress: 0,
         encoder: 'unverändert'
       })

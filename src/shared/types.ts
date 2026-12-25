@@ -208,6 +208,10 @@ export type ChunksMode = { kind: 'auto' } | { kind: 'manual'; value: number }
 
 export type JobStatus = 'queued' | 'probing' | 'running' | 'done' | 'error' | 'canceled'
 
+/** Woran ein Auftrag (Player-Import, Video-Konverter) gerade arbeitet – Wörter in auftragsSchritt.ts */
+export type AuftragsSchritt =
+  'pruefen' | 'messen' | 'umrechnen' | 'ton' | 'kopieren' | 'vorschaubild'
+
 /* ------------------------------ Konvertierung ------------------------------ */
 // Gemeinsamer Kern für Video-Konverter und Player-Import (Plan: shared/convertPlan.ts).
 
@@ -294,7 +298,8 @@ export interface ConverterJob {
   format: ConvertFormat // nach der Planung das tatsächliche Format
   formatLabel: string
   status: JobStatus
-  progress: number // 0..1
+  schritt: AuftragsSchritt | null // null = hat noch nicht begonnen; gilt nur, solange er läuft
+  progress: number // 0..1 im laufenden Schritt; 0 = noch keine Zahl
   width: number | null // Ausgabe
   height: number | null
   fps: number | null
@@ -776,7 +781,8 @@ export interface ConvertJob {
   sourcePath: string
   title: string
   status: ConvertStatus
-  progress: number // 0..1
+  schritt: AuftragsSchritt | null // null = hat noch nicht begonnen; gilt nur, solange er läuft
+  progress: number // 0..1 im laufenden Schritt; 0 = noch keine Zahl
   fitMode: FitMode
   targetWidth: number
   targetHeight: number

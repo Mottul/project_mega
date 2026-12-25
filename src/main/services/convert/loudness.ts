@@ -13,7 +13,11 @@ import { logLine } from '../log'
 import { buildLoudnessMeasureArgs } from './args'
 import { FfmpegCanceledError, runFfmpeg } from './runFfmpeg'
 
-/** Messen, falls der Plan angleichen will; null = keine Lautheit gewünscht. */
+/**
+ * Messen, falls der Plan angleichen will; null = keine Lautheit gewünscht. Das liest die ganze Datei
+ * und dauert bei langen Videos Minuten: `onProgress` meldet den Beginn (0) und dann, wie weit es ist –
+ * ohne Messung nichts, daran erkennt der Auftrag, dass dieser Schritt entfällt.
+ */
 export async function measureLoudness(
   plan: ConvertPlan,
   input: string,
@@ -22,6 +26,7 @@ export async function measureLoudness(
   const target = plan.audio?.loudness
   const args = buildLoudnessMeasureArgs(plan, input)
   if (!target || !args) return null
+  opts.onProgress?.(0)
   let tail = ''
   try {
     await runFfmpeg(args, {

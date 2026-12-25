@@ -113,7 +113,8 @@ function JobRow({
       {aktiv && (
         <Progress
           value={job.progress}
-          indeterminate={job.status !== 'running' && job.progress === 0}
+          // ein wartender rechnet nicht: leer, nicht durchlaufend
+          indeterminate={job.status !== 'queued' && job.progress === 0}
           className="h-1.5 w-16 shrink-0"
         />
       )}
