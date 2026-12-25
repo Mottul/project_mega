@@ -797,6 +797,9 @@ sprang dann ans Ende (B55); am Handy war unklar, „ob’s hängt oder funktioni
   Verbindung steht. Kommt eine Weile nichts Neues, sagt die Anzeige das („stockt seit 12 s“).
 - **Der Ausgang gehört in den Stand, nicht nur in eine Meldung.** Wer die Meldung verpasst (kein WLAN,
   Seite neu geladen, „Erledigte entfernen“ am Rechner), erfährt sonst nie, dass etwas scheiterte.
+- **„Steht nicht in der Liste“ gilt nur, wenn die Liste neuer ist als das Gesuchte.** Die Handy-Seite
+  verwarf eine Datei, die der Rechner nach 5 s nicht nannte – der letzte Stand war aber von davor, weil
+  die Verbindung hing. Den Zeitpunkt des Stands mitführen und damit vergleichen, nicht mit der Uhr.
 
 ## Live-Ausgaben (Stream fürs Heimnetz, 21. November 2026)
 

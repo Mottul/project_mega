@@ -485,7 +485,7 @@ ${pwaHead('#09090b')}
   // Danach zeigt dieselbe Leiste, was der Rechner damit macht. Er meldet den Stand aller Importe, die
   // von einem Handy kamen (handyImporte.ts); hier stehen nur die eigenen, auch nach einem Neuladen.
   var warte=[], gesamt=0, nr=0, laedt=null;  // laedt: die Datei, die gerade unterwegs ist
-  var importe=null, meine=[], geschafft=0, letzter='', fehler=[], fehlerHtml='', geht=0;
+  var importe=null, importeVon=0, meine=[], geschafft=0, letzter='', fehler=[], fehlerHtml='', geht=0;
   try{ var mu=JSON.parse(localStorage.getItem('av-uploads')); if(Array.isArray(mu)) meine=mu; }catch(_e){}
 
   function onPick(){
@@ -556,14 +556,16 @@ ${pwaHead('#09090b')}
     try{ localStorage.setItem('av-uploads',JSON.stringify(meine.map(function(m){ return {id:m.id,name:m.name}; }))); }catch(_e){}
   }
   // Was wurde aus meinen Dateien? Kennt der Rechner eine nicht, wurde die App neu gestartet, und es
-  // gibt nichts mehr zu zeigen – außer sie kam eben erst an und seine Meldung ist noch unterwegs.
+  // gibt nichts mehr zu zeigen. Das sagt aber nur ein Stand, der nach der Datei kam: Hängt gerade die
+  // Verbindung, ist der letzte älter und weiß noch nichts von ihr (3 s Luft für einen, der noch
+  // unterwegs war – danach gilt der Strom als tot, und der Rechner schickt alles neu).
   function auswerten(){
-    var vorher=meine.length, jetzt=performance.now(), da={};
+    var vorher=meine.length, da={};
     if(importe){
       importe.forEach(function(i){ da[i.id]=i; });
       meine=meine.filter(function(m){
         var s=m.stand=da[m.id];
-        if(!s) return m.seit>jetzt-5000;
+        if(!s) return importeVon-m.seit<3000;
         if(s.fertig){ geschafft++; letzter=m.name; }
         if(s.fehler) fehler.push({name:m.name,grund:s.fehler});
         return !s.fertig&&!s.fehler;
@@ -572,7 +574,7 @@ ${pwaHead('#09090b')}
     if(meine.length!==vorher) merken();
     uploadZeigen();
   }
-  function importeNeu(liste){ if(liste){ importe=liste; auswerten(); } }
+  function importeNeu(liste){ if(liste){ importe=liste; importeVon=performance.now(); auswerten(); } }
 
   function uploadZeigen(){
     var jetzt=performance.now(), was='', zahl='', klein='', anteil=0, laeuft=false, stockt=false;

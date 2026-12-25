@@ -152,6 +152,10 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
     - Die Antwort auf den Upload nennt die Kennung des Auftrags (`{ ok: true, auftrag }`). Das Handy merkt
       sich seine eigenen (`localStorage` `av-uploads`) und zeigt nur die: Ein zweites Handy geht das nichts
       an. Die Wörter sind dieselben wie am Rechner (`shared/auftragsSchritt.ts`).
+    - Kennt der Rechner eine Datei nicht mehr (App neu gestartet), verschwindet sie. Das entscheidet nur
+      ein Stand, der **nach** ihr ankam (`importeVon` gegen `seit`), nie die Uhr allein: Im schlechten WLAN
+      geht das Hochladen gerade noch durch, die Meldungen hängen, und nach 5 s verschwand die Datei samt
+      dem Grund, falls der Import scheiterte (`remoteHochladen.test.ts`, „hängt danach die Verbindung“).
     - Ein **Grund** bleibt, bis ihn jemand wegtippt; „Fertig“ geht von selbst. Er geht ohne Ordner hinaus
       (`ohneOrdner`): Node nennt in seinen Fehlern den ganzen Pfad, unter Windows samt Benutzername, und die
       Seite kann jeder im Netz öffnen.

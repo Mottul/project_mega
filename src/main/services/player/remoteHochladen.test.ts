@@ -326,6 +326,28 @@ describe('Seite neu geladen oder Verbindung weg', () => {
     expect(leiste(neuGeladen())).toBeNull()
   })
 
+  // Im schlechten WLAN geht das Hochladen gerade noch durch, die Meldungen hängen
+  it('hängt danach die Verbindung, wartet sie auf den nächsten Stand', () => {
+    const s = oeffne()
+    s.zustand({ playlist: [], index: -1, importe: [] })
+    s.hochladen(['Clip.mov', MB])
+    ganz(s, 'a')
+    s.warten(20_000)
+    expect(leiste(s)).toMatchObject({ was: 'Hochgeladen · Clip.mov', balken: 'läuft durch' })
+    s.zustand({ playlist: [], index: -1, importe: [{ id: 'a', fehler: GRUND }] })
+    expect(leiste(s)).toEqual({ fehler: [`Clip.mov – ${GRUND}`] })
+  })
+
+  it('startet die App in dieser Zeit neu, bleibt nichts stehen', () => {
+    const s = oeffne()
+    s.zustand({ playlist: [], index: -1, importe: [] })
+    s.hochladen(['Clip.mov', MB])
+    ganz(s, 'a')
+    s.warten(20_000)
+    s.zustand({ playlist: [], index: -1, importe: [] })
+    expect(leiste(s)).toBeNull()
+  })
+
   it('was andere hochladen, zeigt dieses Handy nicht', () => {
     const s = oeffne()
     s.zustand({
