@@ -57,6 +57,37 @@ describe('Importe vom Handy (B56)', () => {
     expect(m.handyImporte()).toEqual([{ id: 'a', fehler: 'x'.repeat(300) }])
   })
 
+  // Node nennt in seinen Fehlern den ganzen Pfad, unter Windows samt Benutzername
+  it.each([
+    [
+      "ENOSPC: no space left, copyfile 'C:\\Users\\A B\\up\\7f\\Clip 1.mov' -> 'D:\\Show\\x.mp4'",
+      "ENOSPC: no space left, copyfile 'Clip 1.mov' -> 'x.mp4'"
+    ],
+    [
+      'Error opening output C:/Users/A B/Videos/x.mp4: No such file or directory',
+      'Error opening output x.mp4: No such file or directory'
+    ],
+    [
+      "EBUSY: resource busy, stat '\\\\nas\\Show 1\\Clip.mov'",
+      "EBUSY: resource busy, stat 'Clip.mov'"
+    ],
+    [
+      "EACCES: permission denied, open '/Users/a/App Support/x.mp4'",
+      "EACCES: permission denied, open 'x.mp4'"
+    ]
+  ])('nennt am Handy keinen Ordner des Rechners: %s', (error, fehler) => {
+    m.beginneHandyImport(auftrag())
+    m.verfolgeHandyImport(auftrag({ status: 'error', error }))
+    expect(m.handyImporte()).toEqual([{ id: 'a', fehler }])
+  })
+
+  it('lässt Schrägstriche stehen, die kein Pfad sind', () => {
+    const error = 'Kein MOV/MP4/M4V (H.264/H.265) – 25/50/60 fps, siehe a/b'
+    m.beginneHandyImport(auftrag())
+    m.verfolgeHandyImport(auftrag({ status: 'error', error }))
+    expect(m.handyImporte()).toEqual([{ id: 'a', fehler: error }])
+  })
+
   it('was am Rechner importiert oder neu eingebacken wird, geht das Handy nichts an', () => {
     expect(m.verfolgeHandyImport(auftrag())).toBe(false)
     expect(m.handyImporte()).toEqual([])

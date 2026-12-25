@@ -20,13 +20,19 @@ const AUSGAENGE = 50
 /** Länger ist kein Grund: ffmpeg hängt manchmal sein halbes Protokoll an */
 const GRUND_MAX = 300
 
+/** Vom Pfad bleibt der Dateiname: Node nennt in seinen Fehlern alle Ordner, samt Benutzername */
+const ohneOrdner = (text: string): string =>
+  text.replace(/(^|[\s'"(])(?:[A-Za-z]:|\\)?[\\/](?:[^\\/'"\r\n]+[\\/])+/g, '$1')
+
 const importe = new Map<string, HandyImport>()
 
 function stand(job: ConvertJob): HandyImport {
   const { id, status } = job
   if (status === 'done') return { id, fertig: true }
   if (status === 'canceled') return { id, fehler: 'Am Rechner abgebrochen' }
-  if (status === 'error') return { id, fehler: (job.error || 'Unbekannt').slice(0, GRUND_MAX) }
+  if (status === 'error') {
+    return { id, fehler: ohneOrdner(job.error || 'Unbekannt').slice(0, GRUND_MAX) }
+  }
   return {
     id,
     // Das Wort ohne Zahl: Die Prozente stehen am Handy an eigener Stelle
