@@ -3,6 +3,7 @@
 // auch Vitests eigene Zeitgrenze nicht. Am 25. Dezember 2026 stand die CI am Mac so 44 Minuten, und
 // kein Wort sagte, welcher Aufruf es war.
 
+// eslint-disable-next-line no-restricted-imports -- nur in Labortests, nie im main-Prozess
 import { execFileSync, type ExecFileSyncOptions } from 'node:child_process'
 import { basename } from 'node:path'
 
@@ -20,6 +21,8 @@ export function laborLauf(exe: string, args: string[], opts: ExecFileSyncOptions
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ETIMEDOUT') throw err
     const sekunden = Number(opts.timeout ?? LIMIT_MS) / 1000
-    throw new Error(`${basename(exe)} hängt (nach ${sekunden} s beendet): ${args.join(' ')}`)
+    throw new Error(`${basename(exe)} hängt (nach ${sekunden} s beendet): ${args.join(' ')}`, {
+      cause: err
+    })
   }
 }
