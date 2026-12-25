@@ -131,7 +131,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   und Formate dort einbauen, nicht je Tool; ffmpeg immer über `runFfmpeg()`, Pfade nur über
   `ffmpegBinPath()` (liefert ggf. den in der App aktualisierten Build). Der Build kommt aus der
   Release-Reihe `FFMPEG_REIHE` von BtbN (`ffmpeg/ffmpegUpdatePlan.ts`, Skript und App gleich), nie
-  aus master: dessen NVENC verlangt einen NVIDIA-Treiber ab 610 (S10). GPU-/Schnell-Encoder
+  aus master: dessen NVENC verlangt einen NVIDIA-Treiber ab 610 (S10); am Mac eine feste Fassung von
+  evermeet im Skript, nie „release“ (B59). GPU-/Schnell-Encoder
   nur nach Probelauf (`convert/encoders.ts`, Wahl in `shared/encoderChoice.ts`), Aufträge über
   `encodeWithFallback()` (GPU scheitert -> einmal CPU). Lautheit zweistufig: vor dem Lauf
   `measureLoudness()`, Ergebnis als `loudness` an `buildConvertArgs` (`shared/loudness.ts`).

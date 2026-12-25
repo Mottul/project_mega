@@ -91,6 +91,9 @@ jobs:
             ffmpeg-${{ runner.os }}-${{ steps.week.outputs.week }}-
             ffmpeg-${{ runner.os }}-
       - run: node scripts/download-ffmpeg.mjs --max-age 7
+      # Liegt noch ein Build aus einer anderen Quelle im Cache und ließ sich der richtige nicht laden,
+      # macht der Schritt darüber mit dem falschen weiter – hier bricht es dann ab
+      - run: npm run ff:fetch
       - run: npx electron-vite build
       - name: Installer
         run: npx --yes electron-builder@26 ${{ matrix.ziel }} --publish never

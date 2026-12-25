@@ -2,7 +2,7 @@
 // HAP braucht --enable-libsnappy zur Compile-Zeit -> diese Quellen liefern das:
 //   win   : BtbN "win64-gpl-8.1"   (GPL, .zip mit libsnappy/HAP)
 //   linux : BtbN "linux64-gpl-8.1"
-//   mac   : evermeet.cx            (einzelne Binaries)
+//   mac   : evermeet.cx 9.0.2      (einzelne Binaries, feste Fassung)
 // BtbN: die Release-Reihe 8.1, nicht master (S10) – master und 9.x verlangen für NVENC einen
 // NVIDIA-Treiber ab 610, den ältere Karten (Pascal, z. B. Quadro P1000) nie bekommen; 8.1 ist mit
 // den NVENC-Headern 13.0 gebaut (Treiber ab 570). Dieselbe Reihe lädt die Aktualisierung in der
@@ -55,10 +55,16 @@ const SOURCES = {
   },
   mac: {
     type: 'evermeet',
-    // je Binary: Name, Version, Größe und Adresse der versionierten zip
+    // Eine feste Fassung, nie „release“: Das wurde am 20. November 2026 still die 9.1, und deren
+    // neuer AAC-Encoder rechnet an manchem Ton endlos (mono, ein reiner Ton neben völliger Stille,
+    // 192 kbit/s) – Import und Konverter standen für immer. 9.0.2 ist die neueste davor; die Reihe
+    // 8.1 braucht der Mac nicht (NVENC), dort hat evermeet nur Älteres. Vor einem Wechsel läuft
+    // player.lab.test.ts am Mac: Sein Fall mit Apple Lossless hing.
+    // Die Angaben nennen je Binary Name, Version, Größe und Adresse der versionierten zip.
+    fest: true, // altert nicht: einmal geladen, gibt es nichts Neueres (--max-age zählt hier nicht)
     infos: {
-      ffmpeg: 'https://evermeet.cx/ffmpeg/info/ffmpeg/release',
-      ffprobe: 'https://evermeet.cx/ffmpeg/info/ffprobe/release'
+      ffmpeg: 'https://evermeet.cx/ffmpeg/info/ffmpeg/9.0.2',
+      ffprobe: 'https://evermeet.cx/ffmpeg/info/ffprobe/9.0.2'
     },
     bins: ['ffmpeg', 'ffprobe']
   }
@@ -259,6 +265,10 @@ async function build(targetOs) {
     const age = ageDays(outDir)
     if (MAX_AGE === null) {
       console.log(`  ✓ bereits vorhanden in ${outDir} (mit --force neu laden)`)
+      return
+    }
+    if (age !== null && src.fest) {
+      console.log('  ✓ feste Fassung, schon geladen')
       return
     }
     if (age !== null && age < MAX_AGE) {

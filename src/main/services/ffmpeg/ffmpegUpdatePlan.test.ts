@@ -156,4 +156,11 @@ describe('Skript und App laden dieselbe Reihe (S10, passt zu S7)', () => {
     const btbn = [...script.matchAll(/https:\/\/github\.com\/BtbN\/[^'"\s]+/g)].map((m) => m[0])
     expect(btbn.sort()).toEqual([LATEST_URL.linux, LATEST_URL.win].sort())
   })
+
+  it('am Mac eine feste Fassung, ffmpeg und ffprobe dieselbe – nie „release“ (B59)', () => {
+    const mac = [...script.matchAll(/https:\/\/evermeet\.cx\/ffmpeg\/info\/(\w+)\/([^'"\s]+)/g)]
+    expect(mac.map((m) => m[1]).sort()).toEqual(['ffmpeg', 'ffprobe'])
+    expect(mac[0][2]).toMatch(/^\d+\.\d+(\.\d+)?$/)
+    expect(mac[1][2]).toBe(mac[0][2])
+  })
 })

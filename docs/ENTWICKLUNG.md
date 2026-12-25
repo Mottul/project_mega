@@ -37,7 +37,8 @@ npm run dev         # App mit Hot Reload
 - **ffmpeg:** `npm run ff:fetch` lädt ein HAP-fähiges ffmpeg (mit libsnappy) aus offiziellen
   Quellen – BtbN (Windows, Linux; die Release-Reihe 8.1, nicht master: NVENC von master und 9.x
   verlangt einen NVIDIA-Treiber ab 610, 8.1 einen ab 570 – S10, `FFMPEG_REIHE` in
-  `services/ffmpeg/ffmpegUpdatePlan.ts`, dieselbe wie in der App), evermeet.cx (macOS) – nach
+  `services/ffmpeg/ffmpegUpdatePlan.ts`, dieselbe wie in der App), evermeet.cx (macOS; eine feste
+  Fassung, 9.0.2 – der AAC-Encoder von 9.1 rechnet an manchem Ton endlos, B59) – nach
   `resources/ffmpeg/<os>/` (nicht im Git) und prüft jeden Download vor dem Auspacken (BtbN:
   Prüfsumme, evermeet: Größe; siehe [SICHERHEIT.md](SICHERHEIT.md)). Die gängigen
   npm-ffmpeg-Pakete können kein HAP. Vorhandenes
@@ -49,7 +50,9 @@ npm run dev         # App mit Hot Reload
   ist (Stand in `resources/ffmpeg/<os>/stand.json`); `npm run package` nimmt einen höchstens einen
   Tag alten; die CI testet jede Woche gegen den neuesten. Kommt der vorhandene aus einer anderen
   Quelle als eingestellt (Feld `quelle` in stand.json), lädt das Skript sofort neu – egal wie
-  jung. Offline oder bei laufendem ffmpeg geht es mit dem vorhandenen weiter. Sofort aktualisieren: `npm run ff:update`. Die **fertige App**
+  jung. Am Mac altert nichts: Die Fassung steht fest im Skript, bis sie dort jemand hebt. Offline
+  oder bei laufendem ffmpeg geht es mit dem vorhandenen weiter; CI und Installer brechen ab, wenn
+  der aus der falschen Quelle stammt (`npm run ff:fetch` nach dem Laden). Sofort aktualisieren: `npm run ff:update`. Die **fertige App**
   hält sich unter Windows und Linux selbst aktuell (`services/ffmpeg/ffmpegUpdate.ts`, Ablage
   `userData/ffmpeg/`; E2E `ffmpeg-update` mit lokalem Schein-Server über
   `MOTTULBOX_FFMPEG_RELEASES_URL`; ebenso meldet die fertige App neue Versionen von sich selbst,

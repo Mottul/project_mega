@@ -1262,7 +1262,7 @@ läuft weiter, NDI lädt (optional, falls eingerichtet).
 einem Firmen-Proxy scheitern `npm run dev` und das Paketieren mit einem unklaren Fehler. Der Build
 von BtbN kommt aus „latest“ (die Prüfsumme stammt aus demselben Release) – seit S10 aus derselben
 Reihe wie in der App (`FFMPEG_REIHE` in `ffmpegUpdatePlan.ts`, ein Test hält die Adressen gleich),
-aber ohne die 7 Tage Mindestalter. Der von evermeet (macOS) wird nur an der Größe geprüft. `setup-ndi.mjs` klont grandiose ohne festen Stand und
+aber ohne die 7 Tage Mindestalter. Der von evermeet (macOS, seit B59 eine feste Fassung) wird nur an der Größe geprüft. `setup-ndi.mjs` klont grandiose ohne festen Stand und
 kompiliert den C++-Code. In der App selbst ist das sauber (feste Releases, Sperre der Adressen,
 `ffmpegUpdatePlan.ts`).
 
@@ -1393,6 +1393,11 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   nächsten danach 0,09 und 0,06 s (CI 51178108970). (Vorschlag: Auf knappen Rechnern den Rückstand
   nur noch ausgeben und nur werten, dass der Import wartet – das hält den Schritt dort nach der
   Gegenprobe im Skill `electron-e2e` verlässlich rot, die Zeit kaum.)
+- **ffmpeg am Mac heben:** Seit B59 fest auf 9.0.2 vom 18. September 2026, spätere Korrekturen fehlen
+  dort. Am 25. Dezember 2026 hatte FFmpeg den Fehler von 9.1 noch nicht behoben (seither keine
+  Änderung am AAC-Encoder), und 9.0.3 gab es bei evermeet nicht. Sobald eine davon da ist: Adressen
+  in `scripts/download-ffmpeg.mjs` ändern, dann muss die Mac-CI grün sein (Ablauf im Skill
+  `abhaengigkeiten`).
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -2317,6 +2322,16 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Am Mac bleibt das Umrechnen nicht mehr stehen (B59, 25. Dezember; gemessen auf
+  einem Apple- und einem Intel-Mac der CI). War der Ton mono und lag ein reiner Ton neben völliger Stille,
+  rechnete ffmpeg 9.1 endlos: Sein neuer AAC-Encoder (Vorgabe „NMR“) fand bei 192 kbit/s – der Rate
+  von Import und Konverter – nie ein Ende. Stereo, Rauschen, Akkorde und andere Raten liefen. Gefunden
+  hat es der Labortest zu B57, der in der Mac-CI 44 Minuten hing. Der Mac lud bis dahin immer das
+  Neueste von evermeet; so kam 9.1 ungeprüft in die Mac-Installer (in 0.2.2 nachgewiesen, nach dem
+  Ladedatum in allen von 0.1.0 bis 0.2.4). Windows und Linux haben 8.1 und waren nie betroffen. Jetzt
+  steht im Skript eine feste Fassung, 9.0.2, und Installer und CI brechen ab, wenn noch der falsche
+  Build im Cache liegt. Labortests beenden ein hängendes ffmpeg nach einer Minute und nennen den
+  Befehl.
 - **Dezember 2026:** Drei Punkte aus E6 (25. Dezember, am alten Stand im Test rot). Am Gerät ist nichts
   offen.
   - **Das Protokoll füllt sich nicht mehr mit „[atem] reconnect“:** Mit „Beim Start verbinden“ und ohne

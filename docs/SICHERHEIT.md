@@ -42,7 +42,9 @@ aufgesetzt:
   andere Quelle unterschieben –, Prüfung gegen die `checksums.sha256` desselben Releases (sichert
   die Übertragung, nicht das Release selbst), Selbsttest (Encoder, Filter, Probe-Kodierung) und
   Aktivierung erst beim nächsten Start; „Mitgeliefertes verwenden“ sperrt den Build. macOS
-  aktualisiert nicht in der App: evermeet.cx liefert nur GPG-Signaturen, keine Prüfsummen.
+  aktualisiert nicht in der App: evermeet.cx liefert nur GPG-Signaturen, keine Prüfsummen. Dort ist
+  die Fassung fest (9.0.2 vom September 2026, weil 9.1 beim Umrechnen hängen kann, B59) – spätere
+  Korrekturen von FFmpeg kommen am Mac erst, wenn jemand sie im Skript hebt (E6 im Gesamtplan).
 - **Neue Version der App** (abschaltbar im App-Menü, ab Werk an): eine Minute nach dem Start und
   danach einmal am Tag eine Anfrage an `github.com/Mottul/project_mega/releases/latest`, ohne
   Daten des Nutzers. Gelesen wird nur die Weiterleitung, und nur ein Tag `vX.Y.Z` dieses

@@ -31,6 +31,8 @@ hat, erfährt es nur so. Das erste Release war `v0.1.0` am 24.11.2026, `v0.2.0` 
   Version aus `package.json` ist; fehlt er, bricht „Installer bauen“ vor dem Bauen ab. Die Punkte
   stehen in „Was ist neu“, oben im Text des Release – und ältere Versionen lesen sie am neuen
   Tag vorab (deshalb den Pfad der Datei nie ändern). Mit Version und Punkten fragen, dann warten.
+- **Auch der Mac-Job zählt.** Vor 0.3.0 hing er, und es sah nach einem trägen Test aus – dahinter
+  steckte ein ffmpeg, das im Mac-Installer gelandet wäre und Importe nie beendet hätte (B59).
 - **main grün:** Der letzte CI-Lauf auf main muss genau den Commit geprüft haben, der den Tag
   bekommt (`gh run list --workflow ci.yml --branch main --limit 1`, `headSha` vergleichen).
   Läuft er noch, weil der Versions-PR gerade gemergt ist: Hat der Commit denselben Baum wie der
