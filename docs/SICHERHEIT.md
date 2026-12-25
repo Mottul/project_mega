@@ -118,25 +118,26 @@ nach grüner CI (Ablauf im Skill `abhaengigkeiten`).
 Prüfen mit `npm audit` (alles) bzw. `npm audit --omit=dev` (nur Laufzeit-Abhängigkeiten – Electron
 selbst zählt dort nicht mit, obwohl es die Laufzeit der App ist).
 
-**Stand 12. November 2026** – nach dem Dependabot-Update vom 11. November: Electron 45.2.1
-(Chromium 156.0.8078, Node 24.22.1), `pdfjs-dist` 6.5.438, `react-router-dom` 7.18.5 und
-ESLint 10.14.0:
+**Stand 25. Dezember 2026** – vor 0.3.0: Electron 45.8.2 (Chromium 156.0.8078.159, Node 24.24.0),
+`pdfjs-dist` 6.5.438, `react-router-dom` 7.18.7 und ESLint 10.17.0:
 
-- `npm audit --omit=dev`: **keine Lücken**, auch mit `atem-connection`.
-- `npm audit`: 10 mittlere Meldungen (Anfang November waren es 12), alle dieselbe Lücke in
-  `minimatch` ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249),
-  installiert 10.2.6, behoben ab 11.0.1), die über ESLint und `typescript-eslint` hereinkommt –
-  npm zählt jedes Paket mit, das davon abhängt. Nur Werkzeug zum Prüfen des eigenen Codes, nichts
-  davon liegt in der App. Diese Zahl nennt auch `npm ci` am Ende; sie ist kein Anlass für
-  `npm audit fix --force` – das stufte ESLint auf 9.39.5 und `typescript-eslint` auf 8.36.0
-  zurück. Die Korrektur kommt mit einem ESLint-Update über Dependabot.
+- `npm audit` und `npm audit --omit=dev`: **keine Lücken**. Zuletzt behoben: `semver`
+  ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)) und
+  `postcss-selector-parser`
+  ([GHSA-67xj-gfww-g738](https://github.com/advisories/GHSA-67xj-gfww-g738)), beides nur Bauwerkzeuge;
+  die gebaute App blieb dabei Datei für Datei gleich.
+- Meldet `npm ci` am Ende wieder welche: nie `npm audit fix --force` – das stufte im November ESLint
+  auf 9.39.5 zurück. Ohne `--force` und mit Abstand geht es so:
+  `npm audit fix --before <Datum vor 7 Tagen>`.
+- Electron 45.8.0 holt Korrekturen aus Chromium, V8, ANGLE, Dawn, PDFium und Skia nach, 45.8.1 und
+  45.8.2 heben nur Chromium an.
 - Electron 45 enthält die Sperre der kompromittierten eMudhra-Zwischenzertifikate
   ([GHSA-jr5w-w6x2-84p9](https://github.com/advisories/GHSA-jr5w-w6x2-84p9), ab 45.0.0-beta.6
   bzw. 44.9.1) – vorher hätte ein Angreifer im selben Netz mit einem solchen Zertifikat einen
   HTTPS-Server der App vortäuschen können (ffmpeg-/yt-dlp-Aktualisierung).
 - Von den Chromium-/V8-Korrekturen, die 44.9.3 nachgerüstet hatte, stecken 63 von 67 in 45.0.0
   (als eigener Patch oder schon in Chromium 156). Vier sind in keiner 45er-Version nachweisbar
-  (auch 45.2.1 nicht): Service Worker, iframes (Top-Layer), `content-visibility` und
+  (geprüft bis 45.2.1): Service Worker, iframes (Top-Layer), `content-visibility` und
   PDFium-Formulare. Die App nutzt nichts davon – ihre Fenster zeigen nur die eigene Seite, ohne
   Service Worker und iframes, PDFs liest sie mit pdfjs statt dem PDF-Plugin von Chromium.
 
