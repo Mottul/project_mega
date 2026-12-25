@@ -1,6 +1,7 @@
 // Video-Player: Playlist löschen nur nach Rückfrage (auch mit „anderem Fenster“), parallele
 // Importe, dieselbe Quelle zweimal, gleichnamige Kopien aus verschiedenen Ordnern, Import-Art
-// „Unverändert“ (Datei 1:1, kein Neu-Einbacken, ProRes abgelehnt, Wiedergabe mit Rändern).
+// „Unverändert“ (Datei 1:1, kein Neu-Einbacken, ProRes abgelehnt, Wiedergabe mit Rändern; PCM-Ton
+// bleibt, Dolby-Ton wird umgerechnet und das Bild nicht angefasst – beides ist zu hören, B57).
 // Aus den Cloud-Läufen vom 7. Oktober 2026 übernommen. Die Importe brauchen das gebündelte
 // ffmpeg (`npm run ff:fetch`); ohne es werden sie übersprungen.
 //
@@ -68,18 +69,46 @@ function makeClip(name, seconds = 6, tone = 400) {
 }
 
 /** Quelle in beliebiger Größe und Art (vcodec + Ton), z.B. für „Unverändert“ */
-function makeSource(name, w, h, vcodec = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p']) {
+function makeSource(name, w, h, vcodec = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p'], ton = 'aac') {
   if (!ffmpeg) throw new Skip('ffmpeg fehlt (npm run ff:fetch)')
   const file = join(clipsDir, name)
   execFileSync(ffmpeg, [
     ...['-v', 'error', '-y', '-f', 'lavfi', '-i', `testsrc2=s=${w}x${h}:r=25:d=3`],
     ...['-f', 'lavfi', '-i', 'sine=f=500:d=3'],
     ...vcodec,
-    ...['-c:a', 'aac', '-shortest', file]
+    ...['-c:a', ton, '-shortest', file]
   ])
   return file
 }
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
+/** Prüfsumme der Videospur, gleich in welcher Datei sie steckt */
+const bildSumme = (file) =>
+  execFileSync(
+    ffmpeg,
+    ['-v', 'error', '-i', file, '-map', '0:v:0', '-c', 'copy', '-f', 'md5', '-'],
+    { encoding: 'utf8' }
+  )
+/**
+ * Spielt das Medium in der Vorschau und wartet auf Ton. Chromium meldet nicht, wenn es ihn nicht kann
+ * – das Bild läuft einfach stumm weiter; nur die Zahl der dekodierten Bytes bleibt dann 0.
+ */
+async function hatTon(id) {
+  await reopenPlayer()
+  await w.evaluate(async (m) => {
+    await window.api.player.command({ type: 'replace', mediaIds: [m] })
+    await window.api.player.command({ type: 'play' })
+  }, id)
+  const bytes = await waitFor(
+    () =>
+      w.evaluate((m) => {
+        const v = [...document.querySelectorAll('video')].find((e) => e.src.includes(m))
+        return v?.webkitAudioDecodedByteCount
+      }, id),
+    10_000
+  )
+  await w.evaluate(() => window.api.player.command({ type: 'pause' }))
+  return Boolean(bytes)
+}
 const mediaDir = () => join(ctx.userData, 'player-media')
 const library = () => w.evaluate(() => window.api.player.libraryList())
 
@@ -325,6 +354,34 @@ try {
         assert.match(list[0].error, /ProRes kann der Player nicht direkt abspielen/)
         const left = readdirSync(mediaDir()).filter((n) => n.startsWith(list[0].id))
         assert.deepEqual(left, [])
+      }
+    ],
+    [
+      'Unverändert: Kamera-Video mit PCM-Ton bleibt bitgleich, und der Ton ist zu hören (B57)',
+      async () => {
+        const src = makeSource('Kamera PCM.mov', 640, 360, undefined, 'pcm_s16be')
+        const { list } = await importAndWait([src], 1, 'original')
+        assert.equal(list[0].status, 'done', list[0].error)
+        const item = (await library()).find((m) => m.id === list[0].mediaId)
+        assert.equal(item.title, 'Kamera PCM · Unverändert')
+        assert.equal(sha(join(mediaDir(), `${item.id}.mov`)), sha(src), 'nicht bitgleich')
+        assert.ok(await hatTon(item.id), 'der Player spielt den Ton nicht')
+      }
+    ],
+    [
+      'Unverändert: Dolby-Ton wird umgerechnet, das Bild bleibt Bit für Bit, und der Ton ist zu hören (B57)',
+      async () => {
+        const src = makeSource('Film Dolby.mov', 640, 360, undefined, 'ac3')
+        const { list } = await importAndWait([src], 1, 'original')
+        assert.equal(list[0].status, 'done', list[0].error)
+        const item = (await library()).find((m) => m.id === list[0].mediaId)
+        assert.equal(item.title, 'Film Dolby · Ton umgerechnet')
+        assert.equal(item.fitMode, 'original')
+        assert.deepEqual([item.width, item.height], [640, 360])
+        const stored = join(mediaDir(), `${item.id}.mp4`)
+        assert.ok(existsSync(stored), 'Datei fehlt')
+        assert.equal(bildSumme(stored), bildSumme(src), 'das Bild ist nicht dasselbe')
+        assert.ok(await hatTon(item.id), 'der Player spielt den Ton nicht')
       }
     ],
     [

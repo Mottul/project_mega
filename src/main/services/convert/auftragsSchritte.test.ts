@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mediaInfo, videoTrack } from '@renderer/tools/media-info/testFactory'
+import { audioTrack, mediaInfo, videoTrack } from '@renderer/tools/media-info/testFactory'
 import { auftragsZustand } from '@shared/auftragsSchritt'
 import type { ConverterEnqueueRequest, FitMode, MediaInfo } from '@shared/types'
 import type { RunFfmpegOptions } from './runFfmpeg'
@@ -93,8 +93,8 @@ const LAEUFT = (wort: string): Meldung[] => [
   [`${wort} · 90 %`, 90]
 ]
 
-async function importiere(fitMode: FitMode = 'bars'): Promise<Meldung[]> {
-  const quelle = join(ordner, 'Clip.mp4')
+async function importiere(fitMode: FitMode = 'bars', name = 'Clip.mp4'): Promise<Meldung[]> {
+  const quelle = join(ordner, name)
   writeFileSync(quelle, 'Video')
   const { convertManager } = await import('../player/convertManager')
   const { hoeren, alles } = mitschreiben()
@@ -140,6 +140,33 @@ describe('Player-Import', () => {
     expect(texte.slice(0, 3)).toEqual(['Warteschlange', 'Prüft die Datei', 'Kopiert'])
     expect(texte.at(-1)).toBe('Fertig')
     expect(texte.join()).not.toMatch(/Rechnet|Misst/)
+  })
+
+  it('„Unverändert“ mit Dolby-Ton: Er wird umgerechnet, das Bild behält seine Größe (B57)', async () => {
+    info = mediaInfo({
+      video: [videoTrack({ width: 1280, height: 720, displayWidth: 1280, displayHeight: 720 })],
+      audio: [audioTrack({ codecName: 'ac3', codec: 'AC-3' })]
+    })
+    expect(await importiere('original', 'Film.mov')).toEqual([
+      ['Warteschlange', 0],
+      ['Prüft die Datei', 0],
+      // auch mit Lautheit an: „Unverändert“ gleicht sie nicht an
+      ...LAEUFT('Rechnet den Ton um'),
+      ['Vorschaubild', 100],
+      ['Fertig', 100]
+    ])
+    const { getMedia, storedNameOf } = await import('../player/mediaLibrary')
+    const { convertManager } = await import('../player/convertManager')
+    const id = convertManager.list()[0].mediaId ?? ''
+    expect(getMedia(id)).toMatchObject({
+      title: 'Film · Ton umgerechnet',
+      originalName: 'Film.mov',
+      fitMode: 'original',
+      width: 1280,
+      height: 720,
+      hasAudio: true
+    })
+    expect(storedNameOf(id)).toBe(`${id}.mp4`)
   })
 })
 

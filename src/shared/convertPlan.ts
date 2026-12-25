@@ -495,6 +495,35 @@ export function planConversion(
   if (!v) return { ok: false, error: 'Keine Videospur – nur als „WAV (nur Ton)" konvertierbar' }
   if (!v.codecName) return { ok: false, error: 'Videospur nicht decodierbar (unbekannter Codec)' }
   if (!v.width || !v.height) return { ok: false, error: 'Bildgröße unbekannt' }
+
+  if (opts.keepVideo) {
+    // Drehung, Pixel-Seitenverhältnis und Farbe stehen in der Spur und wandern mit ihr: Wer sie hier
+    // einrechnete, müsste das Bild neu kodieren
+    steps.push('Video unverändert übernommen')
+    return {
+      ok: true,
+      plan: {
+        format,
+        formatInfo: fi,
+        video: {
+          streamIndex: v.index,
+          copy: true,
+          width: v.displayWidth ?? v.width,
+          height: v.displayHeight ?? v.height,
+          fps: v.fps,
+          filters: [],
+          pixFmt: null,
+          decoder: null,
+          gop: null
+        },
+        audio: planAudio(a, opts, fi, null, true, steps),
+        durationSec: info.durationSec,
+        steps,
+        issues
+      }
+    }
+  }
+
   const still = info.isStill || v.fpsMode === 'still'
   // JPG aus einem Video = erstes Bild (z.B. animiertes PNG/WebP in der Player-Bibliothek)
   if (fi.family !== 'image' && still) return { ok: false, error: 'Standbild – kein Video' }

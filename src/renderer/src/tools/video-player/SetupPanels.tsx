@@ -123,7 +123,7 @@ export function FitSection({
     >
       <Field
         label="Fit-Modus"
-        hint="Was mit Medien in einem anderen Seitenverhältnis passiert. Gilt für neue Importe. Unverändert: keine Umrechnung – die Datei wird 1:1 übernommen und beim Abspielen mit Rändern eingepasst; nur Formate, die der Player direkt kann (H.264/H.265 in MP4/MOV, VP9/AV1, Bilder), ohne Deinterlace, HDR-Anpassung und Lautheit."
+        hint="Was mit Medien in einem anderen Seitenverhältnis passiert. Gilt für neue Importe. Unverändert: keine Umrechnung – die Datei wird 1:1 übernommen und beim Abspielen mit Rändern eingepasst; nur Formate, die der Player direkt kann (H.264/H.265 in MP4/MOV, VP9/AV1, Bilder), ohne Deinterlace, HDR-Anpassung und Lautheit. Kann er nur den Ton nicht (z. B. Dolby), wird der umgerechnet, das Bild bleibt."
       >
         <Select
           value={fit}

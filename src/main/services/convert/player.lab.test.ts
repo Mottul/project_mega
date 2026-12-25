@@ -3,7 +3,8 @@
 // je Encoder, den dieser Rechner hat (der Import nimmt bevorzugt die GPU). Geprüft wird das
 // Bild selbst: Die Quelle ist einfarbig magenta, also darf im Ergebnis nirgends Grün stehen
 // (Grün = Nullen in YUV, typisch für nicht beschriebene Bildbereiche). Dazu der Weg Konverter
-// (Laptop-Playout) -> Import: nur umverpacken, und der Ton behält seine 192 kbit/s.
+// (Laptop-Playout) -> Import: nur umverpacken, und der Ton behält seine 192 kbit/s. Und „Unverändert“
+// mit Ton, den der Player nicht spielt: Das Bild ist danach Bit für Bit dasselbe.
 // Ohne gebündeltes ffmpeg (CI, frischer Checkout ohne `npm run ff:fetch`) übersprungen.
 
 import { execFileSync } from 'node:child_process'
@@ -23,7 +24,8 @@ vi.mock('../log', () => ({ logLine: () => {} }))
 const { buildConvertArgs } = await import('./args')
 const { capabilitiesFrom, parseEncoderNames, parseFilterNames } = await import('./capabilities')
 const { parseMediaInfo } = await import('../ffmpeg/mediaInfoParse')
-const { playerOptions } = await import('../player/playerPlan')
+const { audioOnlyOptions, directAudio, directPlayProblem, playerOptions } =
+  await import('../player/playerPlan')
 const { probeMediaInfo } = await import('../ffmpeg/mediaInfo')
 const { DEFAULT_OPTIONS, presetOptions } = await import('@renderer/tools/hap-converter/presets')
 
@@ -206,3 +208,66 @@ describe.skipIf(!have)(
     }
   }
 )
+
+describe.skipIf(!have)('Labor „Unverändert“: nur der Ton wird umgerechnet (B57)', LAB, () => {
+  /** Prüfsumme der Videopakete, wie sie in der Datei stehen */
+  const bildSumme = (path: string): string =>
+    ff(['-i', path, '-map', '0:v:0', '-c', 'copy', '-f', 'md5', '-']).toString().trim()
+  /** Anfang und Länge des hörbaren Tons (die Quelle beginnt und endet mit Stille) */
+  const tonLage = (path: string): number[] => {
+    const pcm = ff([
+      ...['-i', path, '-map', '0:a:0', '-af', 'aresample=48000:async=1:first_pts=0'],
+      ...['-ac', '1', '-f', 's16le', '-']
+    ])
+    const laut: number[] = []
+    for (let i = 0; i < pcm.length / 2; i++)
+      if (Math.abs(pcm.readInt16LE(i * 2)) > 1000) laut.push(i / 48000)
+    return [laut[0], laut[laut.length - 1]]
+  }
+
+  it.each([
+    // B-Bilder, wie Kameras und Handys sie schreiben: Das erste Bild ist nicht das erste Paket
+    ['H.264, hochkant gehalten', 'mov', 'ac3', ['-c:v', 'libx264', '-bf', '2'], 90],
+    ['H.265 als hvc1', 'mov', 'alac', ['-c:v', 'libx265', '-tag:v', 'hvc1'], 0],
+    ['VP9', 'mp4', 'eac3', ['-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8'], 0],
+    ['AV1', 'mp4', 'ac3', ['-c:v', 'libsvtav1', '-preset', '12'], 0]
+  ])(
+    '%s: Bild Bit für Bit, Ton AAC, gleich lang und an derselben Stelle',
+    async (name, ext, ton, codec, drehung) => {
+      const roh = join(dir, `roh-${codec[1]}.${ext}`)
+      const src = join(dir, `ton-${codec[1]}.${ext}`)
+      ff([
+        ...['-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=25:d=4'],
+        ...['-f', 'lavfi', '-i', 'sine=f=440:r=48000:d=2,adelay=1000:all=1,apad=whole_dur=4'],
+        ...[...codec, '-pix_fmt', 'yuv420p', '-g', '25', '-aspect', '4:3'],
+        ...['-c:a', ton, '-strict', '-2', '-y', roh]
+      ])
+      ff(['-display_rotation', String(-drehung), '-i', roh, '-c', 'copy', '-y', src])
+      const vorher = await deepInfo(src)
+      expect(vorher.video[0].rotation ?? 0, name).toBe(drehung)
+      expect(directPlayProblem(vorher, src, 'win32')).toBeNull()
+      expect(directAudio(vorher)).toBe(false)
+
+      const opts = audioOnlyOptions({
+        ...{ fit: 'original', width: 1920, height: 1080, blurStrength: 50, blurDarken: 0 }
+      })
+      const p = planConversion(vorher, opts, caps!)
+      if (!p.ok) throw new Error(p.error)
+      const out = join(dir, `fertig-${codec[1]}.mp4`)
+      ff(buildConvertArgs(p.plan, opts, { input: src, output: out }).slice(1))
+
+      expect(bildSumme(out)).toBe(bildSumme(src))
+      const nachher = await deepInfo(out)
+      expect(nachher.audio.map((a) => a.codecName)).toEqual(['aac'])
+      const bild = (i: MediaInfo): unknown => {
+        const { codecName, fourcc, rotation, sar, displayWidth, displayHeight, frames } = i.video[0]
+        return { codecName, fourcc, rotation, sar, displayWidth, displayHeight, frames }
+      }
+      expect(bild(nachher)).toEqual(bild(vorher))
+      expect(nachher.durationSec).toBeCloseTo(vorher.durationSec ?? 0, 1)
+      const [a, b] = [tonLage(src), tonLage(out)]
+      expect(Math.abs(a[0] - b[0]), `Ton beginnt bei ${a[0]} statt ${b[0]} s`).toBeLessThan(0.01)
+      expect(Math.abs(a[1] - b[1]), `Ton endet bei ${a[1]} statt ${b[1]} s`).toBeLessThan(0.01)
+    }
+  )
+})

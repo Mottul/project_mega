@@ -267,6 +267,9 @@ export interface ConvertOptions {
   blur?: { strength: number; darken: number }
   /** Player: unverändertes H.264 nur umverpacken statt neu kodieren. */
   allowCopy?: boolean
+  /** Player „Unverändert“: das Bild Bit für Bit übernehmen, gleich in welchem Format – samt Drehung,
+   *  HDR und Halbbildern. Gerechnet wird nur der Ton. */
+  keepVideo?: boolean
 }
 
 export interface ConvertCapabilities {

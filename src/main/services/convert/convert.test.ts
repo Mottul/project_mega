@@ -117,6 +117,17 @@ describe('buildConvertArgs', () => {
     expect(copy).not.toContain('-vf')
   })
 
+  it('nur den Ton rechnen: keine Option fasst das Bild an', () => {
+    const info = mediaInfo({
+      video: [videoTrack({ codecName: 'hevc', rotation: 90, hdr: 'pq', fpsMode: 'vfr' })],
+      audio: [audioTrack({ codecName: 'eac3' })]
+    })
+    const args = argsFor(info, { keepVideo: true })
+    expect(after(args, '-c:v')).toBe('copy')
+    expect(after(args, '-c:a')).toBe('aac')
+    for (const o of ['-vf', '-fps_mode', '-g:v', '-crf', '-tag:v']) expect(args).not.toContain(o)
+  })
+
   it('GPU-Encoder: H.264 mit Player-Box-Grenzen, H.265 mit hvc1, ProRes schnell', () => {
     const info = mediaInfo({ video: [videoTrack({ fps: 50 })] })
     const nv = argsFor(info, { compat: true }, { encoder: 'h264_nvenc' })
