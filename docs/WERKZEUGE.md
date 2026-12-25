@@ -390,9 +390,8 @@ Playlist-Player für LED-Wände und Beamer.
   für diesen Schritt; solange es noch keine Zahl gibt, läuft er durch. Zum Messen der Lautheit liest
   der Import die Datei einmal ganz (rund 20 s bei einem Musikvideo, Minuten bei einem langen). Fehler
   bleiben, bis „Erledigte entfernen“ sie räumt. Doppelklick oder Ziehen legt ein Medium in die
-  Playlist. Die Knöpfe an der
-  Kachel (zur Playlist, neu einbacken, löschen) erscheinen, sobald die Maus darüber steht oder man
-  sie mit Tab erreicht. Löschen fragt nach, ebenso „Bibliothek leeren …“: Die Frage nennt die Zahl
+  Playlist. Die Knöpfe an der Kachel (zur Playlist, neu einbacken, löschen) erscheinen, sobald die
+  Maus darüber steht oder man sie mit Tab erreicht. Löschen fragt nach, ebenso „Bibliothek leeren …“: Die Frage nennt die Zahl
   der Medien und was mitgeht – die Playlist wird leer, was läuft, stoppt, und gespeicherte Playlists
   laden danach nichts mehr. **Originale am Rechner bleiben immer, wo sie sind.** Nur was vom Handy
   kam, liegt bei der Mottulbox selbst: Dieses Original geht mit dem letzten Medium, das daraus
