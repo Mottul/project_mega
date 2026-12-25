@@ -7,13 +7,13 @@
 // mit Ton, den der Player nicht spielt: Das Bild ist danach Bit für Bit dasselbe.
 // Ohne gebündeltes ffmpeg (CI, frischer Checkout ohne `npm run ff:fetch`) übersprungen.
 
-import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { planConversion } from '@shared/convertPlan'
 import type { MediaInfo } from '@shared/types'
+import { laborLauf } from './laborLauf'
 
 // args/capabilities ziehen über ffmpegPath nur `electron` (app) herein
 vi.mock('electron', () => ({
@@ -48,22 +48,13 @@ afterAll(() => {
   else if (dir) rmSync(dir, { recursive: true, force: true })
 })
 
-const ff = (args: string[]): Buffer =>
-  execFileSync(FF, ['-hide_banner', '-v', 'error', ...args], {
-    maxBuffer: 256 * 1024 * 1024,
-    windowsHide: true
-  })
+const ff = (args: string[]): Buffer => laborLauf(FF, ['-hide_banner', '-v', 'error', ...args])
 
 function info(path: string): MediaInfo {
   const json = JSON.parse(
-    execFileSync(
-      FP,
-      ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path],
-      {
-        encoding: 'utf8',
-        windowsHide: true
-      }
-    )
+    laborLauf(FP, [
+      ...['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path]
+    ]).toString()
   )
   const st = statSync(path)
   return parseMediaInfo(json, { path, sizeBytes: st.size, modifiedMs: st.mtimeMs })
