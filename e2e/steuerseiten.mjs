@@ -12,12 +12,14 @@
 // wach, und „Wirklich beenden?“ nennt sie (B47). Beendet man die App trotzdem, ist die halbe Datei
 // nach dem nächsten Start weg (B44). Löscht man am Rechner ein Medium, verschwindet es auch am Handy,
 // gespeicherte Playlists zählen dort weniger (B48), und kam es vom Handy, geht sein Original mit (B49).
+// Beim Hochladen zeigt eine Leiste, wie weit es ist, und danach, was der Rechner damit macht (B56).
 //
 // Die Seiten laufen in unsichtbaren Fenstern ohne Preload-Brücke (wie der Browser eines Handys);
 // die Ports weichen von den Standardports ab, damit eine laufende Mottulbox nicht stört. Nichts
 // spielt Ton (der Jingle des Tests ist eine Datei voller Stille), kein Fenster geht im Vollbild auf.
 
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
   existsSync,
@@ -25,6 +27,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  statSync,
   utimesSync,
   writeFileSync
 } from 'node:fs'
@@ -226,7 +229,8 @@ function stille(sekunden) {
 
 /**
  * POST, der erst zur Hälfte geschickt ist. `rest()` schickt die andere Hälfte und liefert die
- * Antwort – oder „gekappt“, wenn der Rechner die Verbindung inzwischen beendet hat.
+ * Antwort – „angenommen“ für eine Datei, die der Import genommen hat (mit der Kennung seines
+ * Auftrags), „gekappt“, wenn der Rechner die Verbindung inzwischen beendet hat.
  */
 function halbGeschickt(url, koerper, headers = {}) {
   const mitte = Math.floor(koerper.length / 2)
@@ -239,7 +243,9 @@ function halbGeschickt(url, koerper, headers = {}) {
     req.on('response', (res) => {
       let inhalt = ''
       res.on('data', (d) => (inhalt += d))
-      res.on('end', () => fertig(inhalt))
+      res.on('end', () =>
+        fertig(/^{"ok":true,"auftrag":"[0-9a-f-]{36}"}$/.test(inhalt) ? 'angenommen' : inhalt)
+      )
     })
   })
   req.write(koerper.subarray(0, mitte))
@@ -590,7 +596,7 @@ try {
           await stoppe('player')
           assert.deepEqual(
             await Promise.all([...befehle, ...dateien].map((x) => x.rest())),
-            ['gekappt', 'gekappt', '{"ok":true}', '{"ok":true}'],
+            ['gekappt', 'gekappt', 'angenommen', 'angenommen'],
             'Antworten auf Befehl direkt/App, Datei direkt/App'
           )
           assert.equal((await player()).shuffle, false, 'Befehl nach dem Ausschalten ausgeführt')
@@ -609,6 +615,184 @@ try {
               await w.evaluate((id) => window.api.player.libraryDelete(id), m.id)
           }
         }
+      }
+    ]
+  ])
+
+  // Die Leiste unten am Rand (B56), wie man sie sieht: Zeilen und Füllung des Balkens (0..1).
+  // `mitschreiben` hält jede Änderung fest – zwischen zwei Blicken des Tests liegen sonst Schritte.
+  const mitschreiben = (pg) =>
+    pg.evaluate(() => {
+      window.__leiste = []
+      const lies = () => {
+        const e = document.getElementById('uprog')
+        const b = document.getElementById('upbalken')
+        // ausgeblendet liefert innerText trotzdem alles, was darin steht
+        const da = getComputedStyle(e).display !== 'none'
+        const stand = {
+          zeilen: da ? e.innerText.split(/\n+/).filter(Boolean) : [],
+          balken: da && b ? b.offsetWidth / b.parentElement.offsetWidth : null
+        }
+        if (JSON.stringify(window.__leiste.at(-1)) !== JSON.stringify(stand))
+          window.__leiste.push(stand)
+      }
+      new MutationObserver(lies).observe(document.getElementById('uprog'), {
+        ...{ subtree: true, childList: true, characterData: true, attributes: true }
+      })
+      lies()
+    })
+  const verlauf = (pg) => pg.evaluate(() => window.__leiste)
+  const jetzt = async (pg) => (await verlauf(pg)).at(-1).zeilen
+  const kurz = (v) => JSON.stringify([...v.slice(0, 4), '…', ...v.slice(-4)])
+  /**
+   * Player-Seite in Handygröße, die Leitung des Handys gebremst auf `tempo` Bytes je Sekunde (-1 =
+   * gar nicht). Über die Seite selbst: `session.enableNetworkEmulation` bremst das Hochladen nicht
+   * (gemessen: 14 MB in 0,3 s statt in 7).
+   */
+  const mitHandy = (tempo, lauf) =>
+    mitSeite('player', async (pg) => {
+      const { player } = await w.evaluate(() => window.api.getSettings())
+      const stelle = (p) => w.evaluate((s) => window.api.setSettings({ player: s }), p)
+      await pg.setViewportSize({ width: 393, height: 710 })
+      const cdp = await app.context().newCDPSession(pg)
+      await cdp.send('Network.emulateNetworkConditions', {
+        ...{ offline: false, latency: 0, downloadThroughput: -1 },
+        uploadThroughput: tempo
+      })
+      try {
+        await stelle({ loudnormEnabled: true, wallWidth: 320, wallHeight: 180 })
+        await mitschreiben(pg)
+        await lauf(pg)
+      } finally {
+        await stelle({
+          loudnormEnabled: player.loudnormEnabled ?? false,
+          wallWidth: player.wallWidth,
+          wallHeight: player.wallHeight
+        })
+        // Was hier noch rechnet oder zu melden ist, stünde sonst im nächsten Schritt am Handy
+        await w.evaluate(async () => {
+          for (const j of await window.api.player.convertList())
+            await window.api.player.convertCancel(j.id)
+          await window.api.player.convertClearFinished()
+        })
+        await pg.evaluate(() => localStorage.removeItem('av-uploads'))
+      }
+    })
+
+  await runSteps('Handy-Steuerseiten: Hochladen', [
+    [
+      'Video-Player: Balken und Prozent steigen, bevor die Datei ganz da ist; danach zeigt dieselbe Leiste, was der Rechner damit macht, auch nach dem Neuladen der Seite (B56)',
+      async () => {
+        const ffmpeg = findFfmpeg()
+        if (!ffmpeg) throw new Skip('ffmpeg fehlt (npm run ffmpeg)')
+        // 15 min unkomprimierter Ton: 14 MB zum Hochladen, und die Lautheit zu messen dauert Sekunden
+        const name = 'Langer Ton.mov'
+        const datei = join(ctx.userData, name)
+        execFileSync(ffmpeg, [
+          ...['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=navy:s=64x36:r=1:d=900'],
+          ...['-f', 'lavfi', '-i', 'sine=f=440:r=8000:d=900'],
+          ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p'],
+          ...['-c:a', 'pcm_s16le', datei]
+        ])
+        const { size } = statSync(datei)
+        const ordner = join(ctx.userData, 'player-uploads')
+        await mitHandy(2_000_000, async (pg) => {
+          const bibliothekOben = () =>
+            pg.evaluate(() => document.getElementById('library').getBoundingClientRect().top)
+          const oben = await bibliothekOben()
+          await pg.locator('#file').setInputFiles(datei)
+
+          const unterwegs = await waitFor(async () => {
+            const prozent = Number(/^(\d+) %$/.exec((await jetzt(pg))[1])?.[1])
+            return prozent >= 20 && prozent <= 80 && prozent
+          }, 10_000)
+          assert.ok(unterwegs, `kein Fortschritt beim Hochladen: ${kurz(await verlauf(pg))}`)
+          const [halb] = readdirSync(ordner).filter((d) => d.endsWith('.unfertig'))
+          assert.ok(halb, `bei ${unterwegs} % lädt am Rechner nichts`)
+          assert.ok(statSync(join(ordner, halb)).size < size, `bei ${unterwegs} % schon ganz da`)
+          assert.equal(await bibliothekOben(), oben, 'die Bibliothek verrutscht')
+
+          assert.ok(
+            await waitFor(
+              async () => (await jetzt(pg))[0] === `Misst die Lautheit · ${name}`,
+              30_000
+            ),
+            `danach steht da: ${kurz(await verlauf(pg))}`
+          )
+          const alles = await verlauf(pg)
+          const laedt = alles.filter((s) => s.zeilen[0] === `Lädt ${name}`)
+          const prozente = laedt.map((s) => Number.parseInt(s.zeilen[1], 10))
+          assert.ok(new Set(prozente).size >= 10, `springt: ${prozente}`)
+          assert.deepEqual(
+            prozente,
+            [...prozente].sort((a, b) => a - b),
+            'geht rückwärts'
+          )
+          for (const s of laedt)
+            assert.ok(
+              Math.abs(s.balken - Number.parseInt(s.zeilen[1], 10) / 100) < 0.02,
+              `Balken und Zahl passen nicht zusammen: ${JSON.stringify(s)}`
+            )
+          assert.ok(
+            laedt.some((s) =>
+              /^\d+(,\d)? MB von 14 MB · (noch etwa \d+ s|gleich da)$/.test(s.zeilen[2])
+            ),
+            `keine Restzeit: ${laedt.map((s) => s.zeilen[2]).join(' | ')}`
+          )
+
+          await pg.reload()
+          await mitschreiben(pg)
+          assert.ok(
+            await waitFor(async () => (await jetzt(pg))[0] === `Fertig · ${name}`, 90_000),
+            `nach dem Neuladen steht da: ${kurz(await verlauf(pg))}`
+          )
+          const danach = [...new Set((await verlauf(pg)).map((s) => s.zeilen[0]))]
+          assert.ok(
+            danach.includes(`Rechnet um · ${name}`),
+            `nach dem Neuladen kam nur: ${danach.join(' | ')}`
+          )
+          assert.ok(
+            await waitFor(async () => !(await sichtbar(pg, 'uprog')), 10_000),
+            'bleibt stehen'
+          )
+        })
+      }
+    ],
+    [
+      'Video-Player: Scheitert der Import, steht der Grund am Handy, bis man ihn wegtippt – ein doppelter Tipp auf ✕ trifft nichts darunter (B56)',
+      async () => {
+        if (!findFfmpeg()) throw new Skip('ffmpeg fehlt (npm run ffmpeg)')
+        const datei = join(ctx.userData, 'Kaputt.mp4')
+        writeFileSync(datei, 'kein Video')
+        await mitHandy(-1, async (pg) => {
+          await pg.locator('#file').setInputFiles(datei)
+          const gescheitert = await waitFor(async () => {
+            const alle = await w.evaluate(() => window.api.player.convertList())
+            return alle.find((j) => j.status === 'error' && j.sourcePath.endsWith('Kaputt.mp4'))
+          }, 30_000)
+          assert.ok(gescheitert, 'der Import scheitert nicht')
+          const erwartet = `Kaputt.mp4 – ${gescheitert.error}`
+          assert.ok(
+            await waitFor(async () => (await jetzt(pg))[0] === erwartet, 5000),
+            `statt „${erwartet}“ steht da: ${kurz(await verlauf(pg))}`
+          )
+          await sleep(7000) // „Fertig“ ginge nach 6 s von selbst
+          assert.equal((await jetzt(pg))[0], erwartet, 'der Grund ist von selbst verschwunden')
+
+          const tipp = await pg.evaluate(async () => {
+            const r = document.getElementById('upweg').getBoundingClientRect()
+            const unterDemFinger = () =>
+              document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+            const erster = unterDemFinger()
+            erster.click()
+            const zweiter = unterDemFinger().id
+            await new Promise((f) => setTimeout(f, 500))
+            return [erster.id, zweiter, unterDemFinger().id]
+          })
+          assert.deepEqual(tipp.slice(0, 2), ['upweg', 'schild'])
+          assert.notEqual(tipp[2], 'schild', 'die Seite bleibt gesperrt')
+          assert.equal(await sichtbar(pg, 'uprog'), false, 'die Meldung steht noch da')
+        })
       }
     ]
   ])
@@ -688,7 +872,7 @@ try {
         try {
           for (const name of namen) {
             const datei = halbGeschickt(HOCHLADEN, bild, { 'x-filename': name })
-            assert.equal(await datei.rest(), '{"ok":true}')
+            assert.equal(await datei.rest(), 'angenommen')
           }
           const medien = await waitFor(async () => {
             const alle = await bibliothek()
@@ -893,7 +1077,7 @@ try {
         assert.equal(fragen[0].split('\n\n')[0], '• Video-Player: 1 Datei vom Handy lädt noch')
         await sleep(500)
         assert.ok(!beendet(), 'App trotz „Abbrechen“ beendet')
-        assert.equal(await datei.rest(), '{"ok":true}')
+        assert.equal(await datei.rest(), 'angenommen')
         assert.ok(
           await waitFor(() => /Energiesparen wieder frei/.test(wachZeile()), 60_000),
           `nach dem Hochladen steht im Protokoll: „${wachZeile()}“`
@@ -918,7 +1102,7 @@ await runSteps('Handy-Steuerseiten: App beim Hochladen beendet', [
         try {
           await vorher.page.evaluate((p) => window.api.player.remoteStart(p), PORT.player)
           const ganz = halbGeschickt(HOCHLADEN, bild, { 'x-filename': 'ganz.png' })
-          assert.equal(await ganz.rest(), '{"ok":true}')
+          assert.equal(await ganz.rest(), 'angenommen')
           halbGeschickt(HOCHLADEN, bild, { 'x-filename': 'halb.png' })
           assert.ok(await waitFor(() => readdirSync(ordner).length === 2), 'Upload beginnt nicht')
         } finally {

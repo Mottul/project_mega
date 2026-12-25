@@ -1,20 +1,18 @@
-import { runInNewContext } from 'node:vm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { MediaItem, PlayerState, StageTimerState } from '@shared/types'
+import type { PlayerState, StageTimerState } from '@shared/types'
 import { JINGLE_MOBILE_PAGE } from '../jingle/jingleRemotePage'
 import { MOBILE_PAGE } from '../player/remotePage'
 import { parsePlayerRemoteCommand } from '../player/remoteCommand'
 import { TIMER_MOBILE_PAGE } from '../timer/timerRemotePage'
+import { MEDIUM, oeffnen } from './testSeite'
 
 // Welchen Befehl schickt eine Steuerseite, wenn man einen Knopf antippt? (Paket B17: den
 // Zielzustand, den der Knopf zeigt, nie „umschalten“ – sonst dreht ein zweiter Tipp bei trägem
 // WLAN den ersten wieder um. Paket B40: Ein doppelter Tipp auf ✕ entfernt nur einen Titel.) Das
-// Skript der Seite läuft hier in einer kleinen Nachbildung des Browsers: Elemente zum Antippen,
-// `mbVerbindung` liefert den Zustand, `fetch` schreibt mit, die Uhr stellt der Test.
+// Skript der Seite läuft hier in einer kleinen Nachbildung des Browsers (testSeite.ts).
 
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp', isPackaged: false } }))
 // Player ohne Datenbank und Einstellungsdatei (wie playerState.test.ts)
-const MEDIUM = { id: 'A', kind: 'image', title: 'A', durationSec: null } as unknown as MediaItem
 vi.mock('../player/mediaLibrary', () => ({
   getMedia: (id: string) => ({ ...MEDIUM, id, title: id })
 }))
@@ -22,150 +20,6 @@ vi.mock('../store', () => ({
   getSettings: () => ({ player: { imageDurationSec: 10, transition: 'cut', transitionMs: 500 } }),
   setSettings: () => {}
 }))
-
-type Handler = (e: unknown) => void
-
-class Element {
-  dataset: Record<string, string> = {}
-  style: Record<string, string> = {}
-  className = ''
-  textContent = ''
-  value = ''
-  disabled = false
-  onclick: Handler | null = null
-  kinder: Element[] = []
-  eltern: Element | null = null
-  handler: Record<string, Handler[]> = {}
-  classList = { add: () => {}, remove: () => {} }
-  constructor(public tag = 'div') {}
-  get innerHTML(): string {
-    return ''
-  }
-  /** Baut die Elemente mit data-Attributen, `disabled` und ihrem eigenen Text nach – genug, um
-   *  Knöpfe darin zu lesen und anzutippen */
-  set innerHTML(html: string) {
-    this.kinder = []
-    const offen: Element[] = [this] // das innerste zuerst
-    const teile = html.matchAll(/<(\/?)(\w+)([^>]*?)(\/?)>([^<]*)/g)
-    for (const [, zu, tag, attribute, leer, text] of teile) {
-      if (zu) offen.shift()
-      else {
-        const e = new Element(tag)
-        for (const [, k, v] of attribute.matchAll(/data-([\w-]+)="([^"]*)"/g)) e.dataset[k] = v
-        e.disabled = /\sdisabled(?=\s|$)/.test(attribute)
-        offen[0].appendChild(e)
-        if (!leer) offen.unshift(e)
-      }
-      offen[0].textContent += text
-    }
-  }
-  addEventListener(art: string, f: Handler): void {
-    ;(this.handler[art] ??= []).push(f)
-  }
-  appendChild(e: Element): void {
-    e.eltern = this
-    this.kinder.push(e)
-  }
-  /** Kennt nur, was die Seiten brauchen: 'button' und '[data-…]' */
-  closest(sel: string): Element | null {
-    const daten = /^\[data-([\w-]+)\]$/.exec(sel)?.[1]
-    if (daten ? daten in this.dataset : sel === this.tag) return this
-    return this.eltern?.closest(sel) ?? null
-  }
-  getAttribute(name: string): string | null {
-    return this.dataset[name.replace(/^data-/, '')] ?? null
-  }
-}
-
-/** Öffnet eine Steuerseite; `zustand()` ist der Stand vom Server, `gesendet` die Befehle. */
-function oeffnen(html: string): {
-  zustand: (s: unknown) => void
-  tippen: (ziel: string | Element) => void
-  element: (id: string) => Element
-  /** Die Uhr der Seite (`performance.now`) weiterstellen */
-  warten: (ms: number) => void
-  /** Der Rechner meldet eine neue Bibliothek, die Seite holt sie sich */
-  bibliothek: (ids: string) => Promise<void>
-  gesendet: string[]
-  befehle: () => unknown[]
-} {
-  const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-    .map((m) => m[1])
-    .find((s) => s.includes('mbVerbindung({'))
-  if (!js) throw new Error('Skript der Seite nicht gefunden')
-
-  const ids = new Map<string, Element>()
-  const element = (id: string): Element => {
-    let e = ids.get(id)
-    if (!e) {
-      // Tag und data-Attribute wie im HTML der Seite
-      const tag = new RegExp(`<(\\w+)[^>]*\\sid="${id}"[^>]*>`).exec(html)
-      e = new Element(tag?.[1])
-      for (const [, k, v] of (tag?.[0] ?? '').matchAll(/data-([\w-]+)="([^"]*)"/g)) e.dataset[k] = v
-      ids.set(id, e)
-    }
-    return e
-  }
-  const bereiche = new Map<string, Element>()
-  const gesendet: string[] = []
-  let zustand: (s: unknown) => void = () => {}
-  let nachricht: (m: { type: string }) => void = () => {}
-  let medien: MediaItem[] = []
-  let uhr = 1000
-  runInNewContext(js, {
-    document: {
-      body: new Element('body'),
-      getElementById: element,
-      createElement: (tag: string) => new Element(tag),
-      querySelector: (sel: string) => {
-        if (!bereiche.has(sel)) bereiche.set(sel, new Element())
-        return bereiche.get(sel)
-      }
-    },
-    mbVerbindung: (o: {
-      onState: (s: unknown) => void
-      onMessage?: (m: { type: string }) => void
-    }) => {
-      zustand = o.onState
-      if (o.onMessage) nachricht = o.onMessage
-    },
-    fetch: (url: string, init?: { body: string }) => {
-      if (url === 'api/command' && init) gesendet.push(init.body)
-      return Promise.resolve({ json: () => (url === 'api/library' ? medien : []) })
-    },
-    localStorage: { getItem: () => null, setItem: () => {} },
-    confirm: () => true,
-    performance: { now: () => uhr },
-    setInterval: () => 0,
-    setTimeout: () => 0
-  })
-  return {
-    zustand: (s) => zustand(s),
-    tippen: (ziel) => {
-      const target = typeof ziel === 'string' ? element(ziel) : ziel
-      const e = { target, stopPropagation: () => {} }
-      // ein gesperrter Knopf löst im Browser nichts aus
-      if (target.disabled) return
-      target.onclick?.(e)
-      // danach die Bereiche, die für ihre Knöpfe zuhören: die Eltern (Playlist) und, was die
-      // Seite per querySelector holt (.transport)
-      const hoeren = [...bereiche.values()]
-      for (let x: Element | null = target; x; x = x.eltern) hoeren.push(x)
-      for (const x of hoeren) x.handler.click?.forEach((f) => f(e))
-    },
-    element,
-    warten: (ms) => {
-      uhr += ms
-    },
-    bibliothek: async (ids) => {
-      medien = ids.split(' ').flatMap((id) => (id ? [{ ...MEDIUM, id, title: id }] : []))
-      nachricht({ type: 'library' })
-      await new Promise((r) => setImmediate(r)) // die Antwort auf „fetch“ ist verarbeitet
-    },
-    gesendet,
-    befehle: () => gesendet.map((b) => JSON.parse(b) as unknown)
-  }
-}
 
 const PLAYER = {
   playing: false,
