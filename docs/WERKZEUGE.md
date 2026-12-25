@@ -272,9 +272,10 @@ Playlist-Player für LED-Wände und Beamer.
   **„Speichern“** (Name eingeben, Enter; ein gleichnamiger Stand wird ersetzt) und das Menü
   **„⋯“** mit **„Playlist leeren …“** – es fragt nach, die Medien bleiben in der Bibliothek.
   Gespeicherte Playlists stehen als Reiter in einer Zeile darunter, bei vielen waagrecht
-  scrollbar (ein Klick lädt, ohne dass die Wiedergabe kurz aufs Idle-Bild fällt; Löschen nur nach
-  Rückfrage). Ein Reiter zählt, was ein Klick lädt: Sind Medien daraus gelöscht, steht dort „2 von
-  3“. Ist keines mehr da, ist er ausgegraut und lädt nichts – was gerade läuft, läuft weiter.
+  scrollbar (ein Klick lädt und startet sofort den ersten Titel, ohne dass die Wiedergabe kurz aufs
+  Idle-Bild fällt; Löschen nur nach Rückfrage). Ein Reiter zählt, was ein Klick lädt: Sind Medien
+  daraus gelöscht, steht dort „2 von 3“. Ist keines mehr da, ist er ausgegraut und lädt nichts – was
+  gerade läuft, läuft weiter.
   Jede Zeile der Liste zeigt Griff, Nummer (▶ beim laufenden Eintrag), Miniatur, Titel, Dauer
   und ✕. Was als Nächstes kommt, trägt die Marke **„Danach“** – auch bei Zufall, mit Loop „Eines“
   der laufende Eintrag selbst, am Ende ohne Loop keiner. **Der laufende Eintrag bleibt im Bild:**
@@ -430,10 +431,12 @@ Playlist-Player für LED-Wände und Beamer.
   kurzer Verzögerung. Der Stream rechnet nur, solange ein Empfänger zusieht; am Handy (Android)
   kam er lippensynchron mit etwa 3 s Verspätung an. Ein Import ließ ihn dort stocken (die
   Verspätung wuchs auf 9 s und blieb); seit ST9 steht der Import zurück (siehe „Import während der
-  Show“) – am Gerät noch zu prüfen. Grenze dieses Laptops: Senden Player und Stage-Timer je einen
+  Show“), und die Verspätung blieb bei etwa 3 s, während mehrere Videos importiert wurden (in VLC am
+  selben Rechner). Grenze dieses Laptops: Senden Player und Stage-Timer je einen
   Stream und läuft daneben ein Import, liegen die Streams bis 4,5 s hinter der Uhr (ohne Import
   0,05 s) – gleich mit welchem Encoder oder wie wenigen Threads; seit ST10 wartet ein neuer Auftrag
-  dann (siehe „Zwei Streams“). Die Vollbild-Ausgabe über HDMI ist am Gerät noch nicht geprüft.
+  dann (siehe „Zwei Streams“). Die Ausgabe im Vollbild auf einem zweiten Monitor öffnet ohne Aufblitzen und
+  läuft beim Umsortieren ohne Ruckeln weiter; vom Handy kam ein Video mit 2 GB ganz an.
 
 Hervorgegangen aus dem „LED Wall Player V4“ (Python/mpv).
 
@@ -1689,8 +1692,7 @@ passen hochkant ohne Scrollen, der RTA quer; Eingaben und aufgeklappte Karten st
 Schließen der Web-App noch da; Knopfgruppen passen ohne Querscrollen; die Timecode-Felder öffnen
 die Zifferntastatur, die Temperatur nimmt ein Minus; Testton und Metronom laufen bei gesperrtem
 Bildschirm weiter, solange sie laufen, bleibt der Bildschirm an, und nach einem App-Wechsel misst
-der RTA wieder. Seitdem geändert, am Gerät noch zu prüfen: Die Blase eines ⓘ bleibt beim Wischen
-offen und läuft mit; ein Tipp daneben schließt sie. Am iPhone
+der RTA wieder; die Blase eines ⓘ bleibt beim Wischen offen. Am iPhone
 ist bisher nur die Kopfzeile unter der Statusleiste geprüft.
 
 ## Übergaben zwischen Werkzeugen

@@ -291,9 +291,9 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B54 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember) |
+| **3 – Täglich spürbar** | B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B58 · F3, F25 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B55 bis B58 aus der Abnahme am 25. Dezember; F25 aus Etappe 5 vorgeholt, weil Matthias dabei danach fragte) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
-| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
+| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
@@ -408,6 +408,10 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B52** | Doppelklick auf ✕: auch dann nur ein Eintrag weg, wenn das Fenster dazwischen kurz hängt | S | – |
 | **B53** | Mit dem Finger sichtbar auch in Favoriten, Bibliothek und Player-Bühne | S | – |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
+| **B55** | Import im Video-Player: sagen, was gerade passiert, mit Fortschritt auch beim Messen der Lautheit | S | – |
+| **B56** | Handy: Fortschritt beim Hochladen, danach der Stand des Imports | S–M | B55 (dieselben Wörter) |
+| **B57** | „Unverändert“: nur den Ton umrechnen, wenn der Player ihn nicht kann | S–M | Entscheidung Nr. 23 |
+| **B58** | ATEM verbunden: auch der Bildschirm bleibt an | S | Entscheidung Nr. 22 |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -626,9 +630,9 @@ wo es schon einen `hint` (ⓘ), einen `title` oder eine Beschreibung gibt.
 **So:** je Werkzeug ein kurzer Satz für jedes Bedienelement ohne Erklärung: an Feldern als `hint`
 (dann auch hinter dem ⓘ), an Knöpfen und Anzeigen als `data-info` (nur die Info-Zeile), an den
 Bausteinen als `info` (Skill `neues-werkzeug`). Ein Satz, der sagt, was passiert, nicht was das
-Element ist („Blendet über die eingestellte Zeit zum nächsten Clip“), am Code nachgeprüft. Ob die
-verzögerten Tooltips (`title`) wegfallen, entscheidet Matthias an Video-Player und Stage-Timer
-([Abnahme](#abnahmen-am-gerät) „Seit B34“), bevor die übrigen Werkzeuge drankommen.
+Element ist („Blendet über die eingestellte Zeit zum nächsten Clip“), am Code nachgeprüft. Die Sätze in
+Video-Player und Stage-Timer passen so, und die verzögerten Tooltips (`title`) bleiben daneben stehen
+(Abnahme am 25. Dezember 2026) – die übrigen Werkzeuge können drankommen.
 
 **Abnahme:** im jeweiligen Werkzeug jedes Bedienelement anfahren – die Zeile zeigt einen Satz;
 `e2e/info-zeile.mjs` um je einen Schritt ergänzen (`ohneSatz()` nennt, was fehlt).
@@ -741,6 +745,74 @@ Ob der Prozessor diese Nachfragen verträgt, zeigt nur das Gerät.
 **Abnahme:** am Prozessor: Strom weg – nach höchstens zwei Minuten „getrennt“; eine Stunde verbunden ohne
 Bedienung – kein Abriss. Ein Schein-Gerät auf 127.0.0.1 zeigt das nicht: Dort antwortet das
 Betriebssystem weiter.
+
+### B55 – Import im Video-Player: sagen, was gerade passiert
+
+**Heute** (Abnahme am 25. Dezember 2026, danach im Code und im Protokoll nachgesehen): Hinter einem Import
+steht oft lange „Analyse“, und der Balken steht still auf einem Drittel. Fast die ganze Zeit misst die App
+dabei die Lautheit (wenn „Lautheit angleichen“ an ist) und liest dafür die Datei einmal ganz: 20 s bei
+einem Musikvideo, das danach in 47 s umgerechnet war; bei einem langen Video neben einem laufenden Stream
+über zwei Minuten, dann brach Matthias ab. Den Fortschritt dieser Messung gibt es (`onProgress` an
+`measureLoudness`), und der Video-Konverter zeigt ihn; der Import gibt ihn nicht weiter
+(`player/convertManager.ts`). Das Drittel ist der Baustein `Progress` mit `indeterminate`: fest 33 %
+breit, er blinkt nur. Beim Vorschaubild springt der Balken von 100 % noch einmal dorthin zurück.
+
+**So:** Jeder Schritt hat seinen Namen und seinen Fortschritt: „Prüft die Datei“, „Misst die Lautheit ·
+45 %“, „Rechnet um · 45 %“ (wird das Bild nur übernommen: „Kopiert · 45 %“), „Vorschaubild“ (der Balken
+bleibt voll). Dieselben Wörter im Video-Konverter. Ein Balken ohne bekannten Fortschritt läuft durch,
+statt bei einem Drittel zu stehen – im Baustein, gilt also auch für Handbücher, Netzwerk-Scanner und
+Video-Generator.
+
+**Abnahme:** E2E: Lautheit an, ein Clip mit langer Tonspur – der Balken steigt schon beim Messen, und die
+Zeile nennt den Schritt (am alten Stand rot); bei 1024 × 600 bleibt es eine Zeile.
+
+### B56 – Handy: Fortschritt beim Hochladen
+
+**Heute** (Abnahme am 25. Dezember 2026): Beim Hochladen zeigt die Steuerseite des Players nur „Lade 1/1:
+Name“ – bei einem 2-GB-Video über eine Minute lang. Ob es weitergeht oder hängt, sieht man nicht. Danach
+steht kurz „Fertig – 1/1 hochgeladen, wird konvertiert…“; scheitert der Import (Ton in PCM bei
+„Unverändert“), steht das nur am Rechner.
+
+**So:** Balken und Prozent aus `xhr.upload.onprogress`, dazu „850 MB von 2,0 GB · noch etwa 40 s“; mehrere
+Dateien zählen weiter „1/3“. Danach zeigt dieselbe Zeile, was der Rechner damit macht, mit den Wörtern
+aus B55, und bei einem Fehler den Grund. Dafür schickt der Server den Stand der Importe mit, die vom Handy
+kamen (Skill `fernsteuerung-seite`: ES5, relative Pfade).
+
+**Abnahme:** E2E: Hochladen über eine gebremste Leitung – der Balken steigt, bevor die Datei ganz da ist;
+eine Datei, deren Import scheitert – der Grund steht am Handy. Am Gerät: ein großes Video in langsamem
+WLAN.
+
+### B57 – „Unverändert“: nur den Ton umrechnen, wenn der Player ihn nicht kann
+
+**Heute** (Abnahme am 25. Dezember 2026): Ein Kamera-Video (`.MOV`, H.264 mit Ton in PCM) lehnt der Import
+mit „Unverändert“ ab, obwohl der Player das Bild direkt spielt (`directPlayProblem` in
+`player/playerPlan.ts`). Der Ausweg in der Meldung, eine andere Einpass-Art, rechnet auf die Größe der Wand
+um; nur wenn das Video sie schon hat, bleibt das Bild, wie es ist. Vom Handy heißt das außerdem: 2 GB
+noch einmal hochladen.
+
+**So:** Passt nur der Ton nicht, übernimmt der Import das Bild Bit für Bit und rechnet nur den Ton nach
+AAC um; das Medium trägt den Zusatz „Ton umgerechnet“. Gebaut im gemeinsamen Kern
+(`shared/convertPlan.ts`): Dort gibt es das Übernehmen heute nur für H.264, es kommt für H.265, VP9 und AV1
+dazu. Passt das Bild nicht (ProRes, H.264 mit 10 bit), lehnt er weiter ab. Vorher fragen oder gleich machen:
+Entscheidung 23.
+
+**Abnahme:** Test mit echtem ffmpeg: H.264 mit PCM in `.mov` – nach dem Import hat die Videospur dieselbe
+Prüfsumme wie vorher, der Ton ist AAC und gleich lang; ein Schritt in `e2e/player.mjs`.
+
+### B58 – ATEM verbunden: auch der Bildschirm bleibt an
+
+**Heute** (Abnahme am 25. Dezember 2026, im Probebetrieb): Mit verbundenem Mischer bleibt der Rechner wach –
+laut Protokoll über fünf Minuten, Windows ging nicht in den Standby. Der Bildschirm ging aber nach einer
+Minute aus. So stand es im Plan zu F26: Ihn hält nur eine offene Ausgabe an.
+
+**So (Vorschlag, Entscheidung 22):** Eine Verbindung zum ATEM hält auch den Bildschirm an
+(`energie/wachBedarf.ts`). Am Laptop neben dem Mischer sieht man sonst nicht, was auf Sendung ist, und wer
+ihn mit der Leertaste weckt, schneidet womöglich (Leertaste = Cut; ob Windows diese erste Taste schluckt,
+ist nicht nachgestellt). Nach einem Abriss gilt das wie heute noch zehn Minuten. NovaStar und OSC halten
+weiter nur den Rechner wach.
+
+**Abnahme:** `energie/wachBedarf.test.ts`; am Laptop: „Bildschirm aus“ nach einer Minute, Mischer
+verbunden – er bleibt an, nach dem Trennen geht er aus.
 
 ## D – Rückgängig
 
@@ -946,6 +1018,9 @@ main bauen, nicht zweimal.
 „Wiederherstellen“ öffnet dieselben Ausgaben; nach geordnetem Beenden erscheint nichts.
 
 ### F25 – Startbildschirm: Leiste „Jetzt live“ mit Stopp
+
+Am 25. Dezember 2026 vorgeholt („wann kommen die gesammelten Outputs im Homescreen?“); Vorschlag: das
+erste Paket nach 0.3.0.
 
 **Heute:** Was läuft, zeigen die Kacheln einzeln (`useToolActivity.ts`, rot bei Ausgabe). Einen
 Überblick gibt es erst in der Rückfrage beim Beenden.
@@ -1372,6 +1447,14 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
 
 ### E6 – Kleinkram
 
+- **Das Protokoll füllt sich mit „[atem] reconnect“:** Ist „Beim Start verbinden“ an und kein Mischer da,
+  meldet atem-connection jeden neuen Versuch, alle 30 Sekunden eine Zeile. Am 25. Dezember 2026 waren das
+  90.334 von 94.751 Zeilen des Protokolls; das Diagnosepaket nimmt die letzten 2 MB mit, und die sind
+  dann fast nur das. Abhilfe: in `atem/atemVerbindung.ts` diese Meldung einmal je Abriss schreiben.
+- **Ein Reiter der Playlist sagt nicht, dass er startet:** Ein Klick wechselt sofort auf den ersten Titel
+  der gespeicherten Playlist; Info-Zeile und Tooltip sagen nur „Playlist „…“ laden (3 Medien)“
+  (`playlistReiter` im Video-Player). Abhilfe: „laden und mit dem ersten Titel starten“.
+
 - **Zahl der Werkzeuge:** Seit dem Testtongenerator (13. November 2026) nennen `README.md` und
   `docs/WERKZEUGE.md` die richtige Zahl (28, seit G1). Offen: `scripts/check-doc-refs.mjs` um eine
   Prüfung ergänzen – die Zahl vor „Werkzeuge“ in beiden Dateien gleicht der Zahl der Einträge
@@ -1601,25 +1684,25 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
-| Seit B17, B21, B40, B42 und B44: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten und langes Hochladen | ⏳ | alle fünf Punkte |
-| Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; seit B46 Doppelklick auf „Vollbild starten“; Wunsch B25 |
-| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android die Blase beim Wischen (seit B22), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
+| Seit B17, B21, B40, B42 und B44: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten und langes Hochladen | 🟡 Player, 25.12. | Flugmodus bei Jingles, OSC und Stage-Timer; zweimal auf Play; beim Hochladen ausschalten; wirklich über fünf Minuten hochladen und dabei sperren |
+| Video-Player | 🟡 Windows, 6. und 25.12. | seit B24 die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; Wunsch B25 |
+| Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6. und 25.12. | Android der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
-| ATEM-Steuerung am Mischer | ⏳ | alle sieben Punkte |
+| ATEM-Steuerung am Mischer | ⏳ | alle sieben Punkte; Wach bleiben im Probebetrieb ✅ 25.12., der Bildschirm ging aus (B58) |
 | Mini-Manual und LED-Wall | ⏳ | alles |
 | Video-Konverter | 🟡 Quick Sync 6.12., NVENC 18.12. | AMF, VideoToolbox, ProRes 4444 am Mac |
-| Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Stream mit Import (seit ST9), zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
+| Stream fürs Heimnetz und NDI | 🟡 Player, 6. und 25.12. | zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
-| Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
-| Seit B26, B31 und B19: Startbildschirm | ⏳ | Touch-Monitor (auch OSC-Kacheln), helles Design, Farben am Bildschirm |
-| Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
+| Seit R1: Manuals-Suche, Stream in VLC | 🟡 VLC, 25.12. | Manuals-Suche |
+| Seit B26, B31 und B19: Startbildschirm | 🟡 helles Design, 25.12. | Touch-Monitor (auch OSC-Kacheln), Farben auf Beamer oder mattem Monitor |
+| Seit G3: Show-Check | 🟡 Windows, 10. und 25.12. | Monitor abziehen; Knöpfe „Einstellungen …“ am Mac |
 | Seit B35: Schubladen in Gruppen, seit B28 die Modul-Knöpfe | ⏳ | alle fünf Punkte |
 | Seit W2: Stage-Timer als Arbeitsfläche | ⏳ | alle drei Punkte |
 | Seit W3: Testbildgenerator als Arbeitsfläche | ⏳ | beide Punkte |
 | Seit W4: NovaStar-Steuerung als kleines Werkzeug | ⏳ | alle vier Punkte, mit echtem Prozessor |
 | Seit B29: Curving-Zeichnung ohne Überlappung | ⏳ | Handy (iPhone und Android), Konfigurator und PDF |
 | Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
-| Seit B34: Sätze der Info-Zeile in Video-Player und Stage-Timer | ⏳ | beide Punkte, danach die Entscheidung zu den Tooltips |
+| Seit B34: Sätze der Info-Zeile in Video-Player und Stage-Timer | ✅ 25.12. | – (die Tooltips bleiben) |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
@@ -1634,11 +1717,12 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
 - ✅ **Windows-Laptop, 6. Dezember 2026:** Umsortieren (Griff und Pfeil-Knöpfe), die
   Tastatursteuerung komplett, Playlists wechseln, Dateien auf die Bibliothek, auch auf Kopf und
   Suche – alles wie erwartet.
-- ⏳ Die Ausgabe im Vollbild über HDMI auf einem zweiten Monitor (ohne Ruckeln und ohne Idle-Bild
-  beim Umsortieren und beim Wechsel der Playlist).
-- ⏳ Beim Schmalerziehen kurz alles untereinander (❌ am 6. Dezember) – seit B23 schwebt die
-  angeheftete Schublade unter 1120 px, die Felder bleiben in zwei Spalten: das Fenster langsam
-  von breit auf schmal ziehen, nie alles untereinander, solange die Schublade angeheftet steht.
+- ✅ **Ausgabe im Vollbild auf einem zweiten Monitor** (Matthias, 25. Dezember 2026): Beim Umsortieren läuft
+  das Video ohne Ruckeln weiter, beim Öffnen und beim Wechsel der Playlist blitzt nichts auf. Der Wechsel
+  startet sofort den ersten Titel der neuen Playlist – so ist es gebaut.
+- ✅ Beim Schmalerziehen kurz alles untereinander (❌ am 6. Dezember) – seit B23 schwebt die
+  angeheftete Schublade unter 1120 px, die Felder bleiben in zwei Spalten: passt (Matthias, 25. Dezember
+  2026).
 - ⏳ Seit B24 ist die Bühne fest 450 px breit (Wunsch vom 6. Dezember): Passt die Steuerung in
   450 px? Ton und Modi stehen jetzt immer in einer zweiten Zeile unter dem Transport, die
   Vorschau ist bei jedem Fenster 424 × 239 px; Playlist und Bibliothek bekommen den Rest.
@@ -1646,10 +1730,9 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   Rechner in jeder Liste (Abschnitte des Stage-Timers, Packliste, Mini-Manual …). Mehrere Einträge
   nacheinander mit der Maus entfernen: Geht das flott genug, oder kommt dir die Sperre von
   0,3 Sekunden in die Quere?
-- ⏳ Seit B46 bleibt eine Ausgabe nach einem Doppelklick auf „Vollbild starten“ offen, auch in
-  Stage-Timer und Testbild. Auf dem zweiten Monitor ausprobieren: Sie geht einmal auf und bleibt,
-  „Vollbild beenden“ steht genau dort, wo „Vollbild starten“ war, und schließt sie mit einem Klick.
-  Gemessen ist das an der Ausgabe als Fenster, im Vollbild nur nachgestellt.
+- ✅ Seit B46 bleibt eine Ausgabe nach einem Doppelklick auf „Vollbild starten“ offen, und ein Doppelklick
+  auf „Vollbild beenden“ startet sie nicht neu (Matthias, 25. Dezember 2026, auch in Stage-Timer und
+  Testbild; „durch das lokale Testen vielleicht nicht 100 % zuverlässig“).
 - Wunsch offen: Vorschau ausblendbar (B25).
 
 🟡 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
@@ -1661,13 +1744,13 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   misst der RTA wieder (das Mikrofon geht).
 - ✅ **Android (Chrome):** Das Metronom läuft beim Sperren und Entsperren sauber weiter, der Ton
   auch nach einem App-Wechsel; solange das Metronom läuft, bleibt der Bildschirm an, und nach
-  einem App-Wechsel misst der RTA wieder (Matthias, 6. Dezember 2026). Unter Android ist damit
-  nur noch die Blase aus B22 offen (nächster Punkt).
+  einem App-Wechsel misst der RTA wieder (Matthias, 6. Dezember 2026). Die Blase eines ⓘ bleibt
+  beim Wischen offen (seit B22; Matthias, 25. Dezember 2026).
 - 🟡 **Beide** (offen: iPhone)**:** Metronom mit „Tippen“; Knopfgruppen ohne Querscrollen; der Testtongenerator passt
   ohne Scrollen; im RTA Karten auf- und zuklappen – der Zustand bleibt gemerkt. ⓘ antippen –
   Blase da; daneben tippen – weg; scrollen – sie läuft mit. Unter Android (6. Dezember 2026)
   passte alles bis auf das Letzte: Die Blase ging beim Wischen zu. Seit B22 (23. Dezember 2026)
-  bleibt sie offen – das ist auf beiden Handys neu zu prüfen. Der Testtongenerator
+  bleibt sie offen – unter Android bestätigt (25. Dezember 2026). Der Testtongenerator
   passt dort hochkant ohne Scrollen, der RTA auch quer.
 - 🟡 **Seit K3** (offen: iPhone)**:** Timecode nur mit Ziffern eintippen – die drei Timecode-Felder öffnen die
   Zifferntastatur (`digits`, `inputMode="numeric"`), „1020312“ ergibt 01:02:03:12. Zeigt sie am
@@ -1757,7 +1840,9 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
    DSK-„Auto“, die Reihenfolge der kleinen Quellen, die Spalte „Übergang“ auf jeder Seite.
 7. **Wach bleiben** (seit F26, 24. Dezember 2026): Laptop am Mischer, sonst läuft nichts, das
    Energiesparen auf eine Minute gestellt und nichts anfassen – er schläft nicht ein, mit und ohne
-   Netzteil. Mischer aus: Nach gut zehn Minuten schläft er ein.
+   Netzteil. Mischer aus: Nach gut zehn Minuten schläft er ein. Im Probebetrieb (Matthias, 25. Dezember
+   2026) blieb der Rechner wach, und „Wirklich beenden?“ nannte die Verbindung; der Bildschirm ging nach
+   einer Minute aus (B58). Offen: der echte Mischer.
 
 ⏳ **Mini-Manual und LED-Wall:** die Handy-Fassung (HTML-Datei) auf iPhone und Android öffnen, auch
 als Anhang in WhatsApp; die Kabelpläne ausdrucken – ist die gelbe Kette lesbar? Im Betrieb
@@ -1789,12 +1874,11 @@ Android):
   von Player und Stage-Timer, beide Streams bereit, alle Fernsteuerungen – stabil, kein Fehler.
   Gerechnet hat der Stream aber nur, solange ein Empfänger zusah (ffmpeg startet erst dann):
   1:09 bis 1:12 und 9:57 bis 10:22 Uhr. Ob NDI über Nacht hakte, sagt das Protokoll nicht.
-- ⏳ **Stream mit Import** (seit ST9, Dezember 2026; am 6. Dezember stockte der Stream beim
-  Import, die Verspätung wuchs auf 9 s und blieb): den Stream des Players am Android-Empfänger
-  ansehen und währenddessen ein paar Videos importieren, am besten auch eines vom Handy (4K). Die
-  Verspätung bleibt bei etwa 3 s. Im Protokoll steht je Import „[player] Import „…“: h264_nvenc –
-  …; niedrige Priorität und 2 Threads, solange läuft: Video-Player: Stream fürs Heimnetz“ und
-  kein „ffmpeg kommt nicht nach“; der Import dauert länger als ohne Stream.
+- ✅ **Stream mit Import** (seit ST9; am 6. Dezember stockte der Stream beim Import, die Verspätung
+  wuchs auf 9 s und blieb): Matthias, 25. Dezember 2026, in VLC am selben Rechner, währenddessen
+  mehrere Videos importiert – die Verspätung blieb bei etwa 3 s. Im Protokoll steht je Import
+  „niedrige Priorität und 2 Threads, solange läuft: Video-Player: Stream fürs Heimnetz“ und kein
+  „ffmpeg kommt nicht nach“. Aufgefallen ist dabei die Anzeige des Imports (B55).
 - ⏳ **Zwei Streams und ein Import** (seit ST10, Dezember 2026): Streams von Player und Stage-Timer
   an zwei Empfängern ansehen (Android und VLC), dann ein Video importieren. Die Zeile in der
   Bibliothek zeigt „Wartet, solange zwei Streams laufen“ (grau, nicht rot), beide Verspätungen
@@ -1846,14 +1930,14 @@ ein- und ausschalten, während der Stream läuft – fängt sich das Bild nach d
 ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit NDI „Wand 1:1“: steht sie im Stream eingepasst
 mit schwarzem Rand?
 
-⏳ **Seit R1 (Review vom 4. Dezember):**
+🟡 **Seit R1 (Review vom 4. Dezember):**
 
 - ⏳ **Manuals-Bibliothek:** Suchen – die Treffer zeigen ihre Stelle markiert wie vorher; die
   Markierung kommt seit R1 nicht mehr als HTML aus dem PDF-Text (Steuerzeichen als Marker,
   der Text escapt).
-- ⏳ **Stream fürs Heimnetz in VLC:** Der Strom läuft wie vorher (VLC schickt weder `Origin`
-  noch `Sec-Fetch-Site`); eine fremde Website bekommt 403. Die Fälle prüft
-  `stream/streamHttp.test.ts`, das echte VLC nur das Gerät.
+- ✅ **Stream fürs Heimnetz in VLC:** Der Strom läuft wie vorher (Matthias, 25. Dezember 2026; VLC
+  schickt weder `Origin` noch `Sec-Fetch-Site`). Dass eine fremde Website 403 bekommt, prüft
+  `stream/streamHttp.test.ts`.
 
 ⏳ **Seit B26, B31 und B19, Startbildschirm** (8. und 24. Dezember 2026):
 
@@ -1862,20 +1946,20 @@ mit schwarzem Rand?
   Werkzeug zu öffnen. Seit B19 sind Stern, Fenster-Knopf und die Pfeile der Favoriten nach der ersten
   Berührung halb sichtbar und verschwinden, sobald sich die Maus bewegt. Ebenso in der OSC-Steuerung
   im Edit-Modus „Duplizieren“ und „Entfernen“, dort ganz. Reicht halb, oder lieber deutlicher?
-- ⏳ **Helles Design und am echten Bildschirm:** Sind die sechs Farben der Kategorie-Titel und
-  einer getönten Favoriten-Kategorie gut zu unterscheiden, auch auf einem Beamer oder einem
-  matten Monitor? Der Kontrast ist im Test gerechnet, nicht gesehen.
+- 🟡 **Helles Design und am echten Bildschirm:** Im hellen Design ist alles lesbar (Matthias,
+  25. Dezember 2026). Offen: Sind die sechs Farben der Kategorie-Titel und einer getönten
+  Favoriten-Kategorie auch auf einem Beamer oder einem matten Monitor gut zu unterscheiden? Der
+  Kontrast ist im Test gerechnet, nicht gesehen.
 
 🟡 **Seit G3, Show-Check** (10. Dezember 2026; das E2E spielt den Akku nur vor):
 
 - ✅ **Netzteil ziehen,** während der Stage-Timer ausgibt: Die Kopfzeile wird gelb und meldet den
   Akku (Matthias, Windows-Laptop, 10. Dezember 2026).
-- ❌ → behoben, ⏳ gegenprüfen: **„Nicht stören“ und der Hauptschalter der Benachrichtigungen**
-  wurden auch nach „Erneut prüfen“ falsch angezeigt (Matthias, 10. Dezember). Ursache: Der
+- ✅ **„Nicht stören“ und der Hauptschalter der Benachrichtigungen:** Seit der Korrektur stimmt die
+  Anzeige nach „Erneut prüfen“ (Matthias, 25. Dezember 2026). Am 10. Dezember war sie falsch: Der
   gelesene Registry-Wert gehört zu Windows 10, Windows 11 setzt ihn nicht mehr. Seitdem liest der
   Show-Check den Hauptschalter (`ToastEnabled`) und das Profil von „Nicht stören“ im CloudStore –
-  am selben Tag an diesem Laptop in allen drei Stellungen nachgemessen. Gegenprobe: beide Schalter
-  umlegen, „Erneut prüfen“ – „An“ (gelb), „„Nicht stören“ ist an“ und „Aus“ (beide grün).
+  am selben Tag an diesem Laptop in allen drei Stellungen nachgemessen.
 - ⏳ **Ausgabe-Monitor des Players abziehen:** Die Zeile „Monitore“ wird rot; wieder anstecken –
   grün.
 - 🟡 **Die Knöpfe „Einstellungen …“** öffnen unter Windows die passende Seite (✅ Matthias,
@@ -1980,20 +2064,17 @@ PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter W
   ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
   „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
 
-⏳ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer** (24. Dezember 2026; das E2E prüft,
-dass überall einer steht, nicht ob er hilft):
+✅ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer:** passt (Matthias, 25. Dezember 2026) –
+kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nicht. Sie bleiben also. Die
+übrigen Werkzeuge bekommen ihre Sätze nach demselben Muster
+([B34](#b34--info-zeile-kurze-erklärungen-je-werkzeug)).
 
-- ⏳ **Durchfahren:** mit der Maus einmal über alles in beiden Werkzeugen, auch über gesperrte Knöpfe
-  und mit offener Schublade. Sagt der Satz, was passiert? Welcher ist unklar, zu lang oder überflüssig?
-- ⏳ **Tooltips:** Nach kurzem Warten erscheint an vielen Knöpfen weiter das kleine Fenster des Systems
-  (`title`), oft mit demselben Inhalt. Stört es neben der Info-Zeile? Fällt es weg, dann überall,
-  außer wo es mehr sagt: volle Dateinamen, Tastenkürzel, Moduldaten.
-
-⏳ **Seit B17, B21, B40, B42 und B44, Handy-Steuerseiten** (23. Dezember 2026; das E2E prüft alles mit
+🟡 **Seit B17, B21, B40, B42 und B44, Handy-Steuerseiten** (23. Dezember 2026; das E2E prüft alles mit
 eingefrorener Verbindung, zwei Tipps ohne Abstand und halb geschickten Dateien, aber nicht mit
 echtem WLAN und Handy-Browser):
 
-- ⏳ **Flugmodus** (B21): Video-Player, Jingles, OSC und Stage-Timer nacheinander am Handy öffnen,
+- 🟡 **Flugmodus** (B21; am Video-Player passt es, Matthias, 25. Dezember 2026 – offen sind Jingles, OSC und
+  Stage-Timer mit demselben Baustein): Video-Player, Jingles, OSC und Stage-Timer nacheinander am Handy öffnen,
   Flugmodus zehn Sekunden an und wieder aus, ohne neu zu laden. Kommt das Banner „Keine Verbindung
   zur Mottulbox …“ nach höchstens etwa fünf Sekunden, geht es danach von selbst weg, und zeigt die
   Seite, was sich derweil am Rechner geändert hat? Liegt eine Seite nur ruhig da, darf nie ein
@@ -2002,8 +2083,8 @@ echtem WLAN und Handy-Browser):
   Modus „Toggle“, am besten weit weg vom WLAN-Router: Es spielt bzw. läuft. Im schnellen WLAN zeigt
   der Knopf beim zweiten Tipp oft schon „Pause“ und schickt das dann auch – das ist kein Fehler
   von B17, sondern Entscheidung 21.
-- ⏳ **Zweimal schnell auf ✕ tippen** (B40) in der Playlist des Players, nah am WLAN-Router und weit
-  weg, auch beim laufenden Titel: Es ist genau einer weg. Danach mehrere Titel nacheinander
+- 🟡 **Zweimal schnell auf ✕ tippen** (B40) in der Playlist des Players: Es ist genau einer weg (Matthias,
+  25. Dezember 2026). Offen: weit weg vom WLAN-Router; mehrere Titel nacheinander
   entfernen: Geht das flott genug, oder kommt dir die Sperre von 0,3 Sekunden in die Quere? Beim
   letzten Titel der Liste rückt die Bibliothek nach; am Tablet (820 × 1180) lag dann „+ Hochladen“
   unter dem Finger, ein zweiter Tipp öffnet die Dateiauswahl – stört das?
@@ -2011,7 +2092,9 @@ echtem WLAN und Handy-Browser):
   auswählen und am Rechner „Handy“ ausschalten, solange das erste noch hochlädt. Kommt das erste
   ganz in die Bibliothek, und steht das zweite am Handy unter „nicht geladen“? Dann erscheint das
   Banner, und nichts lässt sich mehr steuern. Wieder eingeschaltet, verbindet sich die Seite selbst.
-- ⏳ **Länger als fünf Minuten hochladen** (B44): im Player am Handy ein Video auswählen, das so
+- 🟡 **Länger als fünf Minuten hochladen** (B44): Ein Video mit 2 GB kam zweimal ganz an (Matthias,
+  25. Dezember 2026), im schnellen WLAN aber schon nach 68 und 81 Sekunden – die fünf Minuten sind damit nicht
+  geprüft. Dafür im Player am Handy ein Video auswählen, das so
   lange braucht (bei 40 MBit/s etwa 2 GB, am besten weit weg vom Router), und das Display anlassen.
   Kommt es ganz in die Bibliothek? Danach dasselbe noch einmal und das Handy dabei sperren: Lädt es
   weiter, oder steht nach dem Entsperren „Verbindung abgebrochen“ da? Der Rechner wartet eine Minute
@@ -2019,8 +2102,9 @@ echtem WLAN und Handy-Browser):
 
 ## Entscheidungen
 
-Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026) und Nr. 21
-(seit dem 22. Dezember 2026). In Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
+Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026), Nr. 21 (seit dem
+22. Dezember 2026) sowie Nr. 22 und 23 (seit dem 25. Dezember 2026). In Klammern steht jeweils der
+Vorschlag; er gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
 stimmen:
 
 1. **Reihenfolge** – entschieden am 6. Dezember 2026 („Ja, wie im Plan“): die Etappen wie in der
@@ -2090,6 +2174,12 @@ stimmen:
     starten“ und die anderen Start-Knöpfe der Leiste am Rechner (B46), siehe unten. Keine haben am
     Rechner Play/Pause, Start/Pause, die Schalter der Leiste (NDI, Stream, Handy, Ton) und der Start
     von Testton und RTA; dort ist nicht gemessen, was ein Doppelklick anrichtet.
+22. **ATEM verbunden: auch den Bildschirm anlassen?** (B58) F26 hält nur den Rechner wach; bei der Abnahme
+    am 25. Dezember 2026 ging der Bildschirm nach einer Minute aus. (Ja, solange der Mischer verbunden ist.)
+23. **„Unverändert“ mit Ton, den der Player nicht kann: vorher fragen?** (B57) Wunsch vom 25. Dezember 2026:
+    vielleicht nachfragen, ob nur der Ton umgerechnet werden soll. (Ohne Frage umrechnen und es am Medium
+    zeigen: Am Bild ändert sich nichts, und lädt jemand vom Handy hoch, sitzt vielleicht niemand am Rechner,
+    der antwortet.)
 
 Entschieden – damit nichts neu gefragt wird:
 
@@ -2306,7 +2396,8 @@ Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WER
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
 - **Dezember 2026:** Noch vier kleine Pakete vor 0.3.0 (24. Dezember, je ein Test oder ein Schritt im
-  E2E, am alten Stand rot). Am Gerät offen: der Touch-Monitor, und ob der Laptop am Mischer wach bleibt.
+  E2E, am alten Stand rot). Am Gerät bestätigt (25. Dezember): der Schnellstart im Stage-Timer, die Kachel
+  bei laufender NDI-Ausgabe, wach im Probebetrieb des ATEM. Offen: der Touch-Monitor und der echte Mischer.
   - **Verbundene Geräte halten den Rechner wach (F26):** `LaufendStand` trägt `verbindungen` für ATEM,
     NovaStar und OSC. Daraus folgen die Zeilen in „Wirklich beenden?“, das Wachhalten (der Bildschirm
     darf ausgehen) und die Akku-Warnung; Aufträge stehen deswegen nicht zurück. Was kein Ende meldet,
