@@ -158,6 +158,11 @@ Aus dem Review vom Dezember 2026 (R1 und R2, unter „Erledigt“ im Gesamtplan)
   der gebauten index.html entstand per `replace` einer festen Zeichenkette – nach einer
   Änderung der CSP wäre sie wirkungslos geblieben. `ohneInlineSkripte` (`src/shared/csp.ts`)
   wirft, und `npm run check:csp` prüft das Ergebnis.
+- **Fehlertexte, die das Haus verlassen, nennen keinen Ordner** (B56, 25.12.2026). Node schreibt in
+  jeden Fehler den ganzen Pfad (`EBUSY …, stat 'C:\Users\…'`), unter Windows samt Benutzername. Seit der
+  Grund eines gescheiterten Imports am Handy steht, stünde er auf einer Seite, die jeder im Netz öffnen
+  kann; `ohneOrdner` in `player/handyImporte.ts` lässt nur den Dateinamen übrig. Bei allem, was eine
+  Fernsteuerung neu mitschickt, fragen: Woher kommt der Text, und was steht im schlimmsten Fall darin?
 - **Eine Prüfung an drei Stellen kopiert, ist an einer falsch.** Die Regel für sichere Dateinamen
   stand dreimal da und ließ überall `..` durch; heute `istGespeicherterName`
   (`shared/dateiname.ts`).
@@ -770,6 +775,28 @@ Gemeinsam ist ihnen: Der eigene Code war richtig, die Vorgabe darunter nicht.
   er fehlte also immer, und „fehlt = an“ machte daraus in jeder Stellung „An“ (Abnahme 10.12.2026).
   Fehlt ein Wert, ist „unbekannt“ ehrlicher als eine Vorgabe; `SHQueryUserNotificationState`
   meldete in allen Stellungen dasselbe und taugt nicht als Gegenprobe.
+- **„Das kann Chromium nicht“ messen, bevor die App deswegen ablehnt** (B57, 25.12.2026). Im Code stand,
+  PCM-Ton spiele der Player nicht; der Import wies deshalb Kamera-Videos ab, und der Plan wollte ihren
+  Ton umrechnen. Gemessen spielt er ihn. Umgekehrt bleibt er bei Dolby, DTS und Apple Lossless stumm,
+  ohne einen Fehler zu melden. Bei jeder Liste „kann er / kann er nicht“ fragen: Wer hat das wann
+  gemessen? Und was sähe der Nutzer, wenn sie falsch ist – eine Absage oder ein stummes Video?
+
+## Fortschritt und Zustände (Import und Upload, 25. Dezember 2026)
+
+Aus der Abnahme von Matthias: „Analyse ist wenig aussagekräftig“, der Balken stand auf einem Drittel und
+sprang dann ans Ende (B55); am Handy war unklar, „ob’s hängt oder funktioniert“ (B56).
+
+- **Ein Balken ohne Zahl darf nicht aussehen wie eine Zahl.** Der Baustein stand fest auf 33 % und
+  blinkte. Ohne Zahl läuft er durch (`components/ui/progress.tsx`), mit abgeschalteten Animationen füllt
+  er blass die ganze Breite.
+- **Welche Arbeit steckt hinter dem Wort, und wie lange kann sie dauern?** „Analyse“ hieß fast immer:
+  misst die Lautheit und liest dafür die ganze Datei. Ihren Fortschritt gab es längst (`onProgress`),
+  der Import reichte ihn nur nicht weiter. Bei jedem Schritt über ein paar Sekunden: Wie heißt er für
+  den, der davor sitzt, und woher kommt die Zahl?
+- **Stillstand zeigen statt einer Schätzung.** Eine Restzeit aus altem Tempo läuft weiter, wenn die
+  Verbindung steht. Kommt eine Weile nichts Neues, sagt die Anzeige das („stockt seit 12 s“).
+- **Der Ausgang gehört in den Stand, nicht nur in eine Meldung.** Wer die Meldung verpasst (kein WLAN,
+  Seite neu geladen, „Erledigte entfernen“ am Rechner), erfährt sonst nie, dass etwas scheiterte.
 
 ## Live-Ausgaben (Stream fürs Heimnetz, 21. November 2026)
 

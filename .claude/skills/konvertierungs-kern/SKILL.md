@@ -24,7 +24,9 @@ rein in `mediaInfoParse.ts`), **alle Entscheidungen in `src/shared/convertPlan.t
 | Zwei Streams (ST10) | `auftragWartet` in `convert/auftragsPrioritaet.ts`: Player und Stage-Timer senden zugleich (Stream oder NDI; beides in EINEM Werkzeug zählt einmal – eine Erfassung, eine Kopie). `JobList` trägt den Grund in `wartet` (Zeile und Protokoll „wartet: …“/„wartet nicht mehr: …“) und hat `startNow`; IPC `startNow` je Liste (Player: `convertStartNow`), Knopf `components/TrotzdemJetzt.tsx`. Downloads warten nie. Die Lage ändert sich ohne Anstoß (NDI, Stream endet) – darum der Takt der Schlange |
 | Aufträge während einer Ausgabe (ST9) | Lage rein in `convert/auftragsPrioritaet.ts` (aus `LaufendStand`: Stream, NDI, Ausgabefenster), angewandt in `runFfmpeg.ts`: niedrige Priorität für alle laufenden (Abgleich im Sekundentakt und bei Start/Stopp eines Streams), `mitWenigThreads` (Decoder je `-i`, Filter einzeln, Encoder vor der Ausgabe) für jeden, der dann beginnt. Verdrahtet in `main/index.ts` per Rückruf – kein Import aus `beenden/` (Kreis). Neue Ausgabe = Eintrag in `LaufendStand`, dann gilt es von selbst |
 | Auftragsliste | von `JobList` erben (`jobs/jobList.ts`): `add(job, spec, key?)`, nur `run(job, spec, signal)` schreiben, Fehler an `fail()`, Aufräumen nach Abbruch in `onCanceled`; Muster `convert/converterJobs.ts` |
-| Labor Player-Import | `convert/player.lab.test.ts`: Quellen per lavfi durch Plan und Argumente des Imports, je Encoder, den der Rechner hat (CPU und GPU); prüft Pixel im Ergebnis (Blur-Rand ohne Grün) und dass ein Video aus dem Konverter (Laptop-Playout) nur umverpackt wird |
+| Was ein Auftrag gerade tut (B55) | `shared/auftragsSchritt.ts`: `schritt` am Auftrag (prüfen, messen, umrechnen, ton, kopieren, vorschaubild), `progress` gilt **im Schritt**. Das Wort bildet `auftragsZustand`, ob der Balken durchläuft, sagt `fortschrittUnbekannt`, was zu einem Plan gehört, `rechenSchritt(plan)` – gleich in Import-Liste, Video-Konverter und auf der Handy-Seite, nie je Werkzeug. `convert/auftragsSchritte.test.ts` schreibt den Verlauf beider Auftragslisten mit |
+| Bild behalten, nur den Ton rechnen (B57) | `ConvertOptions.keepVideo`: `planConversion` übernimmt jedes Bild Bit für Bit (H.264, H.265, VP9, AV1; keine Filter, Maße der Quelle), der Ton wird AAC. Ohne die Option gilt das Übernehmen nur für passendes H.264. Nutzer: Import mit „Unverändert“ (`audioOnlyOptions` in `player/playerPlan.ts`) |
+| Labor Player-Import | `convert/player.lab.test.ts`: Quellen per lavfi durch Plan und Argumente des Imports, je Encoder, den der Rechner hat (CPU und GPU); prüft Pixel im Ergebnis (Blur-Rand ohne Grün) und dass ein Video aus dem Konverter (Laptop-Playout) nur umverpackt wird; „nur der Ton“ (B57) mit H.264, H.265, VP9 und AV1: Prüfsumme der Videospur gleich (`-map 0:v:0 -c copy -f md5 -`), Drehung, Seitenverhältnis und fourcc wie vorher, der Ton beginnt und endet auf 10 ms an derselben Stelle |
 | Video-Generator | Zeitachse, Ken Burns, Filter, Bildliste (auch Ausschnitte), Ton-Graph, Musik, Absenken rein in `shared/videoGenPlan.ts` (+ Labortest `convert/videoGen.lab.test.ts` mit echtem ffmpeg); gemeinsame Schritte `convert/videoGenRender.ts`, Rechenlauf `convert/videoGenJobs.ts`, „Vorschau rechnen“ `convert/videoGenPreview.ts` |
 
 ## Vorgehen
@@ -36,6 +38,12 @@ rein in `mediaInfoParse.ts`), **alle Entscheidungen in `src/shared/convertPlan.t
 3. **Neue Quelle von Wissen** (z. B. ein ffprobe-Feld) im Parser ergänzen (`mediaInfoParse.ts`)
    und mit echter ffprobe-Ausgabe als Fixture testen (`__fixtures__/`). Beispiel: die
    EXIF-Drehung von Fotos steckt nur in den Frame-Seitendaten (`3x3 displaymatrix`).
+   **Was der Player ohne Umrechnen spielt, ist gemessen, nicht nachgeschlagen** (`DIRECT_AUDIO` und
+   `directPlayProblem` in `player/playerPlan.ts`, B57, Electron 45): Zu hören sind AAC, MP3, Opus, FLAC,
+   Vorbis und das PCM der Kameras, auch mit acht Kanälen und 96 kHz. Stumm bleiben AC-3, E-AC-3, DTS, Apple
+   Lossless, MP2, WMA, ADPCM und seltene PCM-Arten – **ohne Fehler, das Bild läuft weiter**. Ein Format
+   kommt erst dazu, wenn sein Ton gemessen ist: Datei je Format per lavfi, `<video>` in einem
+   unsichtbaren, stummen Fenster, Analysator dahinter; dazu nach einem Sprung und in der Schleife.
 4. **GPU-/Schnell-Encoder nur nach Probelauf**; Aufträge über `encodeWithFallback()` (scheitert
    die GPU, einmal CPU). Halbfertige Ausgabedatei bei Fehler löschen. **Pixelformat des Encoders
    (Quick Sync: nv12) erst ganz am Ende**, nach dem geplanten planaren Format: Sonst handeln Filter

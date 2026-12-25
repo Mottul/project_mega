@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B58 · F3, F25 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B55 bis B58 aus der Abnahme am 25. Dezember; F25 aus Etappe 5 vorgeholt, weil Matthias dabei danach fragte) |
+| **3 – Täglich spürbar** | B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B54 · F3, F25 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember; F25 aus Etappe 5 vorgeholt, weil Matthias bei der Abnahme am 25. Dezember danach fragte) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -408,10 +408,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B52** | Doppelklick auf ✕: auch dann nur ein Eintrag weg, wenn das Fenster dazwischen kurz hängt | S | – |
 | **B53** | Mit dem Finger sichtbar auch in Favoriten, Bibliothek und Player-Bühne | S | – |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
-| **B55** | Import im Video-Player: sagen, was gerade passiert, mit Fortschritt auch beim Messen der Lautheit | S | – |
-| **B56** | Handy: Fortschritt beim Hochladen, danach der Stand des Imports | S–M | B55 (dieselben Wörter) |
-| **B57** | „Unverändert“: nur den Ton umrechnen, wenn der Player ihn nicht kann | S–M | Entscheidung Nr. 23 |
-| **B58** | ATEM verbunden: auch der Bildschirm bleibt an | S | Entscheidung Nr. 22 |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -745,74 +741,6 @@ Ob der Prozessor diese Nachfragen verträgt, zeigt nur das Gerät.
 **Abnahme:** am Prozessor: Strom weg – nach höchstens zwei Minuten „getrennt“; eine Stunde verbunden ohne
 Bedienung – kein Abriss. Ein Schein-Gerät auf 127.0.0.1 zeigt das nicht: Dort antwortet das
 Betriebssystem weiter.
-
-### B55 – Import im Video-Player: sagen, was gerade passiert
-
-**Heute** (Abnahme am 25. Dezember 2026, danach im Code und im Protokoll nachgesehen): Hinter einem Import
-steht oft lange „Analyse“, und der Balken steht still auf einem Drittel. Fast die ganze Zeit misst die App
-dabei die Lautheit (wenn „Lautheit angleichen“ an ist) und liest dafür die Datei einmal ganz: 20 s bei
-einem Musikvideo, das danach in 47 s umgerechnet war; bei einem langen Video neben einem laufenden Stream
-über zwei Minuten, dann brach Matthias ab. Den Fortschritt dieser Messung gibt es (`onProgress` an
-`measureLoudness`), und der Video-Konverter zeigt ihn; der Import gibt ihn nicht weiter
-(`player/convertManager.ts`). Das Drittel ist der Baustein `Progress` mit `indeterminate`: fest 33 %
-breit, er blinkt nur. Beim Vorschaubild springt der Balken von 100 % noch einmal dorthin zurück.
-
-**So:** Jeder Schritt hat seinen Namen und seinen Fortschritt: „Prüft die Datei“, „Misst die Lautheit ·
-45 %“, „Rechnet um · 45 %“ (wird das Bild nur übernommen: „Kopiert · 45 %“), „Vorschaubild“ (der Balken
-bleibt voll). Dieselben Wörter im Video-Konverter. Ein Balken ohne bekannten Fortschritt läuft durch,
-statt bei einem Drittel zu stehen – im Baustein, gilt also auch für Handbücher, Netzwerk-Scanner und
-Video-Generator.
-
-**Abnahme:** E2E: Lautheit an, ein Clip mit langer Tonspur – der Balken steigt schon beim Messen, und die
-Zeile nennt den Schritt (am alten Stand rot); bei 1024 × 600 bleibt es eine Zeile.
-
-### B56 – Handy: Fortschritt beim Hochladen
-
-**Heute** (Abnahme am 25. Dezember 2026): Beim Hochladen zeigt die Steuerseite des Players nur „Lade 1/1:
-Name“ – bei einem 2-GB-Video über eine Minute lang. Ob es weitergeht oder hängt, sieht man nicht. Danach
-steht kurz „Fertig – 1/1 hochgeladen, wird konvertiert…“; scheitert der Import (Ton in PCM bei
-„Unverändert“), steht das nur am Rechner.
-
-**So:** Balken und Prozent aus `xhr.upload.onprogress`, dazu „850 MB von 2,0 GB · noch etwa 40 s“; mehrere
-Dateien zählen weiter „1/3“. Danach zeigt dieselbe Zeile, was der Rechner damit macht, mit den Wörtern
-aus B55, und bei einem Fehler den Grund. Dafür schickt der Server den Stand der Importe mit, die vom Handy
-kamen (Skill `fernsteuerung-seite`: ES5, relative Pfade).
-
-**Abnahme:** E2E: Hochladen über eine gebremste Leitung – der Balken steigt, bevor die Datei ganz da ist;
-eine Datei, deren Import scheitert – der Grund steht am Handy. Am Gerät: ein großes Video in langsamem
-WLAN.
-
-### B57 – „Unverändert“: nur den Ton umrechnen, wenn der Player ihn nicht kann
-
-**Heute** (Abnahme am 25. Dezember 2026): Ein Kamera-Video (`.MOV`, H.264 mit Ton in PCM) lehnt der Import
-mit „Unverändert“ ab, obwohl der Player das Bild direkt spielt (`directPlayProblem` in
-`player/playerPlan.ts`). Der Ausweg in der Meldung, eine andere Einpass-Art, rechnet auf die Größe der Wand
-um; nur wenn das Video sie schon hat, bleibt das Bild, wie es ist. Vom Handy heißt das außerdem: 2 GB
-noch einmal hochladen.
-
-**So:** Passt nur der Ton nicht, übernimmt der Import das Bild Bit für Bit und rechnet nur den Ton nach
-AAC um; das Medium trägt den Zusatz „Ton umgerechnet“. Gebaut im gemeinsamen Kern
-(`shared/convertPlan.ts`): Dort gibt es das Übernehmen heute nur für H.264, es kommt für H.265, VP9 und AV1
-dazu. Passt das Bild nicht (ProRes, H.264 mit 10 bit), lehnt er weiter ab. Vorher fragen oder gleich machen:
-Entscheidung 23.
-
-**Abnahme:** Test mit echtem ffmpeg: H.264 mit PCM in `.mov` – nach dem Import hat die Videospur dieselbe
-Prüfsumme wie vorher, der Ton ist AAC und gleich lang; ein Schritt in `e2e/player.mjs`.
-
-### B58 – ATEM verbunden: auch der Bildschirm bleibt an
-
-**Heute** (Abnahme am 25. Dezember 2026, im Probebetrieb): Mit verbundenem Mischer bleibt der Rechner wach –
-laut Protokoll über fünf Minuten, Windows ging nicht in den Standby. Der Bildschirm ging aber nach einer
-Minute aus. So stand es im Plan zu F26: Ihn hält nur eine offene Ausgabe an.
-
-**So (Vorschlag, Entscheidung 22):** Eine Verbindung zum ATEM hält auch den Bildschirm an
-(`energie/wachBedarf.ts`). Am Laptop neben dem Mischer sieht man sonst nicht, was auf Sendung ist, und wer
-ihn mit der Leertaste weckt, schneidet womöglich (Leertaste = Cut; ob Windows diese erste Taste schluckt,
-ist nicht nachgestellt). Nach einem Abriss gilt das wie heute noch zehn Minuten. NovaStar und OSC halten
-weiter nur den Rechner wach.
-
-**Abnahme:** `energie/wachBedarf.test.ts`; am Laptop: „Bildschirm aus“ nach einer Minute, Mischer
-verbunden – er bleibt an, nach dem Trennen geht er aus.
 
 ## D – Rückgängig
 
@@ -1478,11 +1406,6 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   nächsten danach 0,09 und 0,06 s (CI 51178108970). (Vorschlag: Auf knappen Rechnern den Rückstand
   nur noch ausgeben und nur werten, dass der Import wartet – das hält den Schritt dort nach der
   Gegenprobe im Skill `electron-e2e` verlässlich rot, die Zeit kaum.)
-- **Drei Upload-Tests warten je eine Sekunde umsonst:** In `player/remoteUpload.test.ts` (aus B42 und
-  B44) wartet `waitFor` darauf, dass die rohe Antwort mit `{"ok":true}` endet. Node schickt sie
-  gestückelt, dahinter steht noch das Ende der Übertragung – die Bedingung wird nie wahr, und jeder
-  der drei läuft in die Zeitgrenze. Geprüft wird danach trotzdem das Richtige. Abhilfe: `includes`
-  statt `endsWith`. Gefunden bei B47 am 23. Dezember 2026.
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -1684,11 +1607,11 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
-| Seit B17, B21, B40, B42 und B44: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten und langes Hochladen | 🟡 Player, 25.12. | Flugmodus bei Jingles, OSC und Stage-Timer; zweimal auf Play; beim Hochladen ausschalten; wirklich über fünf Minuten hochladen und dabei sperren |
-| Video-Player | 🟡 Windows, 6. und 25.12. | seit B24 die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; Wunsch B25 |
+| Seit B17, B21, B40, B42, B44 und B56: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten, langes Hochladen und die Leiste dabei | 🟡 Player, 25.12. | die Leiste beim Hochladen; Flugmodus bei Jingles, OSC und Stage-Timer; zweimal auf Play; beim Hochladen ausschalten; wirklich über fünf Minuten hochladen und dabei sperren |
+| Video-Player | 🟡 Windows, 6. und 25.12. | seit B55 die Anzeige beim Import, seit B57 „Unverändert“ mit Kamera-Video; seit B24 die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6. und 25.12. | Android der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
-| ATEM-Steuerung am Mischer | ⏳ | alle sieben Punkte; Wach bleiben im Probebetrieb ✅ 25.12., der Bildschirm ging aus (B58) |
+| ATEM-Steuerung am Mischer | ⏳ | alle sieben Punkte; im Probebetrieb blieb der Rechner wach (25.12.), der Bildschirm soll es seit B58 auch |
 | Mini-Manual und LED-Wall | ⏳ | alles |
 | Video-Konverter | 🟡 Quick Sync 6.12., NVENC 18.12. | AMF, VideoToolbox, ProRes 4444 am Mac |
 | Stream fürs Heimnetz und NDI | 🟡 Player, 6. und 25.12. | zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
@@ -1733,6 +1656,12 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
 - ✅ Seit B46 bleibt eine Ausgabe nach einem Doppelklick auf „Vollbild starten“ offen, und ein Doppelklick
   auf „Vollbild beenden“ startet sie nicht neu (Matthias, 25. Dezember 2026, auch in Stage-Timer und
   Testbild; „durch das lokale Testen vielleicht nicht 100 % zuverlässig“).
+- ⏳ **Seit B55, Anzeige beim Import:** „Lautheit angleichen“ an, ein großes Video importieren. Steigt der
+  Balken schon bei „Misst die Lautheit“, und sagt dir die Zeile jederzeit, was gerade passiert?
+- ⏳ **Seit B57, „Unverändert“ mit einem Kamera-Video** (`.MOV` mit PCM-Ton – am 25. Dezember 2026 lehnte
+  der Import es noch ab): Es landet mit dem Zusatz „Unverändert“ in der Bibliothek, spielt mit Ton und
+  ohne Ruckeln, auch als Schleife im Ausgabefenster. Hast du ein Video mit Dolby-Ton, heißt es „Ton
+  umgerechnet“ und ist ebenso zu hören.
 - Wunsch offen: Vorschau ausblendbar (B25).
 
 🟡 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
@@ -1838,11 +1767,12 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
    Sekunden, gehört das in `bilderJeSchritt`.
 6. **Das Pult** (seit 2. November 2026): Keyer-Streifen mit „Auf Sendung“, „Mit Übergang“ und
    DSK-„Auto“, die Reihenfolge der kleinen Quellen, die Spalte „Übergang“ auf jeder Seite.
-7. **Wach bleiben** (seit F26, 24. Dezember 2026): Laptop am Mischer, sonst läuft nichts, das
-   Energiesparen auf eine Minute gestellt und nichts anfassen – er schläft nicht ein, mit und ohne
-   Netzteil. Mischer aus: Nach gut zehn Minuten schläft er ein. Im Probebetrieb (Matthias, 25. Dezember
-   2026) blieb der Rechner wach, und „Wirklich beenden?“ nannte die Verbindung; der Bildschirm ging nach
-   einer Minute aus (B58). Offen: der echte Mischer.
+7. **Wach bleiben** (seit F26 der Rechner, seit B58 auch der Bildschirm): Laptop am Mischer, sonst läuft
+   nichts, das Energiesparen auf eine Minute gestellt und nichts anfassen – der Bildschirm bleibt an, mit
+   und ohne Netzteil. Mischer aus: Nach gut zehn Minuten geht er aus, und der Laptop schläft ein. Im
+   Probebetrieb (Matthias, 25. Dezember 2026) blieb der Rechner wach, und „Wirklich beenden?“ nannte die
+   Verbindung; der Bildschirm ging damals nach einer Minute aus. Offen: der Bildschirm im Probebetrieb und
+   alles am echten Mischer.
 
 ⏳ **Mini-Manual und LED-Wall:** die Handy-Fassung (HTML-Datei) auf iPhone und Android öffnen, auch
 als Anhang in WhatsApp; die Kabelpläne ausdrucken – ist die gelbe Kette lesbar? Im Betrieb
@@ -1878,7 +1808,8 @@ Android):
   wuchs auf 9 s und blieb): Matthias, 25. Dezember 2026, in VLC am selben Rechner, währenddessen
   mehrere Videos importiert – die Verspätung blieb bei etwa 3 s. Im Protokoll steht je Import
   „niedrige Priorität und 2 Threads, solange läuft: Video-Player: Stream fürs Heimnetz“ und kein
-  „ffmpeg kommt nicht nach“. Aufgefallen ist dabei die Anzeige des Imports (B55).
+  „ffmpeg kommt nicht nach“. Aufgefallen ist dabei die Anzeige des Imports (seit B55 nennt sie jeden
+  Schritt).
 - ⏳ **Zwei Streams und ein Import** (seit ST10, Dezember 2026): Streams von Player und Stage-Timer
   an zwei Empfängern ansehen (Android und VLC), dann ein Video importieren. Die Zeile in der
   Bibliothek zeigt „Wartet, solange zwei Streams laufen“ (grau, nicht rot), beide Verspätungen
@@ -2069,10 +2000,15 @@ kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nic
 übrigen Werkzeuge bekommen ihre Sätze nach demselben Muster
 ([B34](#b34--info-zeile-kurze-erklärungen-je-werkzeug)).
 
-🟡 **Seit B17, B21, B40, B42 und B44, Handy-Steuerseiten** (23. Dezember 2026; das E2E prüft alles mit
-eingefrorener Verbindung, zwei Tipps ohne Abstand und halb geschickten Dateien, aber nicht mit
-echtem WLAN und Handy-Browser):
+🟡 **Seit B17, B21, B40, B42, B44 und B56, Handy-Steuerseiten** (das E2E prüft alles mit
+eingefrorener und gebremster Verbindung, zwei Tipps ohne Abstand und halb geschickten Dateien, aber
+nicht mit echtem WLAN und Handy-Browser):
 
+- ⏳ **Leiste beim Hochladen** (B56): im Player am Handy ein großes Video auswählen, am besten weit weg vom
+  WLAN-Router. Steigt die Prozentzahl gleichmäßig, und passt „noch etwa …“ ungefähr? Stimmt danach, was
+  die Leiste über den Rechner sagt, bis „In der Bibliothek“ dasteht? Einmal mittendrin die Seite neu
+  laden, solange der Rechner rechnet: Die Leiste ist wieder da. Stört sie unten am Rand, während du etwas
+  anderes bedienst?
 - 🟡 **Flugmodus** (B21; am Video-Player passt es, Matthias, 25. Dezember 2026 – offen sind Jingles, OSC und
   Stage-Timer mit demselben Baustein): Video-Player, Jingles, OSC und Stage-Timer nacheinander am Handy öffnen,
   Flugmodus zehn Sekunden an und wieder aus, ohne neu zu laden. Kommt das Banner „Keine Verbindung
@@ -2102,10 +2038,9 @@ echtem WLAN und Handy-Browser):
 
 ## Entscheidungen
 
-Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026), Nr. 21 (seit dem
-22. Dezember 2026) sowie Nr. 22 und 23 (seit dem 25. Dezember 2026). In Klammern steht jeweils der
-Vorschlag; er gilt erst, wenn du ihn bestätigst. Entschiedene behalten ihre Nummer, damit Verweise darauf
-stimmen:
+Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026) und Nr. 21 (seit dem
+22. Dezember 2026). In Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst.
+Entschiedene behalten ihre Nummer, damit Verweise darauf stimmen:
 
 1. **Reihenfolge** – entschieden am 6. Dezember 2026 („Ja, wie im Plan“): die Etappen wie in der
    [Übersicht](#übersicht-und-reihenfolge), dazu G1 und G3 aus Nr. 13.
@@ -2174,12 +2109,12 @@ stimmen:
     starten“ und die anderen Start-Knöpfe der Leiste am Rechner (B46), siehe unten. Keine haben am
     Rechner Play/Pause, Start/Pause, die Schalter der Leiste (NDI, Stream, Handy, Ton) und der Start
     von Testton und RTA; dort ist nicht gemessen, was ein Doppelklick anrichtet.
-22. **ATEM verbunden: auch den Bildschirm anlassen?** (B58) F26 hält nur den Rechner wach; bei der Abnahme
-    am 25. Dezember 2026 ging der Bildschirm nach einer Minute aus. (Ja, solange der Mischer verbunden ist.)
-23. **„Unverändert“ mit Ton, den der Player nicht kann: vorher fragen?** (B57) Wunsch vom 25. Dezember 2026:
-    vielleicht nachfragen, ob nur der Ton umgerechnet werden soll. (Ohne Frage umrechnen und es am Medium
-    zeigen: Am Bild ändert sich nichts, und lädt jemand vom Handy hoch, sitzt vielleicht niemand am Rechner,
-    der antwortet.)
+22. **ATEM verbunden: auch den Bildschirm anlassen?** (B58) – entschieden am 25. Dezember 2026 („Alle vier
+    bauen“): ja, solange der Mischer verbunden ist, auch im Probebetrieb. NovaStar und OSC halten weiter
+    nur den Rechner wach.
+23. **„Unverändert“ mit Ton, den der Player nicht kann: vorher fragen?** (B57) – entschieden am 25. Dezember
+    2026 („Alle vier bauen“): ohne Frage umrechnen und es am Medium zeigen („· Ton umgerechnet“). Am Bild
+    ändert sich nichts, und lädt jemand vom Handy hoch, sitzt vielleicht niemand am Rechner, der antwortet.
 
 Entschieden – damit nichts neu gefragt wird:
 
@@ -2395,6 +2330,27 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Vier Pakete aus der Abnahme am 25. Dezember (B55 bis B58, noch vor 0.3.0). Am Gerät
+  offen: alle vier.
+  - **Der Import sagt, was gerade passiert (B55):** „Analyse“ stand minutenlang neben einem Balken, der
+    fest auf einem Drittel stand – fast immer maß die App dabei die Lautheit und las dafür die ganze Datei.
+    Jetzt nennt jeder Auftrag seinen Schritt mit Fortschritt („Misst die Lautheit · 45 %“), im Import, im
+    Video-Konverter und am Handy mit denselben Wörtern (`shared/auftragsSchritt.ts`). Ein Balken ohne Zahl
+    läuft durch, in der ganzen App. Anders als geplant heißt es „Rechnet den Ton um“ statt „Kopiert“, wenn
+    nur das Bild übernommen wird: Bei einem Video mit 2 GB waren das 56 s, in denen ffmpeg am Ton rechnet.
+  - **Fortschritt beim Hochladen vom Handy (B56):** Eine Leiste klebt unten am Rand der Steuerseite, damit
+    sie auch da ist, während man etwas anderes bedient: Prozent, Restzeit, „stockt seit …“, danach der
+    Stand des Imports und bei einem Fehler der Grund, ohne Ordnernamen des Rechners. Der Server merkt sich
+    dafür, welche Importe vom Handy kamen und wie sie ausgingen (`player/handyImporte.ts`); jedes Handy
+    zeigt nur seine eigenen.
+  - **„Unverändert“ nimmt Kamera-Videos (B57):** Geplant war, ihren PCM-Ton umzurechnen. Nachgemessen
+    spielt der Player ihn aber, in MOV wie in MP4 – die Absage beim Import war falsch, solche Dateien gehen
+    jetzt 1:1 durch. Umgerechnet wird nur, was er wirklich nicht kann: Bei Dolby, DTS, Apple Lossless, MP2
+    und WMA läuft das Bild, aber stumm und ohne Fehler. Das Bild bleibt dabei Bit für Bit (`keepVideo` im
+    Kern, Labortest mit H.264, H.265, VP9 und AV1).
+  - **ATEM verbunden: auch der Bildschirm bleibt an (B58):** Am Laptop neben dem Mischer sieht man dort, was
+    auf Sendung ist; ging er aus und jemand weckte ihn mit der Leertaste, schnitt das womöglich. Nach einem
+    Abriss gilt es noch zehn Minuten.
 - **Dezember 2026:** Noch vier kleine Pakete vor 0.3.0 (24. Dezember, je ein Test oder ein Schritt im
   E2E, am alten Stand rot). Am Gerät bestätigt (25. Dezember): der Schnellstart im Stage-Timer, die Kachel
   bei laufender NDI-Ausgabe, wach im Probebetrieb des ATEM. Offen: der Touch-Monitor und der echte Mischer.

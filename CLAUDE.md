@@ -138,7 +138,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
 - **Aufträge** (Konverter, Player-Import, Video-Generator, YouTube-Downloader): eine Warteschlange
   mit Spuren `player`/`converter`/`download` (`services/jobs/queue.ts`), jede Auftragsliste erbt
   von `JobList` (`services/jobs/jobList.ts`: melden, abbrechen, Fertige entfernen, Fehler vs.
-  Abbruch) und schreibt nur ihr `run()`.
+  Abbruch) und schreibt nur ihr `run()`. Woran ein Auftrag arbeitet („Misst die Lautheit · 45 %“),
+  heißt überall gleich: `schritt` und `shared/auftragsSchritt.ts`.
 - **ATEM-Steuerung** (Tool-id `atem-control`, Skill `atem-steuerung`): eine Verbindung im main
   (`services/atem/`), Fenster spiegeln nur eine verdichtete `AtemView`. Ein Knopf zeigt, was der Mischer
   meldet, nie, was gedrückt wurde; Befehle laufen durch `atemCommand` (`shared/atem.ts`). Echte
