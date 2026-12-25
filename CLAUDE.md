@@ -105,8 +105,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   schlossen und zoomten Ausgaben – `appMenuTemplate` in `windows/windowPolicy.ts`; Kürzel immer
   selbst auswerten), Zoom fest auf 100 % (`loadRoute`), eine Instanz je Benutzerordner
   (`main/index.ts`). „Was läuft“ hat EINE Quelle: `LaufendStand` in `services/beenden/` – daraus
-  entstehen die Rückfrage beim Beenden, das Wachhalten (`services/energie/`: Rechner wach,
-  mit Ausgabe auch der Bildschirm) und, dass ffmpeg-Aufträge neben einer Ausgabe zurückstehen
+  entstehen die Rückfrage beim Beenden, das Wachhalten (`services/energie/`: Rechner wach, mit
+  Ausgabe oder ATEM auch der Bildschirm) und, dass ffmpeg-Aufträge neben einer Ausgabe zurückstehen
   (`convert/auftragsPrioritaet.ts`: niedrige Priorität, 2 Threads, je Spur einer). Neues, das
   läuft, dort eintragen.
 - **Handy-Fernsteuerungen** (Player/Jingle/OSC/Timer): dependency-freie HTTP-Server je Tool
@@ -138,7 +138,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
 - **Aufträge** (Konverter, Player-Import, Video-Generator, YouTube-Downloader): eine Warteschlange
   mit Spuren `player`/`converter`/`download` (`services/jobs/queue.ts`), jede Auftragsliste erbt
   von `JobList` (`services/jobs/jobList.ts`: melden, abbrechen, Fertige entfernen, Fehler vs.
-  Abbruch) und schreibt nur ihr `run()`.
+  Abbruch) und schreibt nur ihr `run()`. Woran ein Auftrag arbeitet („Misst die Lautheit · 45 %“),
+  heißt überall gleich: `schritt` und `shared/auftragsSchritt.ts`.
 - **ATEM-Steuerung** (Tool-id `atem-control`, Skill `atem-steuerung`): eine Verbindung im main
   (`services/atem/`), Fenster spiegeln nur eine verdichtete `AtemView`. Ein Knopf zeigt, was der Mischer
   meldet, nie, was gedrückt wurde; Befehle laufen durch `atemCommand` (`shared/atem.ts`). Echte

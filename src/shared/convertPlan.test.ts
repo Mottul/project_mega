@@ -314,6 +314,26 @@ describe('planConversion – Player', () => {
     expect(plan(video({ rotation: 180 }), player).video?.copy).toBe(false)
     expect(plan(video({ width: 1440, sar: '4:3' }), player).video?.copy).toBe(false)
   })
+  it.each([
+    [
+      'H.264 vom hochkant gehaltenen Handy',
+      { rotation: 90, displayWidth: 1080, displayHeight: 1920 }
+    ],
+    ['H.265 in HDR', { codecName: 'hevc', pixFmt: 'yuv420p10le', hdr: 'hlg' as const }],
+    ['VP9 mit variabler Bildrate', { codecName: 'vp9', fpsMode: 'vfr' as const }],
+    ['AV1 mit gestauchten Pixeln', { codecName: 'av1', width: 1440, sar: '4:3' }],
+    ['H.264 mit Halbbildern', { scan: 'tff' as const }]
+  ])('Bild behalten, nur der Ton wird gerechnet: %s', (_name, v) => {
+    const p = plan(
+      mediaInfo({ video: [videoTrack(v)], audio: [audioTrack({ codecName: 'ac3', channels: 6 })] }),
+      { ...player, keepVideo: true }
+    )
+    const { displayWidth: width, displayHeight: height } = videoTrack(v)
+    expect(p.video).toMatchObject({ copy: true, filters: [], pixFmt: null, width, height })
+    expect(p.audio).toMatchObject({ codec: 'aac', channels: null, sampleRate: 48000, filters: [] })
+    expect(p.steps).toEqual(['Video unverändert übernommen'])
+    expect(p.durationSec).toBe(mediaInfo().durationSec)
+  })
   it('Standbild -> JPG in Wandgröße, Transparenz auf Schwarz', () => {
     const still = mediaInfo({
       isStill: true,

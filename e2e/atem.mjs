@@ -5,6 +5,7 @@
 
 import assert from 'node:assert/strict'
 import { startAtemFake } from './atemFake.mjs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   beendenNennt,
@@ -163,6 +164,24 @@ try {
         await sleep(500)
         const { phase } = await page.evaluate(() => window.api.atem.status())
         assert.equal(phase, 'verbunden')
+      }
+    ],
+    [
+      'verbunden bleibt auch der Bildschirm an (B58)',
+      async () => {
+        // Im Takt von 3 s abgeglichen; die letzte Zeile zählt, nicht irgendeine
+        const wach = () =>
+          readFileSync(join(ctx.userData, 'avtoolbox-debug.log'), 'utf8')
+            .split(/\r?\n/)
+            .filter((z) => z.includes('[wach]'))
+            .pop() ?? ''
+        assert.ok(
+          await waitFor(
+            () => /Bildschirm bleibt an: ATEM-Steuerung verbunden/.test(wach()),
+            15_000
+          ),
+          'Protokoll: ' + wach()
+        )
       }
     ],
     [

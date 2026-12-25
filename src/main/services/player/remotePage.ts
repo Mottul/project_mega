@@ -30,7 +30,7 @@ ${pwaHead('#09090b')}
   :root { --bg:#09090b; --card:#18181b; --muted:#27272a; --fg:#fafafa; --sub:#a1a1aa; --gold:#ffce2c; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; background:var(--bg); color:var(--fg);
-    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; padding:14px; padding-bottom:40px; }
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; padding:14px; padding-bottom:120px; }
   h3 { margin:18px 0 8px; font-size:14px; color:var(--sub); font-weight:600; }
   .card { background:var(--card); border:1px solid var(--muted); border-radius:12px; padding:12px; }
   .row { display:flex; align-items:center; gap:8px; }
@@ -71,8 +71,27 @@ ${pwaHead('#09090b')}
     padding:9px 14px; font-size:14px; cursor:pointer; flex:0 0 auto; }
   .iconbtn { background:var(--muted); border:1px solid #3f3f46; border-radius:10px; padding:9px;
     min-height:0; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 auto; }
-  .uprog { font-size:12px; color:var(--sub); }
-  .uprog.active { padding:6px 2px; }
+  /* Hochladen: klebt unten am Rand. So bleibt es im Bild, wohin man auch scrollt, und unter dem Finger
+     verrutscht nichts, wenn es kommt und geht (der Platz dafür ist das padding-bottom am body) */
+  #uprog { position:fixed; left:0; right:0; bottom:0; z-index:40; padding:10px 14px 16px;
+    background:var(--card); border-top:1px solid #3f3f46; }
+  /* Ohne Verbindung ist unbekannt, was der Rechner macht. Wie viel geladen ist, weiß das Handy selbst */
+  html.mb-offline #uprog { pointer-events:auto; }
+  html.mb-offline #uprog.laedt { opacity:1; }
+  .upkopf { display:flex; gap:10px; font-size:14px; font-weight:600; }
+  #upwas { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #upzahl { flex:0 0 auto; font-variant-numeric:tabular-nums; }
+  .upbahn { height:8px; margin:7px 0 6px; border-radius:99px; background:var(--muted); overflow:hidden; }
+  #upbalken { width:0; height:100%; border-radius:99px; background:var(--gold); }
+  #upbalken.laeuft { width:33.3%; animation:laeuft 1.6s ease-in-out infinite; }
+  @keyframes laeuft { from { transform:translateX(-100%); } to { transform:translateX(300%); } }
+  @media (prefers-reduced-motion: reduce){ #upbalken.laeuft { width:100%; opacity:.4; animation:none; } }
+  #upklein { font-size:12px; color:var(--sub); font-variant-numeric:tabular-nums; }
+  #upklein.stockt { color:#eab308; }
+  #upfehler { display:flex; align-items:flex-start; gap:8px; margin-bottom:4px; font-size:13px; line-height:1.4; color:#fca5a5; }
+  #upgrund { flex:1; min-width:0; max-height:40vh; overflow:auto; overflow-wrap:anywhere; }
+  #upfehler .x { margin:-10px -12px 0 0; }
+  #schild { position:fixed; top:0; right:0; bottom:0; left:0; z-index:60; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; }
   .chip { background:var(--muted); border:1px solid #3f3f46; border-radius:999px;
     padding:10px 16px; font-size:15px; color:var(--fg); cursor:pointer; }
@@ -208,8 +227,20 @@ ${pwaHead('#09090b')}
       </label>
     </div>
   </div>
-  <div id="uprog" class="uprog"></div>
   <div id="library" class="list"></div>
+
+  <div id="uprog" style="display:none">
+    <div id="upfehler" role="alert" style="display:none">
+      <div id="upgrund"></div>
+      <button id="upweg" class="x" aria-label="Meldung ausblenden" title="Meldung ausblenden">✕</button>
+    </div>
+    <div id="upstand">
+      <div class="upkopf"><span id="upwas"></span><span id="upzahl"></span></div>
+      <div class="upbahn"><div id="upbalken"></div></div>
+      <div id="upklein"></div>
+    </div>
+  </div>
+  <div id="schild" style="display:none"></div>
 
 <script>
 (function(){
@@ -450,39 +481,159 @@ ${pwaHead('#09090b')}
     var a=e.target.closest('[data-add]'); if(a) api({type:'add',mediaIds:[a.dataset.add]});
   });
 
-  // Upload vom Tablet/Handy: Dateien nacheinander als rohen Body senden. Die
-  // Kamera-Schaltfläche nutzt dieselbe Warteschlange (capture -> direkt aufnehmen).
-  function onPick(){ var fl=this.files; if(fl&&fl.length) uploadQueue(Array.prototype.slice.call(fl)); this.value=''; }
+  // Hochladen: Dateien gehen nacheinander als roher Body an den Rechner, auch die der Kamera-Knöpfe.
+  // Danach zeigt dieselbe Leiste, was der Rechner damit macht. Er meldet den Stand aller Importe, die
+  // von einem Handy kamen (handyImporte.ts); hier stehen nur die eigenen, auch nach einem Neuladen.
+  var warte=[], gesamt=0, nr=0, laedt=null;  // laedt: die Datei, die gerade unterwegs ist
+  var importe=null, importeVon=0, meine=[], geschafft=0, letzter='', fehler=[], fehlerHtml='', geht=0;
+  try{ var mu=JSON.parse(localStorage.getItem('av-uploads')); if(Array.isArray(mu)) meine=mu; }catch(_e){}
+
+  function onPick(){
+    var neu=Array.prototype.slice.call(this.files||[]); this.value='';
+    if(!neu.length) return;
+    // Ist noch etwas unterwegs, zählt es mit. Sonst beginnt es von vorn, alte Meldungen sind erledigt
+    if(!laedt&&!meine.length){ gesamt=nr=geschafft=0; fehler=[]; }
+    gesamt+=neu.length; warte=warte.concat(neu);
+    if(laedt) uploadZeigen(); else weiter();
+  }
   el('file').addEventListener('change', onPick);
   el('cam').addEventListener('change', onPick);
   el('vidcam').addEventListener('change', onPick);
-  // Abgewiesene Dateien (zu groß, kein Platz, Typ) werden mit Grund gemeldet und übersprungen.
-  function uploadQueue(files){
-    var total=files.length, done=0, failed=[], prog=el('uprog'); prog.className='uprog active';
-    function skip(f,why){ failed.push(f.name); prog.textContent=f.name+': '+why; setTimeout(next,1800); }
-    function next(){
-      if(!files.length){
-        prog.textContent='Fertig – '+done+'/'+total+' hochgeladen'+(done?', wird konvertiert…':'')+(failed.length?' · nicht geladen: '+failed.join(', '):'');
-        setTimeout(function(){ prog.className='uprog'; prog.textContent=''; },failed.length?9000:5000); return; }
-      var f=files.shift();
-      // Grenze des Rechners vorab prüfen – sonst ginge die Datei erst ganz über das WLAN.
-      var max=state&&state.maxUploadBytes;
-      if(max&&f.size>max){ skip(f,'zu groß (höchstens '+Math.round(max/1073741824)+' GB)'); return; }
-      prog.textContent='Lade '+(done+failed.length+1)+'/'+total+': '+f.name;
-      var xhr=new XMLHttpRequest();
-      xhr.open('POST','api/upload');
-      xhr.setRequestHeader('x-filename', encodeURIComponent(f.name));
-      xhr.setRequestHeader('content-type','application/octet-stream');
-      xhr.onload=function(){
-        if(xhr.status>=200&&xhr.status<300){ done++; next(); return; }
-        var msg=''; try{ msg=JSON.parse(xhr.responseText).error||''; }catch(_){}
-        skip(f,msg||('Fehler '+xhr.status));
-      };
-      xhr.onerror=function(){ skip(f,'Verbindung abgebrochen'); };
-      xhr.send(f);
-    }
-    next();
+
+  // Abgewiesene Dateien (zu groß, kein Platz, Typ) halten die anderen nicht auf
+  function daneben(name,grund){ fehler.push({name:name,grund:grund}); weiter(); }
+  function weiter(){
+    var f=warte.shift(), jetzt=performance.now();
+    laedt=null;
+    if(!f){ auswerten(); return; }
+    nr++;
+    // Grenze des Rechners vorab prüfen – sonst ginge die Datei erst ganz über das WLAN.
+    var max=state&&state.maxUploadBytes;
+    if(max&&f.size>max){ daneben(f.name,'zu groß (höchstens '+Math.round(max/1073741824)+' GB)'); return; }
+    laedt={name:f.name,alles:f.size,da:0,beginn:jetzt,zuletzt:jetzt,proben:[]};
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST','api/upload');
+    xhr.setRequestHeader('x-filename', encodeURIComponent(f.name));
+    xhr.setRequestHeader('content-type','application/octet-stream');
+    xhr.upload.onprogress=function(e){ unterwegs(e.loaded); };
+    xhr.onload=function(){
+      var a={}; try{ a=JSON.parse(xhr.responseText)||{}; }catch(_e){}
+      if(xhr.status<200||xhr.status>=300){ daneben(f.name,a.error||('Fehler '+xhr.status)); return; }
+      if(a.auftrag){ meine.push({id:a.auftrag,name:f.name,seit:performance.now()}); merken(); }
+      else { geschafft++; letzter=f.name; }
+      weiter();
+    };
+    xhr.onerror=function(){ daneben(f.name,'Verbindung abgebrochen'); };
+    xhr.send(f);
+    uploadZeigen();
   }
+  function unterwegs(da){
+    var jetzt=performance.now(), p=laedt.proben;
+    // Reißt die Verbindung ab, beginnt der Browser von selbst noch einmal von vorn
+    if(da<laedt.da) p.length=0;
+    if(da!==laedt.da) laedt.zuletzt=jetzt;
+    laedt.da=da;
+    // Zuerst füllt sich nur der Puffer des Handys, das zählt nicht als Tempo
+    if(jetzt-laedt.beginn>1000) p.push([jetzt,da]);
+    while(p.length>2&&jetzt-p[0][0]>10000) p.shift();
+    uploadZeigen();
+  }
+  // aus dem Tempo der letzten 10 s, gerundet: Im WLAN schwankt es, die Zahl soll nicht zappeln
+  function restzeit(){
+    var p=laedt.proben, a=p[0], b=p[p.length-1];
+    if(!a||b[0]-a[0]<3000||b[1]<=a[1]) return '';
+    var s=(laedt.alles-b[1])*(b[0]-a[0])/(b[1]-a[1])/1000;
+    return s<10?' · gleich da':' · noch etwa '+(s<95?Math.round(s/10)*10+' s':Math.round(s/60)+' min');
+  }
+  // 1024er-Stufen wie im Explorer und wie die Grenze des Rechners
+  function groesse(n){
+    var mb=n/1048576;
+    if(mb>=1024) return (mb/1024).toFixed(1).replace('.',',')+' GB';
+    return (mb<10?mb.toFixed(1).replace('.',','):Math.round(mb))+' MB';
+  }
+
+  function merken(){
+    try{ localStorage.setItem('av-uploads',JSON.stringify(meine.map(function(m){ return {id:m.id,name:m.name}; }))); }catch(_e){}
+  }
+  // Was wurde aus meinen Dateien? Kennt der Rechner eine nicht, wurde die App neu gestartet, und es
+  // gibt nichts mehr zu zeigen. Das sagt aber nur ein Stand, der nach der Datei kam: Hängt gerade die
+  // Verbindung, ist der letzte älter und weiß noch nichts von ihr (3 s Luft für einen, der noch
+  // unterwegs war – danach gilt der Strom als tot, und der Rechner schickt alles neu).
+  function auswerten(){
+    var vorher=meine.length, da={};
+    if(importe){
+      importe.forEach(function(i){ da[i.id]=i; });
+      meine=meine.filter(function(m){
+        var s=m.stand=da[m.id];
+        if(!s) return importeVon-m.seit<3000;
+        if(s.fertig){ geschafft++; letzter=m.name; }
+        if(s.fehler) fehler.push({name:m.name,grund:s.fehler});
+        return !s.fertig&&!s.fehler;
+      });
+    }
+    if(meine.length!==vorher) merken();
+    uploadZeigen();
+  }
+  function importeNeu(liste){ if(liste){ importe=liste; importeVon=performance.now(); auswerten(); } }
+
+  function uploadZeigen(){
+    var jetzt=performance.now(), was='', zahl='', klein='', anteil=0, laeuft=false, stockt=false;
+    // „Fertig“ geht von selbst, ein Fehler erst, wenn ihn jemand wegtippt
+    if(laedt||meine.length||fehler.length||!geschafft) geht=0;
+    else if(!geht) geht=jetzt+6000;
+    else if(jetzt>=geht) geht=geschafft=0;
+    if(laedt){
+      var ganz=laedt.da>=laedt.alles, still=jetzt-laedt.zuletzt;
+      stockt=!ganz&&still>5000;
+      was='Lädt '+(gesamt>1?nr+'/'+gesamt+' · ':'')+laedt.name;
+      anteil=laedt.da/(laedt.alles||1);
+      zahl=Math.floor(anteil*100)+' %';
+      klein=ganz?'Ganz da – der Rechner legt sie ab'
+        :groesse(laedt.da)+' von '+groesse(laedt.alles)+(stockt?' · stockt seit '+Math.round(still/1000)+' s':restzeit());
+    } else if(meine.length){
+      // die, an der gearbeitet wird – sonst die erste, die wartet
+      var m=meine.filter(function(x){ return x.stand&&x.stand.progress!==0; })[0]||meine[0], s=m.stand;
+      was=(s?s.text:'Hochgeladen')+' · '+m.name;
+      laeuft=!s||s.progress===null;
+      anteil=laeuft?0:s.progress;
+      if(anteil>0&&anteil<1) zahl=Math.round(anteil*100)+' %';
+      klein=meine.length>1?'Noch '+meine.length+' Dateien – das macht der Rechner allein':'Hochgeladen – den Rest macht der Rechner allein';
+    } else if(geschafft){
+      var alle=geschafft+fehler.length;
+      was='Fertig · '+(alle===1?letzter:(fehler.length?geschafft+' von ':'')+alle+' Dateien');
+      anteil=1; klein='In der Bibliothek';
+    }
+    el('upwas').textContent=was;
+    el('upzahl').textContent=zahl;
+    el('upklein').textContent=klein;
+    el('upklein').className=stockt?'stockt':'';
+    el('upbalken').className=laeuft?'laeuft':'';
+    el('upbalken').style.width=laeuft?'':(anteil*100).toFixed(1)+'%';
+    el('upstand').style.display=was?'':'none';
+    fehlerZeigen();
+    el('uprog').className=laedt?'laedt':'';
+    el('uprog').style.display=was||fehler.length?'':'none';
+  }
+  // Gleiche Gründe zusammen: 30 Fotos und kein Platz auf dem Rechner sind eine Meldung, nicht 30
+  function fehlerZeigen(){
+    var gruende=[], je={}, h='';
+    fehler.forEach(function(f){
+      if(!je['#'+f.grund]){ je['#'+f.grund]=[]; gruende.push(f.grund); }
+      je['#'+f.grund].push(f.name);
+    });
+    gruende.forEach(function(g){
+      var n=je['#'+g];
+      h+='<div><b>'+esc(n.length>3?n.slice(0,2).join(', ')+' und '+(n.length-2)+' weitere':n.join(', '))+'</b> – '+esc(g)+'</div>';
+    });
+    // nur Neues zeichnen: Sonst spränge ein langer Grund beim Lesen jede Sekunde nach oben
+    if(h!==fehlerHtml){ fehlerHtml=h; el('upgrund').innerHTML=h; el('upfehler').style.display=h?'':'none'; }
+  }
+  el('upweg').addEventListener('click',function(){
+    fehler=[]; geschafft=0; uploadZeigen();
+    // Unter dem ✕ liegt jetzt die Bibliothek: Ein doppelter Tipp legte ein Medium in die Playlist
+    el('schild').style.display=''; setTimeout(function(){ el('schild').style.display='none'; },X_SPERRE_MS);
+  });
+  setInterval(function(){ if(meine.length) auswerten(); else if(laedt||geht) uploadZeigen(); },1000);
 
   function loadLib(){ fetch('api/library').then(function(r){return r.json();}).then(function(l){ lib=l; renderLib(); renderSaved(); }).catch(function(){}); }
 
@@ -490,11 +641,12 @@ ${pwaHead('#09090b')}
   // Verbinden nicht mit -> bei jedem (Wieder-)Verbinden neu holen, unterwegs Verpasstes inklusive
   function connect(){
     mbVerbindung({ events:'api/events', state:'api/state', staleMs:3000,
-      onState:function(s){ state=s; render(); },
+      onState:function(s){ state=s; importeNeu(s.importe); render(); },
       onMessage:function(msg){
         if(msg.type==='tick'){ if(state){ state.positionSec=msg.payload.positionSec; state.durationSec=msg.payload.durationSec; }
           if(!seeking){ var d=msg.payload.durationSec||0; el('seek').max=Math.max(1,d); el('seek').value=Math.min(msg.payload.positionSec,d||1); el('pos').textContent=fmt(msg.payload.positionSec); el('dur').textContent=fmt(d); } }
         else if(msg.type==='library'){ loadLib(); }
+        else if(msg.type==='importe'){ importeNeu(msg.payload); }
       },
       onOpen:function(){ loadLib(); }
     });

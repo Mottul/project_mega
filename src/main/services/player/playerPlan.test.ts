@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { audioTrack, mediaInfo, videoTrack } from '@renderer/tools/media-info/testFactory'
 import {
   analyzeFit,
+  audioOnlyOptions,
+  directAudio,
   directKind,
   directPlayProblem,
   directStoredExt,
@@ -83,13 +85,16 @@ describe('Import „Unverändert“: spielt der Player die Datei direkt?', () =>
     expect(directKind('/a/loop.gif')).toBe('image')
     expect(directKind('/a/foto.JPG')).toBe('image')
     expect(directStoredExt('/a/Clip.MOV')).toBe('.mov')
-    // „unverändert“ geht nie in den Plan – falls doch: Ränder statt eines unbekannten Fits
+  })
+
+  it('eigenes Ruhebild bei „Unverändert“: eingebacken mit Rändern', () => {
     const o = playerOptions(
       'video',
       { fit: 'original', width: 1920, height: 1080, blurStrength: 0, blurDarken: 0 },
       null
     )
-    expect(o.size).toMatchObject({ fit: 'bars' })
+    expect(o.size).toMatchObject({ mode: 'exact', fit: 'bars' })
+    expect(o.keepVideo).toBeUndefined()
   })
 
   it('direkt spielbar: H.264 4:2:0 in MP4/MOV mit AAC, VP9 in WebM, Bilder', () => {
@@ -127,13 +132,44 @@ describe('Import „Unverändert“: spielt der Player die Datei direkt?', () =>
     )
     // H.264 im WebM-Container gibt es nicht
     expect(directPlayProblem(vid(), '/a/c.webm', 'win32')).toMatch(other)
-    // Ton: PCM (Kamera-MOV) und AC-3 spielt Chromium nicht
-    expect(directPlayProblem(vid({}, { codecName: 'pcm_s16le' }), '/a/c.mov', 'win32')).toMatch(
-      /^Ton im Format PCM/
-    )
-    expect(directPlayProblem(vid({}, { codecName: 'ac3' }), '/a/c.mp4', 'win32')).toMatch(/AC-3/)
+    // WebM nimmt nur Opus und Vorbis auf, ein umgerechneter Ton passte nicht hinein
+    expect(
+      directPlayProblem(vid({ codecName: 'vp8' }, { codecName: 'aac' }), '/a/c.webm', 'win32')
+    ).toMatch(/^Ton im Format AAC spielt der Player in WebM nicht/)
     expect(directPlayProblem(mediaInfo({ video: [], audio: [] }), '/a/c.mp4', 'win32')).toMatch(
       /^Keine Videospur/
     )
+  })
+
+  // Beides gemessen (B57): Was hier steht, spielt der Player wirklich – oder er bleibt stumm
+  it.each(['aac', 'mp3', 'opus', 'flac', 'pcm_s16le', 'pcm_s16be', 'pcm_s24le', 'pcm_s24be'])(
+    'Ton in %s bleibt, wie er ist',
+    (codecName) => {
+      const info = vid({}, { codecName })
+      expect(directPlayProblem(info, '/a/kamera.MOV', 'win32')).toBeNull()
+      expect(directAudio(info)).toBe(true)
+    }
+  )
+
+  it.each(['ac3', 'eac3', 'dts', 'alac', 'mp2', 'wmav2', 'pcm_s32be', 'pcm_f64le'])(
+    'Ton in %s wird umgerechnet, statt den Import abzulehnen',
+    (codecName) => {
+      const info = vid({}, { codecName })
+      expect(directPlayProblem(info, '/a/film.mp4', 'win32')).toBeNull()
+      expect(directAudio(info)).toBe(false)
+    }
+  )
+
+  it('ohne Ton gibt es nichts umzurechnen', () => {
+    expect(directAudio(vid({}, null))).toBe(true)
+  })
+
+  it('nur der Ton: Das Bild bleibt, die Lautheit auch', () => {
+    const spec = { fit: 'original' as const, width: 1920, height: 1080 }
+    expect(audioOnlyOptions({ ...spec, blurStrength: 0, blurDarken: 0 })).toMatchObject({
+      format: 'h264',
+      keepVideo: true,
+      loudnorm: null
+    })
   })
 })

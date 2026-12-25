@@ -39,6 +39,7 @@ import {
 } from '../services/player/playerStream'
 import {
   getRemoteStatus,
+  pushRemoteImport,
   pushRemoteLibrary,
   pushRemoteState,
   pushRemoteTick,
@@ -63,7 +64,10 @@ function bibliothekGeaendert(): void {
 function wireSinks(): void {
   if (wired) return
   wired = true
-  convertManager.setSink((job) => broadcast(Channels.player.onConvertUpdate, job))
+  convertManager.setSink((job) => {
+    broadcast(Channels.player.onConvertUpdate, job)
+    pushRemoteImport(job)
+  })
   convertManager.setLibrarySink(() => {
     refreshPlaylist() // Playlist-Snapshots nach Reconvert/Änderung auffrischen
     bibliothekGeaendert()

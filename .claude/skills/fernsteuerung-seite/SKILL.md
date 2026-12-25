@@ -139,6 +139,28 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
       das daraus entstand (B49, `player/mediaLibrary.ts`).
     - Reißt ein Upload ab, versucht Chromium es einmal von selbst neu, erst danach meldet die Seite
       „Verbindung abgebrochen“. Der Status der Antwort ändert daran nichts (408 und 400 gemessen).
+11. **Was länger als ein paar Sekunden dauert, zeigt am Handy eine Zahl, die sich bewegt** (B56) – und
+    danach, was daraus wurde. Vorbild ist das Hochladen im Player (`remotePage.ts`, ab `onPick`):
+    - Eine Leiste (`#uprog`) klebt unten am Rand (`position: fixed`, der `body` lässt dafür Platz), damit
+      sie da ist, während man etwas anderes bedient, und nichts verrutscht. „850 MB von 2,0 GB · noch etwa
+      40 s“ rechnet mit dem Tempo der letzten 10 s und ohne die erste Sekunde: Da füllt sich nur der
+      Puffer des Handys. Kommt 5 s nichts durch, sagt sie „stockt seit …“ statt weiter eine Restzeit.
+    - Was der **Rechner** damit macht, kommt aus dem main: `handyImporte.ts` merkt sich jeden Import vom
+      Handy samt Ausgang und schickt die Liste im Stand (`importe`) und bei jeder Änderung (Meldung
+      `importe`). Im Stand muss sie stehen: Wer gerade kein WLAN hatte oder neu lädt, erfährt sonst nie,
+      wie es ausging.
+    - Die Antwort auf den Upload nennt die Kennung des Auftrags (`{ ok: true, auftrag }`). Das Handy merkt
+      sich seine eigenen (`localStorage` `av-uploads`) und zeigt nur die: Ein zweites Handy geht das nichts
+      an. Die Wörter sind dieselben wie am Rechner (`shared/auftragsSchritt.ts`).
+    - Kennt der Rechner eine Datei nicht mehr (App neu gestartet), verschwindet sie. Das entscheidet nur
+      ein Stand, der **nach** ihr ankam (`importeVon` gegen `seit`), nie die Uhr allein: Im schlechten WLAN
+      geht das Hochladen gerade noch durch, die Meldungen hängen, und nach 5 s verschwand die Datei samt
+      dem Grund, falls der Import scheiterte (`remoteHochladen.test.ts`, „hängt danach die Verbindung“).
+    - Ein **Grund** bleibt, bis ihn jemand wegtippt; „Fertig“ geht von selbst. Er geht ohne Ordner hinaus
+      (`ohneOrdner`): Node nennt in seinen Fehlern den ganzen Pfad, unter Windows samt Benutzername, und die
+      Seite kann jeder im Netz öffnen.
+    - Verschwindet unter dem Finger etwas (die Leiste nach ✕), liegt 0,3 s ein durchsichtiges Schild
+      (`#schild`) über der Seite – ein doppelter Tipp träfe sonst, was darunter lag.
 
 ## Prüfen
 
@@ -146,8 +168,11 @@ Unit-Tests wie `timerRemoteServer.test.ts` (Routen, Redirect, `api/time`, keine 
 `/api/`-Pfade), der Verbindungs-Baustein in `verbindung.test.ts` (mit nachgestelltem
 `EventSource`, `XMLHttpRequest` und falscher Zeit), das Lebenszeichen in `remoteHttp.test.ts`. Was
 ein Knopf je Zustand schickt: `steuerBefehle.test.ts` – `oeffnen(SEITE)` lässt das Skript der Seite
-in einer kleinen Nachbildung des Browsers laufen, `zustand(…)` gibt den Stand, `tippen('play')`
-tippt, `befehle()` liest mit; neue Knöpfe dort eintragen. Auch Listen, die die Seite per
+in einer kleinen Nachbildung des Browsers laufen (`remote/testSeite.ts`), `zustand(…)` gibt den Stand,
+`tippen('play')` tippt, `befehle()` liest mit; neue Knöpfe dort eintragen. Das Hochladen prüft
+`player/remoteHochladen.test.ts`: `hochladen(['Clip.mov', bytes])` wählt Dateien, an `uploads` hängen
+`geladen(bytes)`, `antwort(status, koerper)` und `abriss()`, `meldung('importe', liste)` schickt den Stand
+des Rechners; mit demselben `speicher` ist ein zweites `oeffnen` die neu geladene Seite. Auch Listen, die die Seite per
 `innerHTML` baut, sind dort Elemente mit ihren `data-…`, Text und `disabled`
 (`element('playlist').kinder`, antippen mit `tippen(knopf)`, der Klick steigt zu den Eltern auf).
 `bibliothek('A B')` gibt der Seite neue Medien, die Uhr stellt `warten(ms)` (Muster „✕
@@ -156,7 +181,7 @@ Stand ankommen). Die Seite selbst mit `/electron-e2e` im
 „fremden Browser“ prüfen: `e2e/steuerseiten.mjs` (je Steuerseite Fernsteuerung aus → Banner,
 Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
 Fernsteuer-App; alle vier über `frierbareWeiterleitung`: ruhig ohne Neuaufbau, eingefroren →
-Banner, Netz zurück → neuer Stand; zwei Tipps ohne Abstand; ✕ noch einmal auf dieselbe Stelle,
+Banner, Netz zurück → neuer Stand; Hochladen über eine gebremste Leitung und ein Import, der scheitert; zwei Tipps ohne Abstand; ✕ noch einmal auf dieselbe Stelle,
 sobald die Liste nachgerückt ist; am Rechner ein Medium löschen → am Handy weg, Reiter zählen weniger,
 sein Original vom Handy geht mit; ausschalten, während Datei und Befehl erst halb da sind; danach
 bleibt der Rechner wach, und „Wirklich beenden?“ nennt die Datei; die App beenden, während eine
@@ -176,6 +201,6 @@ Steuerseiten – WLAN aus und an, Fernsteuerung am Rechner aus und an –, die A
 mit rotem Streifen und das Schild PAUSE. Was das E2E nicht kann (echtes WLAN, Handy-Browser),
 hat damit gehalten; nach einem Umbau des Bausteins wieder am Handy prüfen. Am 25. Dezember 2026 am
 Video-Player: Nach zehn Sekunden Flugmodus verbindet sich die Seite selbst, zweimal schnell auf ✕ nimmt
-einen Titel weg, ein Video mit 2 GB kommt ganz an. Dabei fiel auf, was kein Test meldet: **Was länger als
-ein paar Sekunden dauert, braucht eine Zahl, die sich bewegt** – „Lade 1/1“ über eine Minute lang sah aus
-wie ein Hänger, und ein gescheiterter Import stand nur am Rechner (Paket B56 im Gesamtplan).
+einen Titel weg, ein Video mit 2 GB kommt ganz an. Dabei fiel auf, was kein Test meldet: „Lade 1/1“ über
+eine Minute lang sah aus wie ein Hänger, und ein gescheiterter Import stand nur am Rechner. Daraus wurde
+Regel 11; die neue Leiste ist am Handy noch nicht abgenommen (Stand 25. Dezember 2026).

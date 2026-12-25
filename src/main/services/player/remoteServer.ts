@@ -12,13 +12,25 @@ import { createWriteStream, mkdirSync, rmSync, statfsSync } from 'node:fs'
 import { type IncomingMessage, type ServerResponse } from 'node:http'
 import { extname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import type { PlayerState, PlayerTick, RemoteStatus } from '@shared/types'
+import type { ConvertJob, PlayerState, PlayerTick, RemoteStatus } from '@shared/types'
 import { renameWithRetry } from '../fsAtomic'
 import { logLine } from '../log'
 import { getSettings } from '../store'
-import { createRemoteHost, readBody, sendJsonRaw, zuEndeLassen } from '../remote/remoteHttp'
+import {
+  createRemoteHost,
+  readBody,
+  sendJson,
+  sendJsonRaw,
+  zuEndeLassen
+} from '../remote/remoteHttp'
 import { sendFile } from '../serveFile'
 import { ALLOWED_MEDIA_EXT, convertManager } from './convertManager'
+import {
+  beginneHandyImport,
+  handyImporte,
+  verfolgeHandyImport,
+  type HandyImport
+} from './handyImporte'
 import { listMedia, resolveMediaFile } from './mediaLibrary'
 import { applyCommand, getPlayerState } from './playerState'
 import { parsePlayerRemoteCommand } from './remoteCommand'
@@ -38,11 +50,13 @@ function rewriteJson(value: unknown): string {
 // Zustand fürs Tablet: Player-State + gespeicherte Playlists (zum Umschalten) und
 // die Default-Aufbereitung (Fit für Uploads). Beide liegen in den Einstellungen,
 // nicht im Player-State -> hier zusammenführen. Die Upload-Grenze erfährt die Seite
-// mit, damit sie zu große Dateien gar nicht erst schickt.
+// mit, damit sie zu große Dateien gar nicht erst schickt, und was aus den Dateien vom
+// Handy wurde, damit sie es nach einem Abriss noch erfährt.
 function stateForRemote(state?: PlayerState): PlayerState & {
   savedPlaylists: unknown
   defaultFit: string
   maxUploadBytes: number
+  importe: HandyImport[]
 } {
   const s = state ?? getPlayerState()
   const p = getSettings().player
@@ -50,7 +64,8 @@ function stateForRemote(state?: PlayerState): PlayerState & {
     ...s,
     savedPlaylists: p.savedPlaylists ?? [],
     defaultFit: p.defaultFit,
-    maxUploadBytes: UPLOAD_LIMITS.maxBytes
+    maxUploadBytes: UPLOAD_LIMITS.maxBytes,
+    importe: handyImporte()
   }
 }
 
@@ -238,12 +253,19 @@ export function receiveUpload(
     }
     try {
       const p = getSettings().player
-      convertManager.enqueue({
+      const { jobIds } = convertManager.enqueue({
         sources: [dest],
         fitMode: p.defaultFit,
         wall: { width: p.wallWidth, height: p.wallHeight }
       })
-      sendJsonRaw(res, '{"ok":true}')
+      // Den ersten Stand meldete der Auftrag, bevor er hier bekannt war
+      const auftrag = convertManager.list().find((j) => j.id === jobIds[0])
+      if (auftrag) {
+        beginneHandyImport(auftrag)
+        host.broadcast('importe', handyImporte())
+      }
+      // mit der Kennung findet das Handy seine Datei unter allen Importen
+      sendJson(res, { ok: true, auftrag: auftrag?.id })
     } catch (e) {
       logLine('[remote] Upload-Konvertierung fehlgeschlagen:', grund(e))
       res.writeHead(500, { 'Content-Type': 'application/json' })
@@ -328,6 +350,10 @@ export function pushRemoteTick(tick: PlayerTick): void {
 export function pushRemoteLibrary(): void {
   if (!host.isRunning()) return
   host.broadcast('library', null)
+}
+/** Neuer Stand eines Imports – gemerkt wird er auch, solange die Fernsteuerung aus ist */
+export function pushRemoteImport(job: ConvertJob): void {
+  if (verfolgeHandyImport(job) && host.isRunning()) host.broadcast('importe', handyImporte())
 }
 
 export function startRemote(port: number): Promise<RemoteStatus> {

@@ -219,13 +219,14 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Kein Energiesparen, solange etwas läuft:** Was die Rückfrage beim Beenden nennen würde, hält
   auch den Rechner wach – laufende Aufträge (eine Konvertierung über Nacht), ein laufender Timer,
   NDI, Ton, verbundene Geräte der Fernsteuerungen, eine Datei, die noch vom Handy hochlädt, ein
-  verbundener ATEM oder NovaStar. Reißt die Verbindung zum ATEM ab, bleibt der Rechner noch zehn Minuten
-  wach, damit die App ihn wieder verbinden kann; ist der Mischer nach der Show aus, schläft er
-  danach wie gewohnt ein. Ist eine
-  Ausgabe von Video-Player, Stage-Timer oder Testbild offen, bleibt zusätzlich der Bildschirm an
-  (kein Abschalten, kein Bildschirmschoner) – auch bei pausiertem Player. Läuft nichts mehr, gelten
-  nach wenigen Sekunden wieder die Energie-Einstellungen des Systems. Den Deckel des Laptops zu
-  schließen oder den Standby von Hand zu wählen, hält das nicht auf.
+  verbundener ATEM oder NovaStar. Zusätzlich an bleibt der Bildschirm (kein Abschalten, kein
+  Bildschirmschoner), solange eine Ausgabe von Video-Player, Stage-Timer oder Testbild offen ist –
+  auch bei pausiertem Player – und solange ein ATEM verbunden ist: Am Laptop neben dem Mischer sieht
+  man dort, was auf Sendung ist. Reißt die Verbindung zum ATEM ab, gilt beides noch zehn Minuten,
+  damit die App ihn wieder verbinden kann; ist der Mischer nach der Show aus, schläft der Rechner
+  danach wie gewohnt ein. Läuft nichts mehr, gelten nach wenigen Sekunden wieder die
+  Energie-Einstellungen des Systems. Den Deckel des Laptops zu schließen oder den Standby von Hand
+  zu wählen, hält das nicht auf.
 - **Ein Doppelklick auf ✕ oder den Papierkorb entfernt nur einen Eintrag**, auch wo ohne Rückfrage
   gelöscht wird und der nächste Eintrag sofort nachrückt: Playlist und Import-Liste des
   Video-Players, Abschnitte des Stage-Timers, Packliste, Mini-Manual, Video-Konverter, Musik im
@@ -348,10 +349,15 @@ Playlist-Player für LED-Wände und Beamer.
 - **Unverändert** (vierte Einpass-Art neben Blur, Ränder, Strecken): keine Umrechnung – die Datei
   wird 1:1 in die Bibliothek kopiert (spielt weiter, wenn der Stick weg ist) und beim Abspielen mit
   Rändern eingepasst. Nur, was der Player direkt kann: H.264 (8 bit, 4:2:0) und unter Windows/macOS
-  H.265 in MP4/MOV, VP9/AV1, WebM mit VP8/VP9/AV1, Ton AAC/MP3/Opus/FLAC sowie Bilder und GIFs.
-  ProRes, HAP, MPEG-2, DNxHD, AVI, MKV, PCM- oder AC-3-Ton werden beim Import mit Hinweis
-  abgelehnt. Kein Deinterlace, keine HDR-Anpassung, keine Lautheit; eine andere Wandgröße backt
-  diese Medien nicht neu ein – nur „Neu einbacken“ mit einer anderen Einpass-Art rechnet sie um.
+  H.265 in MP4/MOV, VP9/AV1, WebM mit VP8/VP9/AV1 sowie Bilder und GIFs. ProRes, HAP, MPEG-2,
+  DNxHD, AVI und MKV werden beim Import mit Hinweis abgelehnt. Kein Deinterlace, keine
+  HDR-Anpassung, keine Lautheit; eine andere Wandgröße backt diese Medien nicht neu ein – nur „Neu
+  einbacken“ mit einer anderen Einpass-Art rechnet sie um.
+- **Ton bei „Unverändert“:** AAC, MP3, Opus, FLAC und PCM (der Ton vieler Kameras) bleiben, wie sie
+  sind. Bei Dolby (AC-3, E-AC-3), DTS, Apple Lossless, MP2 und WMA liefe das Bild, aber ohne Ton und
+  ohne Fehlermeldung (gemessen im Dezember 2026). Diesen Ton rechnet der Import nach AAC um, ohne zu
+  fragen, und übernimmt das Bild Bit für Bit; das Medium heißt dann „… · Ton umgerechnet“. Nur WebM
+  mit anderem Ton als Opus und Vorbis lehnt er ab.
 - **Lautheit angleichen** (optional, EBU R128): Ziel −23, −16 oder −14 LUFS, gemessen und
   angewandt wie im [Video-Konverter](#video-konverter). Gilt für neue Importe; „Vorhandene neu
   einbacken“ bringt die Bibliothek auf die aktuelle Einstellung (bereits passende Medien werden
@@ -378,11 +384,14 @@ Playlist-Player für LED-Wände und Beamer.
   mindestens 170 px breit, kleine 110 px) – mit angehefteter Schublade werden es weniger Spalten.
   Dateien aus Explorer oder Finder nimmt das ganze Feld an; der gestrichelte Rahmen steht nur, solange
   sie darüber schweben. Die **Import-Liste** steht unten im Feld, solange etwas importiert wird
-  oder ein Fehler dasteht – höchstens drei Aufträge hoch, mehr scrollen in sich; jeder nennt seinen
-  Zustand („Warteschlange“, „Analyse“, „45 %“, „Vorschaubild“). Fehler bleiben, bis „Erledigte
-  entfernen“ sie räumt. Doppelklick oder Ziehen legt ein Medium in die Playlist. Die Knöpfe an der
-  Kachel (zur Playlist, neu einbacken, löschen) erscheinen, sobald die Maus darüber steht oder man
-  sie mit Tab erreicht. Löschen fragt nach, ebenso „Bibliothek leeren …“: Die Frage nennt die Zahl
+  oder ein Fehler dasteht – höchstens drei Aufträge hoch, mehr scrollen in sich. Jeder nennt, was er
+  gerade tut: „Warteschlange“, „Prüft die Datei“, „Misst die Lautheit · 45 %“, „Rechnet um · 45 %“,
+  „Vorschaubild“; bleibt das Bild, wie es ist, „Rechnet den Ton um“ oder „Kopiert“. Der Balken gilt
+  für diesen Schritt; solange es noch keine Zahl gibt, läuft er durch. Zum Messen der Lautheit liest
+  der Import die Datei einmal ganz (rund 20 s bei einem Musikvideo, Minuten bei einem langen). Fehler
+  bleiben, bis „Erledigte entfernen“ sie räumt. Doppelklick oder Ziehen legt ein Medium in die
+  Playlist. Die Knöpfe an der Kachel (zur Playlist, neu einbacken, löschen) erscheinen, sobald die
+  Maus darüber steht oder man sie mit Tab erreicht. Löschen fragt nach, ebenso „Bibliothek leeren …“: Die Frage nennt die Zahl
   der Medien und was mitgeht – die Playlist wird leer, was läuft, stoppt, und gespeicherte Playlists
   laden danach nichts mehr. **Originale am Rechner bleiben immer, wo sie sind.** Nur was vom Handy
   kam, liegt bei der Mottulbox selbst: Dieses Original geht mit dem letzten Medium, das daraus
@@ -420,7 +429,8 @@ Playlist-Player für LED-Wände und Beamer.
   Bildrate, Qualität und Port in der Schublade unter „Stream fürs Heimnetz“; dort stehen auch die
   Adressen, Empfänger und Datenrate. Laufen NDI und Stream gleichzeitig, spielt der Spiegel das
   Video nur einmal ab – NDI bestimmt dann die Größe, der Stream rechnet sie selbst um.
-- **Handy-Fernsteuerung** inklusive Upload von Dateien, Fotos und Videos direkt von der Kamera;
+- **Handy-Fernsteuerung** inklusive Upload von Dateien, Fotos und Videos direkt von der Kamera –
+  eine Leiste am Handy zeigt, wie weit er ist und was der Rechner danach mit der Datei macht;
   Play und Pause schicken, was der Knopf zeigt (kein Umschalten bei doppeltem Tipp in trägem WLAN):
   [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 - **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder NDI
@@ -718,9 +728,10 @@ Der Mischer braucht Ethernet, USB allein genügt nicht.
   Status. „Beim Start verbinden“ und das Modell des Probebetriebs stehen in der Schublade unter
   „Erweitert“ (zugeklappt, wie die Tastatur); die Schublade ist hier anfangs zu: Das Bedienfeld
   braucht den Platz.
-- **Eine Verbindung im Hintergrund:** Sie läuft weiter, wenn das Werkzeug zugeht, hält den Rechner
-  wach und belegt immer genau einen Platz am Mischer. Bricht sie ab, zeigt das Werkzeug das rot, sperrt die Knöpfe und
-  verbindet sich von selbst neu; bis dahin bleibt der letzte Stand ausgegraut stehen.
+- **Eine Verbindung im Hintergrund:** Sie läuft weiter, wenn das Werkzeug zugeht, hält Rechner und
+  Bildschirm an (auch im Probebetrieb) und belegt immer genau einen Platz am Mischer. Bricht sie ab,
+  zeigt das Werkzeug das rot, sperrt die Knöpfe und verbindet sich von selbst neu; bis dahin bleibt
+  der letzte Stand ausgegraut stehen.
 - **Programm und Vorschau:** Reihen mit allen Quellen, die der Mischer für diese M/E meldet, mit
   seinen Namen. Die Eingänge stehen groß vorn, darunter kleiner Media-Player, SuperSource, Farben,
   Schwarz und Farbbalken. Das Key-Signal der Media-Player fehlt hier, es ist nur Quelle für Keyer.
@@ -1116,6 +1127,8 @@ Clips passend fürs Zielsystem (früher „HAP-Konverter“).
   −1,5 dBTP gingen, wird begrenzt. Stille Spuren bleiben unverändert, gemessen wird nach dem
   Stereo-Downmix, Mono wie über zwei Lautsprecher. Die Auftragszeile zeigt das Ergebnis
   („Lautheit −32,3 → −23 LUFS, gleichmäßig“).
+- **Stand je Auftrag:** Die Marke nennt den Schritt und wie weit er ist („Misst die Lautheit · 45 %“,
+  „Rechnet um · 45 %“), mit denselben Wörtern wie beim Import des Video-Players.
 - **Sicher:** überschreibt nie (`…_2`), halbfertige Dateien werden entfernt – auch wenn man die
   App mitten im Auftrag beendet (sie bricht dann alle Konvertierungen, Generator-Läufe, Importe
   und Downloads ab, räumt auf und schließt höchstens 3 s später – vorher fragt sie, siehe

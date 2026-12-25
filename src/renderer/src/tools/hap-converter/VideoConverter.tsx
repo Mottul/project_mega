@@ -49,6 +49,7 @@ import { useSettings } from '@renderer/lib/settings'
 import { EinstellungenVerweis } from '@renderer/components/app/EinstellungenVerweis'
 import { cn } from '@renderer/lib/utils'
 import { inDenPlayer } from '@renderer/lib/inDenPlayer'
+import { auftragsZustand, fortschrittUnbekannt } from '@shared/auftragsSchritt'
 import { DEFAULT_LOUDNESS, LOUDNESS_CHOICES } from '@shared/loudness'
 import { PROBE_EXTENSIONS, VIDEO_EXTENSIONS } from '@shared/mediaExtensions'
 import {
@@ -96,13 +97,14 @@ const CONCURRENCY_OPTIONS = [...new Set([1, 2, 4, 6, CORES])]
   .filter((n) => n >= 1 && n <= 8)
   .sort((a, b) => a - b)
 
-const STATUS_META: Record<JobStatus, { label: string; tone: BadgeTone }> = {
-  queued: { label: 'Warteschlange', tone: 'neutral' },
-  probing: { label: 'Analyse', tone: 'info' },
-  running: { label: 'Konvertiert', tone: 'info' },
-  done: { label: 'Fertig', tone: 'success' },
-  error: { label: 'Fehler', tone: 'danger' },
-  canceled: { label: 'Abgebrochen', tone: 'warning' }
+/** Farbe der Marke; ihr Text kommt aus `auftragsZustand` (dieselben Wörter wie beim Player-Import) */
+const STATUS_TON: Record<JobStatus, BadgeTone> = {
+  queued: 'neutral',
+  probing: 'info',
+  running: 'info',
+  done: 'success',
+  error: 'danger',
+  canceled: 'warning'
 }
 
 const QUALITY_OPTIONS: { value: ConvertQuality; label: string }[] = [
@@ -907,7 +909,6 @@ function JobRow({
   onInfo: (() => void) | null
   onCheck: (() => void) | null
 }): JSX.Element {
-  const meta = STATUS_META[job.status]
   const canCancel = job.status === 'queued' || job.status === 'running' || job.status === 'probing'
   const facts = [
     job.formatLabel,
@@ -945,7 +946,9 @@ function JobRow({
             onClick={() => void api.converter.startNow(job.id)}
           />
         )}
-        <Badge tone={meta.tone}>{meta.label}</Badge>
+        <Badge tone={STATUS_TON[job.status]} className="shrink-0 whitespace-nowrap tabular-nums">
+          {auftragsZustand(job)}
+        </Badge>
         {onInfo && (
           <Button
             variant="ghost"
@@ -1006,12 +1009,7 @@ function JobRow({
         )}
       </div>
       {(job.status === 'running' || job.status === 'probing') && (
-        // Analyse ohne Fortschritt; die Lautheitsmessung darin meldet ihren eigenen
-        <Progress
-          value={job.progress}
-          indeterminate={job.status === 'probing' && job.progress === 0}
-          className="mt-2"
-        />
+        <Progress value={job.progress} indeterminate={fortschrittUnbekannt(job)} className="mt-2" />
       )}
       {job.status === 'error' && job.error && (
         <p className="mt-2 text-xs text-danger">{job.error}</p>

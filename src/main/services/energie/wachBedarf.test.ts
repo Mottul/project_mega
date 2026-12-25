@@ -32,6 +32,15 @@ describe('Wachhalten – wann darf der Rechner nicht einschlafen?', () => {
       expect(wachBedarf({ ...ruhig, ...a }), JSON.stringify(a)).toBe('bildschirm')
   })
 
+  it('ein verbundener ATEM hält den Bildschirm an: Dort steht, was auf Sendung ist (B58)', () => {
+    // „verloren“ meldet laufend.ts nur zehn Minuten lang – so lange kann er noch wiederkommen
+    for (const atem of ['mischer', 'probe', 'verloren'] as const)
+      expect(
+        wachBedarf({ ...ruhig, verbindungen: { atem, novastar: false, osc: false } }),
+        atem
+      ).toBe('bildschirm')
+  })
+
   it('ohne Ausgabefenster reicht der wache Rechner, der Bildschirm darf ausgehen', () => {
     const laeuft: Partial<LaufendStand>[] = [
       { auftraege: 1 }, // Konvertierung über Nacht
@@ -44,9 +53,7 @@ describe('Wachhalten – wann darf der Rechner nicht einschlafen?', () => {
       { player: { ausgabe: false, spielt: false, ndi: true, stream: false } },
       { player: { ausgabe: false, spielt: true, ndi: false, stream: false } },
       { fernsteuerung: { 'jingle-remote': 1 } }, // Jingles vom Handy, dazwischen läuft nichts
-      // Schliefe der Laptop neben dem Mischer ein, risse die Verbindung ab (F26)
-      { verbindungen: { atem: 'mischer', novastar: false, osc: false } },
-      { verbindungen: { atem: 'verloren', novastar: false, osc: false } },
+      // Schliefe der Laptop ein, risse die Verbindung zum Gerät ab (F26)
       { verbindungen: { atem: null, novastar: true, osc: false } },
       { verbindungen: { atem: null, novastar: false, osc: true } },
       { renderer: ['jingle'] },

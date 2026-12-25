@@ -15,11 +15,16 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ConvertJob } from '@shared/types'
 import { createRemoteApp } from '../remote/remoteApp'
-import { freierPort, leitung, schicken, type Leitung } from '../remote/testLeitung'
+import { freierPort, holen, leitung, schicken, type Leitung } from '../remote/testLeitung'
 
 const userData = mkdtempSync(join(tmpdir(), 'mottulbox-upload-'))
-const enqueue = vi.fn()
+/** Der Import nimmt die Datei an und nennt die Kennung seines Auftrags */
+const enqueue = vi.fn((_req: unknown) => ({ jobIds: ['auftrag-1'] }))
+const auftrag = (patch: Partial<ConvertJob> = {}): ConvertJob =>
+  ({ id: 'auftrag-1', status: 'queued', schritt: null, progress: 0, ...patch }) as ConvertJob
+const auftraege = vi.fn(() => [auftrag()])
 /** Läuft vor dem Umbenennen – etwa ein Virenscanner, der die Datei festhält */
 const vorDemUmbenennen = vi.fn(async () => {})
 /** Schreibt die zuletzt angenommene Datei – der Test lässt ihn scheitern */
@@ -53,7 +58,7 @@ vi.mock('../store', () => ({
 }))
 vi.mock('./convertManager', () => ({
   ALLOWED_MEDIA_EXT: new Set(['.mp4', '.mov']),
-  convertManager: { enqueue: (...a: unknown[]) => enqueue(...a) }
+  convertManager: { enqueue: (req: unknown) => enqueue(req), list: () => auftraege() }
 }))
 vi.mock('./mediaLibrary', () => ({ listMedia: () => [], resolveMediaFile: () => null }))
 vi.mock('./playerState', () => ({ applyCommand: () => {}, getPlayerState: () => ({}) }))
@@ -62,6 +67,7 @@ const {
   handleRemote,
   isRemoteRunning,
   laufendeUploads,
+  pushRemoteImport,
   receiveUpload,
   startRemote,
   stopRemote,
@@ -102,7 +108,10 @@ beforeEach(() => {
   rmSync(uploads, { recursive: true, force: true })
 })
 
-type Result = { status: number; body: { ok?: boolean; error?: string } } | 'abgebrochen'
+type Result =
+  { status: number; body: { ok?: boolean; error?: string; auftrag?: string } } | 'abgebrochen'
+/** So antwortet der Rechner auf eine Datei, die er genommen hat */
+const ANGENOMMEN = { status: 200, body: { ok: true, auftrag: 'auftrag-1' } }
 
 /** Upload senden: mit Content-Length, gestückelt (chunked) oder mittendrin abgebrochen. */
 function upload(
@@ -143,7 +152,7 @@ describe('Upload der Player-Fernsteuerung', () => {
   it('speichert eine erlaubte Datei und reiht sie zur Konvertierung ein', async () => {
     const data = Buffer.alloc(800, 7)
     const res = await upload('Clip 1.mp4', data)
-    expect(res).toEqual({ status: 200, body: { ok: true } })
+    expect(res).toEqual(ANGENOMMEN)
     expect(enqueue).toHaveBeenCalledTimes(1)
     const { sources, fitMode } = enqueue.mock.calls[0][0] as { sources: string[]; fitMode: string }
     expect(fitMode).toBe('blur')
@@ -201,7 +210,7 @@ describe('Upload der Player-Fernsteuerung', () => {
       stopRemote()
       expect(laufendeUploads()).toBe(zuvor + 1) // hält den Rechner weiter wach (B47)
       handy.schreibe(halb)
-      await waitFor(() => handy.antwort().endsWith('{"ok":true}'))
+      await waitFor(() => handy.antwort().includes('"ok":true'))
       expect(handy.antwort()).toContain('200 OK')
       expect(laufendeUploads()).toBe(zuvor)
       expect(enqueue).toHaveBeenCalledTimes(1)
@@ -242,7 +251,56 @@ describe('Upload der Player-Fernsteuerung', () => {
   it('hält das Ablegen der fertigen Datei nicht für Stille', async () => {
     limits.stilleMs = 100
     vorDemUmbenennen.mockImplementationOnce(() => new Promise((r) => setTimeout(r, 400)))
-    expect(await upload('Clip.mp4', Buffer.alloc(800))).toEqual({ status: 200, body: { ok: true } })
+    expect(await upload('Clip.mp4', Buffer.alloc(800))).toEqual(ANGENOMMEN)
+  })
+})
+
+// Paket B56: Was der Rechner mit der Datei macht, sieht auch das Handy, das sie geschickt hat.
+describe('Der Import meldet sich am Handy (B56)', () => {
+  const id = 'b56'
+  /** Alles, was der Live-Strom über diesen Import gebracht hat – im Stand oder als Meldung */
+  const meldungen = (handy: Leitung): object[] =>
+    [...handy.antwort().matchAll(/^data: (.*)$/gm)]
+      .map(([, json]) => JSON.parse(json) as { type: string; payload: unknown })
+      .flatMap(({ type, payload }) =>
+        type === 'importe' ? payload : type === 'state' ? (payload as { importe: [] }).importe : []
+      )
+      .map((i) => i as { id: string })
+      .filter((i) => i.id === id)
+  const verbunden = (handy: Leitung): Promise<void> => {
+    handy.schreibe(holen('/api/events'))
+    return waitFor(() => handy.antwort().includes('"type":"state"'))
+  }
+
+  it('jeder Schritt bis zum Ende – auch für ein Handy, das erst danach wieder da ist', async () => {
+    const port = await freierPort()
+    await startRemote(port)
+    const handy = await leitung(port)
+    const spaeter = await leitung(port)
+    try {
+      await verbunden(handy)
+      enqueue.mockReturnValueOnce({ jobIds: [id] })
+      auftraege.mockReturnValueOnce([auftrag(), auftrag({ id })])
+      expect(await upload('Clip.mp4', Buffer.alloc(800))).toMatchObject({ body: { auftrag: id } })
+      pushRemoteImport(auftrag({ id, status: 'probing', schritt: 'messen', progress: 0.5 }))
+      pushRemoteImport(auftrag({ id: 'am-rechner', status: 'error', error: 'ein anderer' }))
+      pushRemoteImport(auftrag({ id, status: 'error', error: 'Ton im Format PCM' }))
+      await waitFor(() => meldungen(handy).length === 3)
+      const ende = { id, fehler: 'Ton im Format PCM' }
+      expect(meldungen(handy)).toEqual([
+        { id, text: 'Warteschlange', progress: 0 },
+        { id, text: 'Misst die Lautheit', progress: 0.5 },
+        ende
+      ])
+      expect(handy.antwort()).not.toContain('ein anderer')
+
+      await verbunden(spaeter)
+      expect(meldungen(spaeter)).toEqual([ende])
+    } finally {
+      handy.trenne()
+      spaeter.trenne()
+      stopRemote()
+    }
   })
 })
 
@@ -326,7 +384,10 @@ describe('Laufende Uploads zählen (B47)', () => {
   it('zählt, bis der Import die Datei hat – auch während sie abgelegt wird', async () => {
     const dabei: number[] = []
     vorDemUmbenennen.mockImplementationOnce(async () => void dabei.push(dazu()))
-    enqueue.mockImplementationOnce(() => dabei.push(dazu()))
+    enqueue.mockImplementationOnce(() => {
+      dabei.push(dazu())
+      return { jobIds: [] }
+    })
     expect(await upload('Clip.mp4', Buffer.alloc(800))).toMatchObject({ status: 200 })
     expect(dabei).toEqual([1, 1])
     expect(dazu()).toBe(0)
@@ -411,7 +472,7 @@ describe('Dauer eines Uploads vom Handy (B44)', () => {
         await new Promise((r) => setTimeout(r, 100))
         for (const handy of laden) handy.schreibe(s)
       }
-      await waitFor(() => laden.every((h) => h.antwort().endsWith('{"ok":true}')))
+      await waitFor(() => laden.every((h) => h.antwort().includes('"ok":true')))
       for (const handy of laden) expect(handy.antwort()).toContain('200 OK')
       const quellen = enqueue.mock.calls.map(([r]) => (r as { sources: string[] }).sources[0])
       expect(quellen).toHaveLength(2)
@@ -445,7 +506,7 @@ describe('Dauer eines Uploads vom Handy (B44)', () => {
     expect(namen()).toHaveLength(1)
     expect(namen()).not.toContain('Aufnahme.mp4')
     handy.schreibe('ganz')
-    await waitFor(() => handy.antwort().endsWith('{"ok":true}'))
+    await waitFor(() => handy.antwort().includes('"ok":true'))
     // nur noch der Ordner und die Datei darin
     expect(namen()).toHaveLength(2)
     expect(namen()).toContain('Aufnahme.mp4')

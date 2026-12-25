@@ -459,6 +459,17 @@ const ziehUeber = (sel, arten, was) =>
     [sel, arten, was]
   )
 
+/** Was in der Import-Liste stehen kann: Status, Schritt, Fortschritt – und was die Zeile zeigt */
+const IMPORT_STAENDE = [
+  ['queued', null, 0, 'Warteschlange', '0%'],
+  ['probing', 'pruefen', 0, 'Prüft die Datei', 'läuft durch'],
+  ['probing', 'messen', 0.45, 'Misst die Lautheit · 45 %', '45%'],
+  ['converting', 'umrechnen', 0.45, 'Rechnet um · 45 %', '45%'],
+  ['converting', 'ton', 0.45, 'Rechnet den Ton um · 45 %', '45%'],
+  ['converting', 'kopieren', 0.45, 'Kopiert · 45 %', '45%'],
+  ['thumbnail', 'vorschaubild', 1, 'Vorschaubild', '100%']
+]
+
 /**
  * Import-Liste mit je einem Schein-Auftrag für jeden Zustand, der darin steht: Der main meldet sie
  * wie die echte Warteschlange, ffmpeg läuft keines. Mit `'canceled'` verschwinden alle wieder.
@@ -469,12 +480,13 @@ async function scheinImporte(alle) {
       for (const f of BrowserWindow.getAllWindows())
         for (const job of jobs) f.webContents.send('player:convertUpdate', job)
     },
-    ['queued', 'probing', 'converting', 'thumbnail'].map((status, i) => ({
-      id: `schein-${status}`,
+    IMPORT_STAENDE.map(([status, schritt, progress], i) => ({
+      id: `schein-${i}`,
       sourcePath: `C:/Show/Einspieler ${i + 1}.mp4`,
       title: `Einspieler ${i + 1}`,
       status: alle ?? status,
-      progress: 0.45,
+      schritt,
+      progress,
       fitMode: 'bars',
       targetWidth: WAND.width,
       targetHeight: WAND.height,
@@ -1682,8 +1694,11 @@ try {
           page.getByTestId('import-auftraege').evaluate((ul) =>
             [...ul.children].map((li) => {
               const [titel, zustand] = [...li.querySelectorAll(':scope > span')]
+              const balken = li.querySelector('.bg-primary')
               return {
                 zustand: zustand.textContent,
+                balken: balken.style.width || 'läuft durch',
+                hoehe: li.scrollHeight,
                 titel: titel.clientWidth,
                 ganz: titel.scrollWidth <= titel.clientWidth + 1
               }
@@ -1698,17 +1713,139 @@ try {
             await fenster(breite, hoehe, offen)
             const z = await zeilen()
             assert.deepEqual(
-              z.map((x) => x.zustand),
-              ['Warteschlange', 'Analyse', '45 %', 'Vorschaubild']
+              z.map((x) => [x.zustand, x.balken]),
+              IMPORT_STAENDE.map(([, , , wort, balken]) => [wort, balken])
             )
             assert.ok(
               z.every((x) => x.ganz),
               `${breite} × ${hoehe}: Titel abgeschnitten – ${JSON.stringify(z)}`
             )
+            // Zeile bleibt Zeile (24 px), auch mit dem längsten Schritt
+            assert.ok(
+              z.every((x) => x.hoehe <= 24),
+              `${breite} × ${hoehe}: Zeile bricht um – ${JSON.stringify(z)}`
+            )
             keinScrollen(await mass())
           }
         } finally {
           await scheinImporte('canceled')
+        }
+      }
+    ],
+    [
+      'Ein Balken ohne Zahl läuft durch, statt bei einem Drittel zu stehen (B55)',
+      async () => {
+        // Lage und Breite des Stücks, gemessen am Balken (0 = links, 1 = rechts)
+        const stueck = () =>
+          page
+            .getByTestId('import-auftraege')
+            .locator('li')
+            .nth(IMPORT_STAENDE.findIndex(([, , , , balken]) => balken === 'läuft durch'))
+            .locator('.bg-primary')
+            .evaluate((el) => {
+              const b = el.parentElement.getBoundingClientRect()
+              const s = el.getBoundingClientRect()
+              return { von: (s.left - b.left) / b.width, breit: s.width / b.width }
+            })
+        await fenster(1366, 768)
+        try {
+          await page.emulateMedia({ reducedMotion: 'no-preference' })
+          await scheinImporte()
+          const lagen = []
+          for (let i = 0; i < 20; i++) {
+            lagen.push((await stueck()).von)
+            await sleep(100)
+          }
+          assert.ok(
+            Math.max(...lagen) - Math.min(...lagen) > 1,
+            `steht: ${lagen.map((l) => l.toFixed(2)).join(' ')}`
+          )
+          // Windows ohne Animationseffekte: blass über die ganze Breite, kein stehendes Drittel
+          await page.emulateMedia({ reducedMotion: 'reduce' })
+          const { von, breit } = await stueck()
+          assert.deepEqual([von, breit].map(Math.round), [0, 1], `von ${von}, breit ${breit}`)
+        } finally {
+          await page.emulateMedia({ reducedMotion: null })
+          await scheinImporte('canceled')
+        }
+      }
+    ],
+    [
+      'Ein Import mit langer Tonspur nennt den Schritt, und der Balken steigt schon beim Messen (B55)',
+      async () => {
+        // 15 min Ton: Die Lautheit zu messen dauert ein paar Sekunden. Kleine Bilder und 8 kHz halten
+        // alles andere kurz
+        const lang = join(clipsDir, 'Langer Ton.mov')
+        execFileSync(ffmpeg, [
+          ...['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=navy:s=64x36:r=1:d=900'],
+          ...['-f', 'lavfi', '-i', 'sine=f=440:r=8000:d=900'],
+          ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p'],
+          ...['-c:a', 'pcm_s16le', lang]
+        ])
+        const { loudnormEnabled } = await page.evaluate(
+          async () => (await window.api.getSettings()).player
+        )
+        const auftrag = () =>
+          page.evaluate(async () =>
+            (await window.api.player.convertList()).find((j) => j.title.startsWith('Langer Ton'))
+          )
+        // Jede Änderung der Zeile mitschreiben: Text und Breite des Balkens
+        await page.evaluate(() => {
+          window.__zeilen = []
+          window.__waechter = new MutationObserver(() => {
+            const li = document.querySelector('[data-testid="import-auftraege"] > li')
+            const text = li?.querySelectorAll(':scope > span')[1]?.textContent
+            if (!text) return
+            const balken = li.querySelector('.bg-primary')?.style.width || 'läuft durch'
+            if (window.__zeilen.at(-1)?.join() !== [text, balken].join())
+              window.__zeilen.push([text, balken])
+          })
+          window.__waechter.observe(document.body, {
+            ...{ subtree: true, childList: true, characterData: true },
+            ...{ attributes: true, attributeFilter: ['style', 'class'] }
+          })
+        })
+        try {
+          await page.evaluate(
+            async ([sources, wall]) => {
+              await window.api.setSettings({ player: { loudnormEnabled: true } })
+              await window.api.player.import({ sources, fitMode: 'bars', wall })
+            },
+            [[lang], WAND]
+          )
+          const zeilen = () => page.evaluate(() => window.__zeilen)
+          await waitFor(
+            async () =>
+              (await zeilen()).some(([text]) => text.startsWith('Rechnet um')) ||
+              ['done', 'error'].includes((await auftrag())?.status),
+            90_000
+          )
+          const z = await zeilen()
+          const messen = z.filter(([text]) => /^Misst die Lautheit · \d+ %$/.test(text))
+          const prozent = messen.map(([text]) => Number(/(\d+) %/.exec(text)[1]))
+          assert.ok(new Set(prozent).size >= 3, `Balken steht beim Messen: ${JSON.stringify(z)}`)
+          assert.deepEqual(
+            prozent,
+            [...prozent].sort((a, b) => a - b)
+          )
+          assert.deepEqual(
+            messen.map(([, balken]) => balken),
+            prozent.map((p) => `${p}%`)
+          )
+          assert.ok(
+            z.some(([text]) => text.startsWith('Rechnet um')),
+            `nach dem Messen fehlt „Rechnet um“: ${JSON.stringify(z.slice(-3))}`
+          )
+        } finally {
+          await page.evaluate(
+            async ([an, id]) => {
+              window.__waechter.disconnect()
+              await window.api.setSettings({ player: { loudnormEnabled: an } })
+              if (id) await window.api.player.convertCancel(id)
+              await window.api.player.convertClearFinished()
+            },
+            [loudnormEnabled ?? false, (await auftrag())?.id]
+          )
         }
       }
     ],

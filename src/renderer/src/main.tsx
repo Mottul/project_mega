@@ -9,8 +9,10 @@ import { beobachteFinger } from './lib/finger'
 import { setStorageErrorHandler } from './lib/persistStorage'
 import { toast } from './lib/toast'
 import './assets/main.css'
-// Farben der Kategorien des Startbildschirms – nur die App, nicht die Rechner-PWA
+// Farben der Kategorien des Startbildschirms und der durchlaufende Fortschrittsbalken – nur die App,
+// nicht die Rechner-PWA
 import './assets/kategorien.css'
+import './assets/balken.css'
 
 // Gespeichertes Theme SYNCHRON vor dem ersten Rendern setzen -> kein Flackern.
 // (settings.json bleibt die Quelle der Wahrheit; der Hook gleicht später ab.)

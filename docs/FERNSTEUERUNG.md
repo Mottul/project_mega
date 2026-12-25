@@ -38,6 +38,11 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   ausgegraut. **Hochladen** von Dateien sowie Fotos und Videos direkt mit der
   Kamera – sie werden wie beim Import auf die Wand gerechnet. Höchstens 8 GB je Datei, und auf dem
   Rechner müssen danach noch 2 GB frei bleiben; abgewiesene Dateien meldet die Seite mit Grund.
+  Eine Leiste unten am Rand zeigt, wie weit die Datei ist („Lädt 1/3“, Prozent, „850 MB von 2,0 GB ·
+  noch etwa 40 s“); kommt fünf Sekunden lang nichts durch, steht dort „stockt seit …“. Danach zeigt
+  sie, was der Rechner damit macht („Misst die Lautheit“, „Rechnet um“) – dafür braucht er das Handy
+  nicht mehr –, und zuletzt „In der Bibliothek“ oder den Grund, warum es nicht ging; der bleibt, bis du
+  ✕ antippst. Jedes Handy zeigt nur seine eigenen Dateien, auch wenn du die Seite neu lädst.
   Das Original bleibt am Rechner, bis dort das letzte Medium gelöscht wird, das daraus entstand.
   Wie lange das Hochladen dauert, ist egal. Schließt du die Seite oder kommt eine Minute lang nichts
   mehr an (Handy aus dem WLAN), bricht der Rechner ab und behält nichts von der Datei – dann noch

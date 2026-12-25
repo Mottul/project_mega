@@ -13,8 +13,8 @@ import { TrotzdemJetzt } from '@renderer/components/TrotzdemJetzt'
 import { Progress } from '@renderer/components/ui/progress'
 import { api } from '@renderer/lib/api'
 import { useLoeschSperre } from '@renderer/lib/doppelklick'
+import { auftragsZustand, fortschrittUnbekannt } from '@shared/auftragsSchritt'
 import type { ConvertJob } from '@shared/types'
-import { importZustand } from './format'
 
 /** Aufträge des Player-Imports, nach ihrer id */
 function fetchJobs(): Promise<Record<string, ConvertJob>> {
@@ -114,15 +114,16 @@ export function ConvertQueue({ auftraege }: { auftraege: ImportAuftraege }): JSX
                 />
               </>
             ) : (
+              // Text vor dem Balken: So stehen die Balken in einer Spalte, egal wie lang der Schritt heißt
               <>
+                <span className="shrink-0 tabular-nums text-muted-foreground">
+                  {auftragsZustand(j)}
+                </span>
                 <Progress
                   value={j.progress}
-                  indeterminate={j.status === 'probing' || j.status === 'thumbnail'}
+                  indeterminate={fortschrittUnbekannt(j)}
                   className="h-1.5 w-16 shrink-0"
                 />
-                <span className="shrink-0 tabular-nums text-muted-foreground">
-                  {importZustand(j)}
-                </span>
               </>
             )}
             <button

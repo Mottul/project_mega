@@ -65,7 +65,7 @@ export function playerOptions(
     quality: 'standard',
     compat: false,
     keepAlpha: false,
-    // „unverändert“ kommt nie hierher (wird kopiert, nicht gerechnet) – zur Sicherheit Ränder
+    // „unverändert“ kommt nur mit dem eigenen Ruhebild hierher (es wird immer eingebacken) – Ränder
     size: {
       mode: 'exact',
       width: spec.width,
@@ -84,6 +84,14 @@ export function playerOptions(
   }
 }
 
+/** „Unverändert“ mit Ton, den der Player nicht kann: Das Bild bleibt, wie es ist, der Ton wird AAC */
+export function audioOnlyOptions(spec: PlayerSpec): ConvertOptions {
+  return { ...playerOptions('video', spec, null), keepVideo: true }
+}
+
+/** Namens-Zusatz dafür: Das Medium ist nicht mehr dieselbe Datei wie die Quelle */
+export const AUDIO_ONLY_SUFFIX = 'Ton umgerechnet'
+
 /* ------------------------- „Unverändert“: direkt abspielen ------------------------- */
 
 /** Endungen, die der Player unverändert übernimmt (Chromium spielt sie direkt) */
@@ -91,20 +99,26 @@ const DIRECT_VIDEO_EXT = new Set(['.mp4', '.m4v', '.mov', '.webm'])
 const DIRECT_IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif'])
 export const DIRECT_EXTENSIONS = [...DIRECT_VIDEO_EXT, ...DIRECT_IMAGE_EXT]
 
+/**
+ * Ton, den der Player direkt spielt – jedes Format am 25. Dezember 2026 in Electron 45 (Chromium 156)
+ * gemessen, das PCM der Kameras auch mit acht Kanälen, 96 kHz, nach einem Sprung und in der Schleife.
+ * Bis dahin stand hier, PCM spiele er nicht. AC-3, E-AC-3, DTS, Apple Lossless, MP2, WMA und seltene
+ * PCM-Arten bleiben stumm, und zwar ohne Fehler: Das Bild läuft einfach weiter. Neues hier deshalb
+ * nur, wenn der Ton gemessen ist.
+ */
+const DIRECT_AUDIO = new Set([
+  ...['aac', 'mp3', 'opus', 'flac', 'vorbis'],
+  ...['pcm_s16le', 'pcm_s16be', 'pcm_s24le', 'pcm_s24be', 'pcm_s32le', 'pcm_f32le'],
+  ...['pcm_u8', 'pcm_alaw', 'pcm_mulaw']
+])
+
 const CODEC_NAME: Record<string, string> = {
   prores: 'ProRes',
   hap: 'HAP',
   mpeg2video: 'MPEG-2',
   dnxhd: 'DNxHD/DNxHR',
   mjpeg: 'Motion-JPEG',
-  dvvideo: 'DV',
-  pcm_s16le: 'PCM',
-  pcm_s24le: 'PCM',
-  pcm_s16be: 'PCM',
-  pcm_s24be: 'PCM',
-  ac3: 'AC-3 (Dolby Digital)',
-  eac3: 'E-AC-3',
-  alac: 'Apple Lossless'
+  dvvideo: 'DV'
 }
 const named = (codec: string): string => CODEC_NAME[codec] ?? codec.toUpperCase()
 
@@ -118,10 +132,17 @@ export function directStoredExt(path: string): string {
   return extname(path).toLowerCase()
 }
 
+/** Spielt der Player auch den Ton direkt? Sonst rechnet „Unverändert“ ihn um, das Bild bleibt. */
+export function directAudio(info: MediaInfo): boolean {
+  const codec = info.audio[0]?.codecName
+  return !codec || DIRECT_AUDIO.has(codec)
+}
+
 /**
- * Kann der Player (Chromium) die Datei unverändert abspielen? null = ja, sonst der Grund samt
+ * Kann der Player (Chromium) Datei und Bild unverändert abspielen? null = ja, sonst der Grund samt
  * Ausweg. Bewusst vorsichtig: lieber eine klare Absage beim Import als ein schwarzes Bild in
  * der Show. H.265 nur unter Windows und macOS (dort über die Hardware der Grafikkarte).
+ * Am Ton scheitert nur WebM: Den umgerechneten nähme es nicht auf (siehe directAudio).
  */
 export function directPlayProblem(info: MediaInfo, path: string, platform: string): string | null {
   const ext = extname(path).toLowerCase()
@@ -150,14 +171,9 @@ export function directPlayProblem(info: MediaInfo, path: string, platform: strin
           : named(codec)
     return `${why} kann der Player nicht direkt abspielen – ${other}.`
   }
-  const a = info.audio[0]
-  if (a?.codecName) {
-    const audioOk = webm
-      ? ['opus', 'vorbis'].includes(a.codecName)
-      : ['aac', 'mp3', 'opus', 'flac'].includes(a.codecName)
-    if (!audioOk) {
-      return `Ton im Format ${named(a.codecName)} spielt der Player nicht – ${other}.`
-    }
+  const ton = info.audio[0]?.codecName
+  if (webm && ton && !['opus', 'vorbis'].includes(ton)) {
+    return `Ton im Format ${named(ton)} spielt der Player in WebM nicht – ${other}.`
   }
   return null
 }

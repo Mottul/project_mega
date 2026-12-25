@@ -4,7 +4,8 @@
 // Umverpacken) und ffmpeg-Ausführung kommen aus dem gemeinsamen Konvertierungs-Kern
 // (wie beim Video-Konverter); hier bleibt nur, was die Bibliothek braucht.
 // Import-Art „unverändert“: kein Umrechnen – die Datei wird nach einer Prüfung (spielt Chromium
-// sie direkt?) 1:1 in die Bibliothek kopiert und beim Abspielen eingepasst.
+// sie direkt?) 1:1 in die Bibliothek kopiert und beim Abspielen eingepasst. Passt nur der Ton nicht
+// (z.B. Dolby), wird er umgerechnet, das Bild bleibt Bit für Bit.
 
 import {
   createReadStream,
@@ -20,10 +21,17 @@ import { stat } from 'node:fs/promises'
 import { pipeline } from 'node:stream/promises'
 import { randomUUID } from 'node:crypto'
 import { basename, extname, join } from 'node:path'
+import { rechenSchritt } from '@shared/auftragsSchritt'
 import { planConversion, type ConvertPlan } from '@shared/convertPlan'
 import type { LoudnessTarget } from '@shared/loudness'
 import { dotted, STILL_IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from '@shared/mediaExtensions'
-import type { ConvertJob, ConvertOptions, MediaKind, PlayerImportRequest } from '@shared/types'
+import type {
+  ConvertJob,
+  ConvertOptions,
+  MediaInfo,
+  MediaKind,
+  PlayerImportRequest
+} from '@shared/types'
 import { buildConvertArgs } from '../convert/args'
 import { getConvertCapabilities } from '../convert/capabilities'
 import { measureLoudness } from '../convert/loudness'
@@ -38,7 +46,10 @@ import { CPU_ENCODERS, encodeWithFallback, encoderWahl } from '../convert/encode
 import { buildThumbArgs, resolveEncoder } from './encoder'
 import {
   analyzeFit,
+  AUDIO_ONLY_SUFFIX,
+  audioOnlyOptions,
   DIRECT_EXTENSIONS,
+  directAudio,
   directKind,
   directPlayProblem,
   directStoredExt,
@@ -187,8 +198,16 @@ interface Prepared {
   durationSec: number | null
 }
 
-/** Quelle analysieren (Medien-Info, mit Cache) und planen – gemeinsamer Kern. */
-async function prepare(sourcePath: string, kindIn: MediaKind, spec: Spec): Promise<Prepared> {
+/**
+ * Quelle analysieren (Medien-Info, mit Cache) und planen – gemeinsamer Kern. `nurTon`: das Bild
+ * übernehmen, wie es ist.
+ */
+async function prepare(
+  sourcePath: string,
+  kindIn: MediaKind,
+  spec: Spec,
+  nurTon = false
+): Promise<Prepared> {
   const res = await probeMediaInfo(sourcePath, { deep: true })
   if (!res.ok) throw new Error(res.detail ? `${res.error} (${res.detail})` : res.error)
   const v = res.info.video[0]
@@ -196,7 +215,7 @@ async function prepare(sourcePath: string, kindIn: MediaKind, spec: Spec): Promi
   // GIF mit nur einem Bild ist ein Standbild -> als JPG statt als 1-Bild-Video
   const still = res.info.isStill || v.fpsMode === 'still'
   const kind: MediaKind = kindIn === 'gif' && still ? 'image' : kindIn
-  const options = playerOptions(kind, spec, spec.loudnorm)
+  const options = nurTon ? audioOnlyOptions(spec) : playerOptions(kind, spec, spec.loudnorm)
   const planned = planConversion(res.info, options, await getConvertCapabilities())
   if (!planned.ok) throw new Error(planned.error)
   const { suffix } = analyzeFit(
@@ -211,7 +230,7 @@ async function prepare(sourcePath: string, kindIn: MediaKind, spec: Spec): Promi
     kind,
     plan: planned.plan,
     options,
-    suffix,
+    suffix: nurTon ? AUDIO_ONLY_SUFFIX : suffix,
     durationSec: kind === 'image' ? null : res.info.durationSec
   }
 }
@@ -257,6 +276,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
         // nach dem Prüfen der Quell-Auflösung fest (siehe run()).
         title: basename(src, extname(src)),
         status: 'queued',
+        schritt: null,
         progress: 0,
         fitMode: req.fitMode,
         targetWidth: width,
@@ -297,6 +317,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
         sourcePath: it.sourcePath,
         title: it.title,
         status: 'queued',
+        schritt: null,
         progress: 0,
         fitMode: it.fit,
         targetWidth: Math.max(2, Math.round(it.width)),
@@ -354,14 +375,16 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
           : 'normale Priorität (keine Ausgabe läuft)'
       )
     }
-    // Lautheit vorab messen (noch Status „Analyse“) – der Lauf braucht die Messwerte
+    // Lautheit vorab messen – der Lauf braucht die Messwerte
     const loudness = await measureLoudness(p.plan, job.sourcePath, {
-      signal
+      signal,
+      onProgress: (v) => this.update(job, { schritt: 'messen', progress: v })
     })
     if (this.isCanceled(job)) throw new FfmpegCanceledError()
     const run = async (enc: string | undefined): Promise<void> => {
       this.update(job, {
         status: 'converting',
+        schritt: rechenSchritt(p.plan),
         progress: 0,
         encoder: copy ? 'copy' : (enc ?? null)
       })
@@ -390,7 +413,7 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
     m: { durationSec: number | null; kind: MediaKind },
     signal: AbortSignal
   ): Promise<boolean> {
-    this.update(job, { status: 'thumbnail' })
+    this.update(job, { status: 'thumbnail', schritt: 'vorschaubild', progress: 1 })
     try {
       const seek = Math.min(1, (m.durationSec ?? 1) * 0.1)
       await runFfmpeg(
@@ -430,8 +453,9 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
   }
 
   /**
-   * Medium herstellen: unverändert kopieren (nach der Prüfung, ob der Player es direkt kann)
-   * oder analysieren, planen und auf die Wand backen. `name(ext)` = Zieldatei; null = abgebrochen.
+   * Medium herstellen: unverändert kopieren (nach der Prüfung, ob der Player es direkt kann) oder
+   * analysieren, planen und rechnen – auf die Wand gebacken, bei „unverändert“ nur den Ton.
+   * `name(ext)` = Zieldatei; null = abgebrochen.
    */
   private async make(
     job: ConvertJob,
@@ -440,51 +464,64 @@ class ConvertManager extends JobList<ConvertJob, Spec> {
     signal: AbortSignal
   ): Promise<Made | null> {
     const base = basename(job.sourcePath, extname(job.sourcePath))
-    this.update(job, { status: 'probing' })
-    if (spec.fit === 'original') {
+    this.update(job, { status: 'probing', schritt: 'pruefen' })
+    const original = spec.fit === 'original'
+    if (original) {
       const res = await probeMediaInfo(job.sourcePath, { deep: true })
       if (this.isCanceled(job)) return null
       if (!res.ok) throw new Error(res.detail ? `${res.error} (${res.detail})` : res.error)
       const problem = directPlayProblem(res.info, job.sourcePath, process.platform)
       if (problem) throw new Error(problem)
-      const kind = directKind(job.sourcePath)
-      const ext = directStoredExt(job.sourcePath)
-      const output = name(ext)
-      const v = res.info.video[0]
-      this.update(job, {
-        title: titleWithSuffix(base, analyzeFit('original', null, null, 0, 0).suffix),
-        kind,
-        status: 'converting',
-        progress: 0,
-        encoder: 'unverändert'
-      })
-      await copyWithProgress(job.sourcePath, output, signal, (p) =>
-        this.update(job, { progress: p })
-      )
-      return {
-        kind,
-        ext,
-        output,
-        durationSec: kind === 'image' ? null : res.info.durationSec,
-        hasAudio: kind !== 'image' && res.info.audio.length > 0,
-        width: v?.displayWidth ?? 0,
-        height: v?.displayHeight ?? 0
-      }
+      if (directAudio(res.info)) return this.copy(job, base, res.info, name, signal)
     }
-    const p = await prepare(job.sourcePath, job.kind ?? kindOf(job.sourcePath), spec)
+    const p = await prepare(job.sourcePath, job.kind ?? kindOf(job.sourcePath), spec, original)
     if (this.isCanceled(job)) return null
     this.update(job, { title: titleWithSuffix(base, p.suffix), kind: p.kind })
     const ext = storedExtFor(p.kind)
     const output = name(ext)
     await this.convert(job, p, output, signal)
+    // Gebacken hat das Bild die Maße der Wand, unverändert seine eigenen
+    const { width, height } = (original && p.plan.video) || spec
     return {
       kind: p.kind,
       ext,
       output,
       durationSec: p.durationSec,
       hasAudio: p.kind !== 'image' && Boolean(p.plan.audio),
-      width: spec.width,
-      height: spec.height
+      width,
+      height
+    }
+  }
+
+  /** Datei 1:1 in die Bibliothek: Der Player spielt sie, wie sie ist */
+  private async copy(
+    job: ConvertJob,
+    base: string,
+    info: MediaInfo,
+    name: (ext: string) => string,
+    signal: AbortSignal
+  ): Promise<Made> {
+    const kind = directKind(job.sourcePath)
+    const ext = directStoredExt(job.sourcePath)
+    const output = name(ext)
+    const v = info.video[0]
+    this.update(job, {
+      title: titleWithSuffix(base, analyzeFit('original', null, null, 0, 0).suffix),
+      kind,
+      status: 'converting',
+      schritt: 'kopieren',
+      progress: 0,
+      encoder: 'unverändert'
+    })
+    await copyWithProgress(job.sourcePath, output, signal, (p) => this.update(job, { progress: p }))
+    return {
+      kind,
+      ext,
+      output,
+      durationSec: kind === 'image' ? null : info.durationSec,
+      hasAudio: kind !== 'image' && info.audio.length > 0,
+      width: v?.displayWidth ?? 0,
+      height: v?.displayHeight ?? 0
     }
   }
 

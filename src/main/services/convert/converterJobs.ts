@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { existsSync, rmSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
+import { rechenSchritt } from '@shared/auftragsSchritt'
 import { CONVERT_FORMATS, planConversion, type ConvertPlan } from '@shared/convertPlan'
 import { withLoudnessResult } from '@shared/loudness'
 import type {
@@ -103,6 +104,7 @@ class ConverterJobs extends JobList<ConverterJob, JobSpec> {
         format: req.options.format,
         formatLabel: CONVERT_FORMATS[req.options.format].label,
         status: 'queued',
+        schritt: null,
         progress: 0,
         width: null,
         height: null,
@@ -122,7 +124,7 @@ class ConverterJobs extends JobList<ConverterJob, JobSpec> {
   protected async run(job: ConverterJob, spec: JobSpec, signal: AbortSignal): Promise<void> {
     let output: string | null = null
     try {
-      this.update(job, { status: 'probing' })
+      this.update(job, { status: 'probing', schritt: 'pruefen' })
       const res = await probeMediaInfo(job.inputPath, { deep: true })
       if (this.isCanceled(job)) return
       if (!res.ok) throw new Error(res.detail ? `${res.error} (${res.detail})` : res.error)
@@ -137,7 +139,7 @@ class ConverterJobs extends JobList<ConverterJob, JobSpec> {
       // Lautheit vorab messen (gehört zur Analyse): der eigentliche Lauf braucht die Werte
       const loudness = await measureLoudness(plan, job.inputPath, {
         signal,
-        onProgress: (p) => this.update(job, { progress: p })
+        onProgress: (p) => this.update(job, { schritt: 'messen', progress: p })
       })
       if (this.isCanceled(job)) return
       const steps =
@@ -161,6 +163,7 @@ class ConverterJobs extends JobList<ConverterJob, JobSpec> {
             : computeChunks(v?.width ?? null, v?.height ?? null)
       this.update(job, {
         status: 'running',
+        schritt: rechenSchritt(plan),
         progress: 0,
         outputPath: output,
         format: plan.format,

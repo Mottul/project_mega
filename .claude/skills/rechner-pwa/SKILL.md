@@ -32,7 +32,7 @@ Leitbild und Teil K.
   Klasse irgendwo in der App ergäbe sonst eine neue PWA-Version. Aus demselben Grund stehen
   CSS-Variablen, die nur die App braucht, nicht in `main.css`, sondern in einer eigenen Datei,
   die nur `renderer/src/main.tsx` lädt (Vorbild `assets/kategorien.css`, die Farbreihe des
-  Startbildschirms, B31). Neue Farben dafür in `tailwind.config.js` ändern die PWA nicht, solange
+  Startbildschirms, B31; ebenso Animationen: `assets/balken.css`, der durchlaufende Balken, B55). Neue Farben dafür in `tailwind.config.js` ändern die PWA nicht, solange
   keine Datei aus `sources.ts` sie benutzt – vor dem PR die Prüfsumme von `sw.js` aus
   `npm run pwa:build` gegen main vergleichen (gleich = keine neue Version; B26 am 8. Dezember 2026).
   Umgekehrt gilt in der PWA, was App und PWA gemeinsam nutzen: Seit B13 nimmt `text-primary` die

@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ConvertStatus } from '@shared/types'
-import {
-  fmtRest,
-  fmtSekunden,
-  fmtTime,
-  importZustand,
-  leerenHinweis,
-  loeschHinweis
-} from './format'
+import { fmtRest, fmtSekunden, fmtTime, leerenHinweis, loeschHinweis } from './format'
 
 describe('fmtTime', () => {
   it('Minuten und Sekunden, Sekunden abgerundet', () => {
@@ -84,22 +76,5 @@ describe('Was beim Löschen mit den Originalen geschieht (B49)', () => {
     expect(leerenHinweis([handy, unixAlterOrdner])).toBe(
       `${anfang}auch die vom Handy hochgeladenen Originale.`
     )
-  })
-})
-
-describe('importZustand', () => {
-  // Record: Ein neuer Zustand ohne deutsches Wort fällt schon beim Typecheck auf
-  const worte: Record<ConvertStatus, string> = {
-    queued: 'Warteschlange',
-    probing: 'Analyse',
-    converting: '45 %',
-    thumbnail: 'Vorschaubild',
-    done: 'Fertig',
-    error: 'Fehler',
-    canceled: 'Abgebrochen'
-  }
-
-  it.each(Object.entries(worte) as [ConvertStatus, string][])('%s heißt „%s“', (status, wort) => {
-    expect(importZustand({ status, progress: 0.454 })).toBe(wort)
   })
 })
