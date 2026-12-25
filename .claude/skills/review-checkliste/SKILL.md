@@ -745,8 +745,8 @@ Gemeinsam ist ihnen: Der eigene Code war richtig, die Vorgabe darunter nicht.
 - **Nichts hält den Rechner wach, nur weil die App etwas zeigt.** Chromium tut das allein für ein
   laufendes Video; Timer, Testbild, pausierter Player und jeder Auftrag liefen in den Standby.
   `energie/wachhalten.ts` fragt den Stand aus `beenden/laufend.ts` alle drei Sekunden ab: Was die
-  Rückfrage beim Beenden nennt, hält den Rechner wach, eine Ausgabe auch den Bildschirm
-  (`wachBedarf.ts`). Etwas Neues, das läuft, gehört also in `LaufendStand` – dann fragt das
+  Rückfrage beim Beenden nennt, hält den Rechner wach, eine Ausgabe oder ein verbundener ATEM auch
+  den Bildschirm (`wachBedarf.ts`). Etwas Neues, das läuft, gehört also in `LaufendStand` – dann fragt das
   Beenden danach UND der Rechner bleibt wach. Das gilt auch für alles, was nach dem Ausschalten
   weiterläuft: Seit B42 lädt ein Upload zu Ende, gezählt wurde aber nur die offene Handy-Seite. War
   die Fernsteuerung aus, durfte der Rechner einschlafen, und die App ging ohne Rückfrage zu (B47,

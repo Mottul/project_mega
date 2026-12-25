@@ -85,19 +85,21 @@ afterAll(() => {
 })
 
 /** Genau diese Zeilen, und der Rechner bleibt genau dann wach, wenn es welche gibt */
-function erwarte(zeilen: string[]): void {
+function erwarte(zeilen: string[], bedarf: 'rechner' | 'bildschirm' = 'rechner'): void {
   expect(laufendes()).toEqual(zeilen)
-  expect(wachBedarf(laufendStand())).toBe(zeilen.length ? 'rechner' : null)
+  expect(wachBedarf(laufendStand())).toBe(zeilen.length ? bedarf : null)
 }
+/** Beim ATEM bleibt auch der Bildschirm an (B58) */
+const erwarteAtem = (zeile: string): void => erwarte([zeile], 'bildschirm')
 
 describe('Verbundene Geräte zählen als „läuft“ (F26)', () => {
   it('ohne Verbindung: nichts, der Rechner darf schlafen', () => {
     erwarte([])
   })
 
-  it('ATEM im Probebetrieb: Eintrag da, der Rechner bleibt wach – nach „Trennen“ wieder nicht', async () => {
+  it('ATEM im Probebetrieb: Eintrag da, der Bildschirm bleibt an – nach „Trennen“ wieder nicht', async () => {
     await atemVerbinden({ simulator: 'mini' })
-    await vi.waitFor(() => erwarte(['ATEM-Steuerung verbunden (Probebetrieb)']))
+    await vi.waitFor(() => erwarteAtem('ATEM-Steuerung verbunden (Probebetrieb)'))
     await atemTrennen()
     erwarte([])
   })
@@ -106,24 +108,24 @@ describe('Verbundene Geräte zählen als „läuft“ (F26)', () => {
     await atemVerbinden({ host: '127.0.0.1' })
     erwarte([])
     mischer.verbunden()
-    erwarte(['ATEM-Steuerung verbunden'])
+    erwarteAtem('ATEM-Steuerung verbunden')
   })
 
-  it('Reißt die Verbindung zum ATEM ab, bleibt der Rechner noch zehn Minuten wach: So lange kann die App sie wieder aufbauen', async () => {
-    const verloren = ['ATEM-Steuerung: Verbindung verloren, wird wieder aufgebaut']
+  it('Reißt die Verbindung zum ATEM ab, bleibt der Bildschirm noch zehn Minuten an: So lange kann die App sie wieder aufbauen', async () => {
+    const verloren = 'ATEM-Steuerung: Verbindung verloren, wird wieder aufgebaut'
     await atemVerbinden({ host: '127.0.0.1' })
     mischer.verbunden()
     uhr(90)
     mischer.verloren()
-    erwarte(verloren)
+    erwarteAtem(verloren)
     uhr(99)
-    erwarte(verloren)
+    erwarteAtem(verloren)
     // Der Mischer ist aus, die Show vorbei – die Nacht über wach bliebe der Rechner sonst
     uhr(100)
     erwarte([])
     // Kommt er doch zurück, zählt er wieder
     mischer.verbunden()
-    erwarte(['ATEM-Steuerung verbunden'])
+    erwarteAtem('ATEM-Steuerung verbunden')
   })
 
   it('NovaStar-Prozessor: solange die Verbindung steht', async () => {

@@ -219,13 +219,14 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Kein Energiesparen, solange etwas läuft:** Was die Rückfrage beim Beenden nennen würde, hält
   auch den Rechner wach – laufende Aufträge (eine Konvertierung über Nacht), ein laufender Timer,
   NDI, Ton, verbundene Geräte der Fernsteuerungen, eine Datei, die noch vom Handy hochlädt, ein
-  verbundener ATEM oder NovaStar. Reißt die Verbindung zum ATEM ab, bleibt der Rechner noch zehn Minuten
-  wach, damit die App ihn wieder verbinden kann; ist der Mischer nach der Show aus, schläft er
-  danach wie gewohnt ein. Ist eine
-  Ausgabe von Video-Player, Stage-Timer oder Testbild offen, bleibt zusätzlich der Bildschirm an
-  (kein Abschalten, kein Bildschirmschoner) – auch bei pausiertem Player. Läuft nichts mehr, gelten
-  nach wenigen Sekunden wieder die Energie-Einstellungen des Systems. Den Deckel des Laptops zu
-  schließen oder den Standby von Hand zu wählen, hält das nicht auf.
+  verbundener ATEM oder NovaStar. Zusätzlich an bleibt der Bildschirm (kein Abschalten, kein
+  Bildschirmschoner), solange eine Ausgabe von Video-Player, Stage-Timer oder Testbild offen ist –
+  auch bei pausiertem Player – und solange ein ATEM verbunden ist: Am Laptop neben dem Mischer sieht
+  man dort, was auf Sendung ist. Reißt die Verbindung zum ATEM ab, gilt beides noch zehn Minuten,
+  damit die App ihn wieder verbinden kann; ist der Mischer nach der Show aus, schläft der Rechner
+  danach wie gewohnt ein. Läuft nichts mehr, gelten nach wenigen Sekunden wieder die
+  Energie-Einstellungen des Systems. Den Deckel des Laptops zu schließen oder den Standby von Hand
+  zu wählen, hält das nicht auf.
 - **Ein Doppelklick auf ✕ oder den Papierkorb entfernt nur einen Eintrag**, auch wo ohne Rückfrage
   gelöscht wird und der nächste Eintrag sofort nachrückt: Playlist und Import-Liste des
   Video-Players, Abschnitte des Stage-Timers, Packliste, Mini-Manual, Video-Konverter, Musik im
@@ -718,9 +719,10 @@ Der Mischer braucht Ethernet, USB allein genügt nicht.
   Status. „Beim Start verbinden“ und das Modell des Probebetriebs stehen in der Schublade unter
   „Erweitert“ (zugeklappt, wie die Tastatur); die Schublade ist hier anfangs zu: Das Bedienfeld
   braucht den Platz.
-- **Eine Verbindung im Hintergrund:** Sie läuft weiter, wenn das Werkzeug zugeht, hält den Rechner
-  wach und belegt immer genau einen Platz am Mischer. Bricht sie ab, zeigt das Werkzeug das rot, sperrt die Knöpfe und
-  verbindet sich von selbst neu; bis dahin bleibt der letzte Stand ausgegraut stehen.
+- **Eine Verbindung im Hintergrund:** Sie läuft weiter, wenn das Werkzeug zugeht, hält Rechner und
+  Bildschirm an (auch im Probebetrieb) und belegt immer genau einen Platz am Mischer. Bricht sie ab,
+  zeigt das Werkzeug das rot, sperrt die Knöpfe und verbindet sich von selbst neu; bis dahin bleibt
+  der letzte Stand ausgegraut stehen.
 - **Programm und Vorschau:** Reihen mit allen Quellen, die der Mischer für diese M/E meldet, mit
   seinen Namen. Die Eingänge stehen groß vorn, darunter kleiner Media-Player, SuperSource, Farben,
   Schwarz und Farbbalken. Das Key-Signal der Media-Player fehlt hier, es ist nur Quelle für Keyer.
