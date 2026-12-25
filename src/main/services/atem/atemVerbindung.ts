@@ -148,14 +148,23 @@ export function echteVerbindung(host: string, m: AtemMeldungen): AtemVerbindung 
       bekannt = Object.values(Enums.ProtocolVersion)
       const a = new Atem({})
       atem = a
+      let sucht = false
       a.on('connected', () => {
+        sucht = false
         if (a.state) m.zustand(a.state)
         m.verbunden()
       })
       a.on('disconnected', () => m.verloren())
       a.on('stateChanged', (state) => m.zustand(state))
       a.on('error', (text) => m.fehler(text))
-      a.on('info', (text) => logLine('[atem]', text))
+      a.on('info', (text) => {
+        if (text !== 'reconnect') return logLine('[atem]', text)
+        // Solange kein Mischer antwortet, meldet sie jeden Versuch, alle 30 s. Mit „Beim Start
+        // verbinden“ waren das 90 000 von 95 000 Zeilen, und das Diagnosepaket nimmt nur das Ende
+        // des Protokolls mit. Eine Zeile je Abriss genügt.
+        if (!sucht) logLine('[atem] reconnect – weitere Versuche stehen nicht im Protokoll')
+        sucht = true
+      })
       await a.connect(adresse, port)
       signaleUebernehmen()
     },

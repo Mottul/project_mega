@@ -229,10 +229,10 @@ describe('playlistReiter – gelöschte Medien zählen nicht mehr mit (B48)', ()
     expect(playlistReiter(gala, lib('ABC'))).toEqual({
       zahl: '3',
       gesperrt: false,
-      titel: 'Playlist „Gala“ laden (3 Medien)'
+      titel: 'Playlist „Gala“ laden und mit dem ersten Titel starten (3 Medien)'
     })
     expect(playlistReiter({ name: 'Logo', mediaIds: ['C'] }, lib('C')).titel).toBe(
-      'Playlist „Logo“ laden (ein Medium)'
+      'Playlist „Logo“ laden und starten (ein Medium)'
     )
   })
 
@@ -240,12 +240,12 @@ describe('playlistReiter – gelöschte Medien zählen nicht mehr mit (B48)', ()
     expect(playlistReiter(gala, lib('AC'))).toEqual({
       zahl: '2 von 3',
       gesperrt: false,
-      titel: 'Playlist „Gala“ laden (2 Medien, eines ist gelöscht)'
+      titel: 'Playlist „Gala“ laden und mit dem ersten Titel starten (2 Medien, eines ist gelöscht)'
     })
     expect(playlistReiter(gala, lib('BC'))).toEqual({
       zahl: '1 von 3',
       gesperrt: false,
-      titel: 'Playlist „Gala“ laden (ein Medium, 2 sind gelöscht)'
+      titel: 'Playlist „Gala“ laden und starten (ein Medium, 2 sind gelöscht)'
     })
   })
 
@@ -264,7 +264,8 @@ describe('playlistReiter – gelöschte Medien zählen nicht mehr mit (B48)', ()
   it('leer gespeichert: nicht gesperrt, sie leert die Liste wie bisher', () => {
     expect(playlistReiter({ name: 'Leer', mediaIds: [] }, lib('A'))).toMatchObject({
       zahl: '0',
-      gesperrt: false
+      gesperrt: false,
+      titel: '„Leer“ ist leer gespeichert: Ein Klick leert die Playlist'
     })
   })
 })
