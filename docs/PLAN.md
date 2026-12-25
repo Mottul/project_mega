@@ -2008,7 +2008,7 @@ nicht mit echtem WLAN und Handy-Browser):
   WLAN-Router. Steigt die Prozentzahl gleichmäßig, und passt „noch etwa …“ ungefähr? Stimmt danach, was
   die Leiste über den Rechner sagt, bis „In der Bibliothek“ dasteht? Einmal mittendrin die Seite neu
   laden, solange der Rechner rechnet: Die Leiste ist wieder da. Stört sie unten am Rand, während du etwas
-  anderes bedienst?
+  anderes bedienst? Am iPhone: Ist die unterste Zeile frei vom Home-Balken?
 - 🟡 **Flugmodus** (B21; am Video-Player passt es, Matthias, 25. Dezember 2026 – offen sind Jingles, OSC und
   Stage-Timer mit demselben Baustein): Video-Player, Jingles, OSC und Stage-Timer nacheinander am Handy öffnen,
   Flugmodus zehn Sekunden an und wieder aus, ohne neu zu laden. Kommt das Banner „Keine Verbindung
