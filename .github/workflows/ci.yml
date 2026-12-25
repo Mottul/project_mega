@@ -75,7 +75,8 @@ jobs:
       # nur einen Download in längerer Zeit zu und weist ffprobe direkt nach ffmpeg mit HTTP 429 ab –
       # deshalb greift der Cache notfalls auf eine frühere Woche zurück (restore-keys; vorher fand
       # jeder Montag nichts und lud alles neu), und geladen wird wie bei `npm run dev` nur, wenn der
-      # Build älter als 7 Tage ist. Scheitert das, läuft es mit dem vorhandenen Build weiter.
+      # Build älter als 7 Tage ist – am Mac nie, dort ist die Fassung fest. Scheitert das, läuft es
+      # mit dem vorhandenen Build weiter.
       - name: Woche für den ffmpeg-Cache
         id: week
         shell: bash
@@ -88,6 +89,9 @@ jobs:
             ffmpeg-${{ runner.os }}-${{ steps.week.outputs.week }}-
             ffmpeg-${{ runner.os }}-
       - run: node scripts/download-ffmpeg.mjs --max-age 7
+      # Liegt noch ein Build aus einer anderen Quelle im Cache und ließ sich der richtige nicht laden,
+      # macht der Schritt darüber mit dem falschen weiter – hier bricht es dann ab
+      - run: npm run ff:fetch
       # mit ffmpeg läuft auch der Labortest des Video-Generators (bild- und samplegenau)
       - run: npm test
       - run: npx electron-vite build

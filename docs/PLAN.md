@@ -1262,7 +1262,7 @@ läuft weiter, NDI lädt (optional, falls eingerichtet).
 einem Firmen-Proxy scheitern `npm run dev` und das Paketieren mit einem unklaren Fehler. Der Build
 von BtbN kommt aus „latest“ (die Prüfsumme stammt aus demselben Release) – seit S10 aus derselben
 Reihe wie in der App (`FFMPEG_REIHE` in `ffmpegUpdatePlan.ts`, ein Test hält die Adressen gleich),
-aber ohne die 7 Tage Mindestalter. Der von evermeet (macOS) wird nur an der Größe geprüft. `setup-ndi.mjs` klont grandiose ohne festen Stand und
+aber ohne die 7 Tage Mindestalter. Der von evermeet (macOS, seit B59 eine feste Fassung) wird nur an der Größe geprüft. `setup-ndi.mjs` klont grandiose ohne festen Stand und
 kompiliert den C++-Code. In der App selbst ist das sauber (feste Releases, Sperre der Adressen,
 `ffmpegUpdatePlan.ts`).
 
@@ -1375,23 +1375,10 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
 
 ### E6 – Kleinkram
 
-- **Das Protokoll füllt sich mit „[atem] reconnect“:** Ist „Beim Start verbinden“ an und kein Mischer da,
-  meldet atem-connection jeden neuen Versuch, alle 30 Sekunden eine Zeile. Am 25. Dezember 2026 waren das
-  90.334 von 94.751 Zeilen des Protokolls; das Diagnosepaket nimmt die letzten 2 MB mit, und die sind
-  dann fast nur das. Abhilfe: in `atem/atemVerbindung.ts` diese Meldung einmal je Abriss schreiben.
-- **Ein Reiter der Playlist sagt nicht, dass er startet:** Ein Klick wechselt sofort auf den ersten Titel
-  der gespeicherten Playlist; Info-Zeile und Tooltip sagen nur „Playlist „…“ laden (3 Medien)“
-  (`playlistReiter` im Video-Player). Abhilfe: „laden und mit dem ersten Titel starten“.
-
 - **Zahl der Werkzeuge:** Seit dem Testtongenerator (13. November 2026) nennen `README.md` und
   `docs/WERKZEUGE.md` die richtige Zahl (28, seit G1). Offen: `scripts/check-doc-refs.mjs` um eine
   Prüfung ergänzen – die Zahl vor „Werkzeuge“ in beiden Dateien gleicht der Zahl der Einträge
   in `tools/registry.ts`, sonst läuft sie beim nächsten Werkzeug wieder auseinander.
-- **Video-Generator, Storyboard: Nach Esc bleibt die Einfüge-Markierung stehen.** Bricht man das Ziehen
-  mit Esc ab, steht der Balken weiter vor der Kachel, über der man war (gemessen am 24. Dezember 2026);
-  außerhalb losgelassen vermutlich ebenso. Er geht erst mit dem nächsten Ziehen weg. Abhilfe: in
-  `onDragEnd` auch `setDropAt(null)` (`Storyboard.tsx`), dazu Esc im Schritt „Kachel über einer anderen
-  halten“ von `e2e/video-generator-layout.mjs`.
 - **Test der Fernsteuer-App wackelt unter macOS:** In der CI zu PR 308 (8. Dezember 2026)
   scheiterte `remote/remoteApp.test.ts` einmal („Lebenszyklus“, die App lief nach `sync()`
   nicht). Erneut gestartet war er grün. Vermutete Ursache: `freierPort()` (seit B42 in
@@ -1406,6 +1393,11 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   nächsten danach 0,09 und 0,06 s (CI 51178108970). (Vorschlag: Auf knappen Rechnern den Rückstand
   nur noch ausgeben und nur werten, dass der Import wartet – das hält den Schritt dort nach der
   Gegenprobe im Skill `electron-e2e` verlässlich rot, die Zeit kaum.)
+- **ffmpeg am Mac heben:** Seit B59 fest auf 9.0.2 vom 18. September 2026, spätere Korrekturen fehlen
+  dort. Am 25. Dezember 2026 hatte FFmpeg den Fehler von 9.1 noch nicht behoben (seither keine
+  Änderung am AAC-Encoder), und 9.0.3 gab es bei evermeet nicht. Sobald eine davon da ist: Adressen
+  in `scripts/download-ffmpeg.mjs` ändern, dann muss die Mac-CI grün sein (Ablauf im Skill
+  `abhaengigkeiten`).
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -2330,6 +2322,25 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Am Mac bleibt das Umrechnen nicht mehr stehen (B59, 25. Dezember; gemessen auf
+  einem Apple- und einem Intel-Mac der CI). War der Ton mono und lag ein reiner Ton neben völliger Stille,
+  rechnete ffmpeg 9.1 endlos: Sein neuer AAC-Encoder (Vorgabe „NMR“) fand bei 192 kbit/s – der Rate
+  von Import und Konverter – nie ein Ende. Stereo, Rauschen, Akkorde und andere Raten liefen. Gefunden
+  hat es der Labortest zu B57, der in der Mac-CI 44 Minuten hing. Der Mac lud bis dahin immer das
+  Neueste von evermeet; so kam 9.1 ungeprüft in die Mac-Installer (in 0.2.2 nachgewiesen, nach dem
+  Ladedatum in allen von 0.1.0 bis 0.2.4). Windows und Linux haben 8.1 und waren nie betroffen. Jetzt
+  steht im Skript eine feste Fassung, 9.0.2, und Installer und CI brechen ab, wenn noch der falsche
+  Build im Cache liegt. Labortests beenden ein hängendes ffmpeg nach einer Minute und nennen den
+  Befehl.
+- **Dezember 2026:** Drei Punkte aus E6 (25. Dezember, am alten Stand im Test rot). Am Gerät ist nichts
+  offen.
+  - **Das Protokoll füllt sich nicht mehr mit „[atem] reconnect“:** Mit „Beim Start verbinden“ und ohne
+    Mischer schrieb die App alle 30 Sekunden eine Zeile, das waren 90.000 von 95.000; im Diagnosepaket
+    (die letzten 2 MB) stand dann fast nur das. Jetzt steht eine Zeile je Abriss da.
+  - **Ein Reiter der Playlist sagt, dass er startet:** „laden und mit dem ersten Titel starten“ in
+    Info-Zeile und Tooltip; ein leer gespeicherter sagt, dass er die Playlist leert.
+  - **Storyboard des Video-Generators:** Der Balken, der zeigt, wo eingefügt wird, geht weg, sobald man
+    das Ziehen mit Esc abbricht oder das Storyboard verlässt – vorher blieb er bis zum nächsten Ziehen.
 - **Dezember 2026:** Vier Pakete aus der Abnahme am 25. Dezember (B55 bis B58, noch vor 0.3.0). Am Gerät
   offen: alle vier.
   - **Der Import sagt, was gerade passiert (B55):** „Analyse“ stand minutenlang neben einem Balken, der

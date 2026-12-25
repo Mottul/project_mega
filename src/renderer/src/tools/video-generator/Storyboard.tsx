@@ -153,8 +153,14 @@ export function Storyboard(p: StoryboardProps): JSX.Element {
       ref={rootRef}
       tabIndex={0}
       className="outline-none"
+      // Mit Esc abgebrochen oder daneben losgelassen: Es wird nichts eingefügt
       onDragEnd={() => {
         zieht.current = false
+        setDropAt(null)
+      }}
+      // Das Storyboard verlassen – von Kachel zu Kachel meldet jede ihr Verlassen, das zählt nicht
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropAt(null)
       }}
       onDropCapture={() => {
         zieht.current = false
@@ -180,7 +186,6 @@ export function Storyboard(p: StoryboardProps): JSX.Element {
         <div
           className="flex flex-wrap items-stretch gap-y-3"
           onDragOver={(e) => over(e, 'end')}
-          onDragLeave={(e) => e.currentTarget === e.target && setDropAt(null)}
           onDrop={(e) => drop(e, null)}
         >
           {p.elements.map((el, i) => {

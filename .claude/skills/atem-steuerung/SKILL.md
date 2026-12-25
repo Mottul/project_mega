@@ -121,6 +121,7 @@ Weg zum Mischer, `deserialize` für die Meldung zurück.
 | Weg | Prüft | Prüft nicht |
 | --- | --- | --- |
 | Unit `atemService.test.ts` | Reihenfolge, Drossel, veraltete Meldungen; Mock der Verbindung | Bibliothek |
+| Unit `atemVerbindung.test.ts` | was die Bibliothek meldet und ins Protokoll kommt; Mock der Bibliothek (`EventEmitter`) | Protokoll |
 | Probebetrieb im E2E | Oberfläche, Modelle | Protokoll |
 | Schein-Mischer (`e2e/atemFake.mjs`) | echter Weg: Bibliothek, Socket-Thread, UDP, Bytes der Befehle; hält Antworten zurück, ändert von außen, verstummt | echtes Gerät: nachgebaut aus der Bibliothek, gemessen wird dort nichts |
 | Abnahme am Mischer | alles | CI hat kein Gerät |

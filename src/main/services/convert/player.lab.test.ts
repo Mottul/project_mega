@@ -7,13 +7,13 @@
 // mit Ton, den der Player nicht spielt: Das Bild ist danach Bit für Bit dasselbe.
 // Ohne gebündeltes ffmpeg (CI, frischer Checkout ohne `npm run ff:fetch`) übersprungen.
 
-import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { planConversion } from '@shared/convertPlan'
 import type { MediaInfo } from '@shared/types'
+import { laborLauf } from './laborLauf'
 
 // args/capabilities ziehen über ffmpegPath nur `electron` (app) herein
 vi.mock('electron', () => ({
@@ -48,22 +48,13 @@ afterAll(() => {
   else if (dir) rmSync(dir, { recursive: true, force: true })
 })
 
-const ff = (args: string[]): Buffer =>
-  execFileSync(FF, ['-hide_banner', '-v', 'error', ...args], {
-    maxBuffer: 256 * 1024 * 1024,
-    windowsHide: true
-  })
+const ff = (args: string[]): Buffer => laborLauf(FF, ['-hide_banner', '-v', 'error', ...args])
 
 function info(path: string): MediaInfo {
   const json = JSON.parse(
-    execFileSync(
-      FP,
-      ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path],
-      {
-        encoding: 'utf8',
-        windowsHide: true
-      }
-    )
+    laborLauf(FP, [
+      ...['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path]
+    ]).toString()
   )
   const st = statSync(path)
   return parseMediaInfo(json, { path, sizeBytes: st.size, modifiedMs: st.mtimeMs })
@@ -225,12 +216,21 @@ describe.skipIf(!have)('Labor „Unverändert“: nur der Ton wird umgerechnet (
     return [laut[0], laut[laut.length - 1]]
   }
 
+  // Der Ton der Quellen ist Absicht: ein reiner Ton, mono, davor und danach völlige Stille. Daran
+  // rechnete der AAC-Encoder von ffmpeg 9.1 (bis 0.2.4 am Mac) endlos, sobald der Ton unverändert
+  // ankam – also aus Apple Lossless, nicht aus AC-3 (B59).
+  // Die Quelle für AV1 schreibt, was der Build hat: Dem ffmpeg am Mac (evermeet) fehlt SVT-AV1
+  const svt = have && ff(['-encoders']).toString().includes('libsvtav1')
+  const av1 = svt
+    ? ['-c:v', 'libsvtav1', '-preset', '12']
+    : ['-c:v', 'libaom-av1', '-usage', 'realtime', '-cpu-used', '8']
+
   it.each([
     // B-Bilder, wie Kameras und Handys sie schreiben: Das erste Bild ist nicht das erste Paket
     ['H.264, hochkant gehalten', 'mov', 'ac3', ['-c:v', 'libx264', '-bf', '2'], 90],
     ['H.265 als hvc1', 'mov', 'alac', ['-c:v', 'libx265', '-tag:v', 'hvc1'], 0],
     ['VP9', 'mp4', 'eac3', ['-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8'], 0],
-    ['AV1', 'mp4', 'ac3', ['-c:v', 'libsvtav1', '-preset', '12'], 0]
+    ['AV1', 'mp4', 'ac3', av1, 0]
   ])(
     '%s: Bild Bit für Bit, Ton AAC, gleich lang und an derselben Stelle',
     async (name, ext, ton, codec, drehung) => {

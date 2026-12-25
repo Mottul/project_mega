@@ -378,7 +378,7 @@ try {
       }
     ],
     [
-      'Kachel über einer anderen halten: Die Einfüge-Markierung steht still, nur vor dieser Kachel (E6)',
+      'Kachel über einer anderen halten: Die Einfüge-Markierung steht still, nur vor dieser Kachel; nach Esc und außerhalb ist sie weg (E6)',
       async () => {
         await fenster(1366, 768)
         /** Vor welcher Kachel steht der Balken (ihr Platz, „Ende“ = hinter der letzten)? */
@@ -430,6 +430,42 @@ try {
         await sleep(300)
         assert.deepEqual(await reihenfolge(), vorher)
         assert.deepEqual(await balken(), [], 'Balken nach dem Loslassen')
+
+        // Abgebrochen (Esc) oder das Storyboard verlassen: Es wird nichts eingefügt, also steht auch
+        // kein Balken mehr – beides sammeln, damit ein roter Lauf alles nennt
+        const uebrig = {}
+        const ziehen = async (name, ende) => {
+          const [sx, sy] = await mitte(0)
+          await page.mouse.move(sx, sy)
+          await page.mouse.down()
+          try {
+            await page.mouse.move(sx + 8, sy + 4, { steps: 4 })
+            const [zx, zy] = await mitte(2)
+            await page.mouse.move(zx, zy, { steps: 6 })
+            await page.mouse.move(zx + 3, zy)
+            await sleep(400)
+            assert.deepEqual(await balken(), [3], `${name}: Balken über der dritten Kachel`)
+            await ende()
+            await sleep(400)
+            uebrig[name] = await balken()
+          } finally {
+            await page.keyboard.press('Escape')
+            await page.mouse.up()
+          }
+          await sleep(300)
+          assert.deepEqual(await reihenfolge(), vorher, `${name}: Reihenfolge`)
+        }
+        await ziehen('Storyboard verlassen', async () => {
+          const b = await page.getByTestId('vgen-stage').boundingBox()
+          await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 })
+        })
+        uebrig['danach losgelassen'] = await balken()
+        await ziehen('mit Esc abgebrochen', () => page.keyboard.press('Escape'))
+        assert.deepEqual(
+          uebrig,
+          { 'Storyboard verlassen': [], 'danach losgelassen': [], 'mit Esc abgebrochen': [] },
+          JSON.stringify(uebrig)
+        )
       }
     ],
     [

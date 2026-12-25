@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.3.0",
+    "datum": "2026-12-25",
+    "punkte": [
+      "Neu: Der Show-Check zeigt mit einer Ampel, ob dein Rechner bereit ist – Strom, Energiesparen, Benachrichtigungen, Monitore, Speicher, Ton und Encoder.",
+      "Der Player-Import „Unverändert“ nimmt jetzt Kamera-Videos und rechnet bei Dolby- oder DTS-Ton nur den Ton um. Jeder Import sagt, woran er gerade arbeitet.",
+      "Große Videos vom Handy dürfen beim Hochladen so lange brauchen, wie sie wollen. Eine Leiste zeigt Fortschritt und Restzeit, der Rechner bleibt dabei wach.",
+      "Fährst du mit der Maus über einen Knopf, steht oben in der Kopfzeile, was er tut – im Video-Player und im Stage-Timer zu jedem Element.",
+      "Die Einstellungen sind in allen Werkzeugen gleich geordnet. Was die ganze App betrifft, steht in einem Dialog, samt Diagnosepaket für den Fehlerfall.",
+      "Neuer Startbildschirm: Jede Kategorie hat ihr Symbol und ihre Farbe, und die Kategorien deiner Favoriten färbst du selbst.",
+      "Stage-Timer und Testbildgenerator passen ohne Scrollen ins Fenster. Im leeren Timer legst du 5 bis 30 Minuten mit einem Klick an.",
+      "Solange ein ATEM oder ein NovaStar-Prozessor verbunden ist, schläft der Rechner nicht ein. Am ATEM bleibt auch der Bildschirm an.",
+      "Ein Doppelklick auf ✕ entfernt überall nur noch einen Eintrag, und einer auf einen Start-Knopf hält nicht gleich wieder an.",
+      "LED-Wall-Konfigurator und Curving-Rechner bauen eine Wand jetzt auch nach einem vorgegebenen Radius, zum Beispiel „5 m Radius“.",
+      "Beim Umrechnen stockt der Stream fürs Heimnetz nicht mehr, ältere NVIDIA-Karten helfen mit, und am Mac bleibt es bei Mono-Ton nicht mehr stehen.",
+      "Die App enthält die neuesten Sicherheitskorrekturen des eingebauten Browsers (Chromium)."
+    ]
+  },
+  {
     "version": "0.2.4",
     "datum": "2026-12-08",
     "punkte": [

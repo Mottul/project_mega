@@ -4,7 +4,6 @@
 // Schleife, Musik, anamorphes Video ohne Ton, Mono-44,1-kHz-Ton, PNG mit Transparenz.
 // Ohne gebündeltes ffmpeg (CI, frischer Checkout ohne `npm run ff:fetch`) übersprungen.
 
-import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -23,6 +22,7 @@ import {
   type VgenPlan
 } from '@shared/videoGenPlan'
 import { parseMediaInfo, type FfprobeJson } from '../ffmpeg/mediaInfoParse'
+import { laborLauf } from './laborLauf'
 
 const osDir = { win32: 'win', darwin: 'mac' }[process.platform as string] ?? 'linux'
 const exe = (n: string): string =>
@@ -38,20 +38,12 @@ afterAll(() => {
   else if (dir) rmSync(dir, { recursive: true, force: true })
 })
 
-const ff = (args: string[]): string =>
-  execFileSync(FF, args, {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    windowsHide: true,
-    stdio: ['ignore', 'pipe', 'pipe']
-  })
+const ff = (args: string[]): string => laborLauf(FF, args).toString()
 const probeJson = (path: string, extra: string[] = []): FfprobeJson =>
   JSON.parse(
-    execFileSync(
-      FP,
-      ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', ...extra, path],
-      { encoding: 'utf8', windowsHide: true }
-    )
+    laborLauf(FP, [
+      ...['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', ...extra, path]
+    ]).toString()
   ) as FfprobeJson
 
 function info(path: string): MediaInfo {
@@ -82,11 +74,9 @@ function frameMd5(path: string): string[] {
 
 /** Ton als Float-Samples (ein Kanal, der linke). */
 function samplesOf(path: string): Float32Array {
-  const buf = execFileSync(
-    FF,
-    ['-v', 'error', '-i', path, '-map', '0:a', '-af', 'pan=mono|c0=c0', '-f', 'f32le', '-'],
-    { maxBuffer: 256 * 1024 * 1024, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }
-  )
+  const buf = laborLauf(FF, [
+    ...['-v', 'error', '-i', path, '-map', '0:a', '-af', 'pan=mono|c0=c0', '-f', 'f32le', '-']
+  ])
   return new Float32Array(buf.buffer, buf.byteOffset, Math.floor(buf.byteLength / 4))
 }
 

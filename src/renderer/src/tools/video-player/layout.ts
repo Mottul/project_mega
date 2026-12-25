@@ -108,8 +108,8 @@ export interface PlaylistReiter {
 }
 
 /**
- * Reiter einer gespeicherten Playlist: Er zählt, was ein Klick lädt – „2 von 3“, sobald Medien
- * daraus gelöscht sind (B48). Ist keines mehr da, ist er gesperrt und sagt, warum; eine leer
+ * Reiter einer gespeicherten Playlist: Er sagt, dass ein Klick sie lädt und gleich startet, und
+ * zählt, was dann in der Liste steht – „2 von 3“, sobald Medien daraus gelöscht sind (B48). Ist keines mehr da, ist er gesperrt und sagt, warum; eine leer
  * gespeicherte bleibt frei, sie leert die Liste. `bibliothek` ist `null`, bis sie geladen ist:
  * Solange zählt er voll, sonst stünde beim Öffnen kurz „0 von 3“ da.
  * Dieselbe Regel hat die Handy-Seite (main/services/player/remotePage.ts).
@@ -125,12 +125,15 @@ export function playlistReiter(
   const gesperrt = da === 0 && alle > 0
   const medien = da === 1 ? 'ein Medium' : `${da} Medien`
   const fehlt = weg === 0 ? '' : weg === 1 ? ', eines ist gelöscht' : `, ${weg} sind gelöscht`
+  const start = da > 1 ? 'mit dem ersten Titel starten' : 'starten'
   return {
     zahl: weg === 0 ? String(alle) : `${da} von ${alle}`,
     gesperrt,
     titel: gesperrt
       ? `„${name}“ lässt sich nicht laden: Alle Medien darin sind aus der Bibliothek gelöscht`
-      : `Playlist „${name}“ laden (${medien}${fehlt})`
+      : alle === 0
+        ? `„${name}“ ist leer gespeichert: Ein Klick leert die Playlist`
+        : `Playlist „${name}“ laden und ${start} (${medien}${fehlt})`
   }
 }
 

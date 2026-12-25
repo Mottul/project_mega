@@ -206,6 +206,30 @@ Terzen von 63 Hz bis 4 kHz flach (±0,3 dB), darüber fällt es (−1 dB bei 8 k
 12,5 kHz). Nachgemessen je Terz mit zwei `bandpass=width_type=q:w=4.32` hintereinander und
 `astats` (RMS); `astats` nennt 20·log10(RMS) – Sinus nach AES17 also +3,01 dB.
 
+**Labortests starten ffmpeg nur über `laborLauf`** (`convert/laborLauf.ts`): Nach 60 s ist Schluss, und
+der Fehler nennt den Befehl. `execFileSync` ohne Zeitlimit hält auch Vitests eigene Grenze an – die
+Mac-CI stand so am 25. Dezember 2026 44 Minuten ohne ein Wort (B59).
+
+**Der Mac hat ein anderes ffmpeg** (evermeet, ein Intel-Programm, auf Apple-Rechnern über Rosetta; feste
+Fassung im Skript): kein `libsvtav1` – AV1-Quellen dort mit `libaom-av1 -usage realtime -cpu-used 8`.
+Encoder für Testquellen vorher abfragen, nicht annehmen.
+
+**Hängt oder scheitert etwas nur auf einem System der CI** (so gefunden: B59), nicht die ganze CI
+wiederholen:
+
+- Kurzlebiger Branch mit eigenem Ablauf (`on: push` nur auf ihm; ffmpeg per `actions/cache/restore` aus
+  dem Cache der CI; kein E2E). Antwort in drei bis fünf Minuten statt 45. `macos-15-intel` bekam sofort
+  einen Rechner, `macos-latest` und `macos-15` warteten teils lange. Danach den Branch löschen.
+- Ein Skript, das jeden Aufruf mit Zeitlimit startet und je Zeile „ok“, „hängt“ oder den Fehler druckt:
+  erst die Quellen, dann nur lesen, dann der Befehl der App, dann je eine Option anders. Vorher unter
+  Windows erproben – die eigenen Fehler fallen dort in Sekunden auf.
+- **`sample <pid> 1`** (macOS) zeigt je Thread, wo er steht. Beim Hänger warteten alle, nur
+  `enc0:1:aac` rechnete: also der Encoder. Geraten war der Decoder (Apple Lossless hat mehrere
+  Threads), und `-threads 1` half prompt nicht.
+- Zuletzt die Signale durchgehen (`aevalsrc`, `sine`, `anoisesrc`; mono und stereo; mehrere Raten):
+  Erst das sagte, wen es trifft. Ein reiner Ton neben völliger Stille ist für einen Encoder der
+  Grenzfall – als Testquelle behalten.
+
 Aufräumen: große Zwischendateien (Intra-Material etwa 320 MB je Minute 1080p) nach dem Lauf
 löschen, Messungen im Scratchpad ablegen, nicht im Repository.
 

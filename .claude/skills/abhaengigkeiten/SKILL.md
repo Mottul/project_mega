@@ -76,6 +76,18 @@ Wechsel der Reihe:
    Skript HTTP 404 (mit `--max-age` geht es mit dem vorhandenen weiter) – dann ist der Wechsel
    fällig.
 
+**Am Mac steht eine feste Fassung von evermeet im Skript** (9.0.2, B59): „release“ wurde am
+20. November 2026 still zu 9.1, und deren AAC-Encoder rechnet an manchem Ton endlos. Der Grund für
+8.1 (NVENC) gilt dort nicht. Heben, sobald es eine korrigierte Fassung gibt (E6 im Gesamtplan):
+
+- Was evermeet hat: `https://evermeet.cx/ffmpeg/info/ffmpeg/<version>` – fehlt sie, steht der Fehler
+  im JSON, der HTTP-Status ist trotzdem 200.
+- Was sie behebt: Lücken je Fassung auf https://ffmpeg.org/security.html; ob am Encoder etwas
+  geschah: `gh api "repos/FFmpeg/FFmpeg/commits?path=libavcodec/aaccoder.c&since=<Datum>"`.
+- Beide Adressen im Skript ändern (ffmpeg und ffprobe, der Test verlangt dieselbe Fassung). Die
+  Mac-CI lädt sie von selbst; `player.lab.test.ts` muss dort grün sein – der Fall mit Apple
+  Lossless ist der, an dem 9.1 hing.
+
 ## Neue Electron-Hauptversion
 
 Electron pflegt nur die drei neuesten Hauptversionen (etwa alle 8 Wochen eine neue). Dependabot
