@@ -290,7 +290,8 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      (`setAktivMelder`), in der PWA bleibt er still. Ton erzeugen nur über den Kern in
      `tools/_tone` (`useToneEngine`), nie eine zweite Engine. Was main kennt
      (Ausgabefenster, Aufträge, Fernsteuerung, Uploads vom Handy), sammelt `laufend.ts` selbst –
-     ein neuer Dienst im main, der läuft, bekommt dort ein Feld in `LaufendStand`.
+     ein neuer Dienst im main, der läuft, bekommt dort ein Feld in `LaufendStand`, eine Verbindung zu
+     einem Gerät eines unter `verbindungen` (meldet sie kein Ende, nur befristet: `ebenNoch`).
      Fertige Dateien an den Player: `inDenPlayer(path)` aus `@renderer/lib/inDenPlayer`.
      Listen mit Reihenfolge: `useSortable` + `Griff` aus `components/ui/sortable` (Ziehen nur
      am Griff, damit Text in den Feldern markierbar bleibt), umsortiert über Kennungen

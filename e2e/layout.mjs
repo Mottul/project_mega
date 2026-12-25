@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
-import { launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
+import { isDeepStrictEqual } from 'node:util'
+import { beendenNennt, launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
 
 const ctx = await launchApp()
 const { app, page } = ctx
@@ -746,6 +747,92 @@ try {
         await page.mouse.down()
         await tip.waitFor({ state: 'detached', timeout: 5_000 })
         await page.mouse.up()
+      }
+    ],
+    [
+      'Finger: Nach einer Berührung sieht man Stern, „Neues Fenster“ und Pfeile der Kacheln, mit der Maus wieder nur beim Darüberfahren – ebenso „Duplizieren“ und „Entfernen“ in der OSC-Steuerung (B19)',
+      async () => {
+        /** Wie deutlich man die Knöpfe sieht: ihre Deckkraft mal die ihrer Leiste, je Wert einmal */
+        const deckkraft = (knoepfe) =>
+          page.evaluate(
+            (sel) => [
+              ...new Set(
+                [...document.querySelectorAll(sel)].map((el) => {
+                  let o = 1
+                  for (let e = el; !e.matches('.group'); e = e.parentElement)
+                    o *= Number(getComputedStyle(e).opacity)
+                  return Math.round(o * 100) / 100
+                })
+              )
+            ],
+            knoepfe
+          )
+        const zeigt = async (soll, knoepfe, wann) => {
+          for (const k of knoepfe) {
+            await waitFor(async () => isDeepStrictEqual(await deckkraft(k), [soll]), 2_000, 50)
+            assert.deepEqual(await deckkraft(k), [soll], `${wann}: ${k}`)
+          }
+        }
+        const mitte = async (l) => {
+          const b = await l.boundingBox()
+          return [b.x + b.width / 2, b.y + b.height / 2]
+        }
+        /** Eine echte Bewegung der Maus, an eine Stelle ohne Kachel */
+        const maus = async () => {
+          await page.mouse.move(1, 1)
+          await page.mouse.move(4, 4)
+        }
+        const AB_WERK = ['[title="Zu Favoriten hinzufügen"]', '[title="In neuem Fenster öffnen"]']
+        const FAVORIT = [
+          '[data-farbe] [title="Aus Favoriten entfernen"]',
+          '[data-farbe] [title$="verschieben"]:not(:disabled)'
+        ]
+        await openRoute(page, '/')
+        const leer = page.getByRole('heading', { name: /^Wiedergabe & Show/ })
+        await leer.waitFor({ timeout: 10_000 })
+        await maus()
+        await zeigt(0, AB_WERK, 'mit der Maus')
+        const favoriten = ['Jingle-Player', 'Video-Player']
+        try {
+          await mitFinger(page, async ({ tipp }) => {
+            await tipp(...(await mitte(leer)))
+            await zeigt(0.5, AB_WERK, 'nach einem Tipp')
+            for (const name of favoriten) {
+              const kachel = page.getByRole('button', { name, exact: true })
+              await tipp(...(await mitte(kachel.locator('[title="Zu Favoriten hinzufügen"]'))))
+              await sleep(350) // lib/doppelklick.ts
+            }
+            // daneben: Wo der Finger zuletzt war, gilt die Kachel als überfahren
+            await tipp(...(await mitte(leer)))
+            await zeigt(0.5, [...AB_WERK, ...FAVORIT], 'in den Favoriten')
+          })
+          await maus()
+          await zeigt(0, [...AB_WERK, ...FAVORIT], 'wieder mit der Maus')
+        } finally {
+          await maus()
+          for (let n = await page.locator(FAVORIT[0]).count(); n > 0; n--) {
+            await page.locator(FAVORIT[0]).first().click({ timeout: 5_000 })
+            await sleep(350)
+          }
+        }
+
+        await tool('osc-control')
+        const OSC = ['Duplizieren', 'Entfernen'].map((t) => `[data-no-drag] > [title="${t}"]`)
+        const titel = page.getByRole('heading', { level: 1 })
+        await maus()
+        await zeigt(0, OSC, 'mit der Maus')
+        await mitFinger(page, async ({ tipp }) => {
+          await tipp(...(await mitte(titel)))
+          // ganz, nicht halb: Sie liegen über dem Ende des Titels
+          await zeigt(1, OSC, 'nach einem Tipp')
+        })
+        await maus()
+        await zeigt(0, OSC, 'wieder mit der Maus')
+        // Mit der Tastatur: ganz, aber nur an der Kachel, bei der man gerade ist
+        await page.locator(OSC[0]).first().focus()
+        await page.keyboard.press('Tab')
+        await waitFor(async () => (await deckkraft(OSC[1])).includes(1), 2_000, 50)
+        assert.deepEqual((await deckkraft(OSC[1])).sort(), [0, 1], 'mit der Tastatur')
       }
     ],
     [
@@ -2255,6 +2342,9 @@ try {
             await waitFor(async () => prozessor.roh().equals(soll), 5_000),
             `Roh-Befehl kam als ${prozessor.roh().toString('hex')} statt ${soll.toString('hex')}`
           )
+          // Die Verbindung zählt als „läuft“: Die App fragt vor dem Beenden, „Abbrechen“ lässt sie (F26)
+          assert.deepEqual(await beendenNennt(app), ['NovaStar-Steuerung verbunden'])
+          assert.equal(prozessor.verbunden(), 1, 'nach „Abbrechen“ getrennt')
           // wieder zu (gemerkt), trennen: Das IP-Feld ist zurück, mit der IP
           await roh.click()
           await expectAttr(roh, 'aria-expanded', 'false', 'Roh-Befehl zugeklappt')

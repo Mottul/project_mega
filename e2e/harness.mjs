@@ -226,6 +226,26 @@ export async function resolveConfirm(app, accept) {
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/**
+ * Beenden anstoßen und „Wirklich beenden?“ mit „Abbrechen“ beantworten: liefert, was die App als
+ * laufend nennt. Fragt sie nicht, beendet sie sich – dann `null`.
+ */
+export async function beendenNennt(app) {
+  await app.evaluate(({ app: a, dialog }) => {
+    globalThis.__rueckfrage = null
+    dialog.showMessageBox = async (...args) => {
+      globalThis.__rueckfrage ??= args.at(-1).detail
+      return { response: 1, checkboxChecked: false }
+    }
+    setTimeout(() => a.quit(), 0)
+  })
+  const detail = await waitFor(
+    () => app.evaluate(() => globalThis.__rueckfrage).catch(() => null),
+    5000
+  )
+  return detail && [...detail.matchAll(/^• (.*)$/gm)].map((zeile) => zeile[1])
+}
+
 /** Wartet, bis `fn` etwas Wahres liefert; gibt es zurück, nach Ablauf `null`. */
 export async function waitFor(fn, ms = 20_000, step = 200) {
   const t0 = Date.now()

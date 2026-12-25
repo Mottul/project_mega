@@ -96,12 +96,12 @@ export function useToolActivity(): Record<string, ToolActivity> {
     return api.timer.onState(apply)
   }, [])
 
-  // Video-Player: Ausgabefenster offen oder Stream fürs Heimnetz an
+  // Video-Player: Ausgabefenster offen, NDI oder Stream fürs Heimnetz an
   useEffect(() => {
     const apply = (s: PlayerState): void =>
       setPlayer({
         playing: s.playing,
-        output: s.outputOpen || s.streamActive,
+        output: s.outputOpen || s.ndiActive || s.streamActive,
         items: s.playlist.length
       })
     void api.player.getState().then(apply)

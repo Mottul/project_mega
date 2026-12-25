@@ -141,6 +141,9 @@ export function Storyboard(p: StoryboardProps): JSX.Element {
   }
 
   const over = (e: DragEvent, key: string | 'end'): void => {
+    // Wie beim Loslassen: Hat die Kachel schon gezeigt, wo eingefügt wird, sagt die Liste nicht
+    // noch „am Ende“ – sonst sprang der Balken bei jeder Bewegung hin und her.
+    if (e.defaultPrevented) return
     e.preventDefault()
     if (dropAt !== key) setDropAt(key)
   }

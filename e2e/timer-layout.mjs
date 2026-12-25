@@ -248,6 +248,58 @@ const schritte = [
     ]
   }),
   [
+    'Leer: „15 min“ legt einen Abschnitt an, der startbereit steht – der zweite Klick eines Doppelklicks trifft nichts (F3)',
+    async () => {
+      const stand = () => w.evaluate(() => window.api.timer.getState())
+      const schnell = () =>
+        w.getByTestId('abschnitte-liste').getByRole('button', { name: /^\d+ min$/ })
+      try {
+        await timer({ type: 'setSegments', segments: [] })
+        await schnell()
+          .first()
+          .waitFor({ timeout: 5_000 })
+          .catch(() => {})
+        assert.deepEqual(await schnell().allInnerTexts(), [
+          '5 min',
+          '10 min',
+          '15 min',
+          '20 min',
+          '30 min'
+        ])
+        // auch im kleinsten Fenster ohne Scrollen
+        await fenster(1024, 600, true)
+        const m = await mass()
+        keinScrollen(m)
+        const liste = await w
+          .getByTestId('abschnitte-liste')
+          .evaluate((el) => el.scrollHeight - el.clientHeight)
+        assert.ok(liste <= 0, `leere Liste um ${liste} px zu hoch`)
+        await fenster(1366, 768)
+        const r = await schnell().filter({ hasText: '15 min' }).boundingBox()
+        const klick = () => w.mouse.click(r.x + r.width / 2, r.y + r.height / 2)
+        await klick()
+        assert.ok(await waitFor(async () => (await mass()).zeilen.length === 1, 5_000, 50))
+        const neu = await stand()
+        assert.deepEqual(
+          [neu.segments.length, neu.segments[0].durationSec, neu.current, neu.remainingSec],
+          [1, 900, 0, 900]
+        )
+        assert.ok(!neu.running && !neu.pausiert, 'startet von selbst')
+        await klick()
+        await sleep(300)
+        assert.deepEqual((await stand()).segments, neu.segments, 'nach dem zweiten Klick')
+        const start = w.getByTestId('feld-buehne').getByRole('button', { name: 'Start' })
+        await start.click({ timeout: 5_000 })
+        assert.ok(await waitFor(async () => (await stand()).running, 5_000, 50), 'startet nicht')
+      } finally {
+        await timer({ type: 'resetAll' })
+        await timer({ type: 'setSegments', segments: abschnitte() })
+        await timer({ type: 'goto', index: 0 })
+        await waitFor(async () => (await mass()).zeilen.length === 8)
+      }
+    }
+  ],
+  [
     'Bühne: „Stopp“ ist ein gefülltes Quadrat – ein leeres sieht aus wie eine Checkbox (B4)',
     async () => {
       const quadrat = w

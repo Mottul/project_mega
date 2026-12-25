@@ -186,9 +186,11 @@ export const WidgetTile = memo(function WidgetTile({
 
       {!live && (
         <>
+          {/* Mit dem Finger ganz sichtbar, nicht halb wie am Startbildschirm: Sie liegen über dem
+              Ende des Titels, halb durchsichtig wäre beides schlecht zu lesen */}
           <div
             data-no-drag
-            className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100"
+            className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 has-[:focus-visible]:opacity-100 finger:opacity-100"
           >
             <TileBtn title="Duplizieren" onClick={() => onDuplicate(w.id)}>
               <Copy className="size-3.5" />

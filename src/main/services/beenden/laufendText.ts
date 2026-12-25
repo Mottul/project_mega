@@ -30,8 +30,22 @@ export interface LaufendStand {
   vorschau: boolean
   /** Log-Kennung → verbundene Geräte */
   fernsteuerung: Record<string, number>
+  /** Geräte, die die App steuert (F26) */
+  verbindungen: {
+    /** `verloren`: vor Kurzem abgerissen, die App baut die Verbindung selbst wieder auf */
+    atem: 'mischer' | 'probe' | 'verloren' | null
+    novastar: boolean
+    /** vor Kurzem ging eine Nachricht hinaus oder kam eine herein – OSC kennt keine Verbindung */
+    osc: boolean
+  }
   renderer: RendererAktiv[]
 }
+
+const ATEM_ZEILE = {
+  mischer: 'ATEM-Steuerung verbunden',
+  probe: 'ATEM-Steuerung verbunden (Probebetrieb)',
+  verloren: 'ATEM-Steuerung: Verbindung verloren, wird wieder aufgebaut'
+} as const
 
 const geraete = (n: number): string => `${n} ${n === 1 ? 'Gerät' : 'Geräte'}`
 const uploads = (n: number): string =>
@@ -64,6 +78,10 @@ export function laufendesAus(s: LaufendStand): string[] {
         `${Object.hasOwn(FERNSTEUERUNG, tag) ? FERNSTEUERUNG[tag] : tag} (${geraete(n)})`
     )
   if (fern.length) out.push(`Fernsteuerung verbunden: ${fern.join(', ')}`)
+  const v = s.verbindungen
+  if (v.atem) out.push(ATEM_ZEILE[v.atem])
+  if (v.novastar) out.push('NovaStar-Steuerung verbunden')
+  if (v.osc) out.push('OSC-Steuerung: Nachrichten in den letzten zehn Minuten')
   for (const k of RENDERER_AKTIV) if (s.renderer.includes(k)) out.push(RENDERER_NAME[k])
   return out
 }

@@ -23,7 +23,7 @@ async function frage(parent: BrowserWindow | null, was: string[]): Promise<boole
       type: 'warning' as const,
       title: 'Mottulbox beenden?',
       message: 'Es läuft noch etwas – wirklich beenden?',
-      detail: `${was.map((x) => `• ${x}`).join('\n')}\n\nAusgaben werden geschlossen, laufende Aufträge abgebrochen.`,
+      detail: `${was.map((x) => `• ${x}`).join('\n')}\n\nAusgaben werden geschlossen, Verbindungen getrennt, laufende Aufträge abgebrochen.`,
       buttons: ['Beenden', 'Abbrechen'],
       defaultId: 1,
       cancelId: 1,

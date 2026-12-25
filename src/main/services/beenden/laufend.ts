@@ -4,8 +4,11 @@
 // kurz, in der Sprache der Oberfläche.
 
 import type { WebContents } from 'electron'
+import { atemVerlorenUm, getAtemStatus } from '../atem/atemService'
 import { jobQueue } from '../jobs/queue'
 import { previewBusy } from '../convert/videoGenPreview'
+import { getNovastarStatus } from '../novastar/novastarService'
+import { oscZuletzt } from '../osc/oscService'
 import { isPlayerNdiRunning } from '../player/playerNdi'
 import { isPlayerStreamRunning } from '../player/playerStream'
 import { getPlayerState } from '../player/playerState'
@@ -33,6 +36,21 @@ export function setRendererAktiv(wc: WebContents, key: unknown, an: unknown): vo
   else set.delete(key as RendererAktiv)
 }
 
+/**
+ * So lange zählt noch als „läuft“, was kein Ende meldet: OSC nach der letzten Nachricht, der ATEM
+ * nach einem Abriss. Danach darf der Rechner schlafen – nach der Show ist der Mischer aus, und
+ * keiner trennt vorher.
+ */
+const NACHLAUF_MS = 10 * 60_000
+const ebenNoch = (zeit: number): boolean => Date.now() - zeit < NACHLAUF_MS
+
+function atemVerbindung(): LaufendStand['verbindungen']['atem'] {
+  const { phase, simulator } = getAtemStatus()
+  if (phase === 'verbunden') return simulator ? 'probe' : 'mischer'
+  // Schliefe der Rechner gleich nach einem Aussetzer ein, käme die Verbindung nicht wieder
+  return phase === 'verloren' && ebenNoch(atemVerlorenUm()) ? 'verloren' : null
+}
+
 /** Der Stand aller Dienste – eine Quelle für die Rückfrage und fürs Wachhalten */
 export function laufendStand(): LaufendStand {
   const player = getPlayerState()
@@ -58,6 +76,11 @@ export function laufendStand(): LaufendStand {
     auftraege: jobQueue.count(),
     vorschau: previewBusy(),
     fernsteuerung: verbundeneGeraete(),
+    verbindungen: {
+      atem: atemVerbindung(),
+      novastar: getNovastarStatus().connected,
+      osc: ebenNoch(oscZuletzt())
+    },
     renderer: [...renderer]
   }
 }

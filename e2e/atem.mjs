@@ -6,7 +6,17 @@
 import assert from 'node:assert/strict'
 import { startAtemFake } from './atemFake.mjs'
 import { join } from 'node:path'
-import { launchApp, openRoute, root, runSteps, sleep, Skip, waitFor } from './harness.mjs'
+import {
+  beendenNennt,
+  launchApp,
+  openRoute,
+  root,
+  runSteps,
+  sleep,
+  Skip,
+  stubConfirm,
+  waitFor
+} from './harness.mjs'
 
 /** Absolut: In der Entwicklungs-App gehört process.mainModule zu Electron, nicht zum Projekt */
 const THREADS = join(root, 'node_modules', 'threadedclass', 'dist', 'parent-process', 'manager.js')
@@ -144,6 +154,15 @@ try {
         )
         const aus = await knopf('programm', 2).evaluate((e) => getComputedStyle(e).backgroundColor)
         assert.notEqual(farbe, aus)
+      }
+    ],
+    [
+      '„Wirklich beenden?“ nennt den verbundenen Mischer, „Abbrechen“ lässt ihn verbunden (F26)',
+      async () => {
+        assert.deepEqual(await beendenNennt(app), ['ATEM-Steuerung verbunden (Probebetrieb)'])
+        await sleep(500)
+        const { phase } = await page.evaluate(() => window.api.atem.status())
+        assert.equal(phase, 'verbunden')
       }
     ],
     [
@@ -1065,6 +1084,8 @@ try {
             async () => (await page.evaluate(() => window.api.atem.status())).phase === 'verbunden'
           )
         )
+        // Der verbundene Mischer zählt als „läuft“ (F26): „Wirklich beenden?“ mit „Beenden“ beantworten
+        await stubConfirm(app, true)
         const ende = new Promise((resolve) => proc.once('exit', (code) => resolve(code)))
         proc.kill('SIGTERM')
         const code = await Promise.race([ende, sleep(10_000).then(() => 'hängt')])

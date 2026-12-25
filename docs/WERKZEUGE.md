@@ -148,8 +148,9 @@ Jedes Werkzeug ist gleich aufgebaut:
   Favoriten-Kategorien erst beim Darüberfahren (dort ist jede Kachel Favorit) – zum Entfernen.
   Ebenfalls erst beim Darüberfahren erscheinen „In neuem Fenster öffnen“ (mit dem Symbol oben
   unter dem Stern, mit dem Symbol daneben links neben ihm) und in den Favoriten-Kategorien unten
-  rechts die Pfeile zum Verschieben. Der Handy-Knopf oben zeigt den QR-Code der
-  [Fernsteuer-App](FERNSTEUERUNG.md).
+  rechts die Pfeile zum Verschieben. **Am Touch-Monitor** gibt es kein Darüberfahren: Nach der ersten
+  Berührung stehen Stern, Fenster-Knopf und Pfeile halb sichtbar an jeder Kachel, bis sich wieder die
+  Maus bewegt. Der Handy-Knopf oben zeigt den QR-Code der [Fernsteuer-App](FERNSTEUERUNG.md).
 - **Eigene Fenster:** Jedes große Werkzeug lässt sich zusätzlich in einem eigenen Fenster öffnen
   („In neuem Fenster öffnen“ an der Kachel, „Eigenes Fenster“ in der Kopfleiste) – etwa Video-Player
   und Jingles gleichzeitig. Ist ein Werkzeug in mehreren Fenstern offen, zeigen alle denselben
@@ -210,12 +211,17 @@ Jedes Werkzeug ist gleich aufgebaut:
   und nennt es – Ausgaben von Video-Player, Stage-Timer und Testbild (auch NDI), laufende oder
   wartende Aufträge, die Vorschau des Video-Generators, verbundene Geräte der Fernsteuerungen
   (auch die Bühnen-Anzeige des Timers), Dateien, die noch vom Handy hochladen (auch wenn die
-  Fernsteuerung schon aus ist), Testton und spielende Jingles. Gefragt wird beim Schließen des
+  Fernsteuerung schon aus ist), Testton und spielende Jingles, dazu die Verbindung zu einem ATEM oder
+  NovaStar und OSC, solange in den letzten zehn Minuten Nachrichten hin- oder hergingen (OSC selbst
+  kennt keine Verbindung). Gefragt wird beim Schließen des
   letzten Fensters (das Hauptfenster nimmt Ausgaben und kleine Werkzeuge mit) und bei Cmd+Q; beim
   Herunterfahren oder Abmelden des Rechners nie. „Abbrechen“ lässt alles laufen.
 - **Kein Energiesparen, solange etwas läuft:** Was die Rückfrage beim Beenden nennen würde, hält
   auch den Rechner wach – laufende Aufträge (eine Konvertierung über Nacht), ein laufender Timer,
-  NDI, Ton, verbundene Geräte der Fernsteuerungen, eine Datei, die noch vom Handy hochlädt. Ist eine
+  NDI, Ton, verbundene Geräte der Fernsteuerungen, eine Datei, die noch vom Handy hochlädt, ein
+  verbundener ATEM oder NovaStar. Reißt die Verbindung zum ATEM ab, bleibt der Rechner noch zehn Minuten
+  wach, damit die App ihn wieder verbinden kann; ist der Mischer nach der Show aus, schläft er
+  danach wie gewohnt ein. Ist eine
   Ausgabe von Video-Player, Stage-Timer oder Testbild offen, bleibt zusätzlich der Bildschirm an
   (kein Abschalten, kein Bildschirmschoner) – auch bei pausiertem Player. Läuft nichts mehr, gelten
   nach wenigen Sekunden wieder die Energie-Einstellungen des Systems. Den Deckel des Laptops zu
@@ -416,8 +422,8 @@ Playlist-Player für LED-Wände und Beamer.
 - **Handy-Fernsteuerung** inklusive Upload von Dateien, Fotos und Videos direkt von der Kamera;
   Play und Pause schicken, was der Knopf zeigt (kein Umschalten bei doppeltem Tipp in trägem WLAN):
   [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
-- **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder der
-  Stream läuft.
+- **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder NDI
+  oder der Stream läuft.
 - **Am Gerät geprüft** (Windows-Laptop, Dezember 2026): Umsortieren mit Maus und Tastatur, alle
   Tastenkürzel, Wechsel der Playlists, Dateien auf Bibliothek, Kopf und Suche. NDI lief zusammen
   mit allen Ausgaben des Stage-Timers und allen Fernsteuerungen gut 10 Stunden stabil, mit sehr
@@ -469,7 +475,9 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   nächsten Abschnitt (Titel · Redner), nach dem letzten „Ende“.
 - **Abschnitte:** im Kopf Anzahl und Gesamtdauer („8 · 40:00“) und „Hinzufügen“. Jede Zeile:
   Nummer (▶ beim laufenden Abschnitt; ein Klick springt hin), Redner, Titel, Dauer, Pfeile zum
-  Verschieben und ✕. **Der laufende Abschnitt bleibt im Bild:** Schaltet der Timer weiter, auch
+  Verschieben und ✕. **Schnellstart:** Ist die Liste leer, legen die Knöpfe 5, 10, 15, 20 und 30 min
+  gleich einen Abschnitt mit dieser Dauer an, danach genügt „Start“.
+  **Der laufende Abschnitt bleibt im Bild:** Schaltet der Timer weiter, auch
   von selbst, rückt die Liste nach (nur die Liste) – nicht, während die Maus über der Liste bewegt
   wird oder in einem Feld der Liste getippt wird; das holt sie nach, sobald die Maus geht, drei
   Sekunden still liegt oder das Feld verlassen ist. Ein Doppelklick auf ✕ entfernt nur einen
@@ -551,9 +559,9 @@ prüfen“**, darunter sieben Zeilen mit Befund, ⓘ und – wo es hilft – ein
   Rest beim Öffnen und mit „Erneut prüfen“. Kein Encoder ist nur ein Befund („Nur CPU“), keine
   Warnung; die Skalierung auch – Testbild und Player rechnen mit echten Pixeln.
 - **Akku-Warnung während der Show:** Läuft etwas (dieselbe Liste wie bei „Wirklich beenden?“:
-  Ausgabe, Ton, Fernsteuerung, Auftrag) und der Rechner auf Akku, tönt sich die **Kopfzeile jedes
-  Bedienfensters** gelb – Startbildschirm, Werkzeuge, kleine Fenster, nie Ausgaben – und zeigt im
-  freien Platz „Läuft auf Akku – 64 %“ mit dem, was läuft; unter 20 % rot „Akku 18 % … Jetzt
+  Ausgabe, Ton, Fernsteuerung, Auftrag, verbundener Mischer) und der Rechner auf Akku, tönt sich die
+  **Kopfzeile jedes Bedienfensters** gelb – Startbildschirm, Werkzeuge, kleine Fenster, nie Ausgaben –
+  und zeigt im freien Platz „Läuft auf Akku – 64 %“ mit dem, was läuft; unter 20 % rot „Akku 18 % … Jetzt
   Netzteil anschließen“. Nichts rückt dabei nach unten; keine Systemmeldung (die poppte über einer
   Ausgabe auf). Mit Netzstrom oder wenn nichts mehr läuft, ist die Kopfzeile wieder normal.
   Zeigt die Info-Zeile gerade etwas, bleibt die Tönung und der Text der Warnung weicht – ruht die
@@ -640,6 +648,8 @@ Frei belegbares Steuerpult, das OSC an MadMapper & Co. sendet.
 - **Anordnen:** feines Raster im Edit-Modus, Kacheln frei verschiebbar (sie überlappen nicht und
   rücken beim Loslassen auf die nächste freie Stelle), per Eckgriff skalierbar mit Mindestgröße je
   Typ. Jede Kachel hat ihre OSC-Adresse; gleiche Typen werden beim Hinzufügen durchnummeriert.
+  „Duplizieren“ und „Entfernen“ stehen im Edit-Modus oben rechts an der Kachel, sobald die Maus darüber
+  steht, man sie mit Tab erreicht oder mit dem Finger bedient.
 - **Geräte-Vorschau** (Handy/Tablet, drehbar) zeigt die Fläche im Geräterahmen.
 - **Projekte und Sets:** Ein Projekt bündelt mehrere Sets (je eine Bedienfläche, als Tabs). Der
   Projekt-Titel ist das erste Adresssegment neuer Kacheln (z. B. `/mottl/fader`); ein Projekt
@@ -660,7 +670,8 @@ Frei belegbares Steuerpult, das OSC an MadMapper & Co. sendet.
 Steuert NovaStar-LED-Prozessoren (NovaPro UHD Jr & Co.) über TCP 5200 – Vorabversion. Ein kleines
 Werkzeug im eigenen Fenster, das neben der Show steht wie ein Bedienfeld (seit W4, Dezember 2026;
 vorher eine Seite im Hauptfenster, bei 1024 × 600 um 96 px zu hoch). Nur in der App, nicht in der
-Handy-PWA: Die Verbindung hält der Hauptprozess, sie bleibt bestehen, wenn das Fenster zugeht.
+Handy-PWA: Die Verbindung hält der Hauptprozess, sie bleibt bestehen, wenn das Fenster zugeht. Bis du
+sie trennst, schläft der Rechner nicht ein.
 Verdeckt läuft das Fenster ungedrosselt weiter, damit das Ausblenden nicht stockt.
 
 - **Verbindung** oben: Prozessor-IP und Port (ab Werk 5200) mit „Verbinden“ (auch mit Enter).
@@ -704,8 +715,8 @@ Der Mischer braucht Ethernet, USB allein genügt nicht.
   Status. „Beim Start verbinden“ und das Modell des Probebetriebs stehen in der Schublade unter
   „Erweitert“ (zugeklappt, wie die Tastatur); die Schublade ist hier anfangs zu: Das Bedienfeld
   braucht den Platz.
-- **Eine Verbindung im Hintergrund:** Sie läuft weiter, wenn das Werkzeug zugeht, und belegt immer
-  genau einen Platz am Mischer. Bricht sie ab, zeigt das Werkzeug das rot, sperrt die Knöpfe und
+- **Eine Verbindung im Hintergrund:** Sie läuft weiter, wenn das Werkzeug zugeht, hält den Rechner
+  wach und belegt immer genau einen Platz am Mischer. Bricht sie ab, zeigt das Werkzeug das rot, sperrt die Knöpfe und
   verbindet sich von selbst neu; bis dahin bleibt der letzte Stand ausgegraut stehen.
 - **Programm und Vorschau:** Reihen mit allen Quellen, die der Mischer für diese M/E meldet, mit
   seinen Namen. Die Eingänge stehen groß vorn, darunter kleiner Media-Player, SuperSource, Farben,

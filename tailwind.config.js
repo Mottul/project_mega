@@ -61,6 +61,12 @@ module.exports = {
     // (Datenfarben wie konvex/konkav, Hintergründe von Wellenform und PDF-Ansicht).
     function ({ addVariant }) {
       addVariant('light', '.light &')
+    },
+    // `finger:`-Variante (lib/finger.ts: zuletzt mit dem Finger bedient) – nur in der App. Mit
+    // `:where` zählt sie nicht mehr als die Klasse selbst: `group-hover:` und `focus-visible:`
+    // gewinnen weiter.
+    function ({ addVariant }) {
+      addVariant('finger', ':where([data-finger]) &')
     }
   ]
 }

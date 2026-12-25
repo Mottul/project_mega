@@ -253,6 +253,35 @@ try {
       }
     ],
     [
+      'Kachel des Players: Auch NDI allein ist eine Ausgabe – roter Punkt, „Ausgabe offen“ (E6)',
+      async () => {
+        const punkt = page
+          .getByRole('button', { name: 'Video-Player', exact: true })
+          .locator('[data-aktivitaet]')
+        const stand = await page.evaluate(() => window.api.player.getState())
+        // Das NDI-Modul fehlt in der CI: den Stand schicken, den der main beim Senden meldet
+        const melde = (ndiActive) =>
+          ctx.app.evaluate(
+            ({ BrowserWindow }, s) => {
+              for (const w of BrowserWindow.getAllWindows()) w.webContents.send('player:state', s)
+            },
+            { ...stand, ndiActive }
+          )
+        await melde(true)
+        try {
+          assert.ok(
+            await waitFor(async () => (await punkt.count()) === 1, 3_000, 50),
+            'kein Punkt an der Kachel'
+          )
+          assert.equal(await punkt.getAttribute('data-aktivitaet'), 'ausgabe')
+          assert.equal(await punkt.getAttribute('title'), 'Ausgabe offen')
+        } finally {
+          await melde(false)
+        }
+        assert.ok(await waitFor(async () => (await punkt.count()) === 0, 3_000, 50), 'Punkt bleibt')
+      }
+    ],
+    [
       'Kategorie-Titel (B31): sechs Titel mit Symbol in eigener Farbe und der Zahl der Werkzeuge',
       async () => {
         const titel = await page.evaluate(() =>

@@ -291,8 +291,8 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18 bis B20, B25, B27, B30, B32 bis B35, B37, B52 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 vom 24. Dezember) |
-| **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F26 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; offene Verbindungen zu Geräten halten den Rechner wach; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
+| **3 – Täglich spürbar** | B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B54 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember) |
+| **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F25, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
@@ -396,7 +396,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B2** | Strg+K: Werkzeug wechseln von überall | M | – |
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
-| **B19** | Startbildschirm und App-Menü: Touch und Tastatur | S | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | – |
 | **B25** | Video-Player: Vorschau ausblendbar | M | Skizze |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
@@ -407,6 +406,8 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
 | **B52** | Doppelklick auf ✕: auch dann nur ein Eintrag weg, wenn das Fenster dazwischen kurz hängt | S | – |
+| **B53** | Mit dem Finger sichtbar auch in Favoriten, Bibliothek und Player-Bühne | S | – |
+| **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -459,24 +460,6 @@ enthält; Werkzeuge, die schon Favorit sind, stehen trotzdem in der Reihe. Die S
 
 **Abnahme:** E2E: drei Werkzeuge öffnen, zurück zum Start – die Reihe zeigt sie in umgekehrter
 Reihenfolge; nach einem Neustart der App noch da.
-
-### B19 – Startbildschirm und App-Menü: Touch und Tastatur
-
-**Heute:** Stern und „Neues Fenster“ auf den Kacheln erscheinen erst beim Überfahren mit der
-Maus (`ToolCard.tsx`; der Stern eines Favoriten unter „Alle“ bleibt sichtbar, in den
-Favoriten-Kategorien seit B26 nicht) – auf Touch-Monitoren unsichtbar und trotzdem antippbar.
-Mit der Tastatur erreicht, bleiben sie ebenso unsichtbar, wie auch „Duplizieren“ und „Entfernen“
-an einer Kachel der OSC-Steuerung (`WidgetTile.tsx`; beides beim Bau von B14 gesehen).
-Der Dialog des App-Menüs (`AppMenu.tsx`) setzt keinen Fokus, hält den Tab nicht im Dialog und
-hat kein sichtbares ✕.
-
-**So:** Bei `pointer:coarse` (Muster in `info-tip.tsx` und `segmented.tsx`) sind die Knöpfe der
-Kacheln halb sichtbar, mit der Tastatur ganz (`has-[:focus-visible]` wie in der Bibliothek des
-Players). Der Dialog des App-Menüs fokussiert beim Öffnen sein erstes Element, Tab
-bleibt im Dialog, ein ✕ oben rechts schließt; Esc schließt wie bisher.
-
-**Abnahme:** E2E: Dialog öffnen, Fokus liegt im Dialog, zehnmal Tab verlässt ihn nicht; im
-Touch-Viewport hat der Stern einer Kachel eine Deckkraft über 0.
 
 ### B20 – Tastenkürzel-Übersicht in der App
 
@@ -730,6 +713,35 @@ fehlt ein Abschnitt, am alten Stand zwei. Die übrigen Schritte klicken per `el.
 Ereignis trägt die echte Zeit, nicht die angehaltene aus `mitStehenderUhr` (`e2e/harness.mjs`) – der
 Helfer muss sie dann mitgeben.
 
+### B53 – Mit dem Finger sichtbar: Favoriten, Bibliothek, Player-Bühne
+
+**Heute** (gefunden bei B19 am 24. Dezember 2026): An drei Stellen erscheinen Knöpfe weiter nur beim
+Darüberfahren mit der Maus oder mit Tab, am Touch-Monitor also nicht: die Leiste einer
+Favoriten-Kategorie (`launcher/FavoritesBoard.tsx`), die Knöpfe an den Kacheln der Bibliothek
+(`video-player/Library.tsx`) und „FPS“ und „Live-Vorschau“ über der Vorschau (`video-player/Stage.tsx`).
+Antippen lassen sie sich trotzdem, nur sieht man nicht, was man trifft.
+
+**So:** dieselbe Variante wie in B19: `finger:opacity-50`, oder `finger:opacity-100`, wo der Knopf über
+Text liegt. Vorher im Bild ansehen: An den kleinen Kacheln der Bibliothek verdecken drei Knöpfe viel vom
+Vorschaubild.
+
+**Abnahme:** die drei Stellen in den Schritt „Finger: …“ von `e2e/layout.mjs` aufnehmen.
+
+### B54 – NovaStar-Steuerung merkt, dass der Prozessor aus ist
+
+**Heute** (bei F26 aus dem Code gelesen, nicht nachgestellt, 24. Dezember 2026): Geht der Prozessor ohne
+Abmeldung aus (Strom weg, Kabel gezogen), bleibt die Steuerung auf „verbunden“, bis ein Befehl scheitert,
+und auch das erst, wenn das Betriebssystem aufgibt. Seit F26 hält diese Verbindung den Rechner wach: Wer
+nach der Show nicht trennt, dessen Laptop schläft nicht ein.
+
+**So:** `setKeepAlive` am Socket in `novastar/novastarService.ts`: Das Betriebssystem fragt in Pausen nach,
+ohne Befehl an den Prozessor. Kommt keine Antwort, folgt `close`, und das Werkzeug zeigt „getrennt“.
+Ob der Prozessor diese Nachfragen verträgt, zeigt nur das Gerät.
+
+**Abnahme:** am Prozessor: Strom weg – nach höchstens zwei Minuten „getrennt“; eine Stunde verbunden ohne
+Bedienung – kein Abriss. Ein Schein-Gerät auf 127.0.0.1 zeigt das nicht: Dort antwortet das
+Betriebssystem weiter.
+
 ## D – Rückgängig
 
 **Heute:** Kein Editor der App kennt Strg+Z – weder die OSC-Fläche noch der Kabelverlauf, das
@@ -781,13 +793,12 @@ Ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 | ----- | ------ | ----- | ------- |
 | **F1** | Sicherung und Umzug auf einen anderen Rechner | L | eigener Entwurf nötig |
 | **F2** | Show-Datei: OSC, Jingle, Timer, Packliste in der `.mottul` | M je Werkzeug | – |
-| **F3** | Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen | S–M | – |
+| **F3** | Stage-Timer: bis Uhrzeit, Ablauf einfügen | S–M | – |
 | **F4** | Steuer-Schnittstelle dokumentieren | S | – |
 | **F22** | Netzwerk-Scanner, Stufe 2: PJLink-Suche, Art-Net, Allen & Heath, Brompton-Prozessoren | M | Mitschnitte vom Gerät |
 | **F23** | Notfall-Knopf: alle Ausgaben schwarz, alles stumm | M | Skizze (Fragen entschieden) |
 | **F24** | Wiederaufnahme nach einem Absturz | M–L | – (Fragen entschieden) |
 | **F25** | Startbildschirm: Leiste „Jetzt live“ mit Stopp | M | – (gleiche Quelle wie F23) |
-| **F26** | Verbindungen zu ATEM, NovaStar und OSC halten wach | S | – |
 | **F27** | Projektkopf: ein Name und ein Kunde je Projektdatei | M | – |
 | **F28** | Show-Modus: was zerstört, ist gesperrt; Live-Knöpfe groß | M | – |
 | **F29** | Arbeitsplätze: Werkzeuge, Ausgaben und Monitore als Einrichtung speichern | M–L | besser nach F24 |
@@ -814,13 +825,10 @@ sichern), **Jingle-Player** (Belegung; die Audiodateien als Anhang wie die Fotos
 Mini-Manuals) und **Stage-Timer** (Abschnitte und Schwellen). Das ist der erste Schritt zum
 Show-Profil (V4); „Event öffnen …“ folgt mit MM5.
 
-### F3 – Stage-Timer: Schnellstart, bis Uhrzeit, Ablauf einfügen
+### F3 – Stage-Timer: bis Uhrzeit, Ablauf einfügen
 
-Drei unabhängige Pakete:
+Zwei unabhängige Pakete (das dritte, der Schnellstart, ist seit dem 24. Dezember 2026 gebaut):
 
-- **Schnellstart (S):** Im leeren Feld „Abschnitte“ Knöpfe „5 · 10 · 15 · 20 · 30 min“ – ein Klick legt
-  einen Abschnitt an und macht ihn startbereit. Heute muss man erst einen Abschnitt anlegen und
-  die Zeit eintippen.
 - **Bis Uhrzeit (M):** ein Abschnitt, der auf eine Uhrzeit herunterzählt („Beginn 20:00“).
   Zustand und Ablauf leben im main (`stageTimer.ts`); auch die Fernsteuerung und die
   Bühnen-Anzeige müssen ihn kennen (Skill `fernsteuerung-seite`).
@@ -949,18 +957,6 @@ auf den Namen öffnet das Werkzeug. Der Stand kommt als Ereignis vom main (heute
 Wachhalten ihn im Takt ab); dieselbe Quelle braucht F23.
 
 **Abnahme:** E2E: Testbild öffnen → Leiste zeigt es rot; Stopp → Ausgabe zu, Leiste weg.
-
-### F26 – Verbindungen zu ATEM, NovaStar und OSC halten wach
-
-**Heute:** Eine offene Verbindung zu ATEM, NovaStar oder OSC hält den Rechner nicht wach und
-steht nicht in „Wirklich beenden?“ – schläft der Laptop neben dem Mischer ein, reißt sie ab.
-
-**So:** Entschieden am 6. Dezember 2026 (Entscheidung 6): ein Feld mehr in `LaufendStand`
-(`services/beenden/`) für offene Verbindungen. Daraus fragt das Beenden danach, und
-`services/energie/` hält den Rechner wach – den Bildschirm nicht, das bleibt bei den Ausgaben.
-
-**Abnahme:** Test für `laufendStand` mit einer Verbindung im Probebetrieb des ATEM – Eintrag da,
-Wachhalten an; E2E: ATEM im Probebetrieb verbinden, App beenden – die Rückfrage nennt ihn.
 
 ### F27 – Projektkopf: ein Name und ein Kunde je Projektdatei
 
@@ -1380,17 +1376,11 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   `docs/WERKZEUGE.md` die richtige Zahl (28, seit G1). Offen: `scripts/check-doc-refs.mjs` um eine
   Prüfung ergänzen – die Zahl vor „Werkzeuge“ in beiden Dateien gleicht der Zahl der Einträge
   in `tools/registry.ts`, sonst läuft sie beim nächsten Werkzeug wieder auseinander.
-- **Startbildschirm, Video-Player:** Die Kachel zeigt „Ausgabe“ beim Ausgabefenster und seit
-  Stufe 2 des Streams auch beim Stream, aber nicht bei NDI (der Stage-Timer schon). Wie dort
-  `ndiActive` in den Player-Zustand (`playerState.ts`, `useToolActivity.ts`). Gefunden am
-  21. November 2026.
-- **Video-Generator, Storyboard: Die Einfüge-Markierung flackert beim Ziehen.** Hält man eine
-  Kachel über einer anderen, springt der Balken bei jedem `dragover` zwischen „vor dieser Kachel“
-  und „am Ende“ (gemessen über Kachel 3: 12 zu 13 Proben), weil Kachel und Liste beide `over`
-  aufrufen (`Storyboard.tsx`) – die Liste überschreibt die Kachel. Eingefügt wird trotzdem an der
-  richtigen Stelle. Abhilfe wie beim Loslassen seit W1: `over` tut nichts, wenn ein inneres Ziel
-  das Ereignis schon genommen hat (`defaultPrevented`); E2E mit echtem Zug über `page.mouse`.
-  Älter als W1, gefunden dort am 26. November 2026.
+- **Video-Generator, Storyboard: Nach Esc bleibt die Einfüge-Markierung stehen.** Bricht man das Ziehen
+  mit Esc ab, steht der Balken weiter vor der Kachel, über der man war (gemessen am 24. Dezember 2026);
+  außerhalb losgelassen vermutlich ebenso. Er geht erst mit dem nächsten Ziehen weg. Abhilfe: in
+  `onDragEnd` auch `setDropAt(null)` (`Storyboard.tsx`), dazu Esc im Schritt „Kachel über einer anderen
+  halten“ von `e2e/video-generator-layout.mjs`.
 - **Test der Fernsteuer-App wackelt unter macOS:** In der CI zu PR 308 (8. Dezember 2026)
   scheiterte `remote/remoteApp.test.ts` einmal („Lebenszyklus“, die App lief nach `sync()`
   nicht). Erneut gestartet war er grün. Vermutete Ursache: `freierPort()` (seit B42 in
@@ -1615,13 +1605,13 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Video-Player | 🟡 Windows, 6.12. | Ausgabe im Vollbild über HDMI auf einem zweiten Monitor; seit B23 und B24 Schmalerziehen und die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; seit B46 Doppelklick auf „Vollbild starten“; Wunsch B25 |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6.12. | Android die Blase beim Wischen (seit B22), der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
-| ATEM-Steuerung am Mischer | ⏳ | alle sechs Punkte |
+| ATEM-Steuerung am Mischer | ⏳ | alle sieben Punkte |
 | Mini-Manual und LED-Wall | ⏳ | alles |
 | Video-Konverter | 🟡 Quick Sync 6.12., NVENC 18.12. | AMF, VideoToolbox, ProRes 4444 am Mac |
 | Stream fürs Heimnetz und NDI | 🟡 Player, 6.12. | Stream mit Import (seit ST9), zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | ⏳ | beides |
-| Seit B26 und B31: Startbildschirm | ⏳ | Touch-Monitor, helles Design, Farben am Bildschirm |
+| Seit B26, B31 und B19: Startbildschirm | ⏳ | Touch-Monitor (auch OSC-Kacheln), helles Design, Farben am Bildschirm |
 | Seit G3: Show-Check | 🟡 Windows, 10.12. | Monitor abziehen; „Nicht stören“ nach der Korrektur einmal gegenprüfen |
 | Seit B35: Schubladen in Gruppen, seit B28 die Modul-Knöpfe | ⏳ | alle fünf Punkte |
 | Seit W2: Stage-Timer als Arbeitsfläche | ⏳ | alle drei Punkte |
@@ -1765,6 +1755,9 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
    Sekunden, gehört das in `bilderJeSchritt`.
 6. **Das Pult** (seit 2. November 2026): Keyer-Streifen mit „Auf Sendung“, „Mit Übergang“ und
    DSK-„Auto“, die Reihenfolge der kleinen Quellen, die Spalte „Übergang“ auf jeder Seite.
+7. **Wach bleiben** (seit F26, 24. Dezember 2026): Laptop am Mischer, sonst läuft nichts, das
+   Energiesparen auf eine Minute gestellt und nichts anfassen – er schläft nicht ein, mit und ohne
+   Netzteil. Mischer aus: Nach gut zehn Minuten schläft er ein.
 
 ⏳ **Mini-Manual und LED-Wall:** die Handy-Fassung (HTML-Datei) auf iPhone und Android öffnen, auch
 als Anhang in WhatsApp; die Kabelpläne ausdrucken – ist die gelbe Kette lesbar? Im Betrieb
@@ -1862,12 +1855,13 @@ mit schwarzem Rand?
   noch `Sec-Fetch-Site`); eine fremde Website bekommt 403. Die Fälle prüft
   `stream/streamHttp.test.ts`, das echte VLC nur das Gerät.
 
-⏳ **Seit B26 und B31, Startbildschirm** (8. Dezember 2026):
+⏳ **Seit B26, B31 und B19, Startbildschirm** (8. und 24. Dezember 2026):
 
 - ⏳ **Touch-Monitor:** Stern, Punkt und „In neuem Fenster öffnen“ an der neuen Kachel antippen,
   in beiden Anordnungen (Symbol oben und daneben) – der Stern schaltet den Favoriten um, ohne das
-  Werkzeug zu öffnen. Stern und Fenster-Knopf erscheinen weiter nur beim Darüberfahren (das
-  bleibt B19).
+  Werkzeug zu öffnen. Seit B19 sind Stern, Fenster-Knopf und die Pfeile der Favoriten nach der ersten
+  Berührung halb sichtbar und verschwinden, sobald sich die Maus bewegt. Ebenso in der OSC-Steuerung
+  im Edit-Modus „Duplizieren“ und „Entfernen“, dort ganz. Reicht halb, oder lieber deutlicher?
 - ⏳ **Helles Design und am echten Bildschirm:** Sind die sechs Farben der Kategorie-Titel und
   einer getönten Favoriten-Kategorie gut zu unterscheiden, auch auf einem Beamer oder einem
   matten Monitor? Der Kontrast ist im Test gerechnet, nicht gesehen.
@@ -2039,7 +2033,7 @@ stimmen:
    (Video-Generator) zuerst, siehe unten. Für W2 bis W5 gilt die Reihenfolge der Tabelle unter
    [W](#w--arbeitsfläche-für-weitere-werkzeuge) als Vorschlag.
 6. **Verbundene Geräte wach halten** – entschieden am 6. Dezember 2026 („Ja, wach halten und
-   nachfragen“): Paket [F26](#f26--verbindungen-zu-atem-novastar-und-osc-halten-wach).
+   nachfragen“): gebaut am 24. Dezember 2026 (F26, unter „Erledigt“).
 7. **Ordner `Beispiele/`** – entschieden am 6. Dezember 2026: ignoriert (`.gitignore`); die
    OBS-Datei darin kommt anonymisiert als Test-Fixture ins Repo, sobald MM3 den OBS-Import baut.
 8. **Worktree `wonderful-taussig-0eac94`** – entschieden am 27. November 2026 („Ja,
@@ -2311,6 +2305,31 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Noch vier kleine Pakete vor 0.3.0 (24. Dezember, je ein Test oder ein Schritt im
+  E2E, am alten Stand rot). Am Gerät offen: der Touch-Monitor, und ob der Laptop am Mischer wach bleibt.
+  - **Verbundene Geräte halten den Rechner wach (F26):** `LaufendStand` trägt `verbindungen` für ATEM,
+    NovaStar und OSC. Daraus folgen die Zeilen in „Wirklich beenden?“, das Wachhalten (der Bildschirm
+    darf ausgehen) und die Akku-Warnung; Aufträge stehen deswegen nicht zurück. Was kein Ende meldet,
+    zählt befristet: OSC kennt keine Verbindung und zählt bis zehn Minuten nach der letzten Nachricht,
+    bloßes Zuhören nicht. Reißt der ATEM ab, zählt er noch zehn Minuten – so lange kann die App ihn
+    wieder verbinden, und nach der Show schläft der Rechner trotzdem. Test mit den echten Diensten:
+    `beenden/laufend.test.ts`. Dabei gefunden: B54.
+  - **Schnellstart im leeren Stage-Timer (F3, erster Teil):** Knöpfe für 5, 10, 15, 20 und 30 Minuten
+    legen den ersten Abschnitt startbereit an. Sie stehen unter dem Hinweis, nicht darüber: Dort läge
+    nach dem ersten Klick die neue Zeile mit ihrem ✕ unter dem Zeiger.
+  - **Knöpfe der Kacheln mit dem Finger (B19):** Nach einer Berührung sind Stern, „In neuem Fenster
+    öffnen“ und die Pfeile halb sichtbar, „Duplizieren“ und „Entfernen“ an den OSC-Kacheln ganz, bis sich
+    die Maus wieder bewegt. Anders als geplant nicht per `pointer: coarse`: Das trifft keinen Rechner, an
+    dem auch eine Maus hängt, also gerade nicht den mit Touch-Monitor. `any-pointer: coarse` träfe jedes
+    Notebook mit Touchscreen und nähme dort die Entscheidung aus B26 zurück (Stern der Favoriten nur beim
+    Darüberfahren). Jetzt zählt, womit zuletzt bedient wurde (`lib/finger.ts`, Variante `finger:`). An
+    den OSC-Kacheln zeigt sie auch der Tastaturfokus, am Startbildschirm war das schon so. Die andere
+    Hälfte des Pakets, der Dialog des App-Menüs, war mit dem Einstellungs-Dialog erledigt. Dabei
+    gefunden: B53.
+  - **Zwei Punkte aus E6:** Die Kachel des Video-Players zeigt auch eine laufende NDI-Ausgabe
+    (`ndiActive` im Zustand, wie beim Stage-Timer). Im Storyboard des Video-Generators steht die
+    Einfüge-Markierung beim Ziehen still; sie sprang bei jeder Bewegung zwischen der Kachel und dem Ende
+    hin und her.
 - **Dezember 2026:** Zwei Funde aus B34 behoben (B50, B51, 24. Dezember, je ein Schritt im E2E, am
   alten Stand rot). Am Gerät ist nichts offen.
   - **Geänderte Dauer gilt sofort (B50):** Steht ein Abschnitt des Stage-Timers noch mit voller Zeit

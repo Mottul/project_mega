@@ -10,12 +10,17 @@ import { broadcast } from '../broadcast'
 import { clampNdiSize } from '../ndi/ndiFrames'
 import { NdiSender } from '../ndi/ndiSender'
 import { playerErfassung, verdrahteSpiegelTon } from './playerErfassung'
+import { setPlayerNdiActive } from './playerState'
 
 let config: PlayerNdiConfig = { ...DEFAULT_PLAYER_NDI }
 
 const ndi = new NdiSender(
   '[player-ndi]',
-  () => broadcast(Channels.player.onNdiChanged, getPlayerNdiStatus()),
+  () => {
+    const status = getPlayerNdiStatus()
+    broadcast(Channels.player.onNdiChanged, status)
+    setPlayerNdiActive(status.running)
+  },
   playerErfassung
 )
 

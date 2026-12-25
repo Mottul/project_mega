@@ -15,6 +15,7 @@ const ruhig: LaufendStand = {
   auftraege: 0,
   vorschau: false,
   fernsteuerung: {},
+  verbindungen: { atem: null, novastar: false, osc: false },
   renderer: []
 }
 
@@ -84,7 +85,9 @@ describe('Priorität der Aufträge – ffmpeg steht zurück, solange etwas live 
       { ...ruhig, uploads: 2 },
       { ...ruhig, player: { ...ruhig.player, spielt: true } },
       { ...ruhig, timer: { ...ruhig.timer, laeuft: true } },
-      { ...ruhig, fernsteuerung: { remote: 2 }, renderer: ['testton' as const] }
+      { ...ruhig, fernsteuerung: { remote: 2 }, renderer: ['testton' as const] },
+      // Geräte steuern braucht keine Rechenzeit, die ein Auftrag abgeben müsste (F26)
+      { ...ruhig, verbindungen: { atem: 'mischer' as const, novastar: true, osc: true } }
     ]) {
       expect(auftragsPrioritaet(s)).toEqual({ niedrig: false, grund: [] })
     }

@@ -199,7 +199,8 @@ export function ToolCard({
   // (nebeneinander stießen sie in der kleinen Kachel ans Symbol). Symbol links: nebeneinander, der
   // Stern außen – als Spalte reichten sie in der flachen Kachel bis unten, wo die Pfeile zum
   // Verschieben erscheinen (8. Dezember 2026). Der Name hält dem Stern Platz frei (pr-6), der
-  // Fenster-Knopf liegt beim Darüberfahren mit Fläche über dem Ende des Namens.
+  // Fenster-Knopf liegt beim Darüberfahren mit Fläche über dem Ende des Namens. Mit dem Finger
+  // bedient (`finger:`), sind sie halb sichtbar – sonst wüsste man nicht, wohin man tippen kann.
   const aktionen = (
     <div
       className={cn(
@@ -219,7 +220,7 @@ export function ToolCard({
           ecke,
           'transition-opacity',
           favorite ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
-          !sternImmer && 'opacity-0 group-hover:opacity-100'
+          !sternImmer && 'opacity-0 group-hover:opacity-100 finger:opacity-50'
         )}
       >
         <Star className={cn('size-4', favorite && 'fill-current')} />
@@ -235,7 +236,7 @@ export function ToolCard({
           }}
           className={cn(
             ecke,
-            'text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100',
+            'text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 finger:opacity-50',
             links && 'bg-card/90'
           )}
         >
@@ -337,10 +338,11 @@ export function ToolCard({
       {text}
       {aktionen}
       {small && !links && fensterZeichen('absolute left-1.5 top-1.5 p-0.5')}
-      {/* Sortieren ohne Ziehen (Tastatur, Touch): erscheint bei Hover/Fokus, mit Fläche lesbar
-          über dem Ende von Name (klein) bzw. Beschreibung – für sie ist kein Platz reserviert */}
+      {/* Sortieren ohne Ziehen (Tastatur, Touch): erscheint bei Hover/Fokus, mit dem Finger halb
+          sichtbar, mit Fläche lesbar über dem Ende von Name (klein) bzw. Beschreibung – für sie ist
+          kein Platz reserviert */}
       {move && (
-        <div className="absolute bottom-1 right-1.5 flex items-center gap-0.5 rounded-md bg-card/90 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <div className="absolute bottom-1 right-1.5 flex items-center gap-0.5 rounded-md bg-card/90 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100 finger:opacity-50">
           {(
             [
               [-1, move.canPrev, ChevronLeft, 'Nach vorne'],
