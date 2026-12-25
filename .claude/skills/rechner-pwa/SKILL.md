@@ -256,7 +256,8 @@ Leitbild und Teil K.
   rückt die Blase nach. **Jedes Wischen beginnt mit `pointerdown`:** Wer am Handy etwas beim Tippen
   daneben schließt, wartet auf `pointerup` nahe am Aufsetzen (unter 10 px) und lässt es bei
   `pointercancel` offen – das kommt, sobald der Browser den Finger zum Scrollen nimmt (B22; vorher
-  ging die Blase zu, bevor etwas scrollte). Nachstellen im E2E: `mitFinger()` in `e2e/layout.mjs`.
+  ging die Blase zu, bevor etwas scrollte). Nachstellen im E2E: `mitFinger()` in `e2e/layout.mjs`; unter
+  Android am Gerät bestätigt (25. Dezember 2026).
   Ändert eine Wahl, was ein Ergebnis bedeutet, sagt es das ⓘ der Karte nur bei
   dieser Wahl (Stromlast dreiphasig) – keine Zeile mehr in der Karte. Die Blase klappt nicht nach
   oben: Einen langen Text am Handy prüfen.

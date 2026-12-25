@@ -174,4 +174,8 @@ eine gesetzte `Host`-Kopfzeile, gemessen). Doku: `docs/FERNSTEUERUNG.md`, `docs/
 Am Gerät abgenommen (Android, 6. Dezember 2026): Abriss und Rückkehr auf allen vier
 Steuerseiten – WLAN aus und an, Fernsteuerung am Rechner aus und an –, die Anzeige im Browser
 mit rotem Streifen und das Schild PAUSE. Was das E2E nicht kann (echtes WLAN, Handy-Browser),
-hat damit gehalten; nach einem Umbau des Bausteins wieder am Handy prüfen.
+hat damit gehalten; nach einem Umbau des Bausteins wieder am Handy prüfen. Am 25. Dezember 2026 am
+Video-Player: Nach zehn Sekunden Flugmodus verbindet sich die Seite selbst, zweimal schnell auf ✕ nimmt
+einen Titel weg, ein Video mit 2 GB kommt ganz an. Dabei fiel auf, was kein Test meldet: **Was länger als
+ein paar Sekunden dauert, braucht eine Zahl, die sich bewegt** – „Lade 1/1“ über eine Minute lang sah aus
+wie ein Hänger, und ein gescheiterter Import stand nur am Rechner (Paket B56 im Gesamtplan).
