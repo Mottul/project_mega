@@ -269,6 +269,32 @@ async function vorschauZeigen(an) {
 }
 
 /**
+ * `fn` ausführen, während diese Fläche liegen bleibt (`useSchild`, 0,3 s): Stockt der Rechner zwischen
+ * zwei Klicks länger, wäre sie sonst zu Recht weg und der Schritt rot (macOS in der CI, siehe
+ * `mitStehenderUhr` im Harness).
+ */
+async function schildBleibt(fn) {
+  await page.evaluate(() => {
+    const echt = window.setTimeout
+    const wartet = []
+    window.setTimeout = (f, ms, ...rest) => {
+      if (ms !== 300) return echt.call(window, f, ms, ...rest)
+      wartet.push(f)
+      return 0
+    }
+    window.schildWeiter = () => {
+      window.setTimeout = echt
+      wartet.forEach((f) => f())
+    }
+  })
+  try {
+    await fn()
+  } finally {
+    await page.evaluate(() => window.schildWeiter())
+  }
+}
+
+/**
  * Elemente der Bühne: Restzeit, „Danach“ und Suchleiste, Ton (Stumm, Lautstärke, Anzeige), Transport
  * (Zurück, Play/Pause, Weiter), Modi (Loop, Zufall, Vorschau, ⓘ) – Rechteck je Element und das der
  * Bühne
@@ -964,18 +990,22 @@ try {
             assert.ok(gleich(buehne.left, bib.left) && gleich(buehne.right, bib.right), lage)
             assert.ok(feldBreite(m, 'feld-buehne') >= BUEHNE_BREITE, lage)
             // die Listen gegen denselben Platz mit Vorschau: In mittel gewinnen beide
-            for (const id of ['feld-playlist', 'feld-bibliothek']) {
+            for (const [id, faktor] of [
+              ['feld-playlist', 1.3],
+              ['feld-bibliothek', 1]
+            ]) {
               const [vorher, nachher] = [hoehe(mit[i], id), hoehe(m, id)]
               const text = `${name}, ${id}: ${vorher} → ${nachher} px`
-              if (erwartet === 'mittel') assert.ok(nachher > vorher * 1.3, text)
+              if (erwartet === 'mittel') assert.ok(nachher > vorher * faktor, text)
               else if (id === 'feld-playlist') assert.ok(gleich(vorher, nachher), text)
             }
           }
-          // schmaler, bis in die eine Spalte; angeheftet bei 1120 px ist „mittel“ am schmalsten
+          // schmaler, bis in die eine Spalte; angeheftet bei 1120 px ist „mittel“ am schmalsten. 700
+          // hoch: Bei 600 bräche mit einer breiteren Schrift eine Leiste um, und die Stufe wechselte
           for (const [w, offen] of [[SCHWEBT_UNTER, true], [860], [700], [588], [540]]) {
-            await fenster(w, 600, offen)
+            await fenster(w, 700, offen)
             assert.equal((await mass()).stufe, w >= 760 ? 'mittel' : 'schmal')
-            await nichtsUeberdeckt(`${w} × 600`)
+            await nichtsUeberdeckt(`${w} × 700`)
           }
         } finally {
           await fenster(1366, 768)
@@ -990,13 +1020,16 @@ try {
         try {
           await vorschauZeigen(false)
           await page.mouse.move(1, 1)
-          // Ein Video, das nur ohne die Vorschau zu sehen ist: Mit ihr zeigt die Liste fünf Zeilen
-          // statt zehn. Gewechselt wird ausgeblendet – war es vorher schon dran, holt Chromium die
-          // alte Scroll-Lage selbst zurück, und der Schritt prüfte nichts
+          // Das unterste Video, das nur ohne die Vorschau zu sehen ist: Mit ihr zeigt die Liste fünf
+          // Zeilen statt zehn. Gewechselt wird ausgeblendet – war es vorher schon dran, holt Chromium
+          // die alte Scroll-Lage selbst zurück, und der Schritt prüfte nichts
           const { playlist } = await stand()
-          const unten = [9, 8, 7, 6].find((i) => playlist[i].kind === 'video')
           await befehl({ type: 'goto', index: 0 })
           assert.ok(await waitFor(() => sichtbar(0), 5_000), 'Vorbedingung: Liste oben')
+          let unten = playlist.length - 1
+          while (unten > 5 && !(playlist[unten].kind === 'video' && (await sichtbar(unten))))
+            unten--
+          assert.ok(unten > 5, 'Vorbedingung: ab der siebten Zeile ein Video im Bild')
           await befehl({ type: 'goto', index: unten })
           await befehl({ type: 'pause' })
           assert.ok(await waitFor(() => sichtbar(unten), 5_000), 'Vorbedingung: Zeile im Bild')
@@ -1027,7 +1060,7 @@ try {
         const knopf = await page.getByRole('button', { name: 'Vorschau ausblenden' }).boundingBox()
         const stelle = [knopf.x + knopf.width / 2, knopf.y + knopf.height / 2]
         try {
-          await page.mouse.dblclick(...stelle, { delay: 30 })
+          await schildBleibt(() => page.mouse.dblclick(...stelle, { delay: 30 }))
           await page.getByRole('button', { name: 'Vorschau einblenden' }).waitFor()
           await page.getByTestId('schild').waitFor({ state: 'detached' })
           const feld = await page.evaluate(

@@ -403,8 +403,8 @@ await runSteps('Info-Zeile (B34)', [
       // ausgeblendet sagt der Knopf der Vorschau, wie sie wiederkommt
       await page.getByRole('button', { name: 'Vorschau ausblenden' }).click()
       await page.getByTestId('schild').waitFor({ state: 'detached' })
-      const streifen = await ohneSatz(page, `${testId('feld-buehne')} button`)
-      fehlt.push(...streifen.map((f) => `ohne Vorschau: ${f}`))
+      const ohneBild = await ohneSatz(page, `${testId('feld-buehne')} button`)
+      fehlt.push(...ohneBild.map((f) => `ohne Vorschau: ${f}`))
       assert.deepEqual([...new Set(fehlt)], [])
     }
   ],
