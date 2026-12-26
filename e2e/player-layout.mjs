@@ -27,7 +27,8 @@
 // gespeicherter Playlists nur, was noch in der Bibliothek ist, und eine ohne ein einziges Medium
 // leert nicht mehr, was gerade läuft. Seit B25 lässt sich die Vorschau ausblenden: Die Playlist hat
 // dann die volle Höhe, die Bibliothek rückt unter die Knöpfe. Das Video lädt dabei nicht neu, und der
-// zweite Klick eines Doppelklicks trifft nichts von dem, was danach unter dem Zeiger liegt.
+// zweite Klick eines Doppelklicks trifft nichts von dem, was danach unter dem Zeiger liegt. Wird die
+// Playlist niedriger (Schublade auf, Vorschau wieder da), bleibt der laufende Eintrag sichtbar.
 // Braucht das gebündelte ffmpeg (Import); ohne wird übersprungen.
 
 import assert from 'node:assert/strict'
@@ -1149,6 +1150,31 @@ try {
           )
         } finally {
           await page.mouse.move(1, 1)
+          await befehl({ type: 'goto', index: 2 })
+        }
+      }
+    ],
+    [
+      'Playlist: Geht die Schublade auf, wird die Liste niedriger – der laufende Eintrag bleibt sichtbar (1366 × 768, B25)',
+      async () => {
+        await fenster(1366, 768)
+        const letzter = (await titel()).length - 1
+        const gescrollt = () =>
+          page.getByTestId('playlist-liste').evaluate((l) => Math.round(l.scrollTop))
+        await page.mouse.move(1, 1)
+        try {
+          await befehl({ type: 'goto', index: letzter })
+          await befehl({ type: 'pause' }) // endete der kurze Clip, liefe der nächste
+          assert.ok(await waitFor(() => sichtbar(letzter), 5_000), 'letzter Eintrag nicht sichtbar')
+          assert.equal(await gescrollt(), 0, 'Vorbedingung: Alle Einträge passen in die Liste')
+          await fenster(1366, 768, true)
+          assert.ok(
+            await sichtbar(letzter),
+            `unter dem Rand der Liste: ${JSON.stringify(await zeileInListe(letzter))}`
+          )
+          assert.ok((await gescrollt()) > 0, 'die Liste ist nicht niedriger geworden')
+        } finally {
+          await schublade(false, 1366)
           await befehl({ type: 'goto', index: 2 })
         }
       }
