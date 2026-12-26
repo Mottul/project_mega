@@ -58,6 +58,15 @@ export function useNachruecken(liste: RefObject<HTMLElement>, laufend: string): 
 
   useLayoutEffect(() => holeHeran(), [laufend, holeHeran])
 
+  // Auch eine niedrigere Liste rückt nach (Schublade auf, Fenster kleiner, Vorschau des Players
+  // ausgeblendet) – die laufende Zeile läge sonst unter ihrem Rand
+  useEffect(() => {
+    if (!liste.current) return
+    const hoehe = new ResizeObserver(holeHeran)
+    hoehe.observe(liste.current)
+    return () => hoehe.disconnect()
+  }, [liste, holeHeran])
+
   useEffect(() => {
     const h = hand.current
     const an = (): void => {

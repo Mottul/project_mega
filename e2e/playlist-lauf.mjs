@@ -1,7 +1,8 @@
 // Die Playlist des Video-Players läuft weiter, gleich welches Fenster offen ist (B60): Es schaltet
 // immer genau einer weiter – das Ausgabefenster, sonst der Spiegel von NDI und Stream, sonst die
 // Vorschau im Werkzeug (treiber in src/shared/player.ts). Jeder Titel kommt genau einmal, auch wenn
-// Fenster auf- und zugehen; zeigt den Player nichts mehr, hält er an.
+// Fenster auf- und zugehen; zeigt den Player nichts mehr, hält er an. Auch ausgeblendet treibt die
+// Vorschau weiter (B25), und nach einem Neustart der App bleibt sie ausgeblendet.
 //
 // Still, auch lokal: Die Videos haben eine Tonspur voller Stille (mit ihr hängt der Spiegel an der
 // Tonausgabe des Rechners), die Ausgabe geht nur als Fenster auf. Dem Stream sieht niemand zu, ffmpeg
@@ -45,7 +46,12 @@ const vorschau = (p = page) => p.getByTestId('vorschau')
 
 async function werkzeugAuf() {
   await openRoute(page, WERKZEUG)
-  await vorschau().waitFor()
+  await vorschau().waitFor({ state: 'attached' }) // auch ausgeblendet
+}
+const vorschauKnopf = (was) => page.getByRole('button', { name: `Vorschau ${was}` })
+async function vorschauZeigen(an) {
+  await vorschauKnopf(an ? 'einblenden' : 'ausblenden').click()
+  await vorschau().waitFor({ state: an ? 'visible' : 'hidden' })
 }
 const werkzeugZu = () => openRoute(page, '/')
 
@@ -291,6 +297,47 @@ try {
       }
     ],
     [
+      'nichts sendet, die Vorschau ausgeblendet: Bilder und Videos laufen durch, auch beim Aus- und Einblenden',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await werkzeugAuf()
+        await spiele([medien['Film 1'], medien['Bild 1'], medien['Film 2'], medien['Bild 2']])
+        await vorschauZeigen(false)
+        try {
+          await laeuftWeiter(5, 'ausgeblendet')
+        } finally {
+          await vorschauZeigen(true)
+        }
+        await laeuftWeiter(2, 'wieder eingeblendet')
+      }
+    ],
+    [
+      'Ausgabe offen, die Live-Vorschau ausgeblendet: Das Ausgabefenster spielt weiter, die Vorschau dekodiert nichts mehr',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await werkzeugAuf()
+        await ausgabe(true)
+        try {
+          assert.ok(await waitFor(() => seite('/player-output'), 10_000, 50))
+          await spiele([medien['Film 1'], medien['Film 2'], medien['Film 3']])
+          assert.ok(await video('/player-output', 'läuft'), 'Ausgabe spielt nicht')
+          const videos = () => vorschau().locator('video').count()
+          await vorschau().getByRole('button', { name: 'Live-Vorschau' }).click()
+          assert.ok(await waitFor(async () => (await videos()) > 0, 5_000, 50), 'nicht live')
+          await vorschauZeigen(false)
+          assert.equal(await videos(), 0, 'das Video läuft unsichtbar ein zweites Mal')
+          await laeuftWeiter(2, 'Ausgabe mit ausgeblendeter Vorschau', 2)
+          await vorschauZeigen(true)
+          assert.ok(await videos(), 'eingeblendet nicht mehr live')
+          await laeuftWeiter(1, 'wieder eingeblendet', 2)
+        } finally {
+          await ausgabe(false)
+        }
+      }
+    ],
+    [
       'Werkzeug zu, nichts sendet: angehalten an derselben Stelle, der Rechner darf schlafen',
       async () => {
         brauchtMedien()
@@ -323,13 +370,18 @@ try {
     [
       // Neu gestartet mit Chromiums Schalter, der jede Tonausgabe scheitern lässt. Der Ton-Abgriff
       // stand dann, und mit ihm jedes Video mit Tonspur: Der Stream zeigte sein erstes Bild.
-      'ein Rechner ohne Tonausgabe: Der Stream und mit ihm die Playlist laufen trotzdem',
+      'ein Rechner ohne Tonausgabe: Der Stream und mit ihm die Playlist laufen trotzdem; die Vorschau bleibt nach dem Neustart ausgeblendet',
       async () => {
         brauchtMedien()
+        await werkzeugAuf()
+        await vorschauZeigen(false)
         await ctx.close()
         ctx = await launchApp({ userData, args: ['--fail-audio-stream-creation'] })
         ;({ app, page } = ctx)
         await page.getByPlaceholder('Werkzeug suchen…').waitFor({ timeout: 15_000 })
+        await werkzeugAuf()
+        await vorschauKnopf('einblenden').waitFor()
+        assert.equal(await vorschau().isVisible(), false, 'wieder eingeblendet')
         await streamAn()
         await spiele([medien['Film 1'], medien['Film 2'], medien['Film 3']])
         await laeuftWeiter(3, 'ohne Tonausgabe', 2)
