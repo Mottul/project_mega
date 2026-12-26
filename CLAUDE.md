@@ -101,9 +101,10 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   (Player-/Timer-Zustand tickt im main, Renderer spiegeln). Testbild, Player und Timer nur über
   `createOutputWindow()` (`services/windows/outputWindow.ts`: Monitor im Vollbild oder
   `'fenster'`, Taskleiste, keine Drosselung, zweimal Esc – Esc nie zusätzlich im Renderer) und im
-  Renderer `OutputControls`/`OutputCloseButton` (`components/OutputControl.tsx`). Endet die letzte
-  Ausgabe des Players, während sein Werkzeug zu ist, hält er an (`player/playerState.ts`); ob ein
-  Fenster eine Route zeigt, sagt im main `zeigtRoute()` (`windows/appWindows.ts`).
+  Renderer `OutputControls`/`OutputCloseButton` (`components/OutputControl.tsx`). Die Playlist
+  treibt genau eine Engine (`treiber` in `shared/player.ts`: Ausgabefenster, sonst der Spiegel von NDI
+  und Stream, sonst die Vorschau); zeigt den Player nichts mehr, hält er an (`player/playerState.ts`).
+  Ob ein Fenster eine Route zeigt, sagt im main `zeigtRoute()` (`windows/appWindows.ts`).
 - **Show-Schutz im main:** kein Programm-Menü (Electrons Standardmenü ist entfernt, seine Kürzel
   schlossen und zoomten Ausgaben – `appMenuTemplate` in `windows/windowPolicy.ts`; Kürzel immer
   selbst auswerten), Zoom fest auf 100 % (`loadRoute`), eine Instanz je Benutzerordner

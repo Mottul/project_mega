@@ -93,6 +93,12 @@ Bild ohne sie. Der Stream legt jedes Bild nach seiner Kennung auf seinen Platz (
 das Bild, wie es kommt. Der Stage-Timer hat keine Leiste; sein Stream legt die Bilder nach der
 Ankunft.
 
+Ohne Ausgabefenster treibt der Spiegel des Players auch die Playlist (`treiber` in `shared/player.ts`):
+Er zählt die Zeit und meldet das Ende eines Titels, gleich ob das Werkzeug offen, minimiert oder zu ist.
+Sein Ton-Abgriff gibt den Videos den Takt. Hat der Rechner keine Tonausgabe oder fällt sie aus, hält
+Chromium ihn an – dann rechnet er ohne Gerät weiter (`setSinkId({ type: 'none' })`), sonst stünde jedes
+Video mit Ton.
+
 Was die Erfassung absichert: `closed` zählt nur vom aktuellen Fenster; ein Bild wird nur
 umgewandelt, wenn ein Ausgang es gerade braucht (NDI nicht, solange ein Bild im Flug ist); im Takt
 neu gezeichnet wird nur, solange NDI sendet. Läuft der Stream fürs Heimnetz parallel, bestimmt NDI

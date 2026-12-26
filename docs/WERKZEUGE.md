@@ -409,7 +409,8 @@ Playlist-Player für LED-Wände und Beamer.
   entstand, und die Frage sagt es dazu. Nennt kein Medium es (Reste früherer Versionen,
   gescheiterte Importe), räumt der Start es weg, sobald es älter als 30 Tage ist. Medien in einer
   anderen Wand-Auflösung meldet ein Hinweis über den Medien, „Neu konvertieren“ rechnet sie neu.
-- **In-App-Vorschau**, die auch ohne Ausgabefenster abspielt – praktisch ohne zweiten Bildschirm.
+- **In-App-Vorschau**, die auch ohne Ausgabefenster abspielt, solange das Werkzeug offen ist – praktisch
+  ohne zweiten Bildschirm.
 - **Wenn nichts läuft:** schwarz, ein Testbild oder ein eigenes Bild oder Video als Ausweichbild
   auf der Ausgabe (Schublade, Gruppe „Ablauf“). Den Import (gleichzeitige Importe, Lautheit)
   stellt man einmal ein – er steht zugeklappt unter „Erweitert“; der Encoder steht dort nur zur
@@ -419,7 +420,8 @@ Playlist-Player für LED-Wände und Beamer.
   H.264 und AAC unter `http://<Rechner>:8094/live.ts` – für Geräte ohne NDI (Heimkino-Box, VLC am
   Rechner oder Handy). Eigener Port, damit Stage-Timer und Player gleichzeitig senden können;
   3–10 Mbit/s, läuft also auch über WLAN. Der Ton kommt vor dem Regler (unabhängig von Lautstärke
-  und „Stumm“, wie bei NDI) und bleibt lippensynchron, auch wenn der Rechner kurz hängt: Unter
+  und „Stumm“, wie bei NDI) und auch von einem Rechner ohne Tonausgabe. Er bleibt lippensynchron,
+  selbst wenn der Rechner kurz hängt: Unter
   jedes Bild schreibt die Mottulbox, wann die Uhr des Videos bei ihm stand – nach derselben Uhr
   läuft der Ton –, und der Stream legt es genau dorthin, auch wenn es nach einem Hänger verspätet
   ankommt; fehlt ein Bild, steht das vorige einen Moment länger. Die Bilder liegen auf festen
@@ -446,9 +448,12 @@ Playlist-Player für LED-Wände und Beamer.
   [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 - **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder NDI
   oder der Stream läuft.
-- **Endet die letzte Ausgabe** (Monitor, NDI oder Stream) und ist das Werkzeug in keinem Fenster offen,
-  hält der Player an derselben Stelle an – sonst liefe er beim nächsten Öffnen von selbst weiter, mit
-  Ton. Ist das Werkzeug offen, spielt seine Vorschau weiter.
+- **Die Playlist läuft weiter, gleich welches Fenster offen ist:** Solange der Monitor, NDI oder der Stream
+  sendet, kann man das Werkzeug schließen, die Mottulbox minimieren oder etwas anderes öffnen. Beendet man
+  das Vollbild, laufen NDI und Stream ohne Neustart weiter.
+- **Sendet nichts mehr und ist das Werkzeug in keinem Fenster offen,** hält der Player an derselben Stelle
+  an – sonst liefe er beim nächsten Öffnen von selbst weiter, mit Ton. Ist das Werkzeug offen, spielt
+  seine Vorschau weiter.
 - **Am Gerät geprüft** (Windows-Laptop, Dezember 2026): Umsortieren mit Maus und Tastatur, alle
   Tastenkürzel, Wechsel der Playlists, Dateien auf Bibliothek, Kopf und Suche. NDI lief zusammen
   mit allen Ausgaben des Stage-Timers und allen Fernsteuerungen gut 10 Stunden stabil, mit sehr

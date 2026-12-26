@@ -705,6 +705,24 @@ temporären Benutzerordner, `player/mediaLibrary.test.ts` und `db.test.ts`):
   (`grep` nach der Route und der id); Übergabe über den gemerkten Store des Ziels mit
   `flushStore` vor `api.openToolWindow`.
 
+Aus der Playlist ohne Werkzeug (B60, 26.12.2026; in der gebauten App nachgestellt):
+
+- **Was weiterlaufen muss, darf nicht an einem Fenster hängen, das man wegklickt.** Die Vorschau im
+  Werkzeug zählte die Zeit und meldete das Ende eines Titels. War das Werkzeug zu, blieb die Playlist
+  für NDI und Stream stehen; minimiert hielt Chromium die Vorschau an, mit demselben Ergebnis. Heute
+  treibt genau eine Engine, zuerst die, die sendet (`treiber` in `shared/player.ts`). Im Review bei
+  jedem Takt in einem Fenster fragen: Was, wenn es minimiert, verdeckt oder zu ist?
+- **Eine Meldung an den main nennt, wozu sie gehört.** Zwei offene Fenster meldeten beide „Titel zu
+  Ende“, und der übernächste kam. Mit einer Marke, die mit jedem Titel steigt (`seekSeq`), zählt jede
+  Meldung nur einmal, und eine verspätete verstellt den neuen Titel nicht. Die Marke ist die des
+  Titels, den die Engine gerade zeigt, nicht die aus dem neuesten Stand.
+- **Wer übernimmt, holt nach, was schon war.** Das Video des Nachfolgers kann beim Wechsel schon zu
+  Ende sein; sein `ended` kam, als es noch nicht zählte, und kommt nicht noch einmal. Beim
+  Übernehmen den Stand prüfen, nicht nur auf das nächste Ereignis warten.
+- **Ein `<video>` am Ende steht, auch nach einem Sprung zurück.** Es hält dort von selbst an;
+  `currentTime = 0` spielt nicht ab. Derselbe Titel zweimal hintereinander blieb deshalb beim zweiten
+  Mal stehen, auch auf der Wand (`steht` in `PlaybackEngine.tsx`).
+
 ## Ton im Fenster (Testton, 13. November 2026)
 
 - **Vorausplanen heißt nicht nachholen.** Der Testton plant Klicks und Pulse alle 100 ms bis
@@ -731,6 +749,11 @@ temporären Benutzerordner, `player/mediaLibrary.test.ts` und `db.test.ts`):
   (PR 223). Heute bis 1 s nach dem Anlaufen Hinweis und wieder anwerfen, danach Ton aus
   (`deviceError` in `_tone/engine.ts`). Neue Ereignisse am Kontext auch ohne Audiogerät
   durchdenken.
+- **Ein angehaltener Ton-Kontext hält auch das Bild an.** Läuft der Ton eines `<video>` über Web Audio
+  (`createMediaElementSource`), gibt der Kontext ihm den Takt. Ohne Ausgabegerät steht er, und mit ihm
+  jedes Video mit Tonspur: NDI und Stream zeigten nur das erste Bild (B60). Fehlt das Gerät, rechnet
+  der Spiegel ohne eines weiter (`setSinkId({ type: 'none' })`, dann `resume()`); der Ton liegt dabei
+  so genau beim Bild wie sonst (−6 statt −4 ms, gemessen).
 
 ## Was Electron und das System von selbst tun (10. November 2026)
 
