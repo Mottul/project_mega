@@ -483,17 +483,22 @@ try {
           )
         }, datei)
         const w = await eigenesFenster('jingle-player')
+        const fenster = (methode, ...werte) =>
+          app.evaluate(
+            ({ BrowserWindow }, [m, werte]) =>
+              BrowserWindow.getAllWindows()
+                .find((f) => f.webContents.getURL().includes('#/tool/jingle-player'))
+                [m](...werte),
+            [methode, werte]
+          )
+        // Überall so schmal wie auf den Bildschirmen der CI unter Windows und macOS: Dort schwebt
+        // die offene Schublade über den Pads und finge den Klick ab
+        await fenster('setContentSize', 1024, 700)
+        await w.getByRole('button', { name: 'Einstellungen', exact: true }).click()
+        await w.getByTestId('settings-drawer').waitFor({ state: 'detached', timeout: 5_000 })
         await w.getByRole('button', { name: /Tusch/ }).first().click()
         await zeigt('Jingle-Player · Ton | spielt')
 
-        const fenster = (methode) =>
-          app.evaluate(
-            ({ BrowserWindow }, m) =>
-              BrowserWindow.getAllWindows()
-                .find((f) => f.webContents.getURL().includes('#/tool/jingle-player'))
-                [m](),
-            methode
-          )
         // Linux ohne Fenstermanager (CI) minimiert nicht: Dort ist das Fenster stattdessen versteckt
         const linux = process.platform === 'linux'
         const weg = async () =>
