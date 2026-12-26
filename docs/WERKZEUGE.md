@@ -68,7 +68,8 @@ Jedes Werkzeug ist gleich aufgebaut:
   auf dem Bildschirm der App, halb so groß wie der Monitor (zum Testen an einem Bildschirm oder
   für die Fensteraufnahme in OBS). „Monitor wechseln“ legt eine laufende Ausgabe um. Jedes
   Ausgabefenster steht in der Taskleiste. **Zweimal Esc** (innerhalb einer Sekunde) schließt es –
-  ein versehentlicher Tastendruck nimmt das Bild nicht weg. Andere Tastenkürzel wirken dort
+  ein versehentlicher Tastendruck nimmt das Bild nicht weg. Vom Startbildschirm aus geht es mit
+  „Beenden“ in der Leiste **Jetzt live** (unten). Andere Tastenkürzel wirken dort
   nicht: Die App hat kein Programm-Menü (unter macOS nur „Beenden“ und „Bearbeiten“) – Strg+W
   schließt kein Fenster, Strg+R lädt nichts neu, F11 nimmt kein Vollbild weg, Strg+Minus zoomt
   nicht. Der Zoom steht in jedem Fenster fest auf 100 %; kleiner geht über die Anzeige
@@ -140,6 +141,16 @@ Jedes Werkzeug ist gleich aufgebaut:
   Kacheln zeigen sie beim Darüberfahren. Bei 1920 × 1080 stehen in einer Favoriten-Kategorie von
   ⅓ Breite mit dem Symbol oben drei mittlere oder vier kleine Kacheln nebeneinander; mit dem
   Symbol daneben zwei, dafür ist die Kachel nur gut halb so hoch.
+- **Jetzt live:** Geht etwas hinaus, steht unter der Suche eine rote Leiste mit einem Feld je Ausgabe:
+  Testbild, Video-Player und Stage-Timer auf einem Monitor oder als Fenster, NDI, Stream, dazu Testton
+  und Jingles, die in einem anderen Fenster laufen. Das Feld nennt das Ziel („Monitor 2“, gezählt wie in
+  der Auswahl des Werkzeugs) und was dort läuft: Titel oder Abschnitt mit der Restzeit, Testbild und
+  Größe, den Namen der NDI-Quelle, wie viele Geräte dem Stream zuschauen. Ein Klick auf den Namen öffnet
+  das Werkzeug; beim Ton holt er das Fenster nach vorn, in dem er läuft. **„Beenden“** fragt einmal nach
+  (vorgewählt ist „Abbrechen“) und beendet dann nur diese eine Ausgabe, alles andere bleibt, wie es ist.
+  Die Frage sagt auch, was mit dem Ablauf passiert: Der Stage-Timer zählt weiter, der Video-Player hält
+  an, wenn er dann nirgends mehr zu sehen ist. Geht nichts mehr hinaus, ist die Leiste weg. Laufende
+  Aufträge und verbundene Handys stehen nicht darin.
 - **Was gerade läuft**, zeigt oben rechts am Symbol ein pulsierender Punkt – grün, rot bei einer
   offenen Ausgabe; was genau läuft, steht beim Darüberfahren: laufende Konvertierungen,
   Downloads, Timer, offene Ausgaben von Player und Stage-Timer (Fenster oder NDI). Unten rechts am
@@ -435,6 +446,9 @@ Playlist-Player für LED-Wände und Beamer.
   [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 - **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder NDI
   oder der Stream läuft.
+- **Endet die letzte Ausgabe** (Monitor, NDI oder Stream) und ist das Werkzeug in keinem Fenster offen,
+  hält der Player an derselben Stelle an – sonst liefe er beim nächsten Öffnen von selbst weiter, mit
+  Ton. Ist das Werkzeug offen, spielt seine Vorschau weiter.
 - **Am Gerät geprüft** (Windows-Laptop, Dezember 2026): Umsortieren mit Maus und Tastatur, alle
   Tastenkürzel, Wechsel der Playlists, Dateien auf Bibliothek, Kopf und Suche. NDI lief zusammen
   mit allen Ausgaben des Stage-Timers und allen Fernsteuerungen gut 10 Stunden stabil, mit sehr

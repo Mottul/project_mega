@@ -110,6 +110,16 @@ export const toneTap = (page, fn, ...args) =>
 /** Spalte einer Aufnahme (`record`) mit der Zeit des Audio-Kontexts in ms – für `onsets` */
 export const AUDIO_MS = 4
 
+/**
+ * Unter welchen Umständen eine Aufnahme (`record`) entstand, für die Fehlermeldung: Eine große Lücke
+ * heißt, die Seite hing; bleibt die Audiozeit hinter der Dauer zurück, stockte die Ausgabe.
+ */
+export function aufnahmeLage(rec) {
+  const luecke = Math.max(...rec.slice(1).map((row, i) => row[0] - rec[i][0]))
+  const dauer = (spalte) => Math.round(rec.at(-1)[spalte] - rec[0][spalte])
+  return `${rec.length} Messungen in ${dauer(0)} ms, längste Lücke ${luecke} ms, Audiozeit ${dauer(AUDIO_MS)} ms`
+}
+
 /** Läufe von Stille (< 0,01) in einer Folge von Spitzen zählen */
 export function silentRuns(samples) {
   let runs = 0

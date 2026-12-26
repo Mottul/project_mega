@@ -93,6 +93,7 @@ import type {
   YtToolStatus
 } from './types'
 import type { AtemStatus, AtemView } from './atem'
+import type { LiveAusgabe, LiveKennung } from './live'
 import type { AkkuWarnung, ShowCheckSystem, SystemSeite } from './showCheck'
 import type { DiagnoseErgebnis, UeberAngaben } from './ueber'
 
@@ -287,6 +288,20 @@ export const Channels = {
     onAkku: ereignis<(w: AkkuWarnung) => void>('showCheck:onAkku'),
     /** Netzteil, Monitore: etwas, das der Show-Check live nachführt, hat sich geändert */
     onGeaendert: ereignis<() => void>('showCheck:geaendert')
+  },
+
+  /** „Jetzt live“ auf dem Startbildschirm (F25): was gerade hinausgeht (shared/live.ts) */
+  live: {
+    /** Stand beim Öffnen des Startbildschirms; danach kommen nur Wechsel */
+    stand: anfrage<() => LiveAusgabe[]>('live:stand'),
+    onStand: ereignis<(stand: LiveAusgabe[]) => void>('live:onStand'),
+    /** Diesen einen Weg beenden. `wohin` ist das Ziel, nach dem gefragt wurde: Geht er inzwischen
+     *  woandershin, bleibt er offen, und die Antwort ist der Stand von jetzt (sonst null). */
+    beenden: anfrage<(id: LiveKennung, wohin: string) => LiveAusgabe | null>('live:beenden'),
+    /** Das Fenster, in dem dieser Ton läuft, nach vorn holen */
+    zeigen: anfrage<(id: LiveKennung) => void>('live:zeigen'),
+    /** An das Fenster, in dem der Ton läuft: beenden wie mit „Stopp“ im Werkzeug */
+    onTonBeenden: ereignis<(key: 'testton' | 'jingle') => void>('live:tonBeenden')
   },
 
   patterns: {

@@ -8,7 +8,15 @@
 
 import assert from 'node:assert/strict'
 import { launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
-import { AUDIO_MS, checkBeatGaps, installToneTap, onsets, silentRuns, toneTap } from './toneTap.mjs'
+import {
+  AUDIO_MS,
+  aufnahmeLage,
+  checkBeatGaps,
+  installToneTap,
+  onsets,
+  silentRuns,
+  toneTap
+} from './toneTap.mjs'
 
 const ctx = await launchApp()
 const { page } = ctx
@@ -24,6 +32,25 @@ const signalSelect = () =>
     .getByTestId('settings-drawer')
     .locator('select')
     .filter({ has: page.locator('option[value="ident"]') })
+const channelSelect = () =>
+  page.locator('select', { has: page.locator('option[value="alternate"]') })
+
+const LEVEL = 10 ** (-18 / 20)
+/**
+ * Spitzen eines Dauertons abwarten: links, rechts, Summe (still heißt unter 0,001). Zweimal in Folge:
+ * Beim Überblenden läuft der Pegel sonst nur durch den gesuchten Wert hindurch.
+ */
+async function expectPeaks(want, what) {
+  let last = {}
+  let hits = 0
+  const ok = await waitFor(async () => {
+    last = await tap('peak')
+    const at = Object.entries(want).every(([k, v]) => Math.abs(last[k] - v) < (v ? 0.01 : 0.001))
+    hits = at ? hits + 1 : 0
+    return hits >= 2
+  }, 5000)
+  assert.ok(ok, `${what}: ${JSON.stringify(last)}`)
+}
 
 let audio = true
 let toneContexts = 0
@@ -120,15 +147,14 @@ try {
           await sleep(400)
           const rec = await tap('record', 1200, 20, 2048)
           const peak = Math.max(...rec.map((x) => Math.max(x[1], x[2])))
-          assert.ok(peak > 0.02 && peak <= max, `${signal}: Spitze ${peak}`)
+          assert.ok(peak > 0.02 && peak <= max, `${signal}: Spitze ${peak}, ${aufnahmeLage(rec)}`)
         }
-        const channels = page.locator('select', { has: page.locator('option[value="alternate"]') })
-        await channels.selectOption('left')
-        await sleep(300)
-        const rec = await tap('record', 800, 20, 2048)
-        assert.ok(Math.max(...rec.map((x) => x[1])) > 0.02, 'links still')
-        assert.ok(Math.max(...rec.map((x) => x[2])) < 0.001, 'rechts nicht still')
-        await channels.selectOption('both')
+        // Den Kanal am Dauerton prüfen: Ein Polaritätspuls dauert 1 ms und kommt alle 0,5 s. Als der
+        // macOS-Runner stockte, fing eine Aufnahme von 0,8 s keinen ein („links still“, 26.12.2026)
+        await signalSelect().selectOption('sine')
+        await channelSelect().selectOption('left')
+        await expectPeaks({ l: LEVEL, r: 0, m: LEVEL / 2 }, 'links')
+        await channelSelect().selectOption('both')
       }
     ],
     [
@@ -184,25 +210,13 @@ try {
       async () => {
         needAudio()
         await signalSelect().selectOption('sine')
-        const channels = page.locator('select', { has: page.locator('option[value="alternate"]') })
-        const level = 10 ** (-18 / 20)
-        const expectPeaks = async (sum, what) => {
-          let last = {}
-          const ok = await waitFor(async () => {
-            last = await tap('peak')
-            return (
-              Math.abs(last.l - level) < 0.01 &&
-              Math.abs(last.r - level) < 0.01 &&
-              Math.abs(last.m - sum) < 0.01
-            )
-          }, 4000)
-          assert.ok(ok, `${what}: ${JSON.stringify(last)}`)
-        }
-        await expectPeaks(level, 'beide')
-        await channels.selectOption('antiphase')
-        await expectPeaks(0, 'gegenphasig')
-        await channels.selectOption('both')
-        await expectPeaks(level, 'wieder beide')
+        // selbst einstellen: Bricht der Schritt mit „Links“ ab, steht der Kanal noch dort
+        await channelSelect().selectOption('both')
+        await expectPeaks({ l: LEVEL, r: LEVEL, m: LEVEL }, 'beide')
+        await channelSelect().selectOption('antiphase')
+        await expectPeaks({ l: LEVEL, r: LEVEL, m: 0 }, 'gegenphasig')
+        await channelSelect().selectOption('both')
+        await expectPeaks({ l: LEVEL, r: LEVEL, m: LEVEL }, 'wieder beide')
       }
     ],
     [

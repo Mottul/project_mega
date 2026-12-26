@@ -80,7 +80,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
 - **Testton:** EIN Kern in `tools/_tone/` (Engine, Zeitpläne, `useToneEngine`) für
   Testbildgenerator und Testtongenerator, in App und PWA – neue Signale dort, nicht je Werkzeug;
   Typen in `shared/testton.ts`. Ton läuft nur im Fenster: `useAktivMelden` meldet ihn (Rückfrage
-  beim Beenden, Wachhalten) über einen Melder, den `main.tsx` setzt – ohne `api`.
+  beim Beenden, Wachhalten, „Jetzt live“) samt seinem Stopp über einen Melder, den `main.tsx` setzt –
+  ohne `api`.
 - **Tools** liegen unter `src/renderer/src/tools/<id>/` und registrieren sich
   über `index.ts` (`ToolModule`) in `tools/registry.ts`; Kategorien/Labels in
   `tools/types.ts`. Lazy geladen über den Launcher (`/tool/:id`).
@@ -100,15 +101,19 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   (Player-/Timer-Zustand tickt im main, Renderer spiegeln). Testbild, Player und Timer nur über
   `createOutputWindow()` (`services/windows/outputWindow.ts`: Monitor im Vollbild oder
   `'fenster'`, Taskleiste, keine Drosselung, zweimal Esc – Esc nie zusätzlich im Renderer) und im
-  Renderer `OutputControls`/`OutputCloseButton` (`components/OutputControl.tsx`).
+  Renderer `OutputControls`/`OutputCloseButton` (`components/OutputControl.tsx`). Endet die letzte
+  Ausgabe des Players, während sein Werkzeug zu ist, hält er an (`player/playerState.ts`); ob ein
+  Fenster eine Route zeigt, sagt im main `zeigtRoute()` (`windows/appWindows.ts`).
 - **Show-Schutz im main:** kein Programm-Menü (Electrons Standardmenü ist entfernt, seine Kürzel
   schlossen und zoomten Ausgaben – `appMenuTemplate` in `windows/windowPolicy.ts`; Kürzel immer
   selbst auswerten), Zoom fest auf 100 % (`loadRoute`), eine Instanz je Benutzerordner
   (`main/index.ts`). „Was läuft“ hat EINE Quelle: `LaufendStand` in `services/beenden/` – daraus
   entstehen die Rückfrage beim Beenden, das Wachhalten (`services/energie/`: Rechner wach, mit
-  Ausgabe oder ATEM auch der Bildschirm) und, dass ffmpeg-Aufträge neben einer Ausgabe zurückstehen
-  (`convert/auftragsPrioritaet.ts`: niedrige Priorität, 2 Threads, je Spur einer). Neues, das
-  läuft, dort eintragen.
+  Ausgabe oder ATEM auch der Bildschirm), die Leiste „Jetzt live“ am Startbildschirm
+  (`services/live/jetztLive.ts`: je Weg nach draußen Name, Ziel, Beenden) und, dass ffmpeg-Aufträge
+  neben einer Ausgabe zurückstehen (`convert/auftragsPrioritaet.ts`: niedrige Priorität, 2 Threads, je
+  Spur einer). Neues, das läuft, dort eintragen; geht es hinaus (Bild, Ton), auch in
+  `LIVE_KENNUNGEN` (`shared/live.ts`).
 - **Handy-Fernsteuerungen** (Player/Jingle/OSC/Timer): dependency-freie HTTP-Server je Tool
   (`services/remote/remoteHttp.ts`), Steuerseiten als HTML-Strings. Die Fernsteuer-App
   (`remoteApp*.ts`, fester Port 8090) bindet laufende Fernsteuerungen unter `/<id>/` ein ->
