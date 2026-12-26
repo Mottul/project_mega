@@ -100,7 +100,8 @@ CI hält Dependabot aktuell. Gemergt wird erst nach grüner CI, von Hand.
 Schreibrecht an Actions (`actions: write`, dazu `checks: read`). Er läuft über `workflow_run`
 immer in der Fassung von `main`, holt nur `scripts/ci-neustart.mjs` von dort und führt keinen
 Code aus dem Pull Request aus; er startet nur Jobs neu, deren Meldung „not acquired by Runner“
-lautet.
+lautet, in den Abläufen „CI“ und „Installer bauen“. Beim Lauf zu einem Tag folgt danach der Job
+„Release“ desselben Laufs, wie bei „Re-run failed jobs“ von Hand – einen Tag setzt er nie.
 
 **Electron-Hauptversionen:** Electron pflegt nur die drei neuesten (etwa alle 8 Wochen eine neue).
 Vor dem Umstieg die [Breaking Changes](https://www.electronjs.org/docs/latest/breaking-changes)
