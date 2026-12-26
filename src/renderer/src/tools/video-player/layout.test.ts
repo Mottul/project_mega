@@ -8,6 +8,7 @@ import {
   playlistReiter,
   sucheMedien,
   PLAYER_RASTER,
+  PLAYER_RASTER_OHNE_VORSCHAU,
   zeilenSchluessel,
   zielPlatz
 } from './layout'
@@ -96,25 +97,45 @@ describe('zielPlatz', () => {
   })
 })
 
-describe('PLAYER_RASTER', () => {
+describe.each([
+  ['PLAYER_RASTER', PLAYER_RASTER],
+  ['PLAYER_RASTER_OHNE_VORSCHAU', PLAYER_RASTER_OHNE_VORSCHAU]
+])('%s', (_name, raster) => {
   it('jede Stufe kennt alle drei Felder, jedes Feld genau einmal je Zeile', () => {
-    for (const [stufe, r] of Object.entries(PLAYER_RASTER)) {
+    for (const [stufe, r] of Object.entries(raster)) {
       const namen = new Set(r.areas.flat())
       expect([...namen].sort(), stufe).toEqual(['bibliothek', 'buehne', 'playlist'])
     }
   })
 
   it('schmal: Bühne vor Playlist vor Bibliothek', () => {
-    expect(PLAYER_RASTER.schmal.areas.flat()).toEqual(['buehne', 'playlist', 'bibliothek'])
+    expect(raster.schmal.areas.flat()).toEqual(['buehne', 'playlist', 'bibliothek'])
   })
 
   it('so viele Spalten und Zeilen, wie das Raster angibt', () => {
-    for (const r of Object.values(PLAYER_RASTER)) {
+    for (const r of Object.values(raster)) {
       const spalten = r.areas[0].length
       expect(r.areas.every((z) => z.length === spalten)).toBe(true)
       expect(teile(r.columns).length).toBe(spalten)
       expect(teile(r.rows).length).toBe(r.areas.length)
     }
+  })
+})
+
+describe('PLAYER_RASTER_OHNE_VORSCHAU (B25)', () => {
+  const { breit, mittel } = PLAYER_RASTER_OHNE_VORSCHAU
+
+  it('breit und mittel gleich: Playlist links über die ganze Höhe, rechts die Bühne über der Bibliothek', () => {
+    expect(mittel).toEqual(breit)
+    expect(breit.areas).toEqual([
+      ['playlist', 'buehne'],
+      ['playlist', 'bibliothek']
+    ])
+  })
+
+  it('die Bühne so hoch wie ihr Inhalt und nie schmaler als mit der Vorschau', () => {
+    expect(teile(breit.rows)[0]).toBe('auto')
+    expect(teile(breit.columns)[1]).toBe(`minmax(${BUEHNE_BREITE}px, 1fr)`)
   })
 })
 

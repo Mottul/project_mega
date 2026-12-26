@@ -12,7 +12,7 @@ export function IdlePattern({ pattern }: { pattern: PatternId }): JSX.Element {
     let raf = 0
     const draw = (t: number): void => {
       const canvas = ref.current
-      if (!canvas) return
+      if (!canvas?.clientWidth) return // ausgeblendet
       const dpr = window.devicePixelRatio || 1
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr))
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr))
@@ -36,9 +36,14 @@ export function IdlePattern({ pattern }: { pattern: PatternId }): JSX.Element {
     else draw(Date.now())
     const onResize = (): void => draw(Date.now())
     window.addEventListener('resize', onResize)
+    // Auch ohne neue Fenstergröße: Die Vorschau kommt wieder ins Bild oder bekommt mit einer anderen
+    // Wand ein anderes Format – sonst stünde ein leeres oder verzerrtes Bild da
+    const flaeche = new ResizeObserver(onResize)
+    if (ref.current) flaeche.observe(ref.current)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', onResize)
+      flaeche.disconnect()
     }
   }, [pattern])
   return (

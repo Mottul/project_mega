@@ -9,8 +9,11 @@
 //
 // Dasselbe gilt für einen Knopf, unter dem nach dem Klick sein Gegenteil liegt („Vollbild starten“,
 // dann „Vollbild beenden“, B46): Beide bekommen die Funktion aus `useWechselSperre`.
+//
+// Ordnet ein Knopf alles um und liegt danach irgendetwas unter dem Zeiger (Vorschau des
+// Video-Players ausblenden, B25), hält eine Fläche darüber den zweiten Klick auf: `useSchild`.
 
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 /** So lange nimmt ein Knopf nach einem Klick und nach jeder Änderung nichts an (wie am Handy) */
 export const SPERRE_MS = 300
@@ -69,4 +72,21 @@ export function useWechselSperre(laeuft: boolean): (tun: () => void) => void {
   return useCallback((tun) => {
     if (performance.now() - gewechselt.current >= SPERRE_MS) ohneDoppelklick(tun)
   }, [])
+}
+
+/**
+ * Für einen Knopf, der die Anordnung ändert: Unter dem Zeiger liegt danach etwas anderes, und der
+ * zweite Klick eines Doppelklicks träfe es – im Player ein Medium der Bibliothek. Im Klick `auf()`
+ * rufen und, solange `da`, eine leere Fläche über den Inhalt legen.
+ */
+export function useSchild(): [da: boolean, auf: () => void] {
+  const [da, setDa] = useState(false)
+  const uhr = useRef(0)
+  useEffect(() => () => window.clearTimeout(uhr.current), [])
+  const auf = useCallback(() => {
+    window.clearTimeout(uhr.current)
+    setDa(true)
+    uhr.current = window.setTimeout(() => setDa(false), SPERRE_MS)
+  }, [])
+  return [da, auf]
 }

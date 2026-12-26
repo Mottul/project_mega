@@ -6,11 +6,11 @@
 // `tool-content` noch `tool-main` noch die Arbeitsfläche, kein Feld schneidet ab, die Stufe
 // stimmt; Vorschau, Start/Pause und die ersten vier Abschnitte liegen im Fenster und im sichtbaren
 // Teil ihrer Liste. Der laufende Abschnitt bleibt sichtbar: `goto` auf den letzten – seine Zeile
-// liegt im sichtbaren Teil der Liste; nicht, solange die Maus über der Liste arbeitet (wie die
-// Playlist des Players) oder in einem ihrer Felder getippt wird. Im Modus „Uhr“ ein Feld. Bei
-// 700 × 600 eine Spalte, Bühne vor
-// Abschnitten; ein Wechsel der Stufe baut Vorschau und Felder der Liste nicht neu auf. Eine geänderte
-// Dauer gilt sofort, solange der Abschnitt bereitsteht (B50).
+// liegt im sichtbaren Teil der Liste, auch nachdem das Fenster niedriger wurde (B25); nicht, solange
+// die Maus über der Liste arbeitet (wie die Playlist des Players) oder in einem ihrer Felder getippt
+// wird. Im Modus „Uhr“ ein Feld. Bei 700 × 600 eine Spalte, Bühne vor Abschnitten; ein Wechsel der
+// Stufe baut Vorschau und Felder der Liste nicht neu auf. Eine geänderte Dauer gilt sofort, solange
+// der Abschnitt bereitsteht (B50).
 //
 // Gemessen am Stand vor dem Umbau (21. Dezember 2026): siehe docs/PLAN.md, W2 unter „Erledigt“.
 //
@@ -356,6 +356,31 @@ const schritte = [
         )
       } finally {
         await w.mouse.move(1, 1)
+        await timer({ type: 'setSegments', segments: abschnitte() })
+        await timer({ type: 'goto', index: 0 })
+      }
+    }
+  ],
+  [
+    'Ein niedrigeres Fenster lässt den laufenden Abschnitt nicht unter dem Rand liegen (1366 × 1000 → 620, 16 Abschnitte, B25)',
+    async () => {
+      await fenster(1366, 1000)
+      await timer({ type: 'setSegments', segments: abschnitte(16) })
+      assert.ok(await waitFor(async () => (await mass()).zeilen.length === 16), 'keine 16 Zeilen')
+      const gescrollt = () =>
+        w.getByTestId('abschnitte-liste').evaluate((l) => Math.round(l.scrollTop))
+      await w.mouse.move(1, 1)
+      try {
+        await timer({ type: 'goto', index: 13 })
+        assert.ok(await waitFor(() => sichtbar(13), 5_000), 'Abschnitt 14 nicht sichtbar')
+        assert.equal(await gescrollt(), 0, 'Vorbedingung: Abschnitt 14 steht ohne Scrollen da')
+        await fenster(1366, 620)
+        assert.ok(
+          await sichtbar(13),
+          `unter dem Rand der Liste: ${JSON.stringify(await zeile(13))}`
+        )
+        assert.ok((await gescrollt()) > 0, 'die Liste ist nicht niedriger geworden')
+      } finally {
         await timer({ type: 'setSegments', segments: abschnitte() })
         await timer({ type: 'goto', index: 0 })
       }
