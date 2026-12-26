@@ -225,6 +225,9 @@ offen (`isVisible()`), gezeichnet wird mit voller Rate (gemessen 59 Bilder/s).
   Werkzeugs ersetzen und das eine Element auslassen.
 - **Einen Schritt allein laufen lassen (`E2E_NUR`) heißt auch: ohne die Fenstergröße der Schritte davor.**
   `info-zeile` war so mit drei Sätzen „zu lang“ rot, im ganzen Lauf grün (26.12.2026).
+- **Bei 1024 px ist der Video-Player nicht immer gleich hoch:** Mit einem langen laufenden Titel bricht die
+  Leiste um, und die Listen werden 28 px niedriger (B62). Wer dort Zeilen zählt, misst mit dem Titel, der
+  dann läuft – oder nimmt 1366 px.
 - **Abgeschnittenen Text prüfen:** bei `truncate` `scrollWidth > clientWidth + 1`, bei
   `line-clamp` `scrollHeight > clientHeight + 1` (Chromium meldet dort die volle Höhe), Zeilen als
   `scrollHeight / lineHeight` (`e2e/smoke.mjs`). **Schriften sind je System verschieden breit:**

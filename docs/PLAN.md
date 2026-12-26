@@ -292,7 +292,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18, B20, B27, B30, B32 bis B35, B37, B52 bis B54, B61 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B61 vom 26. Dezember) |
+| **3 – Täglich spürbar** | B2, B12, B18, B20, B27, B30, B32 bis B35, B37, B52 bis B54, B61, B62 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B61 und B62 vom 26. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -409,6 +409,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B53** | Mit dem Finger sichtbar auch in Favoriten, Bibliothek und Player-Bühne | S | – |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
 | **B61** | Video-Player: Bildrate von Wand und Rechner zeigen, Hinweis, wenn sie nicht zusammenpassen | S | Vorschlag bestätigen, zwei Monitore zum Messen |
+| **B62** | Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -752,6 +753,22 @@ Bildern/s; danach beide auf 50 Hz). Ruckelt es nicht, bleibt nur die Anzeige der
 
 **Abnahme:** Unit-Test der Regel, welche Rate worauf aufgeht (auch 23,976 und 29,97); E2E: Die Auswahl
 nennt die Hz.
+
+### B62 – Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist
+
+**Heute** (gefunden am 26. Dezember 2026 beim Bau von B25, in der gebauten App gemessen): Rechts in der
+Leiste stehen Titel und Zeit. Passt ein langer Titel nicht mehr daneben, rückt er in eine zweite Zeile, und
+die ganze Arbeitsfläche rutscht 28 px nach unten, beim nächsten kurzen wieder hinauf. Im Video-Player
+geschieht das in Fenstern von etwa 1024 bis 1200 px Breite bei jedem solchen Titelwechsel, von selbst und
+unter der Maus: Ein Klick auf ✕ oder „Weiter“ trifft dann womöglich daneben. Breiter ist Platz genug, bei
+960 px steht der Titel immer in der zweiten Zeile.
+
+**So (Vorschlag):** Die Anzeige bekommt in `ToolBar` (`components/ToolShell.tsx`) eine feste Grundbreite und
+nimmt den freien Rest. Ob sie in die zweite Zeile rückt, hängt dann nur noch am Fenster; ein langer Titel
+endet mit „…“. Gilt für jedes Werkzeug mit dieser Leiste.
+
+**Abnahme:** E2E: bei 960, 1024, 1100, 1200 und 1366 px abwechselnd ein kurzer und ein langer Titel – die
+Arbeitsfläche beginnt je Fenster immer an derselben Stelle.
 
 ## D – Rückgängig
 

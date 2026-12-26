@@ -1016,20 +1016,18 @@ try {
     [
       'Vorschau aus- und einblenden: Das Video lädt nicht neu, der laufende Eintrag bleibt in der Liste zu sehen; ausgeblendet bleibt sie auch beim nächsten Öffnen (B25)',
       async () => {
-        await fenster(1024, 600)
+        // Angeheftet: Ohne die Vorschau passen alle Einträge in die Liste, mit ihr rund neun. Nicht
+        // bei 1024 px – dort bricht die Leiste oben mit einem langen Titel um, und die Liste wird
+        // mitten im Schritt eine Zeile niedriger
+        await fenster(1366, 768, true)
+        const unten = (await titel()).length - 1
         try {
           await vorschauZeigen(false)
           await page.mouse.move(1, 1)
-          // Das unterste Video, das nur ohne die Vorschau zu sehen ist: Mit ihr zeigt die Liste fünf
-          // Zeilen statt zehn. Gewechselt wird ausgeblendet – war es vorher schon dran, holt Chromium
-          // die alte Scroll-Lage selbst zurück, und der Schritt prüfte nichts
-          const { playlist } = await stand()
+          // Gewechselt wird ausgeblendet – war der Titel vorher schon dran, holt Chromium die alte
+          // Scroll-Lage selbst zurück, und der Schritt prüfte nichts
           await befehl({ type: 'goto', index: 0 })
           assert.ok(await waitFor(() => sichtbar(0), 5_000), 'Vorbedingung: Liste oben')
-          let unten = playlist.length - 1
-          while (unten > 5 && !(playlist[unten].kind === 'video' && (await sichtbar(unten))))
-            unten--
-          assert.ok(unten > 5, 'Vorbedingung: ab der siebten Zeile ein Video im Bild')
           await befehl({ type: 'goto', index: unten })
           await befehl({ type: 'pause' })
           assert.ok(await waitFor(() => sichtbar(unten), 5_000), 'Vorbedingung: Zeile im Bild')
@@ -1046,6 +1044,7 @@ try {
           await playerNeu()
           assert.equal((await mass()).vorschau.height, 0, 'wieder eingeblendet')
         } finally {
+          await schublade(false, 1366)
           await vorschauZeigen(true)
           await befehl({ type: 'goto', index: 2 })
           await befehl({ type: 'play' })
