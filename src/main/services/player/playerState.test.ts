@@ -529,7 +529,7 @@ describe('Eine Ausgabe endet: Der Player hält an, wenn ihn nichts mehr zeigt', 
     befehl({ type: 'replace', mediaIds: ['A', 'B'] })
     befehl({ type: 'goto', index: 1 })
     player.setOutputOpen(true)
-    player.reportPlayback(4.2, 10)
+    player.reportPlayback(4.2, 10, zustand().seekSeq)
     expect(stand()).toBe('1 spielt 4.2')
   })
 
@@ -561,6 +561,130 @@ describe('Eine Ausgabe endet: Der Player hält an, wenn ihn nichts mehr zeigt', 
   it('ein Sender, der gar nicht lief, hält nichts an', () => {
     player.setPlayerStreamActive(false)
     player.setPlayerNdiActive(false)
+    expect(stand()).toBe('1 spielt 4.2')
+  })
+})
+
+// Das Ende eines Titels meldet die Engine, die gerade treibt (B60). Es gilt nur für den Titel, zu dem
+// es gehört: Vorher schalteten zwei Fenster des Werkzeugs doppelt weiter, und jeder zweite fiel aus.
+describe('Ende eines Titels', () => {
+  const ende = (seekSeq: number): void => befehl({ type: 'ended', seekSeq })
+
+  it('zweimal gemeldet: Die Playlist rückt nur einen Titel weiter', () => {
+    starte('A B C', 0)
+    const { seekSeq } = zustand()
+    ende(seekSeq)
+    ende(seekSeq)
+    expect(zustand()).toMatchObject({ index: 1, playing: true, positionSec: 0 })
+  })
+
+  it('derselbe Titel zweimal hintereinander: Jedes Ende zählt für seinen Platz', () => {
+    starte('A A B', 0)
+    ende(zustand().seekSeq)
+    expect(zustand().index).toBe(1)
+    ende(zustand().seekSeq)
+    expect(zustand().index).toBe(2)
+  })
+
+  it('kam das Ende zu spät, weil gerade jemand gesprungen ist, gilt der Sprung', () => {
+    starte('A B C', 0)
+    const { seekSeq } = zustand()
+    befehl({ type: 'seek', positionSec: 2 })
+    ende(seekSeq)
+    expect(zustand()).toMatchObject({ index: 0, positionSec: 2 })
+  })
+
+  // „Pause“ blendet den Ton 100 ms lang aus – endet der Titel darin, kommt sein Ende nach der Pause
+  it('gleich nach „Pause“: Der nächste Titel steht bereit, spielt aber nicht los', () => {
+    starte('A B C', 0)
+    befehl({ type: 'pause' })
+    ende(zustand().seekSeq)
+    expect(zustand()).toMatchObject({ index: 1, playing: false, positionSec: 0 })
+  })
+
+  it('eine verspätete Meldung des alten Titels verstellt die Position des neuen nicht', () => {
+    starte('A B C', 0)
+    const { seekSeq } = zustand()
+    befehl({ type: 'next' })
+    player.reportPlayback(9.9, 10, seekSeq)
+    expect(zustand()).toMatchObject({ index: 1, positionSec: 0 })
+    player.reportPlayback(0.3, 10, zustand().seekSeq)
+    expect(zustand().positionSec).toBe(0.3)
+  })
+})
+
+// Der nächste Titel begann, wo der gelöschte stand: 1,3 s im Bild, in der App nachgestellt (B60)
+describe('Der laufende Titel wird aus der Bibliothek gelöscht: Der nächste beginnt von vorn', () => {
+  it.each([
+    ['angehalten', false],
+    ['spielt', true]
+  ])('%s – und bleibt es', (_name, spielt) => {
+    starte('A B', 0)
+    if (!spielt) befehl({ type: 'pause' })
+    player.reportPlayback(4.2, 10, zustand().seekSeq)
+    const { seekSeq } = zustand()
+    player.dropMediaFromPlaylist('A')
+    expect(liste()).toBe('B')
+    expect(zustand()).toMatchObject({ index: 0, positionSec: 0, playing: spielt })
+    expect(zustand().seekSeq).toBe(seekSeq + 1) // die Engines springen an den Anfang
+  })
+})
+
+// Vorher blieb der Player auf „spielt“ stehen, hielt den Rechner wach und lief beim nächsten Öffnen
+// von selbst weiter (B60). „Hält an derselben Stelle an“ hat Matthias am 26. Dezember 2026 bestätigt.
+describe('Das Werkzeug geht zu: Der Player hält an, wenn ihn nichts mehr zeigt', () => {
+  let offen = true
+  let gemeldet: string[] = []
+  const wechsel = (jetztOffen: boolean): void => {
+    offen = jetztOffen
+    player.werkzeugGewechselt()
+  }
+  const stand = (): string => {
+    const { index, playing, positionSec } = zustand()
+    return `${index} ${playing ? 'spielt' : 'angehalten'} ${positionSec}`
+  }
+  beforeEach(() => {
+    offen = false
+    player.setWerkzeugOffen(() => offen)
+    wechsel(true)
+    starte('A B', 1)
+    player.reportPlayback(4.2, 10, zustand().seekSeq)
+    gemeldet = []
+    player.setStateSink((s) => gemeldet.push(s.playing ? 'spielt' : 'angehalten'))
+  })
+
+  it('nichts sendet: angehalten an derselben Stelle, einmal gemeldet', () => {
+    wechsel(false)
+    expect(stand()).toBe('1 angehalten 4.2')
+    expect(gemeldet).toEqual(['angehalten'])
+  })
+
+  it('wieder offen: Er läuft nicht von selbst weiter', () => {
+    wechsel(false)
+    wechsel(true)
+    expect(stand()).toBe('1 angehalten 4.2')
+  })
+
+  it.each([
+    ['Monitor', () => player.setOutputOpen(true)],
+    ['NDI', () => player.setPlayerNdiActive(true)],
+    ['Stream', () => player.setPlayerStreamActive(true)]
+  ])('%s sendet: Er spielt weiter', (_name, an) => {
+    an()
+    wechsel(false)
+    expect(stand()).toBe('1 spielt 4.2')
+  })
+
+  it('ein anderes Fenster zeigt das Werkzeug noch: Er spielt weiter, und niemand hört etwas', () => {
+    wechsel(true)
+    expect(stand()).toBe('1 spielt 4.2')
+    expect(gemeldet).toEqual([])
+  })
+
+  it('das Werkzeug war gar nicht offen: Ein Seitenwechsel hält nichts an', () => {
+    wechsel(false)
+    befehl({ type: 'play' }) // etwa vom Handy
+    wechsel(false)
     expect(stand()).toBe('1 spielt 4.2')
   })
 })

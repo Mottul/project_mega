@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '@renderer/lib/api'
-import { currentItem, EMPTY_PLAYER_STATE, nextIndex } from '@shared/player'
+import {
+  currentItem,
+  EMPTY_PLAYER_STATE,
+  nextIndex,
+  treiber,
+  type PlayerRolle
+} from '@shared/player'
 import type { MediaItem, PatternId, PlayerState } from '@shared/types'
 import { IdlePattern } from './IdlePattern'
 import { kennungNachMedienUhr } from './kennungNachMedienUhr'
 import { NDI_AUDIO_WORKLET_SRC } from './ndiAudioWorkletSource'
 
 interface EngineProps {
+  /** Wo diese Engine läuft. Nur eine treibt: Sie zählt die Zeit und meldet das Ende eines Titels
+   *  (treiber in shared/player.ts). Geht deren Fenster auf oder zu, übernimmt die nächste, ohne
+   *  neu zu laden – im Stream sähe man das. */
+  rolle: PlayerRolle
   /** 'fill' für die Wand (1:1 eingebacken), 'contain' für die kleine Vorschau. */
   objectFit?: 'fill' | 'contain'
   debug?: boolean
-  /** Passiver Spiegel: zeigt nur, treibt NICHT (keine Positions-/Ende-Meldung,
-   *  immer stumm). Für eine bewegte Vorschau NEBEN dem autoritativen
-   *  Ausgabefenster – sonst gäbe es doppelte „ended"-Sprünge und doppelten Ton. */
-  passive?: boolean
   /** Kleine FPS-Anzeige (tatsächlich dargestellte Videobilder/s) oben rechts. */
   showFps?: boolean
   /** NDI-Audio-Tap: Wiedergabe-Ton per WebAudio abgreifen und als PCM an den
@@ -27,6 +33,9 @@ interface EngineProps {
    *  zeigt, landete je nach System im selben paint oder eines später. */
   onGezeichnet?: (wanduhrMs: number) => void
 }
+
+/** Ohne Ausgabegerät rechnen kann nur Chromium, in lib.dom steht es noch nicht */
+type StillerKontext = AudioContext & { setSinkId?: (ziel: { type: 'none' }) => Promise<void> }
 
 /** Weiter (ms) liegt das Bild des Videos nur nach einer Schleife oder einem Sprung neben dem des
  *  Rückrufs – dann gilt die Medienzeit des Rückrufs */
@@ -72,11 +81,11 @@ function bildDesVideos(
 // (kein eingefrorenes Schlussbild). Das Vorladen des übernächsten Mediums erfolgt
 // erst NACH der Überblendung (sonst blitzt es kurz auf).
 //
-// Der main-Prozess bleibt autoritativ; diese Engine meldet nur Position/Ende.
+// Der main-Prozess bleibt autoritativ; die Engine, die treibt, meldet nur Position/Ende.
 export function PlaybackEngine({
+  rolle,
   objectFit = 'fill',
   debug = false,
-  passive = false,
   showFps = false,
   audioTap = false,
   onGezeichnet
@@ -99,29 +108,42 @@ export function PlaybackEngine({
   const activeRef = useRef(0)
   // bis wann (performance.now()) die Ebene, aus der ausgeblendet wird, noch zu sehen ist
   const sichtbarBis = useRef([0, 0])
+  // seekSeq des Titels, den diese Engine gerade zeigt – jede Meldung nennt sie. Nicht die aus
+  // stateRef: Die ist beim Wechsel schon neu, während noch der alte Titel läuft, und sein Ende
+  // gälte dann dem neuen.
   const lastSeek = useRef(-1)
+  /** Hat diese Engine beim vorigen Zustand getrieben? */
+  const warTreiber = useRef(false)
   const engaged = useRef<{ id: string | null; playing: boolean }>({ id: null, playing: false })
 
   const rampTimers = useRef<(ReturnType<typeof setInterval> | null)[]>([null, null])
   const pauseTimers = useRef<(ReturnType<typeof setTimeout> | null)[]>([null, null])
   const preloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const imageTimer = useRef<ReturnType<typeof setInterval> | null>(null)
+  /** So lange (s) steht das Bild schon */
   const imageElapsed = useRef(0)
-  const imageItemId = useRef<string | null>(null)
   // seekSeq, fuer den bereits ein vorgezogenes 'ended' gemeldet wurde (Overlap);
   // jeder Titelwechsel/Seek erhoeht seekSeq -> Guard re-armiert sich automatisch.
   const earlyEndedAt = useRef(-1)
 
   useEffect(() => {
-    void api.player.getState().then((s) => {
+    let gemeldet = false
+    const uebernimm = (s: PlayerState): void => {
       stateRef.current = s
       setState(s)
+    }
+    // Kam inzwischen eine Meldung, ist die Antwort der ältere Stand: Mit seinem Titel bliebe die
+    // Engine stehen, denn dessen Ende gilt nicht mehr
+    void api.player.getState().then((s) => {
+      if (!gemeldet) uebernimm(s)
     })
     return api.player.onState((s) => {
-      stateRef.current = s
-      setState(s)
+      gemeldet = true
+      uebernimm(s)
     })
   }, [])
+
+  const treibt = treiber(state) === rolle
 
   function setActiveSlot(s: number): void {
     activeRef.current = s
@@ -271,26 +293,21 @@ export function PlaybackEngine({
     }
   }
 
-  function startImageTimer(
-    item: MediaItem,
-    playing: boolean,
-    durationSec: number,
-    fresh: boolean
-  ): void {
-    if (fresh) {
-      imageItemId.current = item.id
-      imageElapsed.current = 0
-    }
+  /** Standzeit eines Bildes zählen, melden und danach das Ende. `imageElapsed` steht schon. */
+  function startImageTimer(playing: boolean, durationSec: number): void {
     clearImageTimer()
-    if (passive) return // Spiegel: Bild nur anzeigen, nicht weiterschalten
-    void api.player.report(Math.min(imageElapsed.current, durationSec), durationSec)
+    if (!treibt) return // zeigt nur mit
+    const seekSeq = lastSeek.current
+    const melden = (): void =>
+      void api.player.report(Math.min(imageElapsed.current, durationSec), durationSec, seekSeq)
+    melden()
     if (!playing) return
     imageTimer.current = setInterval(() => {
       imageElapsed.current += 0.25
-      void api.player.report(Math.min(imageElapsed.current, durationSec), durationSec)
+      melden()
       if (imageElapsed.current >= durationSec) {
         clearImageTimer()
-        void api.player.command({ type: 'ended' })
+        void api.player.command({ type: 'ended', seekSeq })
       }
     }, 250)
   }
@@ -298,23 +315,26 @@ export function PlaybackEngine({
   function syncPlayback(slot: number, item: MediaItem, swapped: boolean, xMs: number): void {
     const isNew = engaged.current.id !== item.id
     if (item.kind === 'image') {
-      startImageTimer(item, state.playing, state.imageDurationSec, isNew || swapped)
+      startImageTimer(state.playing, state.imageDurationSec)
       engaged.current = { id: item.id, playing: state.playing }
       return
     }
     clearImageTimer()
-    imageItemId.current = null
     const v = videoRefs.current[slot]
     if (!v) return
     v.loop = state.loop === 'one' || (state.playlist.length === 1 && state.loop === 'all')
-    // Spiegel normalerweise stumm (Ton kommt vom Ausgabefenster). Mit Audio-Tap
-    // ist der NDI-Ton PRE-FADER: unabhängig von lokaler Lautstärke/Stumm --
-    // MediaElementSource koppelt den Spiegel ohnehin von den Lautsprechern ab,
-    // der Ton fließt ausschließlich in den NDI-Tap (Crossfades bleiben erhalten).
+    // Zu hören ist das Ausgabefenster, ohne es die Vorschau – auch neben einem Stream, den der
+    // Spiegel treibt. Der Spiegel selbst nie: Mit Audio-Tap koppelt MediaElementSource ihn von den
+    // Lautsprechern ab, der Ton fließt ausschließlich in den Tap (Crossfades bleiben erhalten),
+    // PRE-FADER: unabhängig von lokaler Lautstärke/Stumm.
+    const hoerbar = rolle === 'ausgabe' || (rolle === 'vorschau' && !state.outputOpen)
     const vol = audioTap ? 1 : state.volume
-    v.muted = audioTap ? false : passive || state.muted
+    v.muted = audioTap ? false : !hoerbar || state.muted
     if (state.playing) {
-      const start = swapped || isNew || !engaged.current.playing
+      // Am Ende hält ein <video> von selbst an, und ein Sprung zurück lässt es stehen: derselbe
+      // Titel noch einmal, oder zurückgesprungen, während diese Engine schon am Ende wartete
+      const steht = v.paused && !v.ended
+      const start = swapped || isNew || !engaged.current.playing || steht
       if (start) {
         v.volume = v.muted ? vol : 0
         void v.play().catch(() => {})
@@ -350,6 +370,8 @@ export function PlaybackEngine({
 
   // Steuer-Controller: reagiert auf strukturelle Zustandsänderungen.
   useEffect(() => {
+    const uebernimmt = treibt && !warTreiber.current
+    warTreiber.current = treibt
     const curr = currentItem(state)
     if (!curr) {
       ;[0, 1].forEach((s) => assignSlot(s, null))
@@ -392,21 +414,25 @@ export function PlaybackEngine({
       setActiveSlot(targetSlot)
     }
 
-    if (state.seekSeq !== lastSeek.current) {
-      lastSeek.current = state.seekSeq
-      const v = videoRefs.current[targetSlot]
-      if (curr.kind !== 'image' && v) {
-        try {
-          v.currentTime = state.positionSec
-        } catch {
-          /* noch nicht ladbar */
-        }
-      } else if (curr.kind === 'image') {
-        imageElapsed.current = state.positionSec
+    const v = videoRefs.current[targetSlot]
+    const neueStelle = state.seekSeq !== lastSeek.current
+    lastSeek.current = state.seekSeq
+    if (curr.kind === 'image') {
+      // Wer übernimmt, zählt dort weiter, wo der andere war – selbst hat er nicht gezählt
+      if (neueStelle || uebernimmt) imageElapsed.current = state.positionSec
+    } else if (v && (neueStelle || (uebernimmt && !state.playing))) {
+      // angehalten auch beim Übernehmen: Läuft er wieder, geht es dort weiter, wo die andere stand
+      try {
+        v.currentTime = state.positionSec
+      } catch {
+        /* noch nicht ladbar */
       }
     }
 
     syncPlayback(targetSlot, curr, swapped, xMs)
+    // Beim Übernehmen schon am Ende (die andere hing hinterher): Sein 'ended' kam, als es noch
+    // nicht zählte, und käme nicht noch einmal
+    if (uebernimmt && state.playing) onVideoEnded(targetSlot)
     schedulePreload(curr, swapped ? (xMs || 80) + 60 : 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
@@ -433,19 +459,22 @@ export function PlaybackEngine({
   }, [])
 
   function onVideoEnded(slot: number): void {
-    if (passive) return // Spiegel schaltet nicht weiter – das macht das Ausgabefenster
+    if (!treibt) return // zeigt nur mit
     if (slot !== activeRef.current) return
-    const item = slotItems.current[slot]
-    if (item && (item.kind === 'image' || videoRefs.current[slot]?.loop)) return
-    void api.player.command({ type: 'ended' })
+    const v = videoRefs.current[slot]
+    // `ended` noch einmal lesen: Das Ereignis kann vom vorigen Durchlauf sein, wenn derselbe Titel
+    // zweimal hintereinander kommt und schon wieder von vorn läuft
+    if (!v?.ended) return
+    void api.player.command({ type: 'ended', seekSeq: lastSeek.current })
   }
 
   function onVideoTime(slot: number): void {
-    if (passive) return // Spiegel meldet keine Position/kein Ende
+    if (!treibt) return // meldet keine Position/kein Ende
     if (slot !== activeRef.current) return
     const v = videoRefs.current[slot]
     if (!v || !Number.isFinite(v.duration)) return
-    void api.player.report(v.currentTime, v.duration || 0)
+    const seekSeq = lastSeek.current
+    void api.player.report(v.currentTime, v.duration || 0, seekSeq)
 
     // Overlap-Crossfade: Restzeit = Überblenddauer -> 'ended' VORZIEHEN, damit das
     // nächste Medium startet, während dieses noch läuft. Pro seekSeq nur einmal
@@ -455,13 +484,13 @@ export function PlaybackEngine({
     const xSec = s.transitionMs / 1000
     if (v.duration <= xSec + 1) return // zu kurz -> normaler Wechsel am echten Ende
     if (v.duration - v.currentTime > xSec) return
-    if (earlyEndedAt.current === s.seekSeq) return
+    if (earlyEndedAt.current === seekSeq) return
     const ni = nextIndex(s)
     const nxt = ni >= 0 ? s.playlist[ni] : null
     // Ohne (anderes) Folge-Medium kein Overlap möglich -> natürliches Ende abwarten.
     if (!nxt || nxt.id === slotItems.current[slot]?.id) return
-    earlyEndedAt.current = s.seekSeq
-    void api.player.command({ type: 'ended' })
+    earlyEndedAt.current = seekSeq
+    void api.player.command({ type: 'ended', seekSeq })
   }
 
   // FPS-Anzeige: tatsächlich dargestellte Videobilder/s des aktiven <video>
@@ -578,9 +607,23 @@ export function PlaybackEngine({
   useEffect(() => {
     if (!audioTap) return
     let cancelled = false
-    let ctx: AudioContext | null = null
+    let ctx: StillerKontext | null = null
+    // Hat der Rechner keine Tonausgabe oder fällt sie aus (HDMI-Monitor ab), hält Chromium den
+    // Kontext an. Der Ton gibt den Videos aber den Takt: Jedes mit Tonspur stand dann, im Bild
+    // für NDI und Stream und mit ihm die Playlist (B60). resume() allein scheitert am selben Gerät;
+    // zu hören ist hier ohnehin nichts, also ohne Gerät weiter.
+    const ohneGeraet = async (): Promise<void> => {
+      if (cancelled || ctx?.state !== 'suspended') return
+      api.util.log('[player-erfassung] Tonausgabe des Rechners fehlt – der Spiegel läuft ohne sie')
+      await ctx.setSinkId?.({ type: 'none' })
+      await ctx.resume()
+    }
+    const gescheitert = (err: unknown): void => {
+      if (!cancelled) api.player.ndiTapError(err instanceof Error ? err.message : String(err))
+    }
     const setup = async (): Promise<void> => {
       ctx = new AudioContext({ sampleRate: 48000 })
+      ctx.addEventListener('statechange', () => void ohneGeraet().catch(gescheitert))
       // Worklet als Blob-URL laden: funktioniert in dev UND paketiert (asar)
       // identisch; CSP erlaubt blob: für script/worker.
       const blobUrl = URL.createObjectURL(
@@ -623,9 +666,7 @@ export function PlaybackEngine({
       }
       await ctx.resume()
     }
-    setup().catch((err) => {
-      api.player.ndiTapError(err instanceof Error ? err.message : String(err))
-    })
+    setup().catch(gescheitert)
     return () => {
       cancelled = true
       void ctx?.close()

@@ -162,13 +162,12 @@ export function Stage({
           )}
         >
           {!pstate.outputOpen || previewLive ? (
-            // Kein Ausgabefenster -> aktive Engine (treibt die Wiedergabe);
-            // Ausgabefenster offen + Live an -> passiver Spiegel des Wandbilds.
-            // key erzwingt sauberen Remount beim Wechsel aktiv <-> Spiegel.
+            // Ohne Ausgabefenster ist sie zu hören, mit ihm (Live an) zeigt sie stumm mit. Der
+            // key lädt sie bei diesem Wechsel neu: Sie steht dann genau dort, wo die Wand war.
             <PlaybackEngine
               key={pstate.outputOpen ? 'mirror' : 'live'}
+              rolle="vorschau"
               objectFit="contain"
-              passive={pstate.outputOpen}
               showFps={showFps}
             />
           ) : (

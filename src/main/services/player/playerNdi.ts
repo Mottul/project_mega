@@ -1,5 +1,5 @@
 // NDI-Ausgabe des Video-Players (experimentell): Der gemeinsame NDI-Sender (ndiSender.ts) schickt
-// das Bild der Player-Erfassung (playerErfassung.ts: passiver Spiegel der Wiedergabe, geteilt
+// das Bild der Player-Erfassung (playerErfassung.ts: Spiegel der Wiedergabe, geteilt
 // mit dem Stream) in der gewählten Auflösung als NDI-Quelle ins Netz – auf Wunsch mit Ton als
 // NDI-Audioframes (FLTp). Empfänger synchronisieren Bild/Ton über die vom SDK gestempelten
 // Zeiten (clockVideo/clockAudio).

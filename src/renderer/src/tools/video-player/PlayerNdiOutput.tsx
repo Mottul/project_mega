@@ -1,6 +1,6 @@
-// Inhalt des unsichtbaren NDI-Spiegelfensters (#/player-ndi): ein PASSIVER
-// Spiegel der Wiedergabe (treibt nicht, meldet nichts) in der vom main-Prozess
-// gewählten Fenstergröße. Query-Parameter steuern Darstellung und Ton:
+// Inhalt des unsichtbaren Spiegelfensters für NDI und Stream (#/player-ndi): die Wiedergabe in der
+// vom main-Prozess gewählten Fenstergröße. Ohne Ausgabefenster treibt sie die Playlist, sonst zeigt
+// sie nur mit (treiber in shared/player.ts). Query-Parameter steuern Darstellung und Ton:
 //   fit=fill|contain  (1:1 formatfüllend bzw. in die Auflösung eingebettet)
 //   audio=1           (WebAudio-Tap -> PCM an den NDI-Sender im main)
 //
@@ -43,7 +43,12 @@ export function PlayerNdiOutput(): JSX.Element {
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: KENNUNG_HOEHE }}>
-        <PlaybackEngine objectFit={fit} passive audioTap={audio} onGezeichnet={gezeichnet} />
+        <PlaybackEngine
+          rolle="spiegel"
+          objectFit={fit}
+          audioTap={audio}
+          onGezeichnet={gezeichnet}
+        />
       </div>
       <canvas
         ref={leiste}
