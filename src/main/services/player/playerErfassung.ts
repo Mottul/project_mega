@@ -1,6 +1,7 @@
-// Offscreen-Erfassung des Video-Players: EIN unsichtbares Spiegelfenster (#/player-ndi, ein
-// passiver Spiegel der Wiedergabe-Engine – treibt nicht, meldet keine Position) für NDI und den
-// Stream fürs Heimnetz. Laufen beide, dekodiert der Spiegel das Video nur einmal.
+// Offscreen-Erfassung des Video-Players: EIN unsichtbares Spiegelfenster (#/player-ndi, die
+// Wiedergabe-Engine noch einmal) für NDI und den Stream fürs Heimnetz. Laufen beide, dekodiert der
+// Spiegel das Video nur einmal. Ohne Ausgabefenster treibt er die Playlist (treiber in
+// shared/player.ts) – gleich, ob das Werkzeug offen, minimiert oder zu ist.
 //
 // Ton: Das Spiegelfenster zapft die Wiedergabe per WebAudio an (MediaElementSource ->
 // AudioWorklet, dadurch KEIN lokaler Ton aus dem Spiegel) und schickt planare Float32-Blöcke mit

@@ -361,8 +361,9 @@ export const Channels = {
     /** Aktueller Player-Zustand. */
     getState: anfrage<() => PlayerState>('player:getState'),
     command: anfrage<(cmd: PlayerCommand) => void>('player:command'),
-    /** Vom Ausgabefenster: aktuelle Position/Dauer melden. */
-    report: anfrage<(positionSec: number, durationSec: number) => void>('player:report'),
+    /** Position und Dauer von der Engine, die treibt; `seekSeq` sagt, zu welchem Titel. */
+    report:
+      anfrage<(positionSec: number, durationSec: number, seekSeq: number) => void>('player:report'),
     /** Ausgabe öffnen (Vollbild auf dem Monitor oder als Fenster); das Ziel wird gemerkt. */
     openOutput: anfrage<(ziel: AusgabeZiel) => void>('player:openOutput'),
     closeOutput: anfrage('player:closeOutput'),

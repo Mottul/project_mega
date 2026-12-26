@@ -38,6 +38,23 @@ export function uploadKennung(sourcePath: string | null): string | null {
   return teile.exec(sourcePath ?? '')?.[1] ?? null
 }
 
+/** Wo die Wiedergabe-Engine läuft: im Ausgabefenster, im Spiegel für NDI und Stream oder in der
+ *  Vorschau des Werkzeugs */
+export type PlayerRolle = 'ausgabe' | 'spiegel' | 'vorschau'
+
+/**
+ * Wer die Playlist treibt: Genau einer zählt die Zeit und meldet das Ende eines Titels, die anderen
+ * zeigen nur mit (B60). Der Spiegel geht der Vorschau vor, auch wenn das Werkzeug offen ist:
+ * Minimiert oder verdeckt hält Chromium ihr Fenster an, und mit ihr stand der Stream. Der Spiegel
+ * läuft unsichtbar und nie gedrosselt.
+ */
+export function treiber(
+  state: Pick<PlayerState, 'outputOpen' | 'ndiActive' | 'streamActive'>
+): PlayerRolle {
+  if (state.outputOpen) return 'ausgabe'
+  return state.ndiActive || state.streamActive ? 'spiegel' : 'vorschau'
+}
+
 /** Index des nächsten Mediums (−1 = nichts mehr / gestoppt).
  *  Bewusst DETERMINISTISCH (auch bei Shuffle): main würfelt `shuffleNext` vorab,
  *  hier wird nur gelesen -> Engine-Preload und main wählen garantiert dasselbe

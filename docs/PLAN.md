@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B60 · B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B54 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember); B60 vom 26. Dezember zuerst: Dort bleibt in der Show eine Playlist stehen |
+| **3 – Täglich spürbar** | B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B54, B61 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B61 vom 26. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -408,7 +408,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B52** | Doppelklick auf ✕: auch dann nur ein Eintrag weg, wenn das Fenster dazwischen kurz hängt | S | – |
 | **B53** | Mit dem Finger sichtbar auch in Favoriten, Bibliothek und Player-Bühne | S | – |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
-| **B60** | Video-Player: Die Playlist läuft über NDI und Stream auch weiter, wenn sein Werkzeug zu ist | M | eine Frage, siehe unten |
+| **B61** | Video-Player: Bildrate von Wand und Rechner zeigen, Hinweis, wenn sie nicht zusammenpassen | S | Vorschlag bestätigen, zwei Monitore zum Messen |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -743,35 +743,32 @@ Ob der Prozessor diese Nachfragen verträgt, zeigt nur das Gerät.
 Bedienung – kein Abriss. Ein Schein-Gerät auf 127.0.0.1 zeigt das nicht: Dort antwortet das
 Betriebssystem weiter.
 
-### B60 – Video-Player: Playlist läuft über NDI und Stream auch weiter, wenn sein Werkzeug zu ist
+### B61 – Video-Player: Bildrate von Wand und Rechner zeigen
 
-**Heute** (gefunden am 26. Dezember 2026 beim Bau von F25, in der gebauten App gemessen): Weiterschalten
-und die Zeit melden kann nur das Ausgabefenster oder die Vorschau im offenen Werkzeug. Der Spiegel für
-NDI und Stream zeigt nur mit (`passive` in `PlaybackEngine.tsx`). Daraus folgen zwei Fehler:
+**Frage** (Matthias, 26. Dezember 2026): Eine Bildrate für die Wand ist nicht einstellbar. Läuft alles in
+der Rate der Inhalte, oder schickt der Player, was das Gerät verlangt?
 
-- **Nur NDI oder Stream, und man geht zurück zum Startbildschirm:** Die Playlist bleibt beim laufenden
-  Titel stehen. Drei Bilder zu je 3 s als Stream: nach 8 s noch das erste, mit offenem Werkzeug schaltete
-  sie sofort weiter (gemessen am Stream; NDI nutzt denselben Spiegel).
-- **Die Vorschau spielt, keine Ausgabe ist offen, und man verlässt das Werkzeug:** Der Player steht weiter
-  auf „spielt“, ohne dass etwas läuft. „Wirklich beenden?“ nennt ihn, der Rechner bleibt wach, und beim
-  nächsten Öffnen läuft er von selbst weiter. Endet dagegen seine letzte Ausgabe bei geschlossenem
-  Werkzeug, hält er seit F25 an.
+**Heute** (Code und Quelltext von Chromium gelesen, nicht gemessen – dafür braucht es zwei Monitore): Der
+Ausgang sendet immer, was Windows für diesen Monitor eingestellt hat. Der Clip ändert daran nichts, seine
+Bilder werden wiederholt: 25 und 50 Bilder/s gehen auf 50 Hz auf, 30 und 60 auf 60 Hz; 25 auf 60 Hz ruckelt
+leicht. Beim Import behält ein Clip seine Rate (schwankende wird gleichmäßig, Halbbilder 25i werden 50
+Vollbilder). Ihn umzurechnen macht nichts glatter. NDI und Stream haben ihre eigene Bildrate in der
+Schublade.
 
-**So (Vorschlag):** Ist weder das Ausgabefenster noch das Werkzeug offen, treibt der Spiegel. Wo der
-Player zu sehen ist, weiß der main seit F25 (`zuSehen()` in `player/playerState.ts`, `zeigtRoute()`); er
-sagt es dem Spiegel mit dem Zustand. Der wechselt, ohne seine Engine neu aufzubauen (im Stream sähe man
-das Neuladen), und nie treiben zwei zugleich, sonst springt die Playlist doppelt weiter. Verlässt man das
-Werkzeug und nichts zeigt den Player mehr, hält er an wie beim Ende der letzten Ausgabe. Nicht aus
-ausbleibenden Zeitmeldungen schließen: Ein Hänger des Ausgabefensters hielte sonst mitten in der Show die
-Wiedergabe an.
+**Der Haken:** Unter Windows gibt der Hauptbildschirm den Takt für alle Fenster vor (`vsync_thread_win_dxgi.cc`
+in Chromium). Läuft der Laptop mit 60 Hz und die Wand mit 50 Hz, ruckelt auf der Wand auch ein Clip mit 50
+Bildern/s leicht. In der App sieht man davon nichts, die Hz nennt nur der Show-Check.
 
-**Vor dem Bau klären (mit Vorschlag):** Hält die Vorschau an, wenn man das Werkzeug verlässt und keine
-Ausgabe läuft? (Vorschlag: ja, an derselben Stelle.)
+**So (Vorschlag):** Die Auswahl des Monitors nennt die Hz („Monitor 2 – 1920×1080 · 50 Hz“). Laufen
+Hauptbildschirm und Wand verschieden, sagt es die Schublade bei der Wand, mit dem Knopf zu den
+Anzeigeeinstellungen aus dem Show-Check; ebenso, wenn die Rate des laufenden Clips nicht aufgeht. Die App
+stellt nichts um und rechnet nichts um.
 
-**Abnahme:** E2E: nur Stream, Werkzeug zu, drei kurze Bilder → die Playlist läuft durch, jedes Bild genau
-einmal, auch wenn man das Werkzeug währenddessen öffnet und schließt; Vorschau spielt, Werkzeug verlassen
-→ „angehalten“, `LaufendStand` meldet nichts mehr. Beides am heutigen Stand rot. `e2e/stream.mjs` und
-`e2e/spiegel.mjs` bleiben grün (Ton und Bild des Spiegels hängen an seiner Uhr).
+**Vor dem Bau:** am Gerät nachmessen, ob der Haken stimmt (Laptop 60 Hz, Wand 50 Hz, Clip mit 50
+Bildern/s; danach beide auf 50 Hz). Ruckelt es nicht, bleibt nur die Anzeige der Hz.
+
+**Abnahme:** Unit-Test der Regel, welche Rate worauf aufgeht (auch 23,976 und 29,97); E2E: Die Auswahl
+nennt die Hz.
 
 ## D – Rückgängig
 
@@ -1635,6 +1632,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
 | Seit B34: Sätze der Info-Zeile in Video-Player und Stage-Timer | ✅ 25.12. | – (die Tooltips bleiben) |
 | Seit F25: Leiste „Jetzt live“ am Startbildschirm | ⏳ | mit zweitem Monitor, Stream und Ton in einem anderen Fenster |
+| Seit B60: Playlist über NDI und Stream, ohne das Werkzeug | ⏳ | alle fünf Punkte, der letzte am Mac |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
@@ -2016,6 +2014,20 @@ Fenster, stille Jingles und den Testton, einen zweiten Monitor hat die CI nicht)
    derselben Stelle und läuft nicht von selbst los. Passt das so? (Neu und nicht vorher gefragt; vorher
    lief er beim Öffnen von selbst weiter, mit Ton.)
 
+⏳ **Seit B60, Playlist über NDI und Stream ohne das Werkzeug** (26. Dezember 2026; das E2E prüft Bilder und
+Videos am Stream, NDI nutzt dasselbe unsichtbare Fenster):
+
+1. Nur NDI oder Stream an, eine Playlist aus Videos und Bildern: die Mottulbox minimieren, danach ein
+   anderes Werkzeug öffnen. Läuft beim Empfänger alles weiter, auch der Ton?
+2. Dazu das Vollbild auf dem zweiten Monitor starten und wieder beenden: Läuft es beim Empfänger ohne
+   Sprung weiter?
+3. Nichts sendet, die Vorschau spielt: zurück zum Startbildschirm. Es ist still, und beim Öffnen steht der
+   Player an derselben Stelle.
+4. Kommt der Ton des Rechners aus dem HDMI-Monitor: diesen abziehen, während NDI oder der Stream ein Video
+   mit Ton zeigt. Läuft es beim Empfänger weiter?
+5. Am Mac: ein Video mit Ton, länger als eine Minute, über den Stream. Bleibt es im Tempo, und liegt der
+   Ton beim Bild? (Vorher lief es auf den Macs der CI nach 30 Sekunden zu langsam.)
+
 ✅ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer:** passt (Matthias, 25. Dezember 2026) –
 kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nicht. Sie bleiben also. Die
 übrigen Werkzeuge bekommen ihre Sätze nach demselben Muster
@@ -2139,6 +2151,9 @@ Entschiedene behalten ihre Nummer, damit Verweise darauf stimmen:
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **Verlässt man den Video-Player und keine Ausgabe läuft, hält er an** (B60, 26. Dezember 2026, „Ja, B60 als
+  Nächstes bauen“ auf den Vorschlag): an derselben Stelle. Beim Öffnen steht er dort und läuft erst auf
+  „Play“ weiter.
 - **„Jetzt live“ zeigt nur Ausgaben, und „Beenden“ fragt nach** (F25, 26. Dezember 2026, an der Skizze:
   „Jetzt mal ohne graue leiste find ich gut. Beim Drücken des beenden Knopfes aber besser einmal
   nachfragen und nicht sofort schließen“): Die graue Zeile darunter (laufende Aufträge, verbundene
@@ -2357,6 +2372,28 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Die Playlist läuft weiter, gleich welches Fenster offen ist (B60, 26. Dezember; in der
+  gebauten App gemessen, am alten Stand rot). Am Gerät offen: fünf Punkte.
+  - **Es treibt immer genau einer:** das Ausgabefenster, sonst der Spiegel von NDI und Stream, sonst die
+    Vorschau (`treiber` in `shared/player.ts`). Anders als im Plan treibt der Spiegel auch bei offenem
+    Werkzeug: Chromium hält ein minimiertes Fenster an, und mit der Vorschau stand der Stream. Bilder
+    wechselten nach 8,2 statt nach 2 Sekunden, Videos gar nicht.
+  - **Wer übernimmt, macht dort weiter:** Geht das Ausgabefenster auf oder zu, läuft der Spiegel ohne
+    Neuladen weiter, und ein Bild steht nur so lange, wie es soll. Vorher begann es von vorn.
+  - **Nichts sendet, und man verlässt das Werkzeug:** Der Player hält an derselben Stelle an. Vorher stand er
+    weiter auf „spielt“, der Rechner blieb wach, und beim nächsten Öffnen lief er von selbst los.
+  - **Dabei gefunden und behoben:** War das Werkzeug in zwei Fenstern offen, fielen Titel aus, weil beide das
+    Ende meldeten; jetzt nennt jede Meldung ihren Titel. Derselbe Titel zweimal hintereinander blieb beim
+    zweiten Mal stehen, auch auf der Wand. Löschte man den laufenden Titel aus der Bibliothek, begann der
+    nächste mittendrin. „Pause“ kurz vor dem Ende eines Titels ging verloren (nur im Unit-Test
+    nachgestellt). Und auf einem Rechner ohne Tonausgabe zeigten NDI und Stream von jedem Video mit Ton nur
+    das erste Bild.
+  - **Am Mac liefen Videos mit Ton über NDI und Stream nach 30 Sekunden zu langsam**, auch mit Lautsprechern
+    (auf zwei Macs der CI: 0,44- und 0,63-faches Tempo). Aufgefallen, weil der neue Test nur dort rot war.
+    Der Spiegel ist immer still, und nach 30 Sekunden Stille nimmt Chromium statt der Tonausgabe einen
+    Zeitgeber, der am Mac nachgeht; unter Windows und Linux stimmt er. Der Spiegel bleibt am Mac jetzt bei
+    der Tonausgabe. Hat ein Mac keine, sendet er ohne Ton und sagt es. Gemessen nur auf den Macs der CI –
+    ob ein echter genauso nachging, ist offen.
 - **Dezember 2026:** Leiste „Jetzt live“ am Startbildschirm (F25, 26. Dezember, nach der Skizze). Am Gerät
   offen: fünf Punkte. Dabei gefunden: B60.
   - **Eine Tabelle für alle Wege nach draußen:** `services/live/jetztLive.ts` nennt je Weg (Monitor oder

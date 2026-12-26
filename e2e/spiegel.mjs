@@ -278,6 +278,13 @@ async function vorschau() {
   return { ...v, feld }
 }
 
+/** Clip A noch einmal von vorn. Der Spiegel schaltet selbst weiter (B60), und A dauert 30 s: Misst
+ *  ein Schritt dort weiter, wo der vorige aufhörte, steht auf einem langsamen Rechner bald C da. */
+async function vonVorn() {
+  await cmd({ type: 'goto', index: 0 })
+  await sleep(1500)
+}
+
 /** Wie breit (in Spalten der Vorschau) die Ränder beim Einpassen eines Bildes mit Seitenverhältnis `sv` */
 const randSpalten = (v, sv) => ((v.width - Math.min(v.width, v.height * sv)) / 2 / v.width) * 64
 
@@ -343,9 +350,7 @@ try {
       'jede Kennung passt zu ihrem Bild (Bildnummer im Clip gegen die Medien-Uhr)',
       async () => {
         needMedien()
-        await cmd({ type: 'goto', index: 0 })
-        await cmd({ type: 'play' })
-        await sleep(1500)
+        await vonVorn()
         // Der Spiegel zeichnet jedes Bild als VideoFrame – dessen Zeitstempel rückt die Kennung
         // mit, wenn das Video schon weiter ist. Das geht nur mit Medien ohne fremde Herkunft
         // (crossOrigin im Spiegel mit Ton); sonst zeichnete er still wieder das Video selbst, und
@@ -376,6 +381,7 @@ try {
       'unter Last (Seite gedrosselt): ist das Video beim Zeichnen schon weiter, rückt die Kennung mit',
       async () => {
         needMedien()
+        await vonVorn()
         // Wie auf langsamen Runnern (CI-Linux: 24 Bilder/s, 25 von 140 Bildern waren beim Zeichnen
         // schon die nächsten): die Seite des Spiegels per DevTools gedrosselt. Das Video wechselt
         // seine Bilder auf einem anderen Thread weiter, der Rückruf und das Zeichnen kommen spät.
@@ -415,6 +421,7 @@ try {
       'der Stream bekommt das Bild ohne die Leiste (unten der grüne Streifen des Clips)',
       async () => {
         needMedien()
+        await vonVorn()
         // ein Bild aus dem Strom, die untersten 6 Zeilen gemittelt
         const { stdout } = await pexec(
           ffmpeg,
