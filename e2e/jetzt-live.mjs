@@ -494,10 +494,14 @@ try {
                 [m](),
             methode
           )
-        await fenster('minimize')
-        assert.ok(await waitFor(() => fenster('isMinimized'), 5_000), 'nicht minimiert')
+        // Linux ohne Fenstermanager (CI) minimiert nicht: Dort ist das Fenster stattdessen versteckt
+        const linux = process.platform === 'linux'
+        const weg = async () =>
+          linux ? !(await fenster('isVisible')) : await fenster('isMinimized')
+        await fenster(linux ? 'hide' : 'minimize')
+        assert.ok(await waitFor(weg, 5_000), 'das Fenster ist noch da')
         await feld().getByRole('button').first().click()
-        assert.ok(await waitFor(async () => !(await fenster('isMinimized')), 5_000), 'bleibt unten')
+        assert.ok(await waitFor(async () => !(await weg()), 5_000), 'kommt nicht wieder hervor')
         await zeigt('Jingle-Player · Ton | spielt')
 
         await fragenHalten()

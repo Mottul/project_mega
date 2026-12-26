@@ -840,6 +840,10 @@ offen (`isVisible()`), gezeichnet wird mit voller Rate (gemessen 59 Bilder/s).
 - **Windows meldet minimierte Fenster als unsichtbar** (`isVisible()` = false) – nie daraus
   schließen, dass kein Fenster mehr offen ist. **macOS zeichnet minimierte Fenster nicht neu**:
   Bei minimiertem Fenster den Zustand im main prüfen (`app.evaluate`), nicht in dessen Seite.
+- **Unter Linux gibt es in der CI keinen Fenstermanager:** `minimize()` wirkt dort nicht verlässlich,
+  ein Warten auf `isMinimized` läuft ins Leere. Kommt es auf „nicht zu sehen“ an, dort `hide()` und
+  `isVisible()` nehmen (Jingle-Fenster in `jetzt-live.mjs`), sonst den Schritt überspringen
+  (`layout.mjs`). Lokal prüfen: Kopie des Skripts mit fest eingestelltem Linux-Weg laufen lassen.
 - Unter Linux ohne Display `xvfb-run -a …`; der Harness setzt dort `--no-sandbox`. Die CI läuft
   alle E2E-Skripte auf Linux, Windows und macOS (Job „App“ in `.github/workflows/ci.yml`) – ein
   neues Skript in `e2e/run.mjs` läuft dort automatisch mit.
