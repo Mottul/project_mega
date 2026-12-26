@@ -95,9 +95,13 @@ Ankunft.
 
 Ohne Ausgabefenster treibt der Spiegel des Players auch die Playlist (`treiber` in `shared/player.ts`):
 Er zählt die Zeit und meldet das Ende eines Titels, gleich ob das Werkzeug offen, minimiert oder zu ist.
-Sein Ton-Abgriff gibt den Videos den Takt. Hat der Rechner keine Tonausgabe oder fällt sie aus, hält
-Chromium ihn an – dann rechnet er ohne Gerät weiter (`setSinkId({ type: 'none' })`), sonst stünde jedes
-Video mit Ton.
+Sein Ton-Abgriff gibt den Videos den Takt und bekommt ihn selbst von der Tonausgabe des Rechners. Fehlt
+sie oder fällt sie aus, hält Chromium ihn an, und jedes Video mit Ton stünde. Unter Windows und Linux
+rechnet er dann ohne Gerät weiter (`setSinkId({ type: 'none' })`), der Ton kommt mit. Am Mac geht der
+Zeitgeber nach, den Chromium dafür nimmt, und die Videos liefen zu langsam: Dort spielt der Spiegel stumm
+weiter, NDI und Stream melden es. Auf denselben Zeitgeber wechselt Chromium auch mit Lautsprechern, sobald
+30 s nichts zu hören war, und der Spiegel ist immer still. Am Mac hängt der Abgriff deshalb nicht am
+Ausgang, das verhindert den Wechsel (`PlaybackEngine.tsx`, `PlayerNdiOutput.tsx`).
 
 Was die Erfassung absichert: `closed` zählt nur vom aktuellen Fenster; ein Bild wird nur
 umgewandelt, wenn ein Ausgang es gerade braucht (NDI nicht, solange ein Bild im Flug ist); im Takt
