@@ -20,6 +20,7 @@ const all = [
   'timer-layout',
   'player',
   'player-layout',
+  'playlist-lauf',
   'osc',
   'steuerseiten',
   'atem',

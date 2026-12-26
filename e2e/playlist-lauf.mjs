@@ -1,0 +1,342 @@
+// Die Playlist des Video-Players läuft weiter, gleich welches Fenster offen ist (B60): Es schaltet
+// immer genau einer weiter – das Ausgabefenster, sonst der Spiegel von NDI und Stream, sonst die
+// Vorschau im Werkzeug (treiber in src/shared/player.ts). Jeder Titel kommt genau einmal, auch wenn
+// Fenster auf- und zugehen; zeigt den Player nichts mehr, hält er an.
+//
+// Still, auch lokal: Die Videos haben eine Tonspur voller Stille (mit ihr hängt der Spiegel an der
+// Tonausgabe des Rechners), die Ausgabe geht nur als Fenster auf. Dem Stream sieht niemand zu, ffmpeg
+// kodiert also nichts; er steht hier für beide, NDI nutzt denselben Spiegel. Braucht das gebündelte
+// ffmpeg für die Testmedien.
+
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import {
+  aufraeumen,
+  findFfmpeg,
+  launchApp,
+  openRoute,
+  portFree,
+  runSteps,
+  Skip,
+  waitFor
+} from './harness.mjs'
+
+const ffmpeg = findFfmpeg()
+// Eigener Benutzerordner: Der letzte Schritt startet die App darin noch einmal
+const userData = mkdtempSync(join(tmpdir(), 'mottulbox-playlist-'))
+writeFileSync(join(userData, 'settings.json'), JSON.stringify({ ytdlpAutoUpdate: false }))
+let ctx = await launchApp({ userData })
+let { app, page } = ctx
+const PORT = 18096
+const WERKZEUG = '/tool/video-player'
+
+const medien = {}
+const brauchtMedien = () => {
+  if (!ffmpeg) throw new Skip('kein gebündeltes ffmpeg')
+  assert.equal(Object.keys(medien).length, 6, 'Testmedien nicht im Player')
+}
+
+const cmd = (c) => page.evaluate((x) => window.api.player.command(x), c)
+const zustand = () => page.evaluate(() => window.api.player.getState())
+const vorschau = (p = page) => p.getByTestId('vorschau')
+
+async function werkzeugAuf() {
+  await openRoute(page, WERKZEUG)
+  await vorschau().waitFor()
+}
+const werkzeugZu = () => openRoute(page, '/')
+
+/** Seite eines Fensters, das nicht das Hauptfenster ist: '/player-ndi' (Spiegel), '/player-output' */
+const seite = (route) => app.windows().find((w) => w.url().split('#')[1]?.startsWith(route))
+/** Wartet, bis das aktuelle Video dort läuft bzw. zu Ende ist */
+const video = (route, zustand) =>
+  waitFor(
+    () =>
+      seite(route)
+        ?.evaluate(
+          (wie) =>
+            [...document.querySelectorAll('video')].some((v) =>
+              wie === 'zu Ende' ? v.ended : !v.paused && v.currentTime > 0
+            ),
+          zustand
+        )
+        .catch(() => false),
+    10_000,
+    50
+  )
+
+async function streamAn() {
+  if ((await zustand()).streamActive) return
+  const st = await page.evaluate(async (port) => {
+    const { player } = await window.api.getSettings()
+    return window.api.player.streamStart({ ...player.stream, port, width: 640, height: 360 })
+  }, PORT)
+  assert.equal(st.running, true, st.error ?? '')
+}
+async function streamAus() {
+  await page.evaluate(() => window.api.player.streamStop())
+  assert.equal((await zustand()).streamActive, false)
+}
+async function ausgabe(auf) {
+  await page.evaluate(
+    (a) => (a ? window.api.player.openOutput('fenster') : window.api.player.closeOutput()),
+    auf
+  )
+}
+
+/**
+ * Playlist von vorn starten und mitschreiben, was der main allen meldet: jeden Titelwechsel, und
+ * wo die Position mitten in einem Titel zurückfällt (dann begann er neu).
+ */
+async function spiele(ids, bildSek = 1) {
+  await cmd({ type: 'setImageDuration', seconds: bildSek })
+  await page.evaluate(() => {
+    const lauf = (window.__lauf ??= {})
+    lauf.titel = []
+    lauf.zurueck = []
+    if (lauf.an) return
+    lauf.an = true
+    let marke = null
+    let stelle = 0
+    window.api.player.onState((s) => {
+      if (s.seekSeq === marke) return
+      marke = s.seekSeq
+      stelle = s.positionSec
+      lauf.titel.push({ platz: s.index, ms: performance.now() })
+    })
+    window.api.player.onTick(({ positionSec }) => {
+      if (positionSec < stelle - 0.4)
+        lauf.zurueck.push(`${stelle.toFixed(1)} → ${positionSec.toFixed(1)} s`)
+      stelle = positionSec
+    })
+  })
+  await cmd({ type: 'replace', mediaIds: ids })
+}
+const titel = () => page.evaluate(() => window.__lauf.titel)
+
+/**
+ * Die Playlist läuft `n` Titel weiter als jetzt, und zwar der Reihe nach: Bisher kam jeder genau
+ * einmal, keiner war nur kurz da und keiner begann von vorn. `kurz`: kürzester Titel in Sekunden.
+ */
+async function laeuftWeiter(n, was, kurz = 1) {
+  const soll = (await titel()).length + n
+  await waitFor(async () => (await titel()).length >= soll, n * 6_000, 50)
+  const t = await titel()
+  const verlauf = t.map((x, i) =>
+    i === 0 ? x.platz : `${x.platz} (nach ${((x.ms - t[i - 1].ms) / 1000).toFixed(1)} s)`
+  )
+  const bild = `${was}: ${verlauf.join(', ')}`
+  assert.ok(t.length >= soll, `${bild} – bleibt stehen`)
+  const { playlist } = await zustand()
+  for (let i = 1; i < t.length; i++) {
+    assert.equal(t[i].platz, (t[i - 1].platz + 1) % playlist.length, `${bild} – falsche Folge`)
+    assert.ok(t[i].ms - t[i - 1].ms > kurz * 800, `${bild} – ein Titel fiel aus`)
+  }
+  const zurueck = await page.evaluate(() => window.__lauf.zurueck)
+  assert.deepEqual(zurueck, [], `${bild} – ein Titel begann neu`)
+}
+
+/** Letzte Zeile des Wachhaltens im Protokoll (der Abgleich im main läuft alle drei Sekunden) */
+const wachZeile = () =>
+  readFileSync(join(userData, 'avtoolbox-debug.log'), 'utf8')
+    .split(/\r?\n/)
+    .filter((z) => z.includes('[wach]'))
+    .pop() ?? ''
+
+try {
+  await page.getByPlaceholder('Werkzeug suchen…').waitFor({ timeout: 15_000 })
+
+  await runSteps('Video-Player: Die Playlist läuft weiter', [
+    [
+      'Vorbereitung: drei Bilder und drei Videos mit stiller Tonspur',
+      async () => {
+        if (!ffmpeg) throw new Skip('kein gebündeltes ffmpeg')
+        assert.equal(await portFree(PORT), true, `Port ${PORT} ist belegt`)
+        const quellen = ['red', 'green', 'blue'].flatMap((farbe, i) => {
+          const bild = join(userData, `Bild ${i + 1}.png`)
+          const film = join(userData, `Film ${i + 1}.mp4`)
+          const lavfi = ['-v', 'error', '-y', '-f', 'lavfi', '-i']
+          execFileSync(ffmpeg, [
+            ...lavfi,
+            `color=c=${farbe}:s=640x360`,
+            ...['-frames:v', '1', bild]
+          ])
+          execFileSync(ffmpeg, [
+            ...[...lavfi, 'testsrc2=s=640x360:r=30:d=2'],
+            ...['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-shortest', '-c:a', 'aac'],
+            ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', film]
+          ])
+          return [bild, film]
+        })
+        await page.evaluate(
+          (sources) =>
+            window.api.player.import({
+              sources,
+              fitMode: 'original',
+              wall: { width: 640, height: 360 }
+            }),
+          quellen
+        )
+        const liste = () => page.evaluate(() => window.api.player.libraryList())
+        await waitFor(async () => (await liste()).length === 6, 60_000)
+        for (const m of await liste()) medien[m.title.slice(0, 6)] = m.id
+        await cmd({ type: 'setTransition', transition: 'cut' })
+        brauchtMedien()
+      }
+    ],
+    [
+      'nur der Stream, Werkzeug zu: Die Bilder laufen durch, auch wenn es auf- und zugeht',
+      async () => {
+        brauchtMedien()
+        await werkzeugZu()
+        await streamAn()
+        await spiele([medien['Bild 1'], medien['Bild 2'], medien['Bild 3']])
+        await laeuftWeiter(3, 'Werkzeug zu')
+        await werkzeugAuf()
+        await laeuftWeiter(2, 'Werkzeug geöffnet')
+        await werkzeugZu()
+        await laeuftWeiter(3, 'Werkzeug geschlossen')
+      }
+    ],
+    [
+      // Ein minimiertes oder verdecktes Fenster hält Chromium an: seine Videos stehen, seine Takte
+      // laufen viermal langsamer. Playwright hält jede Seite sichtbar – hier steht die Vorschau
+      // deshalb von Hand. Vorher blieb der Stream mit ihr stehen.
+      'nur der Stream, das Fenster mit dem Werkzeug minimiert: Die Videos laufen durch',
+      async () => {
+        brauchtMedien()
+        await streamAn()
+        await werkzeugAuf()
+        await page.evaluate(() => {
+          window.__halt = setInterval(() => {
+            for (const v of document.querySelectorAll('[data-testid="vorschau"] video')) v.pause()
+          }, 20)
+        })
+        try {
+          await spiele([medien['Film 1'], medien['Film 2'], medien['Film 3']])
+          await laeuftWeiter(3, 'Vorschau steht', 2)
+        } finally {
+          await page.evaluate(() => clearInterval(window.__halt))
+        }
+      }
+    ],
+    [
+      'Ausgabefenster auf und wieder zu, der Stream läuft weiter: Kein Bild beginnt neu',
+      async () => {
+        brauchtMedien()
+        await werkzeugZu()
+        await streamAn()
+        await spiele([medien['Bild 1'], medien['Bild 2'], medien['Bild 3']], 4)
+        const bei = (sek) =>
+          waitFor(async () => (await zustand()).positionSec >= sek && sek, 10_000, 50)
+        assert.ok(await bei(1), 'die Standzeit zählt nicht')
+        await ausgabe(true)
+        assert.ok(await waitFor(() => seite('/player-output'), 10_000, 50))
+        assert.ok(await bei(2), 'im Ausgabefenster zählt sie nicht weiter')
+        await ausgabe(false)
+        await laeuftWeiter(1, 'Ausgabe wieder zu', 4)
+        assert.equal((await titel()).at(-1).platz, 1)
+      }
+    ],
+    [
+      'das Ausgabefenster geht zu, und das Video im Spiegel ist schon zu Ende: Es geht weiter',
+      async () => {
+        brauchtMedien()
+        await werkzeugZu()
+        await streamAn()
+        await ausgabe(true)
+        await spiele([medien['Film 1'], medien['Film 2'], medien['Film 3']])
+        assert.ok(await video('/player-output', 'läuft'), 'Ausgabe spielt nicht')
+        // Das Ausgabefenster hängt hinterher – der Spiegel ist vor ihm fertig
+        await seite('/player-output').evaluate(() => {
+          for (const v of document.querySelectorAll('video')) v.pause()
+        })
+        assert.ok(await video('/player-ndi', 'zu Ende'), 'der Spiegel spielt nicht bis zum Ende')
+        assert.equal((await zustand()).index, 0, 'weitergeschaltet hat, wer nur mitzeigt')
+        await ausgabe(false)
+        await laeuftWeiter(3, 'Ausgabe zu', 2)
+      }
+    ],
+    [
+      'das Werkzeug in zwei Fenstern: Kein Titel fällt aus',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await werkzeugAuf()
+        const geoeffnet = app.waitForEvent('window')
+        await page.evaluate(() => window.api.openToolWindow('video-player'))
+        const zweites = await geoeffnet
+        await vorschau(zweites).waitFor()
+        await spiele([medien['Film 1'], medien['Film 2'], medien['Film 3']])
+        await laeuftWeiter(4, 'zwei Fenster', 2)
+        await werkzeugZu()
+        await laeuftWeiter(1, 'im Hauptfenster geschlossen', 2)
+        // erst mit dem letzten Fenster hält er an
+        await zweites.close()
+        const steht = await waitFor(async () => !(await zustand()).playing, 3_000, 50)
+        assert.ok(steht, 'das letzte Fenster ist zu, und er spielt weiter')
+      }
+    ],
+    [
+      'derselbe Titel zweimal hintereinander läuft zweimal',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await werkzeugAuf()
+        await spiele([medien['Film 1'], medien['Film 1'], medien['Film 2']])
+        await laeuftWeiter(4, 'doppelter Titel', 2)
+      }
+    ],
+    [
+      'Werkzeug zu, nichts sendet: angehalten an derselben Stelle, der Rechner darf schlafen',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await werkzeugAuf()
+        await spiele([medien['Bild 1'], medien['Bild 2']], 60)
+        assert.ok(await waitFor(() => wachZeile().includes('bleibt wach'), 8_000), wachZeile())
+        assert.ok(await waitFor(async () => (await zustand()).positionSec > 1, 5_000, 50))
+        await werkzeugZu()
+        assert.ok(await waitFor(async () => !(await zustand()).playing, 3_000, 50), 'spielt weiter')
+        const { positionSec } = await zustand()
+        assert.ok(positionSec > 1, `die Stelle ist weg: ${positionSec}`)
+        assert.ok(await waitFor(() => wachZeile().includes('wieder frei'), 8_000), wachZeile())
+        // Wieder geöffnet: Er steht noch dort und läuft erst auf Knopfdruck weiter
+        await werkzeugAuf()
+        assert.deepEqual(
+          (({ playing, positionSec }) => ({ playing, positionSec }))(await zustand()),
+          { playing: false, positionSec }
+        )
+        await cmd({ type: 'play' })
+        const weiter = await waitFor(
+          async () => (await zustand()).positionSec > positionSec + 0.4,
+          3_000,
+          50
+        )
+        assert.ok(weiter, 'auf „Play“ geht es nicht weiter')
+        assert.deepEqual(await page.evaluate(() => window.__lauf.zurueck), [], 'begann von vorn')
+      }
+    ],
+    [
+      // Neu gestartet mit Chromiums Schalter, der jede Tonausgabe scheitern lässt. Der Ton-Abgriff
+      // stand dann, und mit ihm jedes Video mit Tonspur: Der Stream zeigte sein erstes Bild.
+      'ein Rechner ohne Tonausgabe: Der Stream und mit ihm die Playlist laufen trotzdem',
+      async () => {
+        brauchtMedien()
+        await ctx.close()
+        ctx = await launchApp({ userData, args: ['--fail-audio-stream-creation'] })
+        ;({ app, page } = ctx)
+        await page.getByPlaceholder('Werkzeug suchen…').waitFor({ timeout: 15_000 })
+        await streamAn()
+        await spiele([medien['Film 1'], medien['Film 2'], medien['Film 3']])
+        await laeuftWeiter(3, 'ohne Tonausgabe', 2)
+      }
+    ]
+  ])
+} finally {
+  await ctx.close()
+  aufraeumen(userData)
+}
