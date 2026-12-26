@@ -38,6 +38,12 @@ export function setTickSink(sink: TickSink): void {
   tickSink = sink
 }
 
+/** Ist das Werkzeug in einem Fenster offen? Seine Vorschau spielt auch ohne Ausgabe weiter. */
+let werkzeugOffen = (): boolean => false
+export function setWerkzeugOffen(fn: () => boolean): void {
+  werkzeugOffen = fn
+}
+
 export function getPlayerState(): PlayerState {
   ensureInit()
   return state
@@ -290,13 +296,32 @@ export function reportPlayback(positionSec: number, durationSec: number): void {
   tickSink({ positionSec, durationSec: state.durationSec })
 }
 
+/** An wie vielen Stellen der Player zu sehen ist: Monitor, NDI, Stream, offenes Werkzeug */
+const zuSehen = (): number =>
+  [state.outputOpen, state.ndiActive, state.streamActive, werkzeugOffen()].filter(Boolean).length
+
+/**
+ * Eine Ausgabe ist zu Ende. Ist der Player danach nirgends mehr zu sehen, hält er an derselben
+ * Stelle an (F25): Sonst stünde er weiter auf „spielt“ und hielte den Rechner wach, und beim
+ * nächsten Öffnen des Werkzeugs liefe er von selbst weiter, mit Ton.
+ */
+function ausgabeZuEnde(): void {
+  if (zuSehen() === 0) state.playing = false
+}
+
+/** Spielt er, und hielte er an, wenn eine Ausgabe jetzt endet? (Rückfrage in live/jetztLive.ts) */
+export function haeltDannAn(): boolean {
+  ensureInit()
+  return state.playing && zuSehen() === 1
+}
+
 export function setOutputOpen(open: boolean): void {
   ensureInit()
+  state.outputOpen = open
   if (open) {
     const p = getSettings().player
     state.wall = { width: p.wallWidth, height: p.wallHeight }
-  }
-  state.outputOpen = open
+  } else ausgabeZuEnde()
   emitState()
 }
 
@@ -305,6 +330,7 @@ export function setPlayerNdiActive(active: boolean): void {
   ensureInit()
   if (state.ndiActive === active) return
   state.ndiActive = active
+  if (!active) ausgabeZuEnde()
   emitState()
 }
 
@@ -313,6 +339,7 @@ export function setPlayerStreamActive(active: boolean): void {
   ensureInit()
   if (state.streamActive === active) return
   state.streamActive = active
+  if (!active) ausgabeZuEnde()
   emitState()
 }
 

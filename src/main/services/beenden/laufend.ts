@@ -1,7 +1,8 @@
-// Was läuft gerade? – für die Rückfrage beim Beenden (rueckfrage.ts) und gegen das Energiesparen
-// (energie/wachhalten.ts). Gesammelt wird aus den Diensten im main; was nur ein Fenster weiß
-// (Testton, Jingle), melden die Werkzeuge selbst (api.setAktiv). Die Namen stehen so im Dialog –
-// kurz, in der Sprache der Oberfläche.
+// Was läuft gerade? – für die Rückfrage beim Beenden (rueckfrage.ts), gegen das Energiesparen
+// (energie/wachhalten.ts) und für „Jetzt live“ auf dem Startbildschirm (live/jetztLive.ts).
+// Gesammelt wird aus den Diensten im main; was nur ein Fenster weiß (Testton, Jingle), melden die
+// Werkzeuge selbst (api.setAktiv). Die Namen stehen so im Dialog – kurz, in der Sprache der
+// Oberfläche.
 
 import type { WebContents } from 'electron'
 import { atemVerlorenUm, getAtemStatus } from '../atem/atemService'
@@ -21,19 +22,33 @@ import { getTimerState } from '../timer/stageTimer'
 import { laufendesAus, RENDERER_AKTIV, type LaufendStand, type RendererAktiv } from './laufendText'
 
 /** Was die Fenster melden – je Fenster, damit ein geschlossenes nichts zurücklässt */
-const imRenderer = new Map<number, Set<RendererAktiv>>()
+const imRenderer = new Map<WebContents, Set<RendererAktiv>>()
+let geaendert = (): void => {}
+
+/** Ton in einem Fenster fing an oder endete, auch mit dem Fenster */
+export function setRendererAktivSink(fn: () => void): void {
+  geaendert = fn
+}
 
 export function setRendererAktiv(wc: WebContents, key: unknown, an: unknown): void {
   if (!RENDERER_AKTIV.includes(key as RendererAktiv) || typeof an !== 'boolean') return
-  let set = imRenderer.get(wc.id)
+  let set = imRenderer.get(wc)
   if (!set) {
     set = new Set()
-    imRenderer.set(wc.id, set)
-    const id = wc.id
-    wc.once('destroyed', () => imRenderer.delete(id))
+    imRenderer.set(wc, set)
+    wc.once('destroyed', () => {
+      imRenderer.delete(wc)
+      geaendert()
+    })
   }
   if (an) set.add(key as RendererAktiv)
   else set.delete(key as RendererAktiv)
+  geaendert()
+}
+
+/** Die Fenster, in denen dieser Ton gerade läuft */
+export function fensterMitTon(key: RendererAktiv): WebContents[] {
+  return [...imRenderer].flatMap(([wc, laeuft]) => (laeuft.has(key) ? [wc] : []))
 }
 
 /**

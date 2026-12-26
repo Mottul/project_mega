@@ -230,7 +230,7 @@ export function useJingleEngine({ pads, outputDeviceId, soloMode }: EngineArgs):
 
   // Fortschritts-Schleife, solange etwas läuft.
   const hasPlaying = Object.keys(playing).length > 0
-  useAktivMelden('jingle', hasPlaying)
+  useAktivMelden('jingle', hasPlaying, stopAll)
   useEffect(() => {
     if (!hasPlaying) {
       setProgress((p) => (Object.keys(p).length ? {} : p))

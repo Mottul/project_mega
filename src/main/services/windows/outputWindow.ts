@@ -31,6 +31,20 @@ export interface OutputWindowOptions {
   webPreferences?: Parameters<typeof secureWebPreferences>[0]
 }
 
+/** Ausgaben, die als Fenster laufen statt im Vollbild */
+const alsFenster = new WeakSet<BrowserWindow>()
+
+/**
+ * Wohin eine Ausgabe geht, für „Jetzt live“ (live/jetztLive.ts): „Fenster“ oder „Monitor 2“,
+ * gezählt wie in der Auswahl der Werkzeuge (listDisplays in pattern/patternWindow.ts). Gefragt wird
+ * das Fenster, nicht das Ziel beim Öffnen: Fehlt der Monitor, steht es auf einem anderen.
+ */
+export function ausgabeOrt(win: BrowserWindow | null): string {
+  if (!win || win.isDestroyed() || alsFenster.has(win)) return 'Fenster'
+  const { id } = screen.getDisplayMatching(win.getBounds())
+  return `Monitor ${screen.getAllDisplays().findIndex((d) => d.id === id) + 1}`
+}
+
 export function createOutputWindow(o: OutputWindowOptions): BrowserWindow {
   const fenster = o.ziel === 'fenster'
   const display = fenster
@@ -53,6 +67,7 @@ export function createOutputWindow(o: OutputWindowOptions): BrowserWindow {
       ...o.webPreferences
     } satisfies WebPreferences)
   })
+  if (fenster) alsFenster.add(win)
   logLine(
     `[${o.log}] Ausgabefenster`,
     fenster ? 'als Fenster' : 'im Vollbild',

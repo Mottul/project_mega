@@ -291,7 +291,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B54 · F3, F25 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember; F25 aus Etappe 5 vorgeholt, weil Matthias bei der Abnahme am 25. Dezember danach fragte) |
+| **3 – Täglich spürbar** | B60 · B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B54 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember); B60 vom 26. Dezember zuerst: Dort bleibt in der Show eine Playlist stehen |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -408,6 +408,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B52** | Doppelklick auf ✕: auch dann nur ein Eintrag weg, wenn das Fenster dazwischen kurz hängt | S | – |
 | **B53** | Mit dem Finger sichtbar auch in Favoriten, Bibliothek und Player-Bühne | S | – |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
+| **B60** | Video-Player: Die Playlist läuft über NDI und Stream auch weiter, wenn sein Werkzeug zu ist | M | eine Frage, siehe unten |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -742,6 +743,36 @@ Ob der Prozessor diese Nachfragen verträgt, zeigt nur das Gerät.
 Bedienung – kein Abriss. Ein Schein-Gerät auf 127.0.0.1 zeigt das nicht: Dort antwortet das
 Betriebssystem weiter.
 
+### B60 – Video-Player: Playlist läuft über NDI und Stream auch weiter, wenn sein Werkzeug zu ist
+
+**Heute** (gefunden am 26. Dezember 2026 beim Bau von F25, in der gebauten App gemessen): Weiterschalten
+und die Zeit melden kann nur das Ausgabefenster oder die Vorschau im offenen Werkzeug. Der Spiegel für
+NDI und Stream zeigt nur mit (`passive` in `PlaybackEngine.tsx`). Daraus folgen zwei Fehler:
+
+- **Nur NDI oder Stream, und man geht zurück zum Startbildschirm:** Die Playlist bleibt beim laufenden
+  Titel stehen. Drei Bilder zu je 3 s als Stream: nach 8 s noch das erste, mit offenem Werkzeug schaltete
+  sie sofort weiter (gemessen am Stream; NDI nutzt denselben Spiegel).
+- **Die Vorschau spielt, keine Ausgabe ist offen, und man verlässt das Werkzeug:** Der Player steht weiter
+  auf „spielt“, ohne dass etwas läuft. „Wirklich beenden?“ nennt ihn, der Rechner bleibt wach, und beim
+  nächsten Öffnen läuft er von selbst weiter. Endet dagegen seine letzte Ausgabe bei geschlossenem
+  Werkzeug, hält er seit F25 an.
+
+**So (Vorschlag):** Ist weder das Ausgabefenster noch das Werkzeug offen, treibt der Spiegel. Wo der
+Player zu sehen ist, weiß der main seit F25 (`zuSehen()` in `player/playerState.ts`, `zeigtRoute()`); er
+sagt es dem Spiegel mit dem Zustand. Der wechselt, ohne seine Engine neu aufzubauen (im Stream sähe man
+das Neuladen), und nie treiben zwei zugleich, sonst springt die Playlist doppelt weiter. Verlässt man das
+Werkzeug und nichts zeigt den Player mehr, hält er an wie beim Ende der letzten Ausgabe. Nicht aus
+ausbleibenden Zeitmeldungen schließen: Ein Hänger des Ausgabefensters hielte sonst mitten in der Show die
+Wiedergabe an.
+
+**Vor dem Bau klären (mit Vorschlag):** Hält die Vorschau an, wenn man das Werkzeug verlässt und keine
+Ausgabe läuft? (Vorschlag: ja, an derselben Stelle.)
+
+**Abnahme:** E2E: nur Stream, Werkzeug zu, drei kurze Bilder → die Playlist läuft durch, jedes Bild genau
+einmal, auch wenn man das Werkzeug währenddessen öffnet und schließt; Vorschau spielt, Werkzeug verlassen
+→ „angehalten“, `LaufendStand` meldet nichts mehr. Beides am heutigen Stand rot. `e2e/stream.mjs` und
+`e2e/spiegel.mjs` bleiben grün (Ton und Bild des Spiegels hängen an seiner Uhr).
+
 ## D – Rückgängig
 
 **Heute:** Kein Editor der App kennt Strg+Z – weder die OSC-Fläche noch der Kabelverlauf, das
@@ -798,7 +829,6 @@ Ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 | **F22** | Netzwerk-Scanner, Stufe 2: PJLink-Suche, Art-Net, Allen & Heath, Brompton-Prozessoren | M | Mitschnitte vom Gerät |
 | **F23** | Notfall-Knopf: alle Ausgaben schwarz, alles stumm | M | Skizze (Fragen entschieden) |
 | **F24** | Wiederaufnahme nach einem Absturz | M–L | – (Fragen entschieden) |
-| **F25** | Startbildschirm: Leiste „Jetzt live“ mit Stopp | M | – (gleiche Quelle wie F23) |
 | **F27** | Projektkopf: ein Name und ein Kunde je Projektdatei | M | – |
 | **F28** | Show-Modus: was zerstört, ist gesperrt; Live-Knöpfe groß | M | – |
 | **F29** | Arbeitsplätze: Werkzeuge, Ausgaben und Monitore als Einrichtung speichern | M–L | besser nach F24 |
@@ -902,7 +932,8 @@ oder stoppen – je Werkzeug anders. Es gibt keinen einen Hebel.
 
 **So (Richtung):** Ein Kürzel und ein Knopf, die alles, was `laufendStand()`
 (`beenden/laufend.ts`) als Bild oder Ton meldet, auf einmal schwarz bzw. stumm schalten:
-Testbild, Player, Timer, NDI und Stream schwarz, Player, Jingle und Testton stumm. Der main wertet
+Testbild, Player, Timer, NDI und Stream schwarz, Player, Jingle und Testton stumm. Diese Wege stehen
+schon beisammen, mit Ziel und Beenden (`WEGE` in `live/jetztLive.ts`, aus F25). Der main wertet
 das Kürzel aus (wie Esc in den Ausgaben, `outputWindow.ts`), damit es auch in einer Ausgabe mit
 Fokus wirkt. Danach zeigt jedes Werkzeug, dass es im Notfall-Zustand ist (Rot-Regel: das ist kein
 „live“). Eintrag in der Kürzel-Übersicht (B20).
@@ -944,22 +975,6 @@ main bauen, nicht zweimal.
 
 **Abnahme:** E2E: Ausgaben öffnen, Prozess hart beenden, neu starten → Angebot erscheint,
 „Wiederherstellen“ öffnet dieselben Ausgaben; nach geordnetem Beenden erscheint nichts.
-
-### F25 – Startbildschirm: Leiste „Jetzt live“ mit Stopp
-
-Am 25. Dezember 2026 vorgeholt („wann kommen die gesammelten Outputs im Homescreen?“); Vorschlag: das
-erste Paket nach 0.3.0.
-
-**Heute:** Was läuft, zeigen die Kacheln einzeln (`useToolActivity.ts`, rot bei Ausgabe). Einen
-Überblick gibt es erst in der Rückfrage beim Beenden.
-
-**So:** Eine Leiste oben am Startbildschirm, nur wenn etwas läuft: je Eintrag aus
-`laufendStand()` (Ausgabe Testbild, Player, Timer, NDI, Stream, Aufträge, Fernsteuerungen mit
-Geräten) ein Feld mit Namen und Stopp-Knopf, rot nach der Rot-Regel nur für Ausgaben. Ein Klick
-auf den Namen öffnet das Werkzeug. Der Stand kommt als Ereignis vom main (heute fragt das
-Wachhalten ihn im Takt ab); dieselbe Quelle braucht F23.
-
-**Abnahme:** E2E: Testbild öffnen → Leiste zeigt es rot; Stopp → Ausgabe zu, Leiste weg.
 
 ### F27 – Projektkopf: ein Name und ein Kunde je Projektdatei
 
@@ -1009,7 +1024,8 @@ Im Show-Modus:
 - Jedes Fenster zeigt den Modus in der Kopfleiste, als Hinweis, nicht rot (Rot-Regel).
 
 Bedienen bleibt: Abspielen, Ausgaben, Lautstärke, Timer. Die ATEM-Sperre bleibt eigenständig (sie
-sperrt auch das Schalten); Notfall-Knopf (F23) und „Jetzt live“ (F25) wirken weiter.
+sperrt auch das Schalten); Notfall-Knopf (F23) und „Jetzt live“ am Startbildschirm wirken weiter (dessen
+Rückfrage trägt deshalb kein `danger`).
 
 **Vor dem Bau klären (mit Vorschlag):** Schubladen nur zu oder ganz gesperrt? (Vorschlag: zu,
 Aufziehen geht – Lautstärke und Pegel braucht man auch in der Show.) Welches Kürzel? (Nicht
@@ -1618,6 +1634,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit B29: Curving-Zeichnung ohne Überlappung | ⏳ | Handy (iPhone und Android), Konfigurator und PDF |
 | Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
 | Seit B34: Sätze der Info-Zeile in Video-Player und Stage-Timer | ✅ 25.12. | – (die Tooltips bleiben) |
+| Seit F25: Leiste „Jetzt live“ am Startbildschirm | ⏳ | mit zweitem Monitor, Stream und Ton in einem anderen Fenster |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
@@ -1987,6 +2004,18 @@ PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter W
   ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
   „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
 
+⏳ **Seit F25, Leiste „Jetzt live“ am Startbildschirm** (26. Dezember 2026; das E2E prüft Ausgaben als
+Fenster, stille Jingles und den Testton, einen zweiten Monitor hat die CI nicht):
+
+1. Video-Player im Vollbild auf dem zweiten Monitor, zurück zum Startbildschirm: Steht dort derselbe
+   „Monitor 2“ wie in der Auswahl des Werkzeugs, und zählt die Restzeit mit?
+2. „Beenden“ → „Beenden“: Geht nur diese Ausgabe zu, und läuft der Rest ohne Ruckeln weiter?
+3. Einen Stream starten und in VLC ansehen: Steigt die Zahl der Zuschauer (nach höchstens 3 s)?
+4. Jingles in einem eigenen Fenster abspielen: „Beenden“ blendet sie aus.
+5. Den Video-Player beenden, während sein Werkzeug zu ist, danach das Werkzeug öffnen: Er steht an
+   derselben Stelle und läuft nicht von selbst los. Passt das so? (Neu und nicht vorher gefragt; vorher
+   lief er beim Öffnen von selbst weiter, mit Ton.)
+
 ✅ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer:** passt (Matthias, 25. Dezember 2026) –
 kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nicht. Sie bleiben also. Die
 übrigen Werkzeuge bekommen ihre Sätze nach demselben Muster
@@ -2110,6 +2139,12 @@ Entschiedene behalten ihre Nummer, damit Verweise darauf stimmen:
 
 Entschieden – damit nichts neu gefragt wird:
 
+- **„Jetzt live“ zeigt nur Ausgaben, und „Beenden“ fragt nach** (F25, 26. Dezember 2026, an der Skizze:
+  „Jetzt mal ohne graue leiste find ich gut. Beim Drücken des beenden Knopfes aber besser einmal
+  nachfragen und nicht sofort schließen“): Die graue Zeile darunter (laufende Aufträge, verbundene
+  Handys) kommt vorerst nicht. Aus der Skizze außerdem angenommen: „Beenden“ statt „Stopp“ (im Stage-Timer
+  setzt „Stopp“ auf den ersten Abschnitt zurück), je Ausgabe ein eigener Knopf und kein „Alles beenden“ –
+  das wird der Notfall-Knopf (F23).
 - **„Live“ und „Läuft“ in der Leiste** (B46, 23. Dezember 2026, an einem Bild mit vorher und
   nachher, „So bauen“): Das Schild steht anstelle der Beschriftung („Ausgabe“, „Auftrag“), nicht
   dahinter und nicht rechts. Nach dem Start nimmt der Knopf an derselben Stelle 0,3 Sekunden lang
@@ -2158,7 +2193,7 @@ Entschieden – damit nichts neu gefragt wird:
   2. Die Korrekturen in der Arbeitskopie gehen als zwei Pull Requests nach main: Sicherheit und
      Technik (R1), Bedienung (R2) – beide erledigt (7. und 5. Dezember 2026).
   3. Als Pakete aufgenommen: Notfall-Knopf (F23), Wiederaufnahme nach einem Absturz (F24),
-     Leiste „Jetzt live“ (F25), „Zuletzt benutzt“ (B18). Die übrigen Vorschläge stehen als
+     Leiste „Jetzt live“ (F25, umgesetzt am 26. Dezember 2026), „Zuletzt benutzt“ (B18). Die übrigen Vorschläge stehen als
      kleinere Pakete in B, E und S oder unter [Nicht tun](#nicht-tun-nicht-geplant).
   4. Der Bericht selbst wird nicht aufbewahrt: Was offen ist, steht hier; die Prüfaufträge der
      vier Prüfer stehen im Skill `review-checkliste`.
@@ -2322,6 +2357,26 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Leiste „Jetzt live“ am Startbildschirm (F25, 26. Dezember, nach der Skizze). Am Gerät
+  offen: fünf Punkte. Dabei gefunden: B60.
+  - **Eine Tabelle für alle Wege nach draußen:** `services/live/jetztLive.ts` nennt je Weg (Monitor oder
+    Fenster, NDI, Stream von Player und Timer, Testbild, Testton, Jingle) Name, Ziel und wie man ihn
+    beendet. Ob er läuft, sagt weiter `LaufendStand` – dieselbe Antwort wie in „Wirklich beenden?“.
+    Gemeldet wird jeder Wechsel sofort; nur Zuschauerzahl und abgesteckte Monitore findet der Takt des
+    Wachhaltens (3 s).
+  - **„Beenden“ gilt der Ausgabe, nach der gefragt wurde:** Liegt sie nach der Antwort auf einem anderen
+    Monitor, bleibt sie offen, und die Frage kommt neu mit dem neuen Ziel. Das prüft der main, nicht das
+    Fenster – zwischen Frage und Antwort können Sekunden liegen.
+  - **Ton endet dort, wo er läuft:** Der main bittet genau die Fenster, die ihn melden, um ihr eigenes
+    „Stopp“ (`useAktivMelden` kennt es jetzt). Jingles blenden aus wie im Werkzeug.
+  - **Ist der Player nirgends mehr zu sehen, hält er an:** Vom Startbildschirm aus ist sein Werkzeug meist
+    zu, und niemand treibt die Wiedergabe weiter. Gemessen vor der Korrektur: nach „Beenden“ weiter
+    „spielt“, eingefroren bei 1,7 s, der Rechner blieb wach, und beim Öffnen des Werkzeugs lief der Clip
+    von selbst los. Jetzt hält er an derselben Stelle an, sobald seine letzte Ausgabe endet (auch nach
+    zweimal Esc, bei NDI und Stream) und das Werkzeug in keinem Fenster offen ist (`ausgabeZuEnde()` in
+    `player/playerState.ts`). Die Rückfrage sagt es dazu, wie beim Timer („Der Timer läuft weiter.“).
+  - **Anders als im Plan:** keine Aufträge und keine Fernsteuerungen (graue Zeile, siehe Entscheidungen),
+    „Beenden“ statt „Stopp“.
 - **Dezember 2026:** Am Mac bleibt das Umrechnen nicht mehr stehen (B59, 25. Dezember; gemessen auf
   einem Apple- und einem Intel-Mac der CI). War der Ton mono und lag ein reiner Ton neben völliger Stille,
   rechnete ffmpeg 9.1 endlos: Sein neuer AAC-Encoder (Vorgabe „NMR“) fand bei 192 kbit/s – der Rate

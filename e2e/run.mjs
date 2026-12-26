@@ -5,6 +5,7 @@
 
 const all = [
   'smoke',
+  'jetzt-live',
   'layout',
   'security',
   'haertung',

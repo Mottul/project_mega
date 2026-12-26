@@ -11,7 +11,7 @@ import { TOOL_WINDOW, type ToolWindowSize, type WindowBounds } from '@shared/too
 import { appIconPath } from './appIcon'
 import { logLine } from '../log'
 import { getSettings } from '../store'
-import { devServerUrl, opensDevTools, type AppPages } from './windowPolicy'
+import { appRoute, devServerUrl, opensDevTools, type AppPages } from './windowPolicy'
 
 const indexFile = join(__dirname, '../renderer/index.html')
 const devUrl = devServerUrl(app.isPackaged, process.env['ELECTRON_RENDERER_URL'])
@@ -56,6 +56,20 @@ export function loadRoute(win: BrowserWindow, hash: string): void {
   })
   if (devUrl) win.loadURL(devUrl + (hash ? `#${hash}` : '')).catch(onLoadErr)
   else win.loadFile(indexFile, hash ? { hash } : undefined).catch(onLoadErr)
+}
+
+/** Zeigt gerade ein Fenster diese Seite der App, z. B. „/tool/video-player“? */
+export function zeigtRoute(route: string): boolean {
+  return BrowserWindow.getAllWindows().some(
+    (w) => !w.isDestroyed() && appRoute(w.webContents.getURL()) === route
+  )
+}
+
+/** Ein vorhandenes Fenster zeigen, auch aus der Taskleiste – wer noch einmal klickt, sucht es. */
+export function nachVorn(win: BrowserWindow): void {
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
 }
 
 // Erstellt ein App-Fenster. `hash` = Start-Route (z.B. "/tool/jingle-player");

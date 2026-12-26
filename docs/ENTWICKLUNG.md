@@ -196,7 +196,8 @@ Git), `vendor/` (optionales NDI-Binding) und `docs/`.
   Testbildgenerator und den Testtongenerator, in der App wie in der Rechner-PWA – neue Signale
   dort, nicht je Werkzeug. Typen und Vorgabe in `src/shared/testton.ts`. Der Kern kommt ohne
   `api` aus: „Testton läuft“ meldet `useAktivMelden` über einen Melder, den die App in
-  `main.tsx` setzt (`setAktivMelder`); in der PWA bleibt er still.
+  `main.tsx` setzt (`setAktivMelder`); in der PWA bleibt er still. Auf demselben Weg beendet „Jetzt
+  live“ am Startbildschirm den Ton in dem Fenster, in dem er läuft (`beendeAktiv`).
 - **Darstellung in jedem Fenster:** `useAppearanceSync` an der App-Wurzel wendet Design,
   Akzent und Dichte aus `settings.json` an und folgt Änderungen aus anderen Fenstern – auch in
   Fenstern ohne App-Menü (kleine Werkzeuge). Die Vollbild-Ausgaben bleiben außen vor.
@@ -356,14 +357,13 @@ Stummschalter, Tastaturen der Felder, Abnahme am Gerät), sammelt der Skill `rec
     und `e2e/paket.mjs` gegen die gepackte App. Arbeits-Branches laufen nur über ihren Pull Request; ein neuer Push bricht
     den veralteten Lauf ab.
 - **Jobs ohne Rechner** (`.github/workflows/ci-neustart.yml`, `scripts/ci-neustart.mjs`): Endet ein
-  CI-Lauf rot oder abgebrochen, startet ein eigener Ablauf die Jobs neu, die GitHub keinem Rechner
-  zugeteilt hat („The job was not acquired by Runner …“, 0 Schritte) – höchstens zweimal, nur im
-  neuesten Lauf eines Branches, und er wartet selbst auf das Ergebnis (was der `GITHUB_TOKEN`
-  auslöst, startet keine weiteren Abläufe). Echte Fehler bleiben rot. Anlass: Macs mit Apple-Chip
-  sind seit dem 10. Dezember 2026 knapp, etwa jeder zweite macOS-Job wurde nach 15 Minuten
-  Warten abgebrochen. Was er entschieden hätte, zeigt
-  `node scripts/ci-neustart.mjs --repo Mottul/project_mega --run <id> --nur-zeigen`. Der Ablauf
-  „Installer bauen“ ist nicht dabei – dort von Hand „Re-run failed jobs“.
+  Lauf von „CI“ oder „Installer bauen“ rot oder abgebrochen, startet ein eigener Ablauf die Jobs neu,
+  die GitHub keinem Rechner zugeteilt hat („The job was not acquired by Runner …“, 0 Schritte) –
+  höchstens zweimal, nur im neuesten Lauf eines Branches oder Tags, und er wartet selbst auf das
+  Ergebnis (was der `GITHUB_TOKEN` auslöst, startet keine weiteren Abläufe). Echte Fehler bleiben rot.
+  Anlass: Macs mit Apple-Chip sind seit dem 10. Dezember 2026 knapp, etwa jeder zweite macOS-Job
+  wurde nach 15 Minuten Warten abgebrochen. Was er entschieden hätte, zeigt
+  `node scripts/ci-neustart.mjs --repo Mottul/project_mega --run <id> --nur-zeigen`.
 
 ## Build & Paketierung
 

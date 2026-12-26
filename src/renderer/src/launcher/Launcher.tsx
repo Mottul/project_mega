@@ -31,6 +31,7 @@ import type { ToolModule } from '@renderer/tools/types'
 import type { LauncherTileLayout, LauncherTileSize, ToolCategoryId } from '@shared/types'
 import { FavoritesBoard, type DragItem } from './FavoritesBoard'
 import { flatten } from './favoriteGroups'
+import { JetztLive } from './JetztLive'
 import { KategorieTitel } from './KategorieTitel'
 import { matches } from './suche'
 import { ToolCard, tileGridStyle, type TileDrag, type TileDrop, type TileMove } from './ToolCard'
@@ -276,6 +277,7 @@ export function Launcher(): JSX.Element {
           />
         </div>
       </header>
+      <JetztLive />
 
       <main className="flex-1 overflow-auto px-8 py-6">
         <span className="sr-only" aria-live="polite">
