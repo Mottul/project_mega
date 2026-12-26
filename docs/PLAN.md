@@ -1632,7 +1632,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
 | Seit B34: Sätze der Info-Zeile in Video-Player und Stage-Timer | ✅ 25.12. | – (die Tooltips bleiben) |
 | Seit F25: Leiste „Jetzt live“ am Startbildschirm | ⏳ | mit zweitem Monitor, Stream und Ton in einem anderen Fenster |
-| Seit B60: Playlist über NDI und Stream, ohne das Werkzeug | ⏳ | alle vier Punkte |
+| Seit B60: Playlist über NDI und Stream, ohne das Werkzeug | ⏳ | alle fünf Punkte, der letzte am Mac |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
@@ -2025,6 +2025,8 @@ Videos am Stream, NDI nutzt dasselbe unsichtbare Fenster):
    Player an derselben Stelle.
 4. Kommt der Ton des Rechners aus dem HDMI-Monitor: diesen abziehen, während NDI oder der Stream ein Video
    mit Ton zeigt. Läuft es beim Empfänger weiter?
+5. Am Mac: ein Video mit Ton, länger als eine Minute, über den Stream. Bleibt es im Tempo, und liegt der
+   Ton beim Bild? (Vorher lief es auf den Macs der CI nach 30 Sekunden zu langsam.)
 
 ✅ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer:** passt (Matthias, 25. Dezember 2026) –
 kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nicht. Sie bleiben also. Die
@@ -2371,7 +2373,7 @@ Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WER
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
 - **Dezember 2026:** Die Playlist läuft weiter, gleich welches Fenster offen ist (B60, 26. Dezember; in der
-  gebauten App gemessen, am alten Stand rot). Am Gerät offen: vier Punkte.
+  gebauten App gemessen, am alten Stand rot). Am Gerät offen: fünf Punkte.
   - **Es treibt immer genau einer:** das Ausgabefenster, sonst der Spiegel von NDI und Stream, sonst die
     Vorschau (`treiber` in `shared/player.ts`). Anders als im Plan treibt der Spiegel auch bei offenem
     Werkzeug: Chromium hält ein minimiertes Fenster an, und mit der Vorschau stand der Stream. Bilder
@@ -2386,6 +2388,12 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
     nächste mittendrin. „Pause“ kurz vor dem Ende eines Titels ging verloren (nur im Unit-Test
     nachgestellt). Und auf einem Rechner ohne Tonausgabe zeigten NDI und Stream von jedem Video mit Ton nur
     das erste Bild.
+  - **Am Mac liefen Videos mit Ton über NDI und Stream nach 30 Sekunden zu langsam**, auch mit Lautsprechern
+    (auf zwei Macs der CI: 0,44- und 0,63-faches Tempo). Aufgefallen, weil der neue Test nur dort rot war.
+    Der Spiegel ist immer still, und nach 30 Sekunden Stille nimmt Chromium statt der Tonausgabe einen
+    Zeitgeber, der am Mac nachgeht; unter Windows und Linux stimmt er. Der Spiegel bleibt am Mac jetzt bei
+    der Tonausgabe. Hat ein Mac keine, sendet er ohne Ton und sagt es. Gemessen nur auf den Macs der CI –
+    ob ein echter genauso nachging, ist offen.
 - **Dezember 2026:** Leiste „Jetzt live“ am Startbildschirm (F25, 26. Dezember, nach der Skizze). Am Gerät
   offen: fünf Punkte. Dabei gefunden: B60.
   - **Eine Tabelle für alle Wege nach draußen:** `services/live/jetztLive.ts` nennt je Weg (Monitor oder

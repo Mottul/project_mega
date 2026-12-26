@@ -752,8 +752,17 @@ Aus der Playlist ohne Werkzeug (B60, 26.12.2026; in der gebauten App nachgestell
 - **Ein angehaltener Ton-Kontext hält auch das Bild an.** Läuft der Ton eines `<video>` über Web Audio
   (`createMediaElementSource`), gibt der Kontext ihm den Takt. Ohne Ausgabegerät steht er, und mit ihm
   jedes Video mit Tonspur: NDI und Stream zeigten nur das erste Bild (B60). Fehlt das Gerät, rechnet
-  der Spiegel ohne eines weiter (`setSinkId({ type: 'none' })`, dann `resume()`); der Ton liegt dabei
-  so genau beim Bild wie sonst (−6 statt −4 ms, gemessen).
+  der Spiegel unter Windows und Linux ohne eines weiter (`setSinkId({ type: 'none' })`, dann
+  `resume()`); der Ton liegt dabei so genau beim Bild wie sonst (−6 statt −4 ms, gemessen).
+- **Ein Ersatz, der läuft, läuft noch nicht im richtigen Tempo – gegen die Uhr messen, auf jedem
+  System.** Am Mac waren die Videos mit diesem Ausweg drei- bis viermal zu langsam; gemerkt hat es erst
+  die CI (PR 358). Ohne Gerät taktet Chromium den Kontext mit einem Zeitgeber alle 10 ms und lässt aus,
+  was zu spät kommt. Auf denselben Zeitgeber wechselt es auch mit Lautsprechern, sobald 30 s lang nur
+  Stille kam – und ein Graph, der in Gain 0 endet, ist immer still (Mac der CI: erst 1,00, nach 33 s
+  0,44). Dagegen hilft ein Knoten ohne verbundenen Ausgang (Worklet, Analyser): Chromium rechnet ihn
+  trotzdem und sucht dann nicht nach Stille. Ohne Gerät spielt der Spiegel am Mac stumm
+  (`PlayerNdiOutput.tsx`). Im Review bei jedem Ersatzgerät und jedem „läuft ohne weiter“ fragen: Wie
+  schnell läuft es gegen die Wanduhr, auch nach einer Minute?
 
 ## Was Electron und das System von selbst tun (10. November 2026)
 

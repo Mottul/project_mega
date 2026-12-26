@@ -420,8 +420,8 @@ Playlist-Player für LED-Wände und Beamer.
   H.264 und AAC unter `http://<Rechner>:8094/live.ts` – für Geräte ohne NDI (Heimkino-Box, VLC am
   Rechner oder Handy). Eigener Port, damit Stage-Timer und Player gleichzeitig senden können;
   3–10 Mbit/s, läuft also auch über WLAN. Der Ton kommt vor dem Regler (unabhängig von Lautstärke
-  und „Stumm“, wie bei NDI) und auch von einem Rechner ohne Tonausgabe. Er bleibt lippensynchron,
-  selbst wenn der Rechner kurz hängt: Unter
+  und „Stumm“, wie bei NDI), unter Windows und Linux auch von einem Rechner ohne Tonausgabe – ein Mac
+  sendet dann ohne Ton und sagt es. Er bleibt lippensynchron, selbst wenn der Rechner kurz hängt: Unter
   jedes Bild schreibt die Mottulbox, wann die Uhr des Videos bei ihm stand – nach derselben Uhr
   läuft der Ton –, und der Stream legt es genau dorthin, auch wenn es nach einem Hänger verspätet
   ankommt; fehlt ein Bild, steht das vorige einen Moment länger. Die Bilder liegen auf festen
