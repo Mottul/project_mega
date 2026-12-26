@@ -246,7 +246,8 @@ Jedes Werkzeug ist gleich aufgebaut:
   Klick nimmt dort 0,3 Sekunden lang kein ✕ etwas an; mehrere Einträge nacheinander zu entfernen
   geht weiter, etwa drei pro Sekunde. Auch „Abbrechen“ im YouTube-Downloader trifft nur einen
   Download. Im Video-Konverter bleibt nach „Abbrechen“ der Platz des Knopfs frei, damit ein zweiter
-  Klick nicht die Medien-Info daneben öffnet.
+  Klick nicht die Medien-Info daneben öffnet. Ebenso trifft ein Doppelklick auf das Auge im
+  Video-Player nichts von dem, was danach unter der Maus liegt.
 - **Nur einmal gestartet:** Ein zweiter Start (Doppelklick, während die Mottulbox schon läuft)
   öffnet keine zweite App, sondern holt das Hauptfenster der laufenden nach vorn – auch aus der
   Taskleiste. Zwei Programme auf denselben Einstellungen überschrieben sie sich sonst gegenseitig.
@@ -291,10 +292,11 @@ Playlist-Player für LED-Wände und Beamer.
   Jede Zeile der Liste zeigt Griff, Nummer (▶ beim laufenden Eintrag), Miniatur, Titel, Dauer
   und ✕. Was als Nächstes kommt, trägt die Marke **„Danach“** – auch bei Zufall, mit Loop „Eines“
   der laufende Eintrag selbst, am Ende ohne Loop keiner. **Der laufende Eintrag bleibt im Bild:**
-  Wechselt der Titel, rückt die Liste nach (nur die Liste, die Bühne bleibt stehen) – nicht,
-  während die Maus über der Liste bewegt oder gezogen wird, damit nichts unter dem Zeiger
-  wegrückt; das holt sie nach, sobald die Maus geht oder drei Sekunden still liegt (dieselbe
-  Regel wie bei den Abschnitten des Stage-Timers). **Umsortieren** am Griff ziehen, auch während es läuft;
+  Wechselt der Titel oder wird die Liste niedriger (Schublade auf, Vorschau eingeblendet), rückt sie
+  nach (nur die Liste, die Bühne bleibt stehen) – nicht, während die Maus über der Liste bewegt oder
+  gezogen wird, damit nichts unter dem Zeiger wegrückt; das holt sie nach, sobald die Maus geht oder
+  drei Sekunden still liegt (dieselbe Regel wie bei den Abschnitten des Stage-Timers).
+  **Umsortieren** am Griff ziehen, auch während es läuft;
   mit der Tastatur über die Pfeil-Knöpfe, die erscheinen, sobald ein Eintrag den Tastaturfokus
   hat. Medien aus der Bibliothek auf eine Zeile ziehen setzt sie davor ein, auf die freie Fläche
   ans Ende. Dasselbe Medium darf mehrmals in der Liste stehen: Beim Umsortieren, Einfügen und
@@ -313,14 +315,20 @@ Playlist-Player für LED-Wände und Beamer.
   **Restzeit** („−0:48“; bei Bildern die restliche Standzeit, grau, solange pausiert). Darunter
   Suchleiste und Transport: links der Ton – **„Stumm“** steht in Warnfarbe da, solange stumm
   geschaltet ist (der Player startet stumm) –, in der Mitte Zurück, Play/Pause, Weiter, rechts
-  Loop (Alle, Eines, Aus) und Zufall als Symbole (an = Akzentfarbe, der Name im Tooltip) und ein
-  ⓘ mit den Tastenkürzeln. In der 450 px breiten Bühne stehen Ton und Modi in einer zweiten
-  Zeile unter dem Transport; geht die Bühne im ganz schmalen Fenster über die volle Breite,
-  steht alles in einer Zeile, sobald der Platz reicht.
+  Loop (Alle, Eines, Aus) und Zufall als Symbole (an = Akzentfarbe, der Name im Tooltip), das Auge
+  für die Vorschau und ein ⓘ mit den Tastenkürzeln. In der 450 px breiten Bühne stehen Ton und Modi
+  in einer zweiten Zeile unter dem Transport; ist sie breiter (ohne Vorschau oder im ganz schmalen
+  Fenster), steht alles in einer Zeile, sobald der Platz reicht.
   Ganz unten **„Danach: …“** mit dem nächsten Titel – auch bei Zufall (der nächste ist vorab
   gewürfelt), mit Loop „Eines“ derselbe, am Ende ohne Loop „Ende“. FPS-Anzeige und (bei offenem
   Ausgabefenster) Live-Vorschau sind kleine Knöpfe oben links in der Vorschau, sichtbar beim
   Darüberfahren oder mit der Tastatur.
+- **Vorschau ausblenden** (das Auge rechts neben Zufall): für alle, die die Wand selbst sehen. Links
+  steht dann die Playlist über die volle Höhe – bei 1024 × 600 mit zehn statt fünf Einträgen –, rechts
+  Titel, Restzeit, Suchleiste und Transport, darunter die Bibliothek. Ganz schmal fällt nur das Bild
+  weg. Die Wiedergabe läuft dabei weiter, ohne Ausgabe auch mit Ton; eingeblendet steht das Bild gleich
+  an der richtigen Stelle. Bei offener Ausgabe spart es Rechenleistung, wenn „Live-Vorschau“ an ist: Das
+  Video läuft ausgeblendet kein zweites Mal. Die App merkt sich die Wahl, auch über einen Neustart.
 - **Auf die Wand eingebacken:** Medien werden beim Import auf die Wand-Auflösung gerechnet –
   Blur-Fill, schwarze Ränder oder Strecken – und als H.264/MP4 abgelegt, das Chromium
   hardwarebeschleunigt abspielt. GPU-Encoder (NVENC, QSV, AMF, VideoToolbox) werden erkannt und
@@ -510,9 +518,9 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   Verschieben und ✕. **Schnellstart:** Ist die Liste leer, legen die Knöpfe 5, 10, 15, 20 und 30 min
   gleich einen Abschnitt mit dieser Dauer an, danach genügt „Start“.
   **Der laufende Abschnitt bleibt im Bild:** Schaltet der Timer weiter, auch
-  von selbst, rückt die Liste nach (nur die Liste) – nicht, während die Maus über der Liste bewegt
-  wird oder in einem Feld der Liste getippt wird; das holt sie nach, sobald die Maus geht, drei
-  Sekunden still liegt oder das Feld verlassen ist. Ein Doppelklick auf ✕ entfernt nur einen
+  von selbst, oder wird das Fenster niedriger, rückt die Liste nach (nur die Liste) – nicht, während
+  die Maus über der Liste bewegt wird oder in einem Feld der Liste getippt wird; das holt sie nach,
+  sobald die Maus geht, drei Sekunden still liegt oder das Feld verlassen ist. Ein Doppelklick auf ✕ entfernt nur einen
   Abschnitt, wie in der Playlist des Video-Players. **Eine neue Dauer gilt sofort**, solange der
   Abschnitt noch mit voller Zeit bereitsteht. Läuft oder pausiert er schon, oder ist seine Zeit mit
   −1/+1 min verstellt, ändert sich auf der Bühne nichts: Die neue Dauer gilt dann ab „Abschnitt von

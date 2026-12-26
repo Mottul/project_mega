@@ -94,7 +94,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
 - **Löschen ohne Rückfrage** (✕, Papierkorb) in einer Liste, die nachrückt: immer über
   `ohneDoppelklick()` bzw. `useLoeschSperre()` aus `@renderer/lib/doppelklick` – der zweite Klick
   eines Doppelklicks träfe sonst den nächsten Eintrag. Start und Stopp an derselben Stelle: beide
-  über `useWechselSperre()` – sonst nimmt der zweite Klick den Start zurück.
+  über `useWechselSperre()` – sonst nimmt der zweite Klick den Start zurück. Ordnet ein Knopf alles um
+  (Vorschau des Players), hält `useSchild()` den zweiten Klick von dem fern, was danach dort liegt.
 - **Ausgabefenster** (Testbild, Player, Timer, OSC-Monitor) sind eigene
   BrowserWindows auf Renderer-Routen (`#/output`, `#/player-output`,
   `#/timer-output`, `#/osc-monitor`); der main-Prozess bleibt autoritativ
