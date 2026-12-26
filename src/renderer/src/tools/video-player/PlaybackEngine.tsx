@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '@renderer/lib/api'
+import { istMac } from '@renderer/lib/istMac'
 import {
   currentItem,
   EMPTY_PLAYER_STATE,
@@ -26,6 +27,9 @@ interface EngineProps {
    *  main-Prozess melden (api.player.ndiAudio). MediaElementSource koppelt die
    *  Elemente dabei von den Lautsprechern ab -> kein doppelter Ton. */
   audioTap?: boolean
+  /** Am Mac: Der Rechner hat keine Tonausgabe (mehr), der Tap hielte jedes Video mit Tonspur an. Ihn
+   *  loswerden kann nur eine neue Engine – ein <video> hängt für immer an seinem Ton-Kontext. */
+  onTonAusfall?: () => void
   /** Spiegel für NDI und Stream (ST6): Videobilder selbst in eine Leinwand zeichnen, im Rückruf
    *  jedes Bildes, und dabei melden, wann die Medien-Uhr das Bild zeigte (Wanduhr in ms, ST8). Was
    *  im Rückruf gezeichnet wird, landet im selben paint – auch die Kennung, die der Spiegel damit
@@ -88,6 +92,7 @@ export function PlaybackEngine({
   debug = false,
   showFps = false,
   audioTap = false,
+  onTonAusfall,
   onGezeichnet
 }: EngineProps): JSX.Element {
   const [state, setState] = useState<PlayerState>(EMPTY_PLAYER_STATE)
@@ -104,6 +109,8 @@ export function PlaybackEngine({
   const slotFits = useRef<('fill' | 'contain')[]>([objectFit, objectFit])
   const gezeichnetRef = useRef(onGezeichnet)
   gezeichnetRef.current = onGezeichnet
+  const tonAusfallRef = useRef(onTonAusfall)
+  tonAusfallRef.current = onTonAusfall
   const slotItems = useRef<(MediaItem | null)[]>([null, null])
   const activeRef = useRef(0)
   // bis wann (performance.now()) die Ebene, aus der ausgeblendet wird, noch zu sehen ist
@@ -604,6 +611,12 @@ export function PlaybackEngine({
   // Float32-Blöcke -> IPC -> NDI-Audioframes). Crossfades mischen sich dadurch
   // automatisch korrekt. Der Graph endet in Gain(0) -> lokal bleibt es stumm.
   // Fehler beim Aufbau werden an den main-Prozess gemeldet (sichtbar im Panel).
+  //
+  // Der Ton-Kontext gibt den Videos den Takt, und seiner kommt von der Tonausgabe des Rechners. Fehlt
+  // sie oder war 30 s lang nichts zu hören – hier ist es immer still –, nimmt Chromium stattdessen
+  // einen Zeitgeber alle 10 ms und lässt aus, was zu spät kommt. Unter Windows und Linux stimmt er. Der
+  // Mac weckt ihn zu selten: Auf den Macs der CI liefen Videos mit Tonspur dann zu langsam, teils mit
+  // einem Viertel ihres Tempos, und die Playlist mit ihnen. Dort nehmen wir ihn deshalb nie.
   useEffect(() => {
     if (!audioTap) return
     let cancelled = false
@@ -623,7 +636,12 @@ export function PlaybackEngine({
     }
     const setup = async (): Promise<void> => {
       ctx = new AudioContext({ sampleRate: 48000 })
-      ctx.addEventListener('statechange', () => void ohneGeraet().catch(gescheitert))
+      // `error` kommt auch, wenn der Kontext noch gar nicht lief – der Wechsel des Zustands dann nicht
+      const ausfall = (): void => {
+        if (!cancelled) tonAusfallRef.current?.()
+      }
+      if (istMac) ctx.addEventListener('error', ausfall, { once: true })
+      else ctx.addEventListener('statechange', () => void ohneGeraet().catch(gescheitert))
       // Worklet als Blob-URL laden: funktioniert in dev UND paketiert (asar)
       // identisch; CSP erlaubt blob: für script/worker.
       const blobUrl = URL.createObjectURL(
@@ -640,10 +658,14 @@ export function PlaybackEngine({
         numberOfOutputs: 1,
         outputChannelCount: [2]
       })
-      const silent = ctx.createGain()
-      silent.gain.value = 0
-      tap.connect(silent)
-      silent.connect(ctx.destination)
+      // Am Mac hängt der Tap nicht am Ausgang: Einen losen Knoten rechnet Chromium trotzdem mit, und
+      // solange es einen gibt, bleibt es beim Takt der Tonausgabe, auch nach 30 s Stille
+      if (!istMac) {
+        const silent = ctx.createGain()
+        silent.gain.value = 0
+        tap.connect(silent)
+        silent.connect(ctx.destination)
+      }
       tap.port.onmessage = (ev: MessageEvent<{ channels: Float32Array[]; frame: number }>) => {
         if (!ctx) return
         // Wann wurde das letzte Sample gerendert? ctx.currentTime steht am Anfang des nächsten

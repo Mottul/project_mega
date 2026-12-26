@@ -21,6 +21,7 @@ import {
   portFree,
   runSteps,
   Skip,
+  sleep,
   waitFor
 } from './harness.mjs'
 
@@ -36,7 +37,7 @@ const WERKZEUG = '/tool/video-player'
 const medien = {}
 const brauchtMedien = () => {
   if (!ffmpeg) throw new Skip('kein gebündeltes ffmpeg')
-  assert.equal(Object.keys(medien).length, 6, 'Testmedien nicht im Player')
+  assert.equal(Object.keys(medien).length, 7, 'Testmedien nicht im Player')
 }
 
 const cmd = (c) => page.evaluate((x) => window.api.player.command(x), c)
@@ -139,6 +140,19 @@ async function laeuftWeiter(n, was, kurz = 1) {
   assert.deepEqual(zurueck, [], `${bild} – ein Titel begann neu`)
 }
 
+/** Tempo des Videos im Spiegel, gemessen über `sek` Sekunden: 1 = so schnell wie die Uhr */
+async function tempoImSpiegel(sek) {
+  const stand = () =>
+    seite('/player-ndi').evaluate(() => {
+      const v = [...document.querySelectorAll('video')].find((v) => !v.paused)
+      return { video: v?.currentTime ?? 0, uhr: performance.now() / 1000 }
+    })
+  const vorher = await stand()
+  await sleep(sek * 1000)
+  const nachher = await stand()
+  return (nachher.video - vorher.video) / (nachher.uhr - vorher.uhr)
+}
+
 /** Letzte Zeile des Wachhaltens im Protokoll (der Abgleich im main läuft alle drei Sekunden) */
 const wachZeile = () =>
   readFileSync(join(userData, 'avtoolbox-debug.log'), 'utf8')
@@ -151,26 +165,33 @@ try {
 
   await runSteps('Video-Player: Die Playlist läuft weiter', [
     [
-      'Vorbereitung: drei Bilder und drei Videos mit stiller Tonspur',
+      'Vorbereitung: drei Bilder und vier Videos mit stiller Tonspur, das letzte 50 s lang',
       async () => {
         if (!ffmpeg) throw new Skip('kein gebündeltes ffmpeg')
         assert.equal(await portFree(PORT), true, `Port ${PORT} ist belegt`)
-        const quellen = ['red', 'green', 'blue'].flatMap((farbe, i) => {
-          const bild = join(userData, `Bild ${i + 1}.png`)
-          const film = join(userData, `Film ${i + 1}.mp4`)
-          const lavfi = ['-v', 'error', '-y', '-f', 'lavfi', '-i']
+        const lavfi = ['-v', 'error', '-y', '-f', 'lavfi', '-i']
+        const bild = (nr, farbe) => {
+          const datei = join(userData, `Bild ${nr}.png`)
           execFileSync(ffmpeg, [
             ...lavfi,
             `color=c=${farbe}:s=640x360`,
-            ...['-frames:v', '1', bild]
+            ...['-frames:v', '1', datei]
           ])
+          return datei
+        }
+        const film = (nr, sek) => {
+          const datei = join(userData, `Film ${nr}.mp4`)
           execFileSync(ffmpeg, [
-            ...[...lavfi, 'testsrc2=s=640x360:r=30:d=2'],
+            ...[...lavfi, `testsrc2=s=640x360:r=30:d=${sek}`],
             ...['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-shortest', '-c:a', 'aac'],
-            ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', film]
+            ...['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', datei]
           ])
-          return [bild, film]
-        })
+          return datei
+        }
+        const quellen = [
+          ...['red', 'green', 'blue'].map((farbe, i) => bild(i + 1, farbe)),
+          ...[2, 2, 2, 50].map((sek, i) => film(i + 1, sek))
+        ]
         await page.evaluate(
           (sources) =>
             window.api.player.import({
@@ -181,7 +202,7 @@ try {
           quellen
         )
         const liste = () => page.evaluate(() => window.api.player.libraryList())
-        await waitFor(async () => (await liste()).length === 6, 60_000)
+        await waitFor(async () => (await liste()).length === 7, 60_000)
         for (const m of await liste()) medien[m.title.slice(0, 6)] = m.id
         await cmd({ type: 'setTransition', transition: 'cut' })
         brauchtMedien()
@@ -321,8 +342,30 @@ try {
       }
     ],
     [
+      // Der Spiegel ist immer still. Nach 30 s Stille nimmt Chromium statt der Tonausgabe einen
+      // Zeitgeber, und am Mac ging der nach – ein Video mit Tonspur lief dann zu langsam.
+      'nur der Stream, ein langes Video: Nach 30 s läuft es noch in seinem Tempo',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await werkzeugZu()
+        await streamAn()
+        const beginn = performance.now()
+        await spiele([medien['Film 4']])
+        assert.ok(await video('/player-ndi', 'läuft'), 'der Spiegel spielt nicht')
+        const vorher = await tempoImSpiegel(6)
+        await sleep(Math.max(0, 33_000 - (performance.now() - beginn)))
+        const nachher = await tempoImSpiegel(6)
+        console.log(
+          `    Tempo des Videos: anfangs ${vorher.toFixed(2)}, nach 33 s ${nachher.toFixed(2)}`
+        )
+        assert.ok(Math.abs(nachher - 1) < 0.1, `nach 33 s Tempo ${nachher.toFixed(2)} statt 1`)
+      }
+    ],
+    [
       // Neu gestartet mit Chromiums Schalter, der jede Tonausgabe scheitern lässt. Der Ton-Abgriff
-      // stand dann, und mit ihm jedes Video mit Tonspur: Der Stream zeigte sein erstes Bild.
+      // stand dann, und mit ihm jedes Video mit Tonspur: Der Stream zeigte sein erstes Bild. Am Mac
+      // geht es stumm weiter (PlayerNdiOutput), und der Stream sagt das.
       'ein Rechner ohne Tonausgabe: Der Stream und mit ihm die Playlist laufen trotzdem',
       async () => {
         brauchtMedien()
@@ -333,6 +376,9 @@ try {
         await streamAn()
         await spiele([medien['Film 1'], medien['Film 2'], medien['Film 3']])
         await laeuftWeiter(3, 'ohne Tonausgabe', 2)
+        const { error } = await page.evaluate(() => window.api.player.streamStatus())
+        if (process.platform === 'darwin') assert.match(error ?? '', /ohne Ton/)
+        else assert.equal(error, null)
       }
     ]
   ])
