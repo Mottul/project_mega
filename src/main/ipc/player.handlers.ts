@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { ausgabeZiel } from '@shared/ausgabe'
 import { Channels, MEDIA_PROTOCOL } from '@shared/ipc-contracts'
 import { MEDIA_EXTENSIONS } from '@shared/mediaExtensions'
+import { vorschauGebraucht } from '@shared/player'
 import {
   FIT_MODES,
   type FitMode,
@@ -50,12 +51,16 @@ import {
   stopRemote
 } from '../services/player/remoteServer'
 import { raeumeHalbeUploads } from '../services/player/uploads'
-import { beiSeitenwechsel, zeigtRoute } from '../services/windows/appWindows'
+import { beiSeitenwechsel, haltWach, zeigtRoute } from '../services/windows/appWindows'
 import { registerRemoteControl } from './remoteControls'
 import { getSettings, setSettings } from '../services/store'
 import { handle } from './kanal'
 
 let wired = false
+
+const WERKZEUG = '/tool/video-player'
+/** Solange die Vorschau treibt oder zu hören ist, läuft ihr Fenster auch minimiert weiter */
+const vorschauWachhalten = (): void => haltWach(WERKZEUG, vorschauGebraucht(getPlayerState()))
 
 /** Ein Medium kam dazu, wurde anders oder ist weg: allen Fenstern und dem Handy sagen */
 function bibliothekGeaendert(): void {
@@ -80,13 +85,17 @@ function wireSinks(): void {
     broadcast(Channels.player.onState, state)
     pushRemoteState(state)
     liveAbgleich()
+    vorschauWachhalten()
   })
   setTickSink((tick) => {
     broadcast(Channels.player.onTick, tick)
     pushRemoteTick(tick)
   })
-  setWerkzeugOffen(() => zeigtRoute('/tool/video-player'))
-  beiSeitenwechsel(werkzeugGewechselt)
+  setWerkzeugOffen(() => zeigtRoute(WERKZEUG))
+  beiSeitenwechsel(() => {
+    werkzeugGewechselt()
+    vorschauWachhalten()
+  })
 }
 
 export function registerPlayerHandlers(): void {

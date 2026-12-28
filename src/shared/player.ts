@@ -55,6 +55,18 @@ export function treiber(
   return state.ndiActive || state.streamActive ? 'spiegel' : 'vorschau'
 }
 
+/**
+ * Muss die Vorschau weiterlaufen, auch wenn niemand ihr Fenster sieht (minimiert, verdeckt)? Ja,
+ * solange sie die Playlist treibt oder zu hören ist. Zeigt sie nur stumm mit, darf Chromium sie
+ * anhalten – das spart in der Show Rechenzeit, und zurück im Bild zieht sie nach (gleichlauf.ts).
+ */
+export function vorschauGebraucht(
+  state: Pick<PlayerState, 'playing' | 'muted' | 'outputOpen' | 'ndiActive' | 'streamActive'>
+): boolean {
+  if (!state.playing || state.outputOpen) return false
+  return treiber(state) === 'vorschau' || !state.muted
+}
+
 /** Index des nächsten Mediums (−1 = nichts mehr / gestoppt).
  *  Bewusst DETERMINISTISCH (auch bei Shuffle): main würfelt `shuffleNext` vorab,
  *  hier wird nur gelesen -> Engine-Preload und main wählen garantiert dasselbe

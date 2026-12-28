@@ -9,6 +9,7 @@ import {
   type PlayerRolle
 } from '@shared/player'
 import type { MediaItem, PatternId, PlayerState } from '@shared/types'
+import { nachziehen, type Meldung } from './gleichlauf'
 import { IdlePattern } from './IdlePattern'
 import { kennungNachMedienUhr } from './kennungNachMedienUhr'
 import { NDI_AUDIO_WORKLET_SRC } from './ndiAudioWorkletSource'
@@ -499,6 +500,39 @@ export function PlaybackEngine({
     earlyEndedAt.current = seekSeq
     void api.player.command({ type: 'ended', seekSeq })
   }
+
+  // Zeigt die Vorschau nur mit, bleibt sie bei der Engine, die treibt (gleichlauf.ts). Nicht der
+  // Spiegel: Er läuft nie gedrosselt, und im Stream sähe man den Sprung.
+  useEffect(() => {
+    if (rolle !== 'vorschau') return
+    let meldung: Meldung | null = null
+    let gesprungen = -Infinity
+    const abgleichen = (): void => {
+      const s = stateRef.current
+      const jetzt = performance.now()
+      // Zeigt sie den Titel noch nicht, setzt ihn gleich der Controller; nach einem Sprung braucht
+      // das Video einen Moment, bis es wieder läuft
+      if (document.hidden || treiber(s) === rolle || lastSeek.current !== s.seekSeq) return
+      const slot = activeRef.current
+      const v = videoRefs.current[slot]
+      const item = slotItems.current[slot]
+      if (!v || !item || item.kind === 'image' || v.ended || v.seeking) return
+      if (jetzt - gesprungen < 1000) return
+      const ziel = nachziehen(v, meldung, s, jetzt)
+      if (ziel === null) return
+      gesprungen = jetzt
+      v.currentTime = ziel
+    }
+    const abmelden = api.player.onTick(({ positionSec }) => {
+      meldung = { positionSec, ms: performance.now(), seekSeq: stateRef.current.seekSeq }
+      abgleichen()
+    })
+    document.addEventListener('visibilitychange', abgleichen)
+    return () => {
+      abmelden()
+      document.removeEventListener('visibilitychange', abgleichen)
+    }
+  }, [rolle])
 
   // FPS-Anzeige: tatsächlich dargestellte Videobilder/s des aktiven <video>
   // (per getVideoPlaybackQuality gepollt). 0 = pausiert/Bild/kein Video.
