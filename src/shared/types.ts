@@ -905,7 +905,9 @@ export interface PlayerState {
   /** Stream fürs Heimnetz läuft – der Startbildschirm zeigt dann „Ausgabe“ */
   streamActive: boolean
   wall: WallResolution
-  seekSeq: number // monotone Seek-Marke -> Ausgabefenster setzt currentTime
+  /** Steigt mit jedem Titelwechsel und jedem Sprung: Die Engines setzen dann ihre Stelle auf
+   *  `positionSec`, und was sie melden, nennt die Marke, zu der es gehört */
+  seekSeq: number
   /** Bei Shuffle: VORAB gewürfelter nächster Index (-1 = keiner). Main würfelt,
    *  alle Fenster lesen denselben Wert -> das vorgeladene Medium ist garantiert
    *  das, das beim Track-Ende auch wirklich gespielt wird (gapless). */
@@ -941,7 +943,9 @@ export type PlayerCommand =
   | { type: 'setDefaultFit'; fit: FitMode } // Aufbereitung für neue Importe/Uploads (Tablet)
   | { type: 'setIdlePattern'; pattern: PatternId | 'off' }
   | { type: 'setIdleMedia'; url: string | null; kind: 'image' | 'video' | null }
-  | { type: 'ended' } // vom Ausgabefenster gemeldet: aktuelles Medium fertig
+  /** Titel zu Ende, gemeldet von der Engine, die treibt (treiber in shared/player.ts). Gilt nur für
+   *  den Titel mit dieser Marke – ein zweites Fenster schaltete sonst noch einmal weiter */
+  | { type: 'ended'; seekSeq: number }
 
 /* --------------------------- Stage-Timer & Uhr --------------------------- */
 // Sprechzeit-Timer mit Vollbild-Ausgabe (Referentenmonitor). Der main-Prozess

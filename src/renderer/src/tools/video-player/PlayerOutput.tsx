@@ -22,7 +22,7 @@ export function PlayerOutput(): JSX.Element {
   }, [])
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
-      <PlaybackEngine objectFit="fill" debug={debug} />
+      <PlaybackEngine rolle="ausgabe" objectFit="fill" debug={debug} />
       <OutputCloseButton onClose={() => void api.player.closeOutput()} />
     </div>
   )

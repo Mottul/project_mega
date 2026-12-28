@@ -65,6 +65,16 @@ export function zeigtRoute(route: string): boolean {
   )
 }
 
+/** Ruft `fn` nach jedem Seitenwechsel und jedem Schließen eines Fensters – danach kann
+ *  `zeigtRoute` etwas anderes sagen. Gilt für alle Fenster, die ab jetzt entstehen. */
+export function beiSeitenwechsel(fn: () => void): void {
+  app.on('browser-window-created', (_e, win) => {
+    win.webContents.on('did-navigate', fn)
+    win.webContents.on('did-navigate-in-page', fn)
+    win.once('closed', fn)
+  })
+}
+
 /** Ein vorhandenes Fenster zeigen, auch aus der Taskleiste – wer noch einmal klickt, sucht es. */
 export function nachVorn(win: BrowserWindow): void {
   if (win.isMinimized()) win.restore()

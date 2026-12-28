@@ -1,6 +1,6 @@
-// Autoritativer Player-Zustand im main-Prozess. Desktop-UI und (später) Tablet
-// schicken Befehle hierher; das Ausgabefenster meldet Position/Ende zurück. Jede
-// Änderung wird an ALLE Fenster gebroadcastet -> ein einziger, geteilter Zustand.
+// Autoritativer Player-Zustand im main-Prozess. Desktop-UI und Handy schicken Befehle
+// hierher; die Engine, die treibt (treiber in shared/player.ts), meldet Position/Ende zurück.
+// Jede Änderung wird an ALLE Fenster gebroadcastet -> ein einziger, geteilter Zustand.
 
 import { EMPTY_PLAYER_STATE, nextIndex, prevIndex, rollShuffleNext } from '@shared/player'
 import type { MediaItem, PlayerCommand, PlayerState, PlayerTick } from '@shared/types'
@@ -43,6 +43,8 @@ let werkzeugOffen = (): boolean => false
 export function setWerkzeugOffen(fn: () => boolean): void {
   werkzeugOffen = fn
 }
+/** War es beim letzten Seitenwechsel offen? (werkzeugGewechselt) */
+let werkzeugWarOffen = false
 
 export function getPlayerState(): PlayerState {
   ensureInit()
@@ -128,9 +130,8 @@ function keepEntries(entries: (MediaItem | null)[]): void {
   state.playlist = entries.filter((m): m is MediaItem => m !== null)
   if (state.playlist.length === 0) goToIndex(-1, false)
   else if (currentGone) {
-    const next = indexAfterCurrentGone(state.index - indexShift)
-    if (next < 0) goToIndex(-1, false)
-    else state.index = next
+    // von vorn: Vorher blieb die Stelle des weggefallenen stehen, der nächste begann mittendrin
+    goToIndex(indexAfterCurrentGone(state.index - indexShift), state.playing)
   } else if (state.index >= 0) state.index -= indexShift
 }
 
@@ -139,7 +140,7 @@ function goToIndex(i: number, play: boolean): void {
   state.positionSec = 0
   state.durationSec = i >= 0 ? (state.playlist[i]?.durationSec ?? 0) : 0
   state.playing = i >= 0 ? play : false
-  state.seekSeq++ // Ausgabefenster: neu laden + ggf. auf 0 setzen
+  state.seekSeq++ // die Engines beginnen den Titel von vorn
 }
 
 export function applyCommand(cmd: PlayerCommand): void {
@@ -161,11 +162,14 @@ export function applyCommand(cmd: PlayerCommand): void {
       goToIndex(prevIndex(state), state.playing)
       break
     case 'ended': {
+      // Von einem Titel, der nicht mehr dran ist: Das Werkzeug ist in einem zweiten Fenster offen,
+      // oder jemand ist gerade gesprungen. Sonst fiele der nächste Titel aus (B60)
+      if (cmd.seekSeq !== state.seekSeq) return
       const ni = nextIndex(state)
       if (ni < 0) {
         state.playing = false // Ende ohne Loop -> stehen bleiben
       } else {
-        goToIndex(ni, true)
+        goToIndex(ni, state.playing)
       }
       break
     }
@@ -288,9 +292,11 @@ export function applyCommand(cmd: PlayerCommand): void {
   emitState()
 }
 
-/** Vom Ausgabefenster: aktuelle Position/Dauer. Nur leichter Tick (kein State). */
-export function reportPlayback(positionSec: number, durationSec: number): void {
+/** Position und Dauer von der Engine, die treibt. Nur leichter Tick (kein State). Gehört die
+ *  Meldung zu einem Titel von eben, verstellte sie die Stelle des neuen: verworfen. */
+export function reportPlayback(positionSec: number, durationSec: number, seekSeq: number): void {
   ensureInit()
+  if (seekSeq !== state.seekSeq) return
   state.positionSec = positionSec
   if (durationSec > 0) state.durationSec = durationSec
   tickSink({ positionSec, durationSec: state.durationSec })
@@ -307,6 +313,20 @@ const zuSehen = (): number =>
  */
 function ausgabeZuEnde(): void {
   if (zuSehen() === 0) state.playing = false
+}
+
+/**
+ * Ein Fenster der App hat die Seite gewechselt oder ist zu. Ging damit das Werkzeug zu, gilt
+ * dasselbe: Zeigt den Player nichts mehr, hält er an derselben Stelle an (B60). Nur in diesem
+ * Moment – sonst hielte jeder andere Seitenwechsel an, was jemand vom Handy gestartet hat.
+ */
+export function werkzeugGewechselt(): void {
+  const offen = werkzeugOffen()
+  const zugegangen = werkzeugWarOffen && !offen
+  werkzeugWarOffen = offen
+  if (!zugegangen || !state.playing || zuSehen() > 0) return
+  state.playing = false
+  emitState()
 }
 
 /** Spielt er, und hielte er an, wenn eine Ausgabe jetzt endet? (Rückfrage in live/jetztLive.ts) */

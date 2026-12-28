@@ -427,9 +427,13 @@ try {
         const zu = await spieler()
         assert.ok(await ueber(zu.positionSec + 0.5), 'die Vorschau im Werkzeug übernimmt nicht')
 
-        // Vom Startbildschirm aus ist das Werkzeug zu, nichts zeigt den Player mehr: Er hält an
+        // Vom Startbildschirm aus ist das Werkzeug zu, nichts zeigt den Player mehr: Er hält an –
+        // schon beim Verlassen des Werkzeugs (B60) und wieder, wenn die letzte Ausgabe endet
         await openRoute(page, '/')
+        const steht = await waitFor(async () => !(await spieler()).playing, 3_000, 50)
+        assert.ok(steht, 'er spielt weiter, obwohl ihn nichts zeigt')
         await page.evaluate(() => window.api.player.openOutput('fenster'))
+        await befehl({ type: 'play' })
         const weiter = await ueber((await spieler()).positionSec + 0.5)
         assert.ok(weiter, 'die Ausgabe spielt nicht')
         await fragenHalten()

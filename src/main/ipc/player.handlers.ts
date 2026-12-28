@@ -30,7 +30,8 @@ import {
   reportPlayback,
   setStateSink,
   setTickSink,
-  setWerkzeugOffen
+  setWerkzeugOffen,
+  werkzeugGewechselt
 } from '../services/player/playerState'
 import { closePlayerOutput, openPlayerOutput } from '../services/player/playerWindow'
 import { getPlayerNdiStatus, startPlayerNdi, stopPlayerNdi } from '../services/player/playerNdi'
@@ -49,7 +50,7 @@ import {
   stopRemote
 } from '../services/player/remoteServer'
 import { raeumeHalbeUploads } from '../services/player/uploads'
-import { zeigtRoute } from '../services/windows/appWindows'
+import { beiSeitenwechsel, zeigtRoute } from '../services/windows/appWindows'
 import { registerRemoteControl } from './remoteControls'
 import { getSettings, setSettings } from '../services/store'
 import { handle } from './kanal'
@@ -85,6 +86,7 @@ function wireSinks(): void {
     pushRemoteTick(tick)
   })
   setWerkzeugOffen(() => zeigtRoute('/tool/video-player'))
+  beiSeitenwechsel(werkzeugGewechselt)
 }
 
 export function registerPlayerHandlers(): void {
@@ -184,8 +186,8 @@ export function registerPlayerHandlers(): void {
   // Wiedergabe & Ausgabe
   handle(Channels.player.getState, () => getPlayerState())
   handle(Channels.player.command, (_e, cmd: PlayerCommand) => applyCommand(cmd))
-  handle(Channels.player.report, (_e, positionSec: number, durationSec: number) =>
-    reportPlayback(positionSec, durationSec)
+  handle(Channels.player.report, (_e, positionSec, durationSec, seekSeq) =>
+    reportPlayback(positionSec, durationSec, seekSeq)
   )
   handle(Channels.player.openOutput, (_e, z: unknown) => {
     const ziel = ausgabeZiel(z)

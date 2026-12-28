@@ -8,12 +8,12 @@ import { ChevronDown, FileText } from 'lucide-react'
 import { projectDisplayName } from '@shared/projectFile'
 import { Button } from '@renderer/components/ui/button'
 import { api } from '@renderer/lib/api'
+import { istMac } from '@renderer/lib/istMac'
 import type { ProjectFileControls } from '@renderer/lib/projectFile'
 import { useSettings } from '@renderer/lib/settings'
 import { cn } from '@renderer/lib/utils'
 
-const isMac = navigator.platform.toLowerCase().includes('mac')
-const MOD = isMac ? '⌘' : 'Strg+'
+const MOD = istMac ? '⌘' : 'Strg+'
 
 /** Eintrag eines Leisten-Menüs (auch im Mini-Manual: Menü „Handy“) */
 export function MenuItem({
@@ -109,7 +109,7 @@ export function ProjectFileMenu({ file }: { file: ProjectFileControls }): JSX.El
             </MenuItem>
             <MenuItem
               onClick={() => run(file.saveAs)}
-              shortcut={`${MOD}${isMac ? '⇧' : 'Umschalt+'}S`}
+              shortcut={`${MOD}${istMac ? '⇧' : 'Umschalt+'}S`}
             >
               Speichern unter …
             </MenuItem>
