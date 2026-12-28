@@ -11,6 +11,7 @@ import {
 } from '@shared/types'
 import { broadcast } from '../services/broadcast'
 import { showOpenDialog } from '../services/fileDialogs'
+import { liveAbgleich } from '../services/live/jetztLive'
 import { convertManager } from '../services/player/convertManager'
 import { detectEncoders } from '../services/player/encoder'
 import {
@@ -28,7 +29,8 @@ import {
   refreshPlaylist,
   reportPlayback,
   setStateSink,
-  setTickSink
+  setTickSink,
+  setWerkzeugOffen
 } from '../services/player/playerState'
 import { closePlayerOutput, openPlayerOutput } from '../services/player/playerWindow'
 import { getPlayerNdiStatus, startPlayerNdi, stopPlayerNdi } from '../services/player/playerNdi'
@@ -47,6 +49,7 @@ import {
   stopRemote
 } from '../services/player/remoteServer'
 import { raeumeHalbeUploads } from '../services/player/uploads'
+import { zeigtRoute } from '../services/windows/appWindows'
 import { registerRemoteControl } from './remoteControls'
 import { getSettings, setSettings } from '../services/store'
 import { handle } from './kanal'
@@ -75,11 +78,13 @@ function wireSinks(): void {
   setStateSink((state) => {
     broadcast(Channels.player.onState, state)
     pushRemoteState(state)
+    liveAbgleich()
   })
   setTickSink((tick) => {
     broadcast(Channels.player.onTick, tick)
     pushRemoteTick(tick)
   })
+  setWerkzeugOffen(() => zeigtRoute('/tool/video-player'))
 }
 
 export function registerPlayerHandlers(): void {

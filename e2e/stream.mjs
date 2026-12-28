@@ -108,6 +108,18 @@ const needClip = () => {
   if (!geladen) throw new Skip('Testclip nicht im Player')
 }
 /**
+ * Player-Stream mit anderen Werten neu starten. Das Werkzeug ist dabei zu: Mit dem Stream hält der
+ * Player an (F25). Ohne „play“ danach ginge nur ein Standbild hinaus, und die Lastmessungen (ST9,
+ * ST10) blieben grün, ohne etwas zu messen.
+ */
+const playerStreamNeu = async (cfg) => {
+  await page.evaluate(() => window.api.player.streamStop())
+  assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
+  const st = await page.evaluate((c) => window.api.player.streamStart(c), cfg)
+  assert.equal(st.running, true, st.error ?? '')
+  await page.evaluate(() => window.api.player.command({ type: 'play' }))
+}
+/**
  * Womit der Stream hier kodiert und wie weit er während eines Imports hinter der Uhr liegen darf –
  * eine Regel für ST9 und ST10. Erst aufrufen, wenn der Player-Stream einmal lief (Zeile im Protokoll).
  *
@@ -772,13 +784,7 @@ try {
           `    Stream und Wand ${VOLL.width} × ${VOLL.height}` +
             (knapp ? ` (libx264 und ${availableParallelism()} Kerne)` : '')
         )
-        const streamNeu = async (cfg) => {
-          await page.evaluate(() => window.api.player.streamStop())
-          assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
-          const st = await page.evaluate((c) => window.api.player.streamStart(c), cfg)
-          assert.equal(st.running, true, st.error ?? '')
-        }
-        await streamNeu({ ...playerCfg, ...VOLL, bitrateKbps: knapp ? 3000 : 6000 })
+        await playerStreamNeu({ ...playerCfg, ...VOLL, bitrateKbps: knapp ? 3000 : 6000 })
         let jobIds = []
         try {
           const logVorher = readFileSync(logDatei, 'utf8').length
@@ -855,7 +861,7 @@ try {
           for (const id of jobIds)
             await page.evaluate((i) => window.api.player.convertCancel(i), id)
           // die folgenden Schritte erwarten den Stream wie vorher
-          await streamNeu(playerCfg)
+          await playerStreamNeu(playerCfg)
         }
       }
     ],
@@ -879,14 +885,7 @@ try {
         const timerUrl = url
         let jobId = null
         try {
-          await page.evaluate(() => window.api.player.streamStop())
-          assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
-          const sp = await page.evaluate((c) => window.api.player.streamStart(c), {
-            ...playerCfg,
-            ...G,
-            bitrateKbps: cpu ? 3000 : 6000
-          })
-          assert.equal(sp.running, true, sp.error ?? '')
+          await playerStreamNeu({ ...playerCfg, ...G, bitrateKbps: cpu ? 3000 : 6000 })
           const st = await page.evaluate((c) => window.api.timer.streamStart(c), {
             ...cfg,
             ...G,
@@ -967,10 +966,7 @@ try {
           // erst den Auftrag weg, sonst startet er, sobald der Timer-Stream endet
           if (jobId) await page.evaluate((id) => window.api.player.convertCancel(id), jobId)
           await page.evaluate(() => window.api.timer.streamStop())
-          await page.evaluate(() => window.api.player.streamStop())
-          assert.ok(await waitFor(() => portFree(PLAYER_PORT), 5000), 'Port bleibt belegt')
-          const sp = await page.evaluate((c) => window.api.player.streamStart(c), playerCfg)
-          assert.equal(sp.running, true, sp.error ?? '')
+          await playerStreamNeu(playerCfg)
         }
       }
     ],

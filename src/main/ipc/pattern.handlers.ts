@@ -10,6 +10,7 @@ import type {
 } from '@shared/types'
 import { broadcast, sendeAn } from '../services/broadcast'
 import { showSaveDialog } from '../services/fileDialogs'
+import { liveAbgleich } from '../services/live/jetztLive'
 import { exportColorLoop, exportPatternVideo } from '../services/pattern/patternVideo'
 import {
   closePattern,
@@ -28,11 +29,17 @@ export function registerPatternHandlers(): void {
     const ziel = ausgabeZiel(z)
     if (ziel != null) openPattern(config, ziel)
   })
-  handle(Channels.patterns.update, (_e, config: PatternConfig) => updatePattern(config))
+  handle(Channels.patterns.update, (_e, config: PatternConfig) => {
+    updatePattern(config)
+    liveAbgleich()
+  })
   handle(Channels.patterns.close, () => closePattern())
   handle(Channels.patterns.current, () => getCurrentConfig())
   handle(Channels.patterns.isOpen, () => isPatternOpen())
-  setPatternOutputSink((open) => broadcast(Channels.patterns.onOutputChanged, open))
+  setPatternOutputSink((open) => {
+    broadcast(Channels.patterns.onOutputChanged, open)
+    liveAbgleich()
+  })
 
   handle(Channels.patterns.savePng, async (e, bytes: Uint8Array, suggestedName: string) => {
     const win = BrowserWindow.fromWebContents(e.sender)

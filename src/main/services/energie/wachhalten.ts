@@ -10,7 +10,8 @@
 
 import { powerSaveBlocker } from 'electron'
 import { laufendStand } from '../beenden/laufend'
-import { laufendesAus } from '../beenden/laufendText'
+import { laufendesAus, type LaufendStand } from '../beenden/laufendText'
+import { liveAbgleich } from '../live/jetztLive'
 import { logLine } from '../log'
 import { akkuAbgleich } from '../showcheck/akku'
 import { wachBedarf, type WachBedarf } from './wachBedarf'
@@ -26,26 +27,33 @@ let sperre: { bedarf: Exclude<WachBedarf, null>; id: number } | null = null
 let takt: ReturnType<typeof setInterval> | null = null
 let fehlerGemeldet = false
 
+function sperreAnpassen(stand: LaufendStand): void {
+  const bedarf = wachBedarf(stand)
+  if (bedarf === (sperre?.bedarf ?? null)) return
+  // erst die neue Sperre, dann die alte lösen: beim Wechsel der Art nie einen Moment ohne
+  const alt = sperre
+  sperre = bedarf ? { bedarf, id: powerSaveBlocker.start(ART[bedarf]) } : null
+  if (alt) powerSaveBlocker.stop(alt.id)
+  logLine(
+    '[wach]',
+    bedarf === 'bildschirm'
+      ? 'Bildschirm bleibt an:'
+      : bedarf === 'rechner'
+        ? 'Rechner bleibt wach:'
+        : 'Energiesparen wieder frei',
+    bedarf ? laufendesAus(stand).join('; ') : ''
+  )
+}
+
 function abgleichen(): void {
   try {
     const stand = laufendStand()
     // Akku-Warnung im selben Takt und aus derselben Liste (Show-Check, G3)
     akkuAbgleich(laufendesAus(stand))
-    const bedarf = wachBedarf(stand)
-    if (bedarf === (sperre?.bedarf ?? null)) return
-    // erst die neue Sperre, dann die alte lösen: beim Wechsel der Art nie einen Moment ohne
-    const alt = sperre
-    sperre = bedarf ? { bedarf, id: powerSaveBlocker.start(ART[bedarf]) } : null
-    if (alt) powerSaveBlocker.stop(alt.id)
-    logLine(
-      '[wach]',
-      bedarf === 'bildschirm'
-        ? 'Bildschirm bleibt an:'
-        : bedarf === 'rechner'
-          ? 'Rechner bleibt wach:'
-          : 'Energiesparen wieder frei',
-      bedarf ? laufendesAus(stand).join('; ') : ''
-    )
+    sperreAnpassen(stand)
+    // „Jetzt live“ (F25): was kein Dienst meldet, etwa die Zuschauer eines Streams. Zuletzt – an
+    // einem Fehler der Anzeige darf die Sperre nicht hängen
+    liveAbgleich(stand)
   } catch (err) {
     // im Takt: nicht alle drei Sekunden dieselbe Zeile ins Protokoll
     if (!fehlerGemeldet) logLine('[wach] Abgleich fehlgeschlagen:', String(err))

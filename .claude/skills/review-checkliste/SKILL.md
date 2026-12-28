@@ -367,7 +367,11 @@ wo nicht anders gesagt):
 - **Eine Rückfrage gilt für den Stand, nach dem sie fragt.** „Playlist leeren (3 Einträge)?“ – lädt
   währenddessen das Handy eine andere Playlist, leerte „clear“ die neue. Nach der Antwort den Stand
   im main mit dem gefragten vergleichen und bei Abweichung neu fragen.
-  Nennt die Frage eine Zahl, gilt das doppelt („Bibliothek leeren (13 Medien)?“, B14).
+  Nennt die Frage eine Zahl, gilt das doppelt („Bibliothek leeren (13 Medien)?“, B14). Am sichersten
+  vergleicht der main in demselben Aufruf, der dann ausführt: Der Renderer schickt mit, wonach er
+  gefragt hat, und bekommt den Stand von jetzt zurück, wenn der ein anderer ist („Beenden“ in „Jetzt
+  live“, `liveBeenden(id, wohin)`, F25). Zwischen Vergleichen im Fenster und Ausführen im main läge sonst
+  wieder eine Lücke.
 - **Knöpfe, die erst beim Darüberfahren erscheinen, brauchen auch `has-[:focus-visible]`.** Mit
   `opacity-0 group-hover:opacity-100` allein steht der Tastaturfokus auf einem unsichtbaren Knopf.
   `focus-within` hilft, lässt sie aber nach jedem Mausklick stehen, weil der Knopf den Fokus behält –
@@ -752,7 +756,8 @@ Gemeinsam ist ihnen: Der eigene Code war richtig, die Vorgabe darunter nicht.
   `energie/wachhalten.ts` fragt den Stand aus `beenden/laufend.ts` alle drei Sekunden ab: Was die
   Rückfrage beim Beenden nennt, hält den Rechner wach, eine Ausgabe oder ein verbundener ATEM auch
   den Bildschirm (`wachBedarf.ts`). Etwas Neues, das läuft, gehört also in `LaufendStand` – dann fragt das
-  Beenden danach UND der Rechner bleibt wach. Das gilt auch für alles, was nach dem Ausschalten
+  Beenden danach UND der Rechner bleibt wach; geht es hinaus, auch in `LIVE_KENNUNGEN` (`shared/live.ts`),
+  sonst fehlt es in „Jetzt live“. Das gilt auch für alles, was nach dem Ausschalten
   weiterläuft: Seit B42 lädt ein Upload zu Ende, gezählt wurde aber nur die offene Handy-Seite. War
   die Fernsteuerung aus, durfte der Rechner einschlafen, und die App ging ohne Rückfrage zu (B47,
   23.12.2026). Bei jeder Ausnahme von „aus“ fragen: Wer weiß, dass das noch läuft?
@@ -760,6 +765,17 @@ Gemeinsam ist ihnen: Der eigene Code war richtig, die Vorgabe darunter nicht.
   zählt deshalb befristet (`ebenNoch` in `beenden/laufend.ts`, zehn Minuten, F26): OSC nach der letzten
   Nachricht, der ATEM nach einem Abriss. Sofort aufhören wäre auch falsch: Schläft der Rechner nach
   einem Aussetzer gleich ein, kommt die Verbindung nie wieder. Im Test beide Seiten der Frist.
+- **Ein bekannter Knopf an einem neuen Ort trifft auf einen anderen Zustand** (F25, 26.12.2026). „Vollbild
+  beenden“ gab es lange, aber nur im Werkzeug des Players, und dort übernimmt die Vorschau. Mit „Beenden“ am
+  Startbildschirm ist das Werkzeug zu: Der Player stand weiter auf „spielt“, hielt den Rechner wach und
+  lief beim nächsten Öffnen von selbst los. Alle Tests waren grün, weil sie nur prüften, ob das Fenster
+  zugeht. Bei jedem neuen Weg zu einer vorhandenen Aktion fragen: Was ist hier offen, was nicht – und wie
+  sieht der Zustand eine Minute später aus?
+- **Ändert sich ein Verhalten, prüfen manche Tests danach weniger, ohne rot zu werden.** Seit der Player mit
+  seiner letzten Ausgabe anhält, hätten die Lastmessungen in `e2e/stream.mjs` nach dem Neustart des
+  Streams ein Standbild gemessen – und bestanden. Nach so einer Änderung in `e2e/` nach denselben
+  Aufrufen suchen (hier `streamStop`, `closeOutput`) und je Fundstelle fragen, ob der Schritt danach
+  noch misst, was er soll.
 - **Wer einen Stand im Takt abfragt, liest nach, was die Abfrage auslöst.** `getTimerNdiStatus()`
   und `getPlayerNdiStatus()` laden über `available` das NDI-Modul; im Takt gefragt, wäre es bei
   jedem Start geladen worden. Dafür gibt es `isTimerNdiRunning()`/`isPlayerNdiRunning()`.

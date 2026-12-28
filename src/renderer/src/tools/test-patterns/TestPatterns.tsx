@@ -26,7 +26,8 @@ import {
   type PatternPreset,
   type PatternVideoFormat
 } from '@shared/types'
-import { PATTERN_OPTIONS, SOLID_OPTIONS, moduleCells, renderToCanvas } from './patterns'
+import { PATTERN_OPTIONS } from '@shared/testbilder'
+import { SOLID_OPTIONS, moduleCells, renderToCanvas } from './patterns'
 import { PatternPreview } from './PatternPreview'
 import { TESTBILD_RASTER } from './layout'
 import { MappingSettings } from './MappingSettings'

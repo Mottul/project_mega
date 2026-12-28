@@ -10,7 +10,7 @@ import {
   restoreBounds,
   toolWindowSize
 } from '@shared/toolWindows'
-import { createWindow } from './appWindows'
+import { createWindow, nachVorn } from './appWindows'
 import { logLine } from '../log'
 import { getSettings, setSettings } from '../store'
 
@@ -37,9 +37,7 @@ export function openToolWindow(id: unknown): void {
   }
   const open = smallToolWindows.get(id)
   if (open && !open.isDestroyed()) {
-    if (open.isMinimized()) open.restore()
-    open.show()
-    open.focus()
+    nachVorn(open)
     return
   }
   const size = toolWindowSize(id)

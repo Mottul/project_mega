@@ -3,6 +3,7 @@ import { ausgabeZiel } from '@shared/ausgabe'
 import { Channels } from '@shared/ipc-contracts'
 import type { StreamConfig, TimerCommand, TimerNdiConfig, TimerSetup } from '@shared/types'
 import { broadcast } from '../services/broadcast'
+import { liveAbgleich } from '../services/live/jetztLive'
 import {
   applyTimerCommand,
   getTimerState,
@@ -34,6 +35,7 @@ export function registerTimerHandlers(): void {
     (state) => {
       broadcast(Channels.timer.onState, state)
       pushTimerRemoteState(state)
+      liveAbgleich()
     },
     (tick) => {
       broadcast(Channels.timer.onTick, tick)

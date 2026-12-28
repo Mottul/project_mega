@@ -25,7 +25,7 @@ Leitbild und Teil K.
   fremde Eingabe.
 - **Keine Toasts:** Die PWA zeigt keine. Meldungen als `Alert` in der Seite.
 - **Was die App von außen einhängt, bleibt in der PWA still:** „läuft“ (`useAktivMelden`, Melder
-  aus `main.tsx`) und gescheitertes Speichern (`setStorageErrorHandler`). Neues dieser Art
+  aus `main.tsx`; der dritte Parameter ist das Stopp, das nur die App ruft) und gescheitertes Speichern (`setStorageErrorHandler`). Neues dieser Art
   genauso bauen: Melder setzen, nicht importieren.
 - **Tailwind-Klassen nur aus `src/pwa/build/sources.ts`:** Bindet das Werkzeug einen neuen Ordner
   ein (wie `tools/_tone`), dort eintragen – der Build meldet sonst die Datei. Grund: Jede

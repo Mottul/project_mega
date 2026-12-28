@@ -26,7 +26,7 @@ import type {
   SettingsPatch,
   TransitionMode
 } from '@shared/types'
-import { PATTERN_OPTIONS } from '../test-patterns/patterns'
+import { PATTERN_OPTIONS } from '@shared/testbilder'
 import { fmtSekunden } from './format'
 
 /** Nur die geänderten Felder – main führt sie feldweise zusammen. */

@@ -1,13 +1,16 @@
 name: Nicht zugeteilte Jobs neu starten
 
-# Endet ein CI-Lauf rot oder abgebrochen, startet scripts/ci-neustart.mjs die Jobs neu, die GitHub
-# keinem Rechner zugeteilt hat („The job was not acquired by Runner …“) – höchstens zweimal, nur
-# im neuesten Lauf eines Branches. Echte Fehler bleiben rot. Anlass: Macs mit Apple-Chip sind seit
-# dem 10. Dezember 2026 knapp, etwa jeder zweite macOS-Job wurde nach 15 Minuten ohne einen
-# Schritt abgebrochen. Läuft nur, wenn diese Datei auf main liegt (workflow_run).
+# Endet ein Lauf von „CI“ oder „Installer bauen“ rot oder abgebrochen, startet
+# scripts/ci-neustart.mjs die Jobs neu, die GitHub keinem Rechner zugeteilt hat („The job was not
+# acquired by Runner …“) – höchstens zweimal, nur im neuesten Lauf eines Branches oder Tags. Echte
+# Fehler bleiben rot. Anlass: Macs mit Apple-Chip sind seit dem 10. Dezember 2026 knapp, etwa jeder
+# zweite macOS-Job wurde nach 15 Minuten ohne einen Schritt abgebrochen – am 25. Dezember auch der im
+# Lauf zu v0.3.0, und ohne ihn entsteht kein Release. Läuft nur, wenn diese Datei auf main liegt
+# (workflow_run).
 on:
   workflow_run:
-    workflows: [CI]
+    # wie `name:` in ci.yml und installer.yml – ein anderer Name liefe still ins Leere
+    workflows: [CI, Installer bauen]
     types: [completed]
 
 # Neu starten (actions) und die Meldungen der Jobs lesen (checks); vom Repository nur das Skript
@@ -16,7 +19,7 @@ permissions:
   checks: read
   contents: read
 
-# Je CI-Lauf nur ein Neustarter: Er wartet selbst auf das Ergebnis des neuen Versuchs
+# Je Lauf nur ein Neustarter: Er wartet selbst auf das Ergebnis des neuen Versuchs
 concurrency:
   group: ci-neustart-${{ github.event.workflow_run.id }}
   cancel-in-progress: false

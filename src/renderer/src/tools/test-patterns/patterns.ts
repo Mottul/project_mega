@@ -8,25 +8,6 @@ import { syncFlashOn } from '../_tone/plan'
 
 type Ctx = CanvasRenderingContext2D
 
-export const PATTERN_OPTIONS: { value: PatternId; label: string }[] = [
-  { value: 'mapping', label: 'Mapping-Testbild' },
-  { value: 'grid', label: 'Gitter / Kreuzraster' },
-  { value: 'checkerboard', label: 'Schachbrett' },
-  { value: 'geometry', label: 'Geometrie (Kreise/Diagonalen)' },
-  { value: 'frame-info', label: 'Rahmen + Info' },
-  { value: 'bars-smpte', label: 'Farbbalken SMPTE (75%)' },
-  { value: 'bars-ebu', label: 'Farbbalken EBU (100%)' },
-  { value: 'grayscale-steps', label: 'Graustufen-Treppe' },
-  { value: 'grayscale-ramp', label: 'Graustufen-Verlauf' },
-  { value: 'solid', label: 'Vollfarbe (Pixelfehler/Uniformität)' },
-  { value: 'siemens', label: 'Siemensstern (Schärfe/Fokus)' },
-  { value: 'convergence', label: 'Konvergenz (Feingitter)' },
-  { value: 'colorcycle', label: 'Pixelcheck-Loop (Vollfarben-Zyklus)' },
-  { value: 'scroll', label: 'Bewegt: Scroll-Balken (Tearing)' },
-  { value: 'timecode', label: 'Bewegt: Timecode (Latenz)' },
-  { value: 'avsync', label: 'AV-Sync: Blitz + Piep (Bildverzögerung)' }
-]
-
 // Muster, die ueber die Zeit animiert werden (Output-Fenster + Vorschau laufen dann
 // in einer Animationsschleife).
 const ANIMATED = new Set<PatternId>(['colorcycle', 'scroll', 'timecode', 'mapping', 'avsync'])

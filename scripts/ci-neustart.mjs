@@ -1,6 +1,6 @@
-// Startet Jobs eines CI-Laufs neu, die GitHub keinem Rechner zugeteilt hat – höchstens zweimal.
+// Startet Jobs eines Laufs neu, die GitHub keinem Rechner zugeteilt hat – höchstens zweimal.
 // Aufgerufen vom Ablauf „Nicht zugeteilte Jobs neu starten“ (.github/workflows/ci-neustart.yml),
-// sobald ein CI-Lauf rot oder abgebrochen endet.
+// sobald ein Lauf von „CI“ oder „Installer bauen“ rot oder abgebrochen endet.
 //
 // Warum: Seit dem 10. Dezember 2026 hat GitHub zu wenige Macs mit Apple-Chip („Due to capacity
 // constraints, jobs targeting macOS arm64 runners may experience longer queue times“). Etwa jeder

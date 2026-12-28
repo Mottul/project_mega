@@ -282,8 +282,9 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      Textfeldern, den Fokus nach Mausklicks abgeben (Skill `review-checkliste`, Fenster). Die App
      hat kein Programm-Menü (Electrons Standardmenü ist entfernt, seine Kürzel schlossen
      Ausgaben) – Kürzel also immer selbst auswerten, nie über Menü-Rollen.
-     Läuft etwas nur im Fenster (Ton wie Testton und Jingle), mit `useAktivMelden(key, an)`
-     (`@renderer/lib/aktivMelden`) melden – sonst nennt die Rückfrage beim Beenden es nicht, und
+     Läuft etwas nur im Fenster (Ton wie Testton und Jingle), mit `useAktivMelden(key, an, stopp)`
+     (`@renderer/lib/aktivMelden`; `stopp` per `useCallback`, „Jetzt live“ am Startbildschirm ruft es)
+     melden – sonst nennt die Rückfrage beim Beenden es nicht, und
      der Rechner schläft dabei ein (das Wachhalten liest dieselbe Liste, `energie/wachBedarf.ts`);
      neue Kennung in `RENDERER_AKTIV` (`main/services/beenden/laufendText.ts`) und im Typ
      `AktivKennung`. Der Hook braucht kein `api`: Den Weg nach main setzt `main.tsx`
@@ -292,6 +293,10 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      (Ausgabefenster, Aufträge, Fernsteuerung, Uploads vom Handy), sammelt `laufend.ts` selbst –
      ein neuer Dienst im main, der läuft, bekommt dort ein Feld in `LaufendStand`, eine Verbindung zu
      einem Gerät eines unter `verbindungen` (meldet sie kein Ende, nur befristet: `ebenNoch`).
+     Geht etwas hinaus (Bild auf einem Monitor, NDI, Stream, Ton), bekommt es dazu eine Kennung in
+     `LIVE_KENNUNGEN` (`shared/live.ts`) und einen Eintrag in `WEGE` (`main/services/live/jetztLive.ts`:
+     Name, Ziel, was läuft, Beenden – der Compiler verlangt ihn); wer den Wechsel meldet, ruft
+     `liveAbgleich()`.
      Fertige Dateien an den Player: `inDenPlayer(path)` aus `@renderer/lib/inDenPlayer`.
      Listen mit Reihenfolge: `useSortable` + `Griff` aus `components/ui/sortable` (Ziehen nur
      am Griff, damit Text in den Feldern markierbar bleibt), umsortiert über Kennungen

@@ -12,7 +12,7 @@ import {
   registerManualProtocol,
   registerMediaProtocol
 } from './ipc/registry'
-import { createWindow } from './services/windows/appWindows'
+import { createWindow, nachVorn } from './services/windows/appWindows'
 import { installWindowGuards } from './services/windows/windowGuards'
 import { appMenuTemplate } from './services/windows/windowPolicy'
 import { closePattern, patternWindow } from './services/pattern/patternWindow'
@@ -165,9 +165,7 @@ app.on('second-instance', () => {
     createMainWindow()
     return
   }
-  if (mainWin.isMinimized()) mainWin.restore()
-  mainWin.show()
-  mainWin.focus()
+  nachVorn(mainWin)
 })
 
 app.whenReady().then(() => {

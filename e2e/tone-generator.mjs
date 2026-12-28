@@ -10,7 +10,14 @@
 
 import assert from 'node:assert/strict'
 import { launchApp, runSteps, Skip, sleep, waitFor } from './harness.mjs'
-import { AUDIO_MS, checkBeatGaps, installToneTap, onsets, toneTap } from './toneTap.mjs'
+import {
+  AUDIO_MS,
+  aufnahmeLage,
+  checkBeatGaps,
+  installToneTap,
+  onsets,
+  toneTap
+} from './toneTap.mjs'
 
 const ctx = await launchApp()
 const { app, page } = ctx
@@ -155,7 +162,10 @@ try {
           await sleep(400)
           const rec = await tap('record', 1200, 20, 2048)
           const peak = Math.max(...rec.map((x) => Math.max(x[1], x[2])))
-          assert.ok(peak > 0.02 && peak <= LEVEL + 0.005, `${name}: Spitze ${peak}`)
+          assert.ok(
+            peak > 0.02 && peak <= LEVEL + 0.005,
+            `${name}: Spitze ${peak}, ${aufnahmeLage(rec)}`
+          )
         }
       }
     ],

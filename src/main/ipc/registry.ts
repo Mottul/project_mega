@@ -22,6 +22,7 @@ import { registerFfmpegHandlers } from './ffmpeg.handlers'
 import { registerFotosHandlers } from './fotos.handlers'
 import { registerHtmlHandlers } from './html.handlers'
 import { registerJingleHandlers } from './jingle.handlers'
+import { registerLiveHandlers } from './live.handlers'
 import { registerManualsHandlers } from './manuals.handlers'
 import { registerNetscanHandlers } from './netscan.handlers'
 import { registerNovastarHandlers } from './novastar.handlers'
@@ -183,6 +184,7 @@ export function registerIpcHandlers(): void {
   registerYoutubeHandlers()
   registerWindowHandlers()
   registerBeendenHandlers()
+  registerLiveHandlers()
   registerOscHandlers()
   registerNovastarHandlers()
   registerAtemHandlers()

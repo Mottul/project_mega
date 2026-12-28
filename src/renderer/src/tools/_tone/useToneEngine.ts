@@ -45,7 +45,6 @@ export function useToneEngine(
   // jüngster Stand für den Start und die Rückrufe, ohne toggle bei jeder Änderung neu zu bauen
   const latest = useRef({ settings, meldungen })
   latest.current = { settings, meldungen }
-  useAktivMelden('testton', playing)
 
   // Ausgabegeräte auflisten. Über HTTP (PWA im LAN) gibt es mediaDevices gar nicht.
   useEffect(() => {
@@ -80,6 +79,7 @@ export function useToneEngine(
     engine.current = null
     setPlaying(false)
   }, [])
+  useAktivMelden('testton', playing, stop)
 
   const toggle = useCallback((): void => {
     if (engine.current) {

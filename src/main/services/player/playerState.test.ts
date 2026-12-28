@@ -517,3 +517,50 @@ describe('Zufall: „Danach“ bleibt derselbe Eintrag', () => {
     })
   })
 })
+
+// „Beenden“ vom Startbildschirm (F25): Dort ist das Werkzeug zu, und niemand treibt die Wiedergabe
+// weiter. Der Player stand trotzdem auf „spielt“ und lief beim nächsten Öffnen von selbst los.
+describe('Eine Ausgabe endet: Der Player hält an, wenn ihn nichts mehr zeigt', () => {
+  const stand = (): string => {
+    const { index, playing, positionSec } = zustand()
+    return `${index} ${playing ? 'spielt' : 'angehalten'} ${positionSec}`
+  }
+  beforeEach(() => {
+    befehl({ type: 'replace', mediaIds: ['A', 'B'] })
+    befehl({ type: 'goto', index: 1 })
+    player.setOutputOpen(true)
+    player.reportPlayback(4.2, 10)
+    expect(stand()).toBe('1 spielt 4.2')
+  })
+
+  it('Monitor zu, sonst nichts offen: angehalten, an derselben Stelle – in einer Meldung', () => {
+    const gemeldet: string[] = []
+    player.setStateSink((s) => gemeldet.push(`offen ${s.outputOpen}, spielt ${s.playing}`))
+    player.setOutputOpen(false)
+    expect(stand()).toBe('1 angehalten 4.2')
+    expect(gemeldet).toEqual(['offen false, spielt false'])
+  })
+
+  it('das Werkzeug ist offen: Seine Vorschau übernimmt, er spielt weiter', () => {
+    player.setWerkzeugOffen(() => true)
+    player.setOutputOpen(false)
+    expect(stand()).toBe('1 spielt 4.2')
+  })
+
+  it('NDI und Stream zeigen ihn noch – erst mit dem letzten hält er an', () => {
+    player.setPlayerNdiActive(true)
+    player.setPlayerStreamActive(true)
+    player.setOutputOpen(false)
+    expect(stand()).toBe('1 spielt 4.2')
+    player.setPlayerNdiActive(false)
+    expect(stand()).toBe('1 spielt 4.2')
+    player.setPlayerStreamActive(false)
+    expect(stand()).toBe('1 angehalten 4.2')
+  })
+
+  it('ein Sender, der gar nicht lief, hält nichts an', () => {
+    player.setPlayerStreamActive(false)
+    player.setPlayerNdiActive(false)
+    expect(stand()).toBe('1 spielt 4.2')
+  })
+})

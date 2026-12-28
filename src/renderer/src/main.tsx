@@ -4,7 +4,7 @@ import { App } from './App'
 import { applyTheme, storedThemeMode } from './lib/theme'
 import { applyAccent, storedAccent } from './lib/accent'
 import { applyDensity, storedDensity } from './lib/density'
-import { setAktivMelder } from './lib/aktivMelden'
+import { beendeAktiv, setAktivMelder } from './lib/aktivMelden'
 import { beobachteFinger } from './lib/finger'
 import { setStorageErrorHandler } from './lib/persistStorage'
 import { toast } from './lib/toast'
@@ -56,9 +56,11 @@ setStorageErrorHandler((name, err) => {
 })
 
 // Ton, der nur im Fenster läuft (Testton, Jingles), an main melden: Die Rückfrage beim Beenden
-// nennt ihn, und der Rechner schläft nicht ein. Von außen gesetzt, weil dieselben Werkzeuge auch
-// in der Rechner-PWA laufen – ohne Programmbrücke (lib/aktivMelden).
+// nennt ihn, der Rechner schläft nicht ein, und „Jetzt live“ auf dem Startbildschirm zeigt ihn – und
+// beendet ihn. Von außen gesetzt, weil dieselben Werkzeuge auch in der Rechner-PWA laufen – ohne
+// Programmbrücke (lib/aktivMelden).
 setAktivMelder((key, an) => window.api?.setAktiv(key, an))
+window.api?.live.onTonBeenden((key) => beendeAktiv(key))
 
 // Fehlt die Preload-Brücke, kann keine Funktion arbeiten -> klare Meldung statt
 // weißem Fenster / kryptischer Fehler bei der ersten api-Nutzung.
