@@ -90,7 +90,8 @@ den Transport nicht mehr.
 - **Ein Feld für das, was läuft** („Bühne“): Vorschau im Seitenverhältnis der Ausgabe, darunter
   groß, was läuft, wie lange noch und was danach kommt. In `breit` und `mittel` fest 450 px breit
   (`BUEHNE_BREITE`; Stage-Timer seit W2, Video-Player seit B24), in `schmal` so breit wie die
-  Spalte – die übrigen Felder teilen sich den Rest.
+  Spalte – die übrigen Felder teilen sich den Rest. Blendet man die Vorschau aus (Video-Player seit
+  B25), ist das Feld nur so hoch wie seine Knöpfe, und der Platz geht an die Listen.
 - **Abstände 12 px,** keine Höhen in Pixeln: Raster und `flex` mit `min-h-0` lösen es, gemessen
   wird nur für die Stufe.
 - **Bausteine:** `components/WorkArea.tsx` (`WorkArea`, `Pane`, `useStufe`),
@@ -291,7 +292,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18, B20, B25, B27, B30, B32 bis B35, B37, B52 bis B54, B61 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B61 vom 26. Dezember) |
+| **3 – Täglich spürbar** | B2, B12, B18, B20, B27, B30, B32 bis B35, B37, B52 bis B54, B61, B62 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B61 und B62 vom 26. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -397,7 +398,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
 | **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | – |
-| **B25** | Video-Player: Vorschau ausblendbar | M | Skizze |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
@@ -409,6 +409,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B53** | Mit dem Finger sichtbar auch in Favoriten, Bibliothek und Player-Bühne | S | – |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
 | **B61** | Video-Player: Bildrate von Wand und Rechner zeigen, Hinweis, wenn sie nicht zusammenpassen | S | Vorschlag bestätigen, zwei Monitore zum Messen |
+| **B62** | Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist | S | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -473,23 +474,6 @@ abgeschrieben, sonst läuft sie auseinander. Mit F23 kommt das Kürzel des Notfa
 
 **Abnahme:** Unit-Test: Jedes Kürzel der Liste ist eindeutig je Bereich; E2E: Übersicht öffnen,
 der Ausgang der Kundenansicht steht darin.
-
-### B25 – Video-Player: Vorschau ausblendbar
-
-**Heute:** Die Vorschau steht immer über der Steuerung (Wunsch aus der Abnahme am 6. Dezember
-2026).
-
-**So (Richtung, vor dem Bau eine Skizze):** Ein Knopf blendet die Vorschau aus; Titel,
-Restzeit, Transport und „Danach“ bleiben. Unter der Steuerung ist dann viel Platz – Playlist und
-Bibliothek ordnen sich neu. Gemerkt per `usePersistentState`. Die Vorschau darf beim Aus- und
-Einblenden nicht neu laden (DOM-Reihenfolge bleibt, siehe `layout.ts`).
-
-**An der Skizze klären:** Wo stehen Playlist und Bibliothek ohne Vorschau – in „breit“, „mittel“
-und „schmal“? Spielt die In-App-Wiedergabe ohne offene Ausgabe ausgeblendet weiter (mit Ton),
-oder geht der Knopf nur, solange eine Ausgabe offen ist?
-
-**Abnahme:** E2E: Vorschau aus – nicht im Bild, die Ausgabe spielt ohne Neustart weiter; nach
-einem Neustart der App bleibt sie aus.
 
 ### B27 – Schublade: ziehbare Breite, abhängige Optionen, Abweichung von der Vorgabe
 
@@ -769,6 +753,22 @@ Bildern/s; danach beide auf 50 Hz). Ruckelt es nicht, bleibt nur die Anzeige der
 
 **Abnahme:** Unit-Test der Regel, welche Rate worauf aufgeht (auch 23,976 und 29,97); E2E: Die Auswahl
 nennt die Hz.
+
+### B62 – Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist
+
+**Heute** (gefunden am 26. Dezember 2026 beim Bau von B25, in der gebauten App gemessen): Rechts in der
+Leiste stehen Titel und Zeit. Passt ein langer Titel nicht mehr daneben, rückt er in eine zweite Zeile, und
+die ganze Arbeitsfläche rutscht 28 px nach unten, beim nächsten kurzen wieder hinauf. Im Video-Player
+geschieht das in Fenstern von etwa 1024 bis 1200 px Breite bei jedem solchen Titelwechsel, von selbst und
+unter der Maus: Ein Klick auf ✕ oder „Weiter“ trifft dann womöglich daneben. Breiter ist Platz genug, bei
+960 px steht der Titel immer in der zweiten Zeile.
+
+**So (Vorschlag):** Die Anzeige bekommt in `ToolBar` (`components/ToolShell.tsx`) eine feste Grundbreite und
+nimmt den freien Rest. Ob sie in die zweite Zeile rückt, hängt dann nur noch am Fenster; ein langer Titel
+endet mit „…“. Gilt für jedes Werkzeug mit dieser Leiste.
+
+**Abnahme:** E2E: bei 960, 1024, 1100, 1200 und 1366 px abwechselnd ein kurzer und ein langer Titel – die
+Arbeitsfläche beginnt je Fenster immer an derselben Stelle.
 
 ## D – Rückgängig
 
@@ -1613,7 +1613,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
 | Seit B17, B21, B40, B42, B44 und B56: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten, langes Hochladen und die Leiste dabei | 🟡 Player, 25.12. | die Leiste beim Hochladen; Flugmodus bei Jingles, OSC und Stage-Timer; zweimal auf Play; beim Hochladen ausschalten; wirklich über fünf Minuten hochladen und dabei sperren |
-| Video-Player | 🟡 Windows, 6. und 25.12. | seit B55 die Anzeige beim Import, seit B57 „Unverändert“ mit Kamera-Video; seit B24 die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; Wunsch B25 |
+| Video-Player | 🟡 Windows, 6. und 25.12. | seit B55 die Anzeige beim Import, seit B57 „Unverändert“ mit Kamera-Video; seit B24 die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; seit B25 die Aufteilung ohne Vorschau |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6. und 25.12. | Android der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sieben Punkte; im Probebetrieb blieb der Rechner wach (25.12.), der Bildschirm soll es seit B58 auch |
@@ -1669,7 +1669,9 @@ stellt nur die Ereignisse nach (Playwright kann keine Dateien des Systems ziehen
   der Import es noch ab): Es landet mit dem Zusatz „Unverändert“ in der Bibliothek, spielt mit Ton und
   ohne Ruckeln, auch als Schleife im Ausgabefenster. Hast du ein Video mit Dolby-Ton, heißt es „Ton
   umgerechnet“ und ist ebenso zu hören.
-- Wunsch offen: Vorschau ausblendbar (B25).
+- ⏳ **Seit B25, Vorschau ausblenden** (das Auge rechts neben Zufall): Links steht dann die Playlist über die
+  volle Höhe, rechts die Steuerung über der Bibliothek. Passt dir die Aufteilung in deiner üblichen
+  Fenstergröße, und findest du das Auge ohne Suchen?
 
 🟡 **Testtongenerator und RTA am Handy** (Skill `rechner-pwa`) – mit der veröffentlichten PWA oder
 `npm run pwa:preview` im LAN (dort ohne HTTPS: kein Wachhalten, kein Offline):
@@ -2372,6 +2374,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Die Vorschau des Video-Players lässt sich ausblenden (B25, 26. Dezember; in der
+  gebauten App gemessen). Am Gerät offen: ob die Aufteilung passt.
+  - **Aufteilung:** links die Playlist über die volle Höhe, rechts die Knöpfe über der Bibliothek, in `breit`
+    und `mittel` gleich; `schmal` bleibt eine Spalte, nur ohne das Bild. Ganze Einträge der Playlist mit → ohne
+    Vorschau: 1024 × 600 5 → 10, 1366 × 768 16 → 16, dort mit Schublade 9 → 16, 1920 × 1080 26 → 26. Auch
+    die Bibliothek hat in allen vier Fällen mehr Fläche.
+  - **Verworfen:** die Knöpfe als flacher Streifen über beiden Listen. Er nahm der Playlist in breiten Fenstern
+    Einträge (1366 × 768: 13 statt 16).
+  - **Die Fragen aus dem Plan:** Der Knopf geht immer. Ohne Ausgabe läuft die Wiedergabe ausgeblendet weiter,
+    mit Ton; mit offener Ausgabe rechnet die Live-Vorschau ausgeblendet nicht mit.
+  - **Dabei gefunden und behoben:** Der laufende Eintrag lag unter dem Rand, wenn seine Liste niedriger wurde –
+    im Player beim Öffnen der Schublade, im Stage-Timer in einem niedrigeren Fenster. Und das Ruhebild war nach
+    einer anderen Wand-Auflösung verzerrt, bis man die Größe des Fensters änderte.
 - **Dezember 2026:** Die Playlist läuft weiter, gleich welches Fenster offen ist (B60, 26. Dezember; in der
   gebauten App gemessen, am alten Stand rot). Am Gerät offen: fünf Punkte.
   - **Es treibt immer genau einer:** das Ausgabefenster, sonst der Spiegel von NDI und Stream, sonst die

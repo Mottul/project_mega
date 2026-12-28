@@ -25,7 +25,10 @@
 // entfernt ein Doppelklick auf das ✕ einer Zeile nur einen Titel: Die Liste rückt nach wenigen
 // Millisekunden nach, der zweite Klick träfe das ✕ des nächsten. Seit B48 zählen die Reiter
 // gespeicherter Playlists nur, was noch in der Bibliothek ist, und eine ohne ein einziges Medium
-// leert nicht mehr, was gerade läuft.
+// leert nicht mehr, was gerade läuft. Seit B25 lässt sich die Vorschau ausblenden: Die Playlist hat
+// dann die volle Höhe, die Bibliothek rückt unter die Knöpfe. Das Video lädt dabei nicht neu, und der
+// zweite Klick eines Doppelklicks trifft nichts von dem, was danach unter dem Zeiger liegt. Wird die
+// Playlist niedriger (Schublade auf, Vorschau wieder da), bleibt der laufende Eintrag sichtbar.
 // Braucht das gebündelte ffmpeg (Import); ohne wird übersprungen.
 
 import assert from 'node:assert/strict'
@@ -215,10 +218,15 @@ function keinScrollen(m) {
   }
 }
 
-/** Prüfung 2: Vorschau, Play/Pause und die ersten fünf Zeilen der Playlist ganz im Bild */
-function allesImBild(m) {
+/**
+ * Prüfung 2: Vorschau (außer, sie ist ausgeblendet), Play/Pause und die ersten fünf Zeilen der
+ * Playlist ganz im Bild
+ */
+function allesImBild(m, vorschau = true) {
   const bild = { top: 0, left: 0, bottom: m.fenster.h, right: m.fenster.w }
-  assert.ok(innen(m.vorschau, bild), `Vorschau nicht ganz im Bild: ${JSON.stringify(m.vorschau)}`)
+  if (vorschau)
+    assert.ok(innen(m.vorschau, bild), `Vorschau nicht ganz im Bild: ${JSON.stringify(m.vorschau)}`)
+  else assert.equal(m.vorschau.height, 0, 'Vorschau ist noch zu sehen')
   assert.ok(innen(m.play, bild), `Play/Pause nicht ganz im Bild: ${JSON.stringify(m.play)}`)
   assert.ok(m.liste, 'Liste der Playlist fehlt')
   assert.equal(m.zeilen.length, 5, `nur ${m.zeilen.length} Zeilen`)
@@ -250,9 +258,46 @@ const markieren = () =>
 const nochDa = () =>
   page.evaluate(() => document.querySelector('[data-testid="vorschau"] video')?.__marke === 1)
 
+/** Vorschau aus- oder einblenden, mit dem Knopf in der Bühne */
+async function vorschauZeigen(an) {
+  const knopf = page.getByTestId('feld-buehne').getByRole('button', { name: /^Vorschau / })
+  const will = an ? 'Vorschau ausblenden' : 'Vorschau einblenden'
+  if ((await knopf.getAttribute('aria-label')) !== will) await knopf.click()
+  assert.ok(await waitFor(async () => (await knopf.getAttribute('aria-label')) === will, 5_000))
+  // so lange nimmt die Fläche darüber jeden Klick an (siehe „Doppelklick“)
+  await page.getByTestId('schild').waitFor({ state: 'detached', timeout: 5_000 })
+}
+
 /**
- * Bedienelemente der Bühne: Ton (Stumm, Lautstärke, Anzeige), Transport (Zurück, Play/Pause,
- * Weiter), Modi (Loop, Zufall, ⓘ) – Rechteck je Element und das der Bühne
+ * `fn` ausführen, während diese Fläche liegen bleibt (`useSchild`, 0,3 s): Stockt der Rechner zwischen
+ * zwei Klicks länger, wäre sie sonst zu Recht weg und der Schritt rot (macOS in der CI, siehe
+ * `mitStehenderUhr` im Harness).
+ */
+async function schildBleibt(fn) {
+  await page.evaluate(() => {
+    const echt = window.setTimeout
+    const wartet = []
+    window.setTimeout = (f, ms, ...rest) => {
+      if (ms !== 300) return echt.call(window, f, ms, ...rest)
+      wartet.push(f)
+      return 0
+    }
+    window.schildWeiter = () => {
+      window.setTimeout = echt
+      wartet.forEach((f) => f())
+    }
+  })
+  try {
+    await fn()
+  } finally {
+    await page.evaluate(() => window.schildWeiter())
+  }
+}
+
+/**
+ * Elemente der Bühne: Restzeit, „Danach“ und Suchleiste, Ton (Stumm, Lautstärke, Anzeige), Transport
+ * (Zurück, Play/Pause, Weiter), Modi (Loop, Zufall, Vorschau, ⓘ) – Rechteck je Element und das der
+ * Bühne
  */
 const bedienung = () =>
   page.evaluate(() => {
@@ -263,6 +308,9 @@ const bedienung = () =>
     }
     const per = (sel) => feld.querySelector(sel)
     const knoepfe = {
+      restzeit: per('[data-testid="restzeit"]'),
+      danach: per('[data-testid="danach"]'),
+      position: per('input[aria-label="Position"]'),
       stumm: per('button[aria-label="Stummschalten"], button[aria-label="Ton einschalten"]'),
       lautstaerke: per('input[aria-label="Lautstärke"]'),
       ton: per('[data-testid="ton"]'),
@@ -271,6 +319,7 @@ const bedienung = () =>
       weiter: per('button[aria-label="Weiter"]'),
       loop: per('button[aria-label^="Loop"]'),
       zufall: per('button[aria-label="Zufall"]'),
+      vorschau: per('button[aria-label^="Vorschau "]'),
       kuerzel: per('button[aria-label="Tastenkürzel"]')
     }
     return {
@@ -280,6 +329,29 @@ const bedienung = () =>
       )
     }
   })
+
+/** Jedes Element liegt ganz in der Bühne, und keine zwei überdecken sich */
+async function nichtsUeberdeckt(name) {
+  const { feld, elemente } = await bedienung()
+  const liste = Object.entries(elemente)
+  for (const [was, r] of liste) {
+    assert.ok(r, `${name}: ${was} fehlt`)
+    assert.ok(
+      innen(r, feld) && r.right - r.left > 0,
+      `${name}: ${was} nicht ganz in der Bühne: ${JSON.stringify(r)}`
+    )
+  }
+  // je zwei Elemente: kein gemeinsames Rechteck (1 px Spiel für Kanten)
+  for (let i = 0; i < liste.length; i++)
+    for (let j = i + 1; j < liste.length; j++) {
+      const [na, a] = liste[i]
+      const [nb, b] = liste[j]
+      const ueber =
+        Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+      assert.ok(!ueber, `${name}: ${na} und ${nb} überdecken sich`)
+    }
+}
 
 /** Text eines Elements der Bühne (leer, wenn es fehlt) */
 const buehne = (testId) =>
@@ -660,25 +732,7 @@ try {
           [540, 600]
         ]) {
           await fenster(w, h)
-          const { feld, elemente } = await bedienung()
-          const liste = Object.entries(elemente)
-          for (const [name, r] of liste) {
-            assert.ok(r, `${w} × ${h}: ${name} fehlt`)
-            assert.ok(
-              innen(r, feld) && r.right - r.left > 0,
-              `${w} × ${h}: ${name} nicht ganz in der Bühne: ${JSON.stringify(r)}`
-            )
-          }
-          // je zwei Elemente: kein gemeinsames Rechteck (1 px Spiel für Kanten)
-          for (let i = 0; i < liste.length; i++)
-            for (let j = i + 1; j < liste.length; j++) {
-              const [na, a] = liste[i]
-              const [nb, b] = liste[j]
-              const ueber =
-                Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
-                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
-              assert.ok(!ueber, `${w} × ${h}: ${na} und ${nb} überdecken sich`)
-            }
+          await nichtsUeberdeckt(`${w} × ${h}`)
         }
         await fenster(1366, 768)
       }
@@ -908,6 +962,175 @@ try {
       }
     ],
     [
+      'Vorschau ausgeblendet: links die Playlist über die volle Höhe, rechts die Knöpfe über der Bibliothek – in keinem Fenster ist die Playlist niedriger als mit der Vorschau, nichts scrollt, nichts überdeckt sich (B25)',
+      async () => {
+        const hoehe = (m, id) => m.felder.find((f) => f.name === id).rect.height
+        const mit = []
+        for (const [w, h, offen] of FENSTER) {
+          await fenster(w, h, offen)
+          mit.push(await mass())
+        }
+        await vorschauZeigen(false)
+        try {
+          for (const [i, [w, h, offen, erwartet]] of FENSTER.entries()) {
+            const name = `${w} × ${h}${offen ? ' angeheftet' : ''}`
+            await fenster(w, h, offen)
+            const m = await mass()
+            keinScrollen(m)
+            allesImBild(m, false)
+            await nichtsUeberdeckt(name)
+            assert.equal(m.stufe, erwartet, name)
+            const [buehne, bib, liste] = ['feld-buehne', 'feld-bibliothek', 'feld-playlist'].map(
+              (id) => m.felder.find((f) => f.name === id).rect
+            )
+            const lage = `${name}: ${JSON.stringify({ buehne, bib, liste })}`
+            const gleich = (x, y) => Math.abs(x - y) <= 1
+            assert.ok(liste.right < buehne.left && buehne.bottom < bib.top, lage)
+            assert.ok(gleich(liste.top, buehne.top) && gleich(liste.bottom, bib.bottom), lage)
+            assert.ok(gleich(buehne.left, bib.left) && gleich(buehne.right, bib.right), lage)
+            assert.ok(feldBreite(m, 'feld-buehne') >= BUEHNE_BREITE, lage)
+            // die Listen gegen denselben Platz mit Vorschau: In mittel gewinnen beide
+            for (const [id, faktor] of [
+              ['feld-playlist', 1.3],
+              ['feld-bibliothek', 1]
+            ]) {
+              const [vorher, nachher] = [hoehe(mit[i], id), hoehe(m, id)]
+              const text = `${name}, ${id}: ${vorher} → ${nachher} px`
+              if (erwartet === 'mittel') assert.ok(nachher > vorher * faktor, text)
+              else if (id === 'feld-playlist') assert.ok(gleich(vorher, nachher), text)
+            }
+          }
+          // schmaler, bis in die eine Spalte; angeheftet bei 1120 px ist „mittel“ am schmalsten. 700
+          // hoch: Bei 600 bräche mit einer breiteren Schrift eine Leiste um, und die Stufe wechselte
+          for (const [w, offen] of [[SCHWEBT_UNTER, true], [860], [700], [588], [540]]) {
+            await fenster(w, 700, offen)
+            assert.equal((await mass()).stufe, w >= 760 ? 'mittel' : 'schmal')
+            await nichtsUeberdeckt(`${w} × 700`)
+          }
+        } finally {
+          await fenster(1366, 768)
+          await vorschauZeigen(true)
+        }
+      }
+    ],
+    [
+      'Vorschau aus- und einblenden: Das Video lädt nicht neu, der laufende Eintrag bleibt in der Liste zu sehen; ausgeblendet bleibt sie auch beim nächsten Öffnen (B25)',
+      async () => {
+        // Angeheftet: Ohne die Vorschau passen alle Einträge in die Liste, mit ihr rund neun. Nicht
+        // bei 1024 px – dort bricht die Leiste oben mit einem langen Titel um, und die Liste wird
+        // mitten im Schritt eine Zeile niedriger
+        await fenster(1366, 768, true)
+        const unten = (await titel()).length - 1
+        try {
+          await vorschauZeigen(false)
+          await page.mouse.move(1, 1)
+          // Gewechselt wird ausgeblendet – war der Titel vorher schon dran, holt Chromium die alte
+          // Scroll-Lage selbst zurück, und der Schritt prüfte nichts
+          await befehl({ type: 'goto', index: 0 })
+          assert.ok(await waitFor(() => sichtbar(0), 5_000), 'Vorbedingung: Liste oben')
+          await befehl({ type: 'goto', index: unten })
+          await befehl({ type: 'pause' })
+          assert.ok(await waitFor(() => sichtbar(unten), 5_000), 'Vorbedingung: Zeile im Bild')
+          assert.equal((await zeileInListe(unten)).scrollTop, 0, 'Vorbedingung: Liste oben')
+          assert.ok(await waitFor(markieren, 5_000), 'kein <video> in der Vorschau')
+          await vorschauZeigen(true)
+          assert.ok(await nochDa(), 'beim Einblenden neu geladen')
+          assert.ok(
+            await waitFor(() => sichtbar(unten), 5_000),
+            `unter dem Rand: ${JSON.stringify(await zeileInListe(unten))}`
+          )
+          await vorschauZeigen(false)
+          assert.ok(await nochDa(), 'beim Ausblenden neu geladen')
+          await playerNeu()
+          assert.equal((await mass()).vorschau.height, 0, 'wieder eingeblendet')
+        } finally {
+          await schublade(false, 1366)
+          await vorschauZeigen(true)
+          await befehl({ type: 'goto', index: 2 })
+          await befehl({ type: 'play' })
+        }
+      }
+    ],
+    [
+      'Vorschau ausblenden mit einem Doppelklick: Unter dem Zeiger liegt danach ein Medium der Bibliothek, der zweite Klick nimmt es nicht in die Playlist (B25)',
+      async () => {
+        await fenster(1366, 768)
+        const vorher = await titel()
+        const knopf = await page.getByRole('button', { name: 'Vorschau ausblenden' }).boundingBox()
+        const stelle = [knopf.x + knopf.width / 2, knopf.y + knopf.height / 2]
+        try {
+          await schildBleibt(() => page.mouse.dblclick(...stelle, { delay: 30 }))
+          await page.getByRole('button', { name: 'Vorschau einblenden' }).waitFor()
+          await page.getByTestId('schild').waitFor({ state: 'detached' })
+          const feld = await page.evaluate(
+            ([x, y]) =>
+              document.elementFromPoint(x, y).closest('[draggable="true"], [data-pane]').draggable,
+            stelle
+          )
+          assert.ok(feld, 'Vorbedingung: Dort liegt kein Medium')
+          await sleep(300)
+          assert.deepEqual(await titel(), vorher)
+        } finally {
+          await vorschauZeigen(true)
+        }
+      }
+    ],
+    [
+      'Ruhebild bei leerer Playlist: mit ausgeblendeter Vorschau geöffnet, dann eingeblendet, ist es gezeichnet, und mit einer anderen Wand nicht verzerrt (B25)',
+      async () => {
+        await fenster(1366, 768)
+        // Farben quer durch die Balken; Seitenverhältnis der Zeichenfläche gegen das auf dem Schirm
+        const ruhebild = () =>
+          page.evaluate(() => {
+            const c = document.querySelector('[data-testid="vorschau"] canvas')
+            if (!c?.clientWidth) return null
+            const zeile = c
+              .getContext('2d')
+              .getImageData(0, Math.floor(c.height / 4), c.width, 1).data
+            const farben = new Set()
+            for (let i = 0; i < zeile.length; i += 4) farben.add(zeile.slice(i, i + 3).join())
+            const [gemalt, gezeigt] = [c.width / c.height, c.clientWidth / c.clientHeight]
+            return { farben: farben.size, gemalt, gezeigt }
+          })
+        const steht = async (was, breiter = 0) => {
+          const gut = async () => {
+            const r = await ruhebild()
+            return (
+              !!r &&
+              r.farben >= 7 &&
+              r.gezeigt > breiter &&
+              Math.abs(r.gemalt / r.gezeigt - 1) < 0.02
+            )
+          }
+          assert.ok(await waitFor(gut, 5_000), `${was}: ${JSON.stringify(await ruhebild())}`)
+        }
+        try {
+          await befehl({ type: 'setIdlePattern', pattern: 'bars-smpte' })
+          await befehl({ type: 'clear' })
+          await steht('Vorbedingung')
+          await vorschauZeigen(false)
+          await playerNeu()
+          await vorschauZeigen(true)
+          await steht('eingeblendet')
+          await fenster(1366, 768, true)
+          const lade = page.getByTestId('settings-drawer')
+          await lade.getByRole('textbox', { name: 'Breite', exact: true }).fill('3840')
+          await page.keyboard.press('Tab')
+          await steht('Wand 3840 breit', 2.5)
+        } finally {
+          await befehl({ type: 'setIdlePattern', pattern: 'off' })
+          await page.evaluate(
+            (w) => window.api.setSettings({ player: { wallWidth: w.width, wallHeight: w.height } }),
+            WAND
+          )
+          await playerNeu()
+          await vorschauZeigen(true)
+          await playlistWieVorher()
+          await fenster(1366, 768)
+        }
+      }
+    ],
+    [
       'Playlist: Der laufende Eintrag bleibt sichtbar – „goto“ auf den letzten, dann auf den ersten',
       async () => {
         await fenster(1024, 600)
@@ -959,6 +1182,31 @@ try {
           )
         } finally {
           await page.mouse.move(1, 1)
+          await befehl({ type: 'goto', index: 2 })
+        }
+      }
+    ],
+    [
+      'Playlist: Geht die Schublade auf, wird die Liste niedriger – der laufende Eintrag bleibt sichtbar (1366 × 768, B25)',
+      async () => {
+        await fenster(1366, 768)
+        const letzter = (await titel()).length - 1
+        const gescrollt = () =>
+          page.getByTestId('playlist-liste').evaluate((l) => Math.round(l.scrollTop))
+        await page.mouse.move(1, 1)
+        try {
+          await befehl({ type: 'goto', index: letzter })
+          await befehl({ type: 'pause' }) // endete der kurze Clip, liefe der nächste
+          assert.ok(await waitFor(() => sichtbar(letzter), 5_000), 'letzter Eintrag nicht sichtbar')
+          assert.equal(await gescrollt(), 0, 'Vorbedingung: Alle Einträge passen in die Liste')
+          await fenster(1366, 768, true)
+          assert.ok(
+            await sichtbar(letzter),
+            `unter dem Rand der Liste: ${JSON.stringify(await zeileInListe(letzter))}`
+          )
+          assert.ok((await gescrollt()) > 0, 'die Liste ist nicht niedriger geworden')
+        } finally {
+          await schublade(false, 1366)
           await befehl({ type: 'goto', index: 2 })
         }
       }

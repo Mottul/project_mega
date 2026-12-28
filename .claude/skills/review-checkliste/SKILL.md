@@ -526,6 +526,27 @@ Aus dem Stage-Timer als Arbeitsfläche (W2, 21.12.2026; gemessen in der gebauten
   alten Knöpfe mit Text); gemessen braucht die Zeile wie im Player 373 px – sie passt in die
   424 px der festen Bühne, und die Vorschau bekommt bei 1024 × 600 die Höhe einer Zeile mehr.
 
+Aus der ausblendbaren Vorschau des Players (B25, 26.12.2026; gemessen in der gebauten App):
+
+- **Aufteilungen zählen, nicht nur ansehen.** Der erste Entwurf – die Bühne als flacher Streifen über
+  beiden Listen – sah am ruhigsten aus, nahm der Playlist in breiten Fenstern aber Zeilen: bei
+  1366 × 768 zeigte sie ohne Vorschau 13 statt 16. Deshalb je Fenstergröße dieselbe lange Liste
+  hineinstellen und ganze Zeilen und Kacheln zählen, vorher und nachher. Andere Aufteilungen brauchen
+  dafür keinen neuen Build: `gridTemplateAreas` und Spalten der `arbeitsflaeche` per `evaluate` setzen.
+- **Ordnet ein Knopf alles um, trifft der zweite Klick eines Doppelklicks, was danach dort liegt.** Hier
+  ein Medium der Bibliothek, und es stand in der Playlist. `useSchild()` aus `lib/doppelklick.ts` legt
+  0,3 s eine leere Fläche darüber. `useWechselSperre` hilft da nicht, sie sperrt nur den Knopf selbst.
+- **Verborgen (`hidden`) heißt: Fläche 0 × 0.** Was sich nach seiner eigenen Größe zeichnet und nur auf
+  `resize` des Fensters hört, bleibt nach dem Einblenden leer (Ruhebild, `IdlePattern.tsx`). Ein
+  `ResizeObserver` an der Zeichenfläche meldet beides, Einblenden und neues Format.
+- **Verborgen heißt nicht angehalten.** Ein `<video>` in einem verborgenen Bereich spielt und dekodiert
+  weiter. Gewollt, wo es den Ton trägt und die Playlist weiterschaltet; abbauen, wo es nur zum
+  Ansehen da war (Live-Vorschau neben der offenen Ausgabe).
+- **Eine Liste, die niedriger wird, lässt die laufende Zeile unter dem Rand liegen** – im Player schon
+  beim Öffnen der Schublade, im Stage-Timer in einem niedrigeren Fenster. `useNachruecken` hört deshalb
+  seit B25 auch auf die Höhe der Liste, nicht nur auf den Wechsel der Zeile. Wer einen gemeinsamen
+  Baustein ändert, misst alle Werkzeuge, die ihn benutzen: Der Stage-Timer fiel erst dabei auf.
+
 ## Einstellungen und gemerkte Stände
 
 - Ändert eine Option, was ein bestehender Schalter bedeutet (Beispiel: „Kennung“ blendete früher

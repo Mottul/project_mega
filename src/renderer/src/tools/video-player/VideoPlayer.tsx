@@ -4,7 +4,8 @@
 // usePlayback). Der Wiedergabezustand tickt im main, das Fenster spiegelt ihn.
 //
 // Die drei Felder stehen in einer Arbeitsfläche (components/WorkArea.tsx, Raster in layout.ts):
-// je nach Platz nebeneinander oder übereinander, die Listen scrollen in sich, die Seite nicht.
+// je nach Platz nebeneinander oder übereinander, die Listen scrollen in sich, die Seite nicht. Die
+// Vorschau lässt sich ausblenden (B25): Das Raster ändert sich, die Felder bleiben dieselben.
 
 import { useEffect, useState } from 'react'
 import { useKiosk } from '@renderer/launcher/kiosk'
@@ -22,7 +23,9 @@ import { StreamSection, useStream } from '@renderer/components/StreamAusgabe'
 import { WorkArea } from '@renderer/components/WorkArea'
 import { Alert } from '@renderer/components/ui/alert'
 import { api } from '@renderer/lib/api'
+import { useSchild } from '@renderer/lib/doppelklick'
 import { updateSettings, useSettings } from '@renderer/lib/settings'
+import { flag, usePersistentState } from '@renderer/lib/usePersistentState'
 import { EMPTY_PLAYER_STATE } from '@shared/player'
 import {
   DEFAULT_PLAYER_SETTINGS,
@@ -35,7 +38,7 @@ import {
   type SettingsPatch
 } from '@shared/types'
 import { fmtTime } from './format'
-import { PLAYER_RASTER } from './layout'
+import { PLAYER_RASTER, PLAYER_RASTER_OHNE_VORSCHAU } from './layout'
 import { Library } from './Library'
 import { NdiSection, usePlayerNdi } from './NdiPanel'
 import { PlaylistFeld } from './Playlist'
@@ -83,6 +86,8 @@ export function VideoPlayer(): JSX.Element {
   const [loudnormI, setLoudnormI] = useState(-16)
   const out = useOutputTarget()
   const setZiel = out.setZiel
+  const [vorschau, setVorschau] = usePersistentState('player:vorschau', true, flag)
+  const [schild, schildAuf] = useSchild()
 
   const rc = useRemoteControl(api.player, 8088)
   const [saved, setSaved] = useState<SavedPlaylist[]>([])
@@ -277,9 +282,9 @@ export function VideoPlayer(): JSX.Element {
               </Alert>
             </div>
           )}
-          <div className="min-h-0 flex-1">
+          <div className="relative min-h-0 flex-1">
             {/* Reihenfolge der Felder immer gleich – wo sie stehen, sagt das Raster */}
-            <WorkArea raster={PLAYER_RASTER}>
+            <WorkArea raster={vorschau ? PLAYER_RASTER : PLAYER_RASTER_OHNE_VORSCHAU}>
               <Library
                 library={library}
                 fit={fit}
@@ -293,8 +298,19 @@ export function VideoPlayer(): JSX.Element {
                 saved={saved}
                 onSaveSaved={persistSaved}
               />
-              <Stage pstate={pstate} playback={playback} wand={{ width: wallW, height: wallH }} />
+              <Stage
+                pstate={pstate}
+                playback={playback}
+                wand={{ width: wallW, height: wallH }}
+                vorschau={vorschau}
+                onVorschau={() => {
+                  schildAuf()
+                  setVorschau((v) => !v)
+                }}
+              />
             </WorkArea>
+            {/* Wo der Knopf der Vorschau war, liegt nach dem Klick die Bibliothek oder das Bild */}
+            {schild && <div data-testid="schild" className="absolute inset-0 z-20" />}
           </div>
         </div>
       }

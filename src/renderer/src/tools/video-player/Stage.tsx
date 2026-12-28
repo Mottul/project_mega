@@ -8,9 +8,14 @@
 // fehlt die Höhe, schrumpft ihr Rahmen (bis 120 px), und der Kasten darin passt sich ein
 // (Container-Einheiten, keine Messung). Die Knöpfe stehen immer direkt darunter; freier Platz
 // bleibt unten im Feld.
+//
+// Ausgeblendet (B25) ist sie nur verborgen: Die Engine spielt weiter und steht beim Einblenden
+// richtig. Die Bühne ist dann so hoch wie ihre Knöpfe, darunter rückt die Bibliothek (layout.ts).
 
 import type { CSSProperties, ReactNode } from 'react'
 import {
+  Eye,
+  EyeOff,
   Gauge,
   MonitorPlay,
   Pause,
@@ -42,7 +47,7 @@ import type { Playback } from './usePlayback'
 /**
  * Breite der Knopfgruppen in px, gemessen: Ton aus Knopf 32, Regler 96, Anzeige 44 und zwei
  * Abständen zu 6, Transport aus 36 + 48 + 36 und zwei Abständen zu 8. Keine gibt Breite ab – wer
- * eine ändert, zieht die Zahl hier nach. Die Modi sind mit 92 px schmaler als der Ton.
+ * eine ändert, zieht die Zahl hier nach. Die Modi sind mit 128 px schmaler als der Ton.
  */
 const TON_BREITE = 184
 const TRANSPORT_BREITE = 136
@@ -100,7 +105,9 @@ const RASTER_ZWEIZEILIG: CSSProperties = {
 export function Stage({
   pstate,
   playback,
-  wand
+  wand,
+  vorschau,
+  onVorschau
 }: {
   pstate: PlayerState
   playback: Playback
@@ -109,6 +116,10 @@ export function Stage({
    * erst nach, wenn das Ausgabefenster aufgeht – die Vorschau stünde bis dahin im alten Format.
    */
   wand: { width: number; height: number }
+  /** Ist die Vorschau zu sehen? */
+  vorschau: boolean
+  /** blendet sie aus und wieder ein */
+  onVorschau: () => void
 }): JSX.Element {
   const { current, position, duration, seekable } = playback
   const cmd = api.player.command
@@ -120,8 +131,8 @@ export function Stage({
   }
   // FPS-Anzeige über der Vorschau (an/aus, gemerkt).
   const [showFps, setShowFps] = usePersistentState('player:showFps', false, flag)
-  // Breite des Transport-Blocks: Die Bühne ist in breit und mittel fest 450 px breit (B24, innen
-  // 424 px – also zwei Zeilen), in der Stufe schmal so breit wie die Spalte
+  // Breite des Transport-Blocks: Mit der Vorschau ist die Bühne in breit und mittel fest 450 px
+  // breit (B24, innen 424 px – also zwei Zeilen), sonst so breit wie die Spalte
   const [transportRef, transportBreite] = useElementWidth<HTMLDivElement>()
   const einzeilig = transportBreite === 0 || transportBreite >= EINZEILIG_AB
 
@@ -136,9 +147,12 @@ export function Stage({
       schrumpfen (flex-shrink, höchstens bis 120 px; nie höher als 60 % des Fensters, sonst
       füllte eine Hochkant-Wand in der schmalen Stufe den ganzen Bildschirm); der Kasten darin ist
       so groß, wie Breite und Höhe des Rahmens erlauben (container-type: size). Gleicher Baum in
-      jeder Stufe der Arbeitsfläche – sonst lüde die Engine beim Wechsel neu. */}
+      jeder Stufe der Arbeitsfläche, auch ausgeblendet – sonst lüde die Engine beim Wechsel neu. */}
       <div
-        className="mb-2 flex max-h-[60vh] min-h-[120px] w-full shrink items-center justify-center [container-type:size]"
+        className={cn(
+          'mb-2 flex max-h-[60vh] min-h-[120px] w-full shrink items-center justify-center [container-type:size]',
+          !vorschau && 'hidden'
+        )}
         style={{ aspectRatio: verhaeltnis }}
       >
         <div
@@ -161,9 +175,10 @@ export function Stage({
             pstate.outputOpen && 'cursor-pointer'
           )}
         >
-          {!pstate.outputOpen || previewLive ? (
-            // Ohne Ausgabefenster ist sie zu hören, mit ihm (Live an) zeigt sie stumm mit. Der
-            // key lädt sie bei diesem Wechsel neu: Sie steht dann genau dort, wo die Wand war.
+          {!pstate.outputOpen || (previewLive && vorschau) ? (
+            // Ohne Ausgabefenster ist sie zu hören, auch ausgeblendet; mit ihm (Live an) zeigt sie
+            // stumm mit – ausgeblendet nicht, das Video liefe sonst für niemanden ein zweites Mal.
+            // Der key lädt sie bei diesem Wechsel neu: Sie steht dann genau dort, wo die Wand war.
             <PlaybackEngine
               key={pstate.outputOpen ? 'mirror' : 'live'}
               rolle="vorschau"
@@ -419,6 +434,21 @@ export function Stage({
             }
           >
             <Shuffle className="size-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            onClick={onVorschau}
+            aria-label={vorschau ? 'Vorschau ausblenden' : 'Vorschau einblenden'}
+            title={vorschau ? 'Vorschau ausblenden' : 'Vorschau einblenden'}
+            data-info={
+              vorschau
+                ? 'Playlist und Bibliothek bekommen ihren Platz – die Wiedergabe läuft weiter.'
+                : 'Zeigt das Bild der Wiedergabe wieder über den Knöpfen.'
+            }
+          >
+            {vorschau ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
           </Button>
           <InfoTip
             label="Tastenkürzel"

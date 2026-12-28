@@ -46,6 +46,28 @@ export const PLAYER_RASTER: Record<Stufe, Raster<PlayerFeld>> = {
   }
 }
 
+const OHNE_VORSCHAU: Raster<PlayerFeld> = {
+  columns: `minmax(0, 1fr) minmax(${BUEHNE_BREITE}px, 1fr)`,
+  rows: 'auto minmax(0, 1fr)',
+  areas: [
+    ['playlist', 'buehne'],
+    ['playlist', 'bibliothek']
+  ]
+}
+
+/**
+ * Vorschau ausgeblendet (B25): Die Bühne ist nur noch so hoch wie ihre Knöpfe, unter sie rückt die
+ * Bibliothek. Die Playlist hat links die volle Höhe und verliert so in keinem Fenster eine Zeile –
+ * unter einer Bühne über die ganze Breite wären es bei 1366 × 768 noch 13 statt 16. Beide Seiten
+ * gleich breit, die Bühne aber nie schmaler als mit der Vorschau. In breit und mittel gleich, damit
+ * die Listen nicht die Seiten tauschen, sobald die Schublade aufgeht.
+ */
+export const PLAYER_RASTER_OHNE_VORSCHAU: Record<Stufe, Raster<PlayerFeld>> = {
+  breit: OHNE_VORSCHAU,
+  mittel: OHNE_VORSCHAU,
+  schmal: PLAYER_RASTER.schmal
+}
+
 /** Gesamtdauer der Playlist in Sekunden: Videos mit ihrer Länge, Bilder mit der Standzeit. */
 export function gesamtdauer(playlist: MediaItem[], bildSek: number): number {
   return playlist.reduce((sum, m) => sum + (m.durationSec ?? bildSek), 0)
