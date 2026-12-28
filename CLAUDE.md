@@ -106,6 +106,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   treibt genau eine Engine (`treiber` in `shared/player.ts`: Ausgabefenster, sonst der Spiegel von NDI
   und Stream, sonst die Vorschau); zeigt den Player nichts mehr, hält er an (`player/playerState.ts`).
   Ob ein Fenster eine Route zeigt, sagt im main `zeigtRoute()` (`windows/appWindows.ts`).
+  Minimiert oder verdeckt hält Chromium stumme Videos an und drosselt Takte: Was dann weiterlaufen muss,
+  hält `haltWach()` wach (ebenda); was nur mitzeigt, darf ruhen und zieht danach nach (`gleichlauf.ts`).
 - **Show-Schutz im main:** kein Programm-Menü (Electrons Standardmenü ist entfernt, seine Kürzel
   schlossen und zoomten Ausgaben – `appMenuTemplate` in `windows/windowPolicy.ts`; Kürzel immer
   selbst auswerten), Zoom fest auf 100 % (`loadRoute`), eine Instanz je Benutzerordner

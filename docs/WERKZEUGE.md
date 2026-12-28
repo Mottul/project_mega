@@ -461,7 +461,9 @@ Playlist-Player für LED-Wände und Beamer.
   das Vollbild, laufen NDI und Stream ohne Neustart weiter.
 - **Sendet nichts mehr und ist das Werkzeug in keinem Fenster offen,** hält der Player an derselben Stelle
   an – sonst liefe er beim nächsten Öffnen von selbst weiter, mit Ton. Ist das Werkzeug offen, spielt
-  seine Vorschau weiter.
+  seine Vorschau weiter, auch wenn das Fenster minimiert oder verdeckt ist.
+- **Die Live-Vorschau zeigt dasselbe wie die Wand:** Ist die Mottulbox minimiert oder verdeckt, ruht sie und
+  spart Rechenzeit; zurück im Bild springt sie gleich an die Stelle der Ausgabe.
 - **Am Gerät geprüft** (Windows-Laptop, Dezember 2026): Umsortieren mit Maus und Tastatur, alle
   Tastenkürzel, Wechsel der Playlists, Dateien auf Bibliothek, Kopf und Suche. NDI lief zusammen
   mit allen Ausgaben des Stage-Timers und allen Fernsteuerungen gut 10 Stunden stabil, mit sehr
