@@ -346,6 +346,7 @@ export function ToolBar({
   status,
   statusName,
   statusInfo,
+  statusKuerzt = false,
   children
 }: {
   label: string
@@ -356,6 +357,11 @@ export function ToolBar({
   /** Name und ein Satz zu dieser Anzeige für die Info-Zeile */
   statusName?: string
   statusInfo?: string
+  /**
+   * Die Anzeige nimmt, was in der Zeile frei ist, und ihr Text endet mit „…“, statt in eine zweite Zeile
+   * zu rücken: Die schöbe bei jedem längeren Titel die ganze Arbeitsfläche 28 px nach unten (B62)
+   */
+  statusKuerzt?: boolean
   children: ReactNode
 }): JSX.Element {
   const live = kind === 'output'
@@ -397,7 +403,11 @@ export function ToolBar({
       {children}
       {status != null && (
         <div
-          className="ml-auto flex min-w-0 items-center gap-2 text-sm tabular-nums"
+          data-testid="tool-bar-status"
+          className={cn(
+            'ml-auto flex min-w-0 items-center gap-2 text-sm tabular-nums',
+            statusKuerzt && 'flex-1 basis-32 justify-end'
+          )}
           data-info-name={statusName}
           data-info={statusInfo}
         >

@@ -756,19 +756,17 @@ nennt die Hz.
 
 ### B62 – Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist
 
-**Heute** (gefunden am 26. Dezember 2026 beim Bau von B25, in der gebauten App gemessen): Rechts in der
-Leiste stehen Titel und Zeit. Passt ein langer Titel nicht mehr daneben, rückt er in eine zweite Zeile, und
-die ganze Arbeitsfläche rutscht 28 px nach unten, beim nächsten kurzen wieder hinauf. Im Video-Player
-geschieht das in Fenstern von etwa 1024 bis 1200 px Breite bei jedem solchen Titelwechsel, von selbst und
-unter der Maus: Ein Klick auf ✕ oder „Weiter“ trifft dann womöglich daneben. Breiter ist Platz genug, bei
-960 px steht der Titel immer in der zweiten Zeile.
+**Im Video-Player gebaut** (29. Dezember 2026, mit B64): Rechts in der Leiste stehen Titel und Zeit. Passte
+ein langer Titel nicht daneben, rückte er in eine zweite Zeile, und die ganze Arbeitsfläche rutschte 28 px
+nach unten. Mit der Zeile „Auf der Wand“ fiel dabei bei 1024 × 600 der fünfte Titel der Playlist aus dem Bild
+(in der CI unter Linux rot). Jetzt nimmt die Anzeige den freien Rest, und der Titel endet mit „…“
+(`statusKuerzt` an `ToolBar` in `components/ToolShell.tsx`).
 
-**So (Vorschlag):** Die Anzeige bekommt in `ToolBar` (`components/ToolShell.tsx`) eine feste Grundbreite und
-nimmt den freien Rest. Ob sie in die zweite Zeile rückt, hängt dann nur noch am Fenster; ein langer Titel
-endet mit „…“. Gilt für jedes Werkzeug mit dieser Leiste.
+**Offen:** dasselbe für die übrigen Werkzeuge mit dieser Leiste. Vorher je Werkzeug ansehen, was dort steht –
+kürzen darf nur ein Name, nie eine Zeit oder ein Fortschritt.
 
-**Abnahme:** E2E: bei 960, 1024, 1100, 1200 und 1366 px abwechselnd ein kurzer und ein langer Titel – die
-Arbeitsfläche beginnt je Fenster immer an derselben Stelle.
+**Abnahme:** E2E wie in `player-layout.mjs`: bei 960, 1024, 1100, 1200 und 1366 px abwechselnd eine kurze und
+eine lange Anzeige – die Arbeitsfläche beginnt je Fenster immer an derselben Stelle.
 
 ## D – Rückgängig
 

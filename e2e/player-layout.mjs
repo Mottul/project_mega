@@ -741,6 +741,52 @@ try {
       ]
     }),
     [
+      'Leiste gleich hoch, egal wie lang der laufende Titel ist: Die Arbeitsfläche springt nicht (B62)',
+      async () => {
+        // Der main meldet denselben Stand, nur mit anderem Namen – angehalten, damit kein echter dazwischenkommt
+        await befehl({ type: 'pause' })
+        const s = await stand()
+        const lage = async (titel) => {
+          const playlist = s.playlist.map((m, i) =>
+            i === s.index ? { ...m, title: titel, kind: 'video' } : m
+          )
+          await app.evaluate(
+            ({ BrowserWindow }, neu) => {
+              for (const w of BrowserWindow.getAllWindows()) w.webContents.send('player:state', neu)
+            },
+            { ...s, playlist }
+          )
+          const status = page.getByTestId('tool-bar-status')
+          await status.getByText(titel, { exact: true }).waitFor({ timeout: 5_000 })
+          return page.evaluate(() => {
+            const r = (id) =>
+              document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect()
+            const [leiste, anzeige] = [r('tool-bar'), r('tool-bar-status')]
+            return {
+              oben: r('arbeitsflaeche').top,
+              imBild: anzeige.right <= leiste.right && anzeige.bottom <= leiste.bottom
+            }
+          })
+        }
+        try {
+          for (const w of [960, 1024, 1100, 1200, 1366]) {
+            await fenster(w, 600, false)
+            const kurz = await lage('Logo')
+            const lang = await lage(
+              'Begrüßung durch die Geschäftsführung, Fassung 3 mit Untertiteln'
+            )
+            assert.deepEqual(lang, kurz, `${w} px`)
+            assert.ok(lang.imBild, `${w} px: Anzeige ragt aus der Leiste`)
+            // Ab 1024 steht sie neben den Knöpfen: Kopf und eine Zeile
+            if (w >= 1024)
+              assert.ok(lang.oben < 125, `${w} px: Leiste bricht um, oben ${lang.oben}`)
+          }
+        } finally {
+          await befehl({ type: 'play' })
+        }
+      }
+    ],
+    [
       '1024 × 600, Schublade offen und angeheftet gemerkt: Sie schwebt, Stufe „mittel“ wie ohne Schublade',
       async () => {
         // Vor dem Schweben nahm sie 360 px: Arbeitsfläche 664 px breit, Stufe „schmal“

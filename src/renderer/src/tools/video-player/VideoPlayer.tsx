@@ -206,6 +206,7 @@ export function VideoPlayer(): JSX.Element {
               ? 'Das Medium, das gerade dran ist, mit Zeit und Dauer.'
               : 'Ein Doppelklick in der Bibliothek legt ein Medium in die Playlist.'
           }
+          statusKuerzt
           status={
             current ? (
               <>
@@ -214,9 +215,11 @@ export function VideoPlayer(): JSX.Element {
                 ) : (
                   <Pause className="size-3.5 shrink-0 text-muted-foreground" />
                 )}
-                <span className="max-w-[18rem] truncate font-medium">{current.title}</span>
+                <span className="max-w-[18rem] truncate font-medium" title={current.title}>
+                  {current.title}
+                </span>
                 {current.kind !== 'image' && (
-                  <span className="text-muted-foreground">
+                  <span className="shrink-0 whitespace-nowrap text-muted-foreground">
                     {fmtTime(position)} / {fmtTime(duration)}
                   </span>
                 )}
