@@ -359,6 +359,83 @@ try {
       }
     ],
     [
+      // Zeigt die Vorschau nur stumm mit, hält Chromium sie im minimierten Fenster an. Vorher lief sie
+      // danach um diese Zeit versetzt weiter, mit jedem Mal mehr. Angehalten wird hier von Hand.
+      'Ausgabe offen, das Fenster mit der Live-Vorschau war minimiert: Sie zeigt gleich wieder, was auf der Wand läuft',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await werkzeugAuf()
+        await ausgabe(true)
+        try {
+          assert.ok(await waitFor(() => seite('/player-output'), 10_000, 50))
+          await spiele([medien['Film 4'], medien['Bild 1']])
+          assert.ok(await video('/player-output', 'läuft'), 'Ausgabe spielt nicht')
+          // seit dem Schritt davor ist sie live
+          const stelle = (p) =>
+            p.evaluate(() => {
+              const v = [...document.querySelectorAll('video')].find((v) => v.duration > 40)
+              return v ? v.currentTime + (Date.now() % 1e8) / -1000 : null
+            })
+          // Stelle minus Uhrzeit: So zählt nicht mit, dass nacheinander gelesen wird
+          const versatz = async () => (await stelle(page)) - (await stelle(seite('/player-output')))
+          assert.ok(await waitFor(async () => Math.abs(await versatz()) < 0.5, 5_000, 100))
+          for (const mal of [1, 2]) {
+            await vorschau().evaluate(async (e) => {
+              const v = [...e.querySelectorAll('video')].find((v) => v.duration > 40)
+              // stehen bleiben und verdeckt sein, bis sie wieder gezeigt wird
+              Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+              const halt = setInterval(() => v.pause(), 20)
+              await new Promise((r) => setTimeout(r, 2_500))
+              clearInterval(halt)
+              delete document.hidden
+              await v.play()
+              document.dispatchEvent(new Event('visibilitychange'))
+            })
+            const gleich = await waitFor(async () => Math.abs(await versatz()) < 0.5, 1_500, 50)
+            assert.ok(
+              gleich,
+              `beim ${mal}. Mal ${(await versatz()).toFixed(1)} s neben der Ausgabe`
+            )
+          }
+        } finally {
+          await ausgabe(false)
+        }
+      }
+    ],
+    [
+      // Was ein minimiertes Fenster wirklich tut, sieht man unter Playwright nicht (es hält jede Seite
+      // sichtbar) – geprüft wird, was der main dem Fenster erlaubt.
+      'das Fenster mit dem Werkzeug läuft auch minimiert weiter, solange die Vorschau treibt – sonst darf es ruhen',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await werkzeugAuf()
+        const darfRuhen = () =>
+          app.evaluate(({ BrowserWindow }) =>
+            BrowserWindow.getAllWindows()
+              .find((w) => /#\/(tool\/video-player)?$/.test(w.webContents.getURL()))
+              .webContents.getBackgroundThrottling()
+          )
+        const wird = (soll, wann) =>
+          waitFor(async () => (await darfRuhen()) === soll, 3_000, 50).then((ok) =>
+            assert.ok(ok, `${wann}: ${soll ? 'wird wachgehalten' : 'darf ruhen'}`)
+          )
+        await spiele([medien['Film 4'], medien['Bild 1']])
+        await wird(false, 'nichts sendet, sie spielt')
+        await cmd({ type: 'pause' })
+        await wird(true, 'angehalten')
+        await cmd({ type: 'play' })
+        await wird(false, 'spielt wieder')
+        await streamAn()
+        await wird(true, 'der Stream treibt, sie ist stumm')
+        await streamAus()
+        await wird(false, 'der Stream ist aus')
+        await werkzeugZu()
+        await wird(true, 'Werkzeug zu')
+      }
+    ],
+    [
       'Werkzeug zu, nichts sendet: angehalten an derselben Stelle, der Rechner darf schlafen',
       async () => {
         brauchtMedien()

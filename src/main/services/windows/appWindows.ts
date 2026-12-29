@@ -60,9 +60,32 @@ export function loadRoute(win: BrowserWindow, hash: string): void {
 
 /** Zeigt gerade ein Fenster diese Seite der App, z. B. „/tool/video-player“? */
 export function zeigtRoute(route: string): boolean {
-  return BrowserWindow.getAllWindows().some(
-    (w) => !w.isDestroyed() && appRoute(w.webContents.getURL()) === route
-  )
+  return BrowserWindow.getAllWindows().some((w) => istAufRoute(w, route))
+}
+
+function istAufRoute(w: BrowserWindow, route: string): boolean {
+  return !w.isDestroyed() && appRoute(w.webContents.getURL()) === route
+}
+
+/** Fenster, die `haltWach` gerade ungedrosselt hält – nur die gibt es auch wieder frei */
+const wachgehalten = new Set<BrowserWindow>()
+
+/**
+ * Fenster mit dieser Seite laufen lassen, auch wenn niemand sie sieht. Chromium hält sonst in einem
+ * minimierten oder verdeckten Fenster stumme Videos an und lässt Takte viermal langsamer laufen.
+ * Mit `an` = false oder auf einer anderen Seite gilt für das Fenster wieder die Vorgabe.
+ */
+export function haltWach(route: string, an: boolean): void {
+  for (const w of BrowserWindow.getAllWindows()) {
+    if (w.isDestroyed()) continue
+    const soll = an && istAufRoute(w, route)
+    if (soll === wachgehalten.has(w)) continue
+    w.webContents.setBackgroundThrottling(!soll)
+    if (soll) {
+      wachgehalten.add(w)
+      w.once('closed', () => wachgehalten.delete(w))
+    } else wachgehalten.delete(w)
+  }
 }
 
 /** Ruft `fn` nach jedem Seitenwechsel und jedem Schließen eines Fensters – danach kann
