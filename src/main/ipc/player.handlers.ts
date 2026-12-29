@@ -34,6 +34,7 @@ import {
   setWerkzeugOffen,
   werkzeugGewechselt
 } from '../services/player/playerState'
+import { aenderePlaylists } from '../services/player/playlists'
 import { closePlayerOutput, openPlayerOutput } from '../services/player/playerWindow'
 import { getPlayerNdiStatus, startPlayerNdi, stopPlayerNdi } from '../services/player/playerNdi'
 import {
@@ -195,6 +196,7 @@ export function registerPlayerHandlers(): void {
   // Wiedergabe & Ausgabe
   handle(Channels.player.getState, () => getPlayerState())
   handle(Channels.player.command, (_e, cmd: PlayerCommand) => applyCommand(cmd))
+  handle(Channels.player.playlistAendern, (e, a) => aenderePlaylists(a, e.sender.id))
   handle(Channels.player.report, (_e, positionSec, durationSec, seekSeq) =>
     reportPlayback(positionSec, durationSec, seekSeq)
   )

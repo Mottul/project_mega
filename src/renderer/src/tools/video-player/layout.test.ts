@@ -5,6 +5,7 @@ import {
   angesehenePlaylist,
   danach,
   danachIndex,
+  freierName,
   gesamtdauer,
   istGeaendert,
   laufendePlaylist,
@@ -366,5 +367,15 @@ describe('sucheMedien', () => {
 
   it('ohne Treffer eine leere Liste', () => {
     expect(gefunden('Gibt es nicht')).toEqual([])
+  })
+})
+
+describe('freierName', () => {
+  it('zählt weiter, bis einer frei ist', () => {
+    expect(freierName([])).toBe('Neue Playlist')
+    expect(freierName(['Gala', 'Neue Playlist'])).toBe('Neue Playlist 2')
+    expect(freierName(['Neue Playlist', 'Neue Playlist 2', 'Neue Playlist 4'])).toBe(
+      'Neue Playlist 3'
+    )
   })
 })

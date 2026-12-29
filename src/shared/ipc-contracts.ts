@@ -70,6 +70,8 @@ import type {
   PlayerNdiStatus,
   PlayerState,
   PlayerTick,
+  PlaylistAuftrag,
+  PlaylistErgebnis,
   ProbeResult,
   FfmpegToolStatus,
   AppUpdateStatus,
@@ -361,6 +363,9 @@ export const Channels = {
     /** Aktueller Player-Zustand. */
     getState: anfrage<() => PlayerState>('player:getState'),
     command: anfrage<(cmd: PlayerCommand) => void>('player:command'),
+    /** Gespeicherte Playlist anlegen, umbenennen, umbauen oder löschen – auf der Wand ändert das nichts. */
+    playlistAendern:
+      anfrage<(auftrag: PlaylistAuftrag) => PlaylistErgebnis>('player:playlistAendern'),
     /** Position und Dauer von der Engine, die treibt; `seekSeq` sagt, zu welchem Titel. */
     report:
       anfrage<(positionSec: number, durationSec: number, seekSeq: number) => void>('player:report'),

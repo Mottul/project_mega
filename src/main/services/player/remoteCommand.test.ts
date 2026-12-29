@@ -61,8 +61,6 @@ describe('Player-Fernsteuerung – Befehlsprüfung', () => {
     }
     // ein unbrauchbarer Platz heißt nicht „von vorn“: dann nichts starten
     for (const index of [-1, 1.5, '1', null]) expect(parse({ ...start, index })).toBeNull()
-    // den Namen der laufenden ändert nur der Rechner
-    expect(parse({ type: 'setPlaylistName', name: 'Gala' })).toBeNull()
   })
 
   it('begrenzt Zahlenwerte auf sinnvolle Bereiche', () => {

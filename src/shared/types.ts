@@ -923,6 +923,30 @@ export interface PlayerTick {
   durationSec: number
 }
 
+/**
+ * Eine gespeicherte Playlist ändern (B64) – gespeichert ist es sofort. Was läuft, bleibt, wie es ist.
+ * Plätze zählen in `mediaIds`, also mit den Medien, die inzwischen gelöscht sind.
+ */
+export type PlaylistAuftrag =
+  /** die laufende Liste unter diesem Namen; eine gleichnamige wird ersetzt */
+  | { type: 'speichern'; name: string }
+  /** leer; ein vergebener Name wird abgelehnt */
+  | { type: 'neu'; name: string }
+  | { type: 'umbenennen'; name: string; neu: string }
+  | { type: 'loeschen'; name: string }
+  /** `mediaIds`: was beim Fragen darin stand – sonst gilt die Antwort nicht */
+  | { type: 'leeren'; name: string; mediaIds: string[] }
+  /** ohne `platz` ans Ende */
+  | { type: 'einfuegen'; name: string; mediaIds: string[]; platz?: number }
+  | { type: 'entfernen'; name: string; platz: number; mediaId: string }
+  | { type: 'verschieben'; name: string; von: number; nach: number; mediaId: string }
+
+/** Alle gespeicherten Playlists danach; `ok: false` = nichts geändert */
+export interface PlaylistErgebnis {
+  ok: boolean
+  playlists: SavedPlaylist[]
+}
+
 /** Steuerbefehle von Desktop-UI oder Tablet an den main-Player. */
 export type PlayerCommand =
   | { type: 'play' }
@@ -936,8 +960,6 @@ export type PlayerCommand =
   /** Playlist atomar ersetzen und starten (nahtloser Wechsel). `name`: die gespeicherte, aus der sie
    *  kommt; `index`: Platz in `mediaIds`, mit dem sie beginnt (sonst der erste) */
   | { type: 'replace'; mediaIds: string[]; name?: string; index?: number }
-  /** Die laufende Liste wurde unter diesem Namen gespeichert; null = ihre gespeicherte ist gelöscht */
-  | { type: 'setPlaylistName'; name: string | null }
   | { type: 'remove'; index: number; mediaId?: string } // mit mediaId nur, wenn es dort steht
   | { type: 'move'; from: number; to: number }
   | { type: 'clear' }

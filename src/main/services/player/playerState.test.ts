@@ -143,9 +143,9 @@ describe('woher die laufende Playlist kommt, und ab welchem Titel sie startet (B
   it('gespeichert, umbenannt oder gelöscht: nur der Name ändert sich', () => {
     befehl(GALA)
     const vorher = structuredClone(zustand())
-    befehl({ type: 'setPlaylistName', name: 'Gala 2' })
+    player.benenneLaufende('Gala 2')
     expect(zustand()).toEqual({ ...vorher, playlistName: 'Gala 2' })
-    befehl({ type: 'setPlaylistName', name: null })
+    player.benenneLaufende(null)
     expect(zustand()).toEqual({ ...vorher, playlistName: null })
   })
 

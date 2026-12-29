@@ -292,7 +292,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18, B20, B27, B30, B32 bis B35, B37, B52 bis B54, B61, B62, B64 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B61 und B62 vom 26. Dezember, B64 vom 28. Dezember) |
+| **3 – Täglich spürbar** | B2, B12, B18, B20, B27, B30, B32 bis B35, B37, B52 bis B54, B61, B62 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B61 und B62 vom 26. Dezember, B64 vom 28. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -410,7 +410,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
 | **B61** | Video-Player: Bildrate von Wand und Rechner zeigen, Hinweis, wenn sie nicht zusammenpassen | S | Vorschlag bestätigen, zwei Monitore zum Messen |
 | **B62** | Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist | S | – |
-| **B64** | Video-Player: im Betrieb eine neue Playlist anlegen und eine umbauen, die nicht läuft | M (zweiter von zwei PRs) | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -770,51 +769,6 @@ endet mit „…“. Gilt für jedes Werkzeug mit dieser Leiste.
 
 **Abnahme:** E2E: bei 960, 1024, 1100, 1200 und 1366 px abwechselnd ein kurzer und ein langer Titel – die
 Arbeitsfläche beginnt je Fenster immer an derselben Stelle.
-
-### B64 – Video-Player: Playlist ansehen, ohne sie zu starten
-
-**Wunsch** (Matthias, 28. Dezember 2026): Wechselt man die Playlist, läuft sofort ihr erster Eintrag – das
-soll nicht sein. Und ein Knopf, der eine Playlist hinzufügt, während die aktuelle weiterläuft.
-
-**Vorher:** Der Player kennt nur eine Liste, die auf der Wand. Ein Klick auf einen Reiter ersetzt sie und
-springt auf den ersten Titel (`replace` in `player/playerState.ts`, auch vom Handy und aus der Pause
-heraus). Eine zweite Playlist lässt sich im Betrieb deshalb weder ansehen noch bauen. Beide Wünsche haben
-diese eine Ursache.
-
-![Links die laufende Playlist, rechts eine andere, nur angesehen](bilder/playlist-ansehen-starten.svg)
-
-**So** (entschieden, Nr. 24): Ansehen und Starten trennen. Ein Klick auf einen Reiter zeigt die Playlist nur, auf der
-Wand läuft alles weiter. „Starten“ oder ein Klick auf einen Titel darin bringt sie auf die Wand. „+ Neu“
-legt eine leere an.
-
-1. **Erster PR – gebaut am 29. Dezember 2026:** Der main merkt sich zur laufenden Liste, aus welcher
-   gespeicherten sie kommt (`playlistName`, ▶ am Reiter); welcher Reiter offen ist, weiß nur das Fenster.
-   Zeile mit „Starten“, solange etwas anderes offen ist als das, was läuft. Am Handy dasselbe: Ein Tipp
-   zeigt, ein zweiter Knopf startet. Bis zum zweiten PR kommt ein Medium aus der Bibliothek immer in die
-   laufende, und das Feld zeigt sie dann wieder – so landet nichts ungesehen auf der Wand.
-2. **Zweiter PR:** „+ Neu“, Umbenennen, und eine offene Playlist umbauen, die nicht läuft (umsortieren,
-   ✕, Medien aus der Bibliothek).
-
-**Was daran hängt:**
-
-- **Bibliothek:** Doppelklick, Ziehen und „Alle zur Playlist“ gelten der offenen Playlist, nicht der Wand.
-  Das muss man sehen, sonst wundert man sich, warum auf der Wand nichts ankommt.
-- **Speichern:** Eine Playlist, die nicht läuft, speichert jede Änderung sofort. Die laufende bleibt, wie sie
-  ist: Änderungen gelten auf der Wand, gespeichert wird erst mit „Speichern“ – sonst veränderte ein
-  schnelles ✕ in der Show die Vorlage.
-- **Nichts läuft:** Play startet die offene Playlist. Angehalten bleibt angehalten, bis man „Starten“ drückt.
-- **Bühne, „Danach“, Leiste, Handy-Kopf** zeigen immer, was läuft, nie das nur Angesehene.
-- **Die laufende gespeicherte wird gelöscht oder umbenannt:** Auf der Wand ändert sich nichts.
-- **Zwei Fenster, zwei Handys:** Was läuft, ist für alle gleich; was offen ist, hat jedes für sich.
-
-**Verworfen:** Den Wechsel nur nicht mehr starten lassen (angehalten auf dem ersten Titel). Das wäre klein,
-aber die Wand stünde bei jedem Wechsel, und eine zweite Playlist ließe sich weiter nicht vorbereiten. Den
-laufenden Titel zu Ende spielen und dann wechseln – als „Nach diesem Titel“ neben „Starten“ später gut
-denkbar, als einziger Weg zu langsam.
-
-**Abnahme:** Unit-Tests am Zustand (ansehen ändert nichts, starten wie heute `replace`); E2E: Playlist A
-läuft, Reiter B öffnen, umsortieren, ein Medium dazu – A läuft ohne Sprung weiter, danach startet B mit dem
-geänderten Stand; aus der Pause heraus startet ein Klick auf einen Reiter nichts.
 
 ## D – Rückgängig
 
@@ -2093,6 +2047,8 @@ gemessen):
 2. „Starten“, danach ein Klick auf einen Titel in einer anderen Playlist: Wechselt die Wand ohne schwarzes
    Bild dazwischen?
 3. Dasselbe am Handy: Ist der Knopf „Starten“ gut zu treffen, und startet beim Durchsehen nichts aus Versehen?
+4. Während eine läuft: „+ Neu“, Medien hineinlegen, umsortieren, dann starten. Ist immer klar, dass die Medien
+   dort landen und nicht auf der Wand?
 
 ✅ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer:** passt (Matthias, 25. Dezember 2026) –
 kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nicht. Sie bleiben also. Die
@@ -2441,6 +2397,16 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Playlists des Video-Players ansehen, umbauen und neu anlegen, während eine andere läuft
+  (B64, 29. Dezember; gemeldet von Matthias, Entscheidung Nr. 24). Am Gerät offen: vier Punkte. Vorher gab es
+  nur eine Liste, die auf der Wand: Ein Klick auf einen Reiter ersetzte sie und startete ihren ersten Titel.
+  - **Ansehen ist kein Befehl.** Der main weiß, welche läuft (`playlistName`), welche offen ist, weiß nur
+    das Fenster oder das Handy. Auf die Wand kommt sie mit „Starten“ oder einem Klick auf einen Titel.
+  - **Gespeicherte ändert der main** (`player/playlists.ts`), nicht das Fenster: Es schriebe sonst die ganze
+    Liste zurück und nähme mit, was ein anderes gerade gespeichert hat.
+  - **Verworfen:** den Wechsel nur nicht mehr starten lassen (die Wand stünde, vorbereiten ginge weiter
+    nicht); den laufenden Titel zu Ende spielen und dann wechseln – als „Nach diesem Titel“ neben „Starten“
+    später denkbar.
 - **Dezember 2026:** Die Vorschau des Video-Players bleibt bei der Wand (B63, 28. Dezember; gemeldet von
   Matthias). Am Gerät offen: zwei Punkte. Chromium hält stumme Videos in einem minimierten oder ganz
   verdeckten Fenster an. Gemessen ohne Playwright, das jede Seite sichtbar hält:
