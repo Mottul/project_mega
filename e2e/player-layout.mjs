@@ -573,6 +573,71 @@ async function scheinImporte(alle) {
     .waitFor({ state: alle ? 'detached' : 'visible', timeout: 5_000 })
 }
 
+/** Reiter einer gespeicherten Playlist – er selbst, nicht das ✕ daneben („Playlist „Pause“ löschen“) */
+const reiter = (name) =>
+  page
+    .getByTestId('feld-playlist')
+    .getByRole('button', { name: new RegExp(`^(Auf der Wand )?${name}`) })
+/** Text der Zeile „Auf der Wand: …“ */
+const wandZeile = () => page.getByTestId('wand-zeile').innerText({ timeout: 5_000 })
+const startKnopf = () =>
+  page.getByTestId('feld-playlist').getByRole('button', { name: 'Starten', exact: true })
+/** Titel, wie sie in der Liste stehen – bei einer angesehenen Playlist nicht die laufenden */
+const gezeigt = () =>
+  page.evaluate(
+    (sel) =>
+      [...document.querySelectorAll(sel)].map((z) => z.querySelector('.truncate').textContent),
+    ZEILEN
+  )
+const zeigtListe = async (soll, wann) => {
+  await waitFor(async () => isDeepStrictEqual(await gezeigt(), soll), 5_000)
+  assert.deepEqual(await gezeigt(), soll, wann)
+}
+
+/**
+ * Zwei gespeicherte Playlists, „Einlass“ (vier Bilder) läuft ab dem zweiten: `lauf({ einlass, gala,
+ * wand })` mit ihren Titeln; `wand()` ist, was am Player zu sehen ist. Bilder stehen solange zehn
+ * Minuten, damit nichts von selbst weiterschaltet. Danach ist alles wie vorher.
+ */
+async function mitZweiPlaylists(lauf) {
+  const speichere = (savedPlaylists) =>
+    page.evaluate((p) => window.api.setSettings({ player: { savedPlaylists: p } }), savedPlaylists)
+  const vorher = (await page.evaluate(() => window.api.getSettings())).player
+  const lib = await bibliothek()
+  const bilder = lib.filter((m) => m.kind === 'image').slice(0, 4)
+  const videos = lib.filter((m) => m.kind !== 'image').slice(0, 3)
+  const ids = (medien) => medien.map((m) => m.id)
+  try {
+    await befehl({ type: 'setImageDuration', seconds: 600 })
+    await speichere([
+      { name: 'Einlass', mediaIds: ids(bilder) },
+      { name: 'Gala', mediaIds: ids(videos) }
+    ])
+    await fenster(1366, 768)
+    await playerNeu()
+    await befehl({ type: 'replace', mediaIds: ids(bilder), name: 'Einlass', index: 1 })
+    await lauf({
+      einlass: bilder.map((m) => m.title),
+      gala: videos.map((m) => m.title),
+      wand: async () => {
+        const s = await stand()
+        return {
+          titel: s.playlist.map((m) => m.title),
+          name: s.playlistName,
+          platz: s.index,
+          spielt: s.playing,
+          sprung: s.seekSeq
+        }
+      }
+    })
+  } finally {
+    await befehl({ type: 'setImageDuration', seconds: vorher.imageDurationSec })
+    await speichere(vorher.savedPlaylists)
+    await playerNeu()
+    await playlistWieVorher()
+  }
+}
+
 /** Playlist wie nach der Vorbereitung: alle Medien der Bibliothek, Eintrag 3 läuft */
 async function playlistWieVorher() {
   const ids = await page.evaluate(async () =>
@@ -1531,6 +1596,121 @@ try {
       }
     ],
     [
+      'Gespeicherte Playlists: Ein Klick auf den Reiter zeigt sie nur – auf der Wand läuft alles ohne Sprung weiter, auch aus der Pause startet nichts (B64)',
+      () =>
+        mitZweiPlaylists(async ({ einlass, gala, wand }) => {
+          await zeigtListe(einlass, 'anfangs')
+          assert.equal(await wandZeile(), 'Auf der Wand: Einlass')
+          for (const [spielt, zeile] of [
+            [true, 'Nicht auf der Wand. Es läuft: Einlass'],
+            [false, 'Nicht auf der Wand. Angehalten: Einlass']
+          ]) {
+            await befehl({ type: spielt ? 'play' : 'pause' })
+            const vorher = await wand()
+            assert.deepEqual([vorher.name, vorher.platz, vorher.spielt], ['Einlass', 1, spielt])
+            await reiter('Gala').click({ timeout: 5_000 })
+            await zeigtListe(gala, 'Gala angesehen')
+            assert.equal(await wandZeile(), zeile)
+            assert.equal(await reiter('Gala').getAttribute('aria-pressed'), 'true')
+            // ▶ bleibt am laufenden, in der angesehenen ist nichts markiert und nichts umzubauen
+            assert.equal(await reiter('Einlass').getByLabel('Auf der Wand').count(), 1)
+            assert.equal(await reiter('Gala').getByLabel('Auf der Wand').count(), 0)
+            assert.equal(await page.locator(`${ZEILEN}[aria-current="true"]`).count(), 0)
+            assert.equal(await zeilen().getByRole('button', { name: 'Entfernen' }).count(), 0)
+            await sleep(400)
+            assert.deepEqual(await wand(), vorher, 'auf der Wand hat sich etwas geändert')
+            await reiter('Einlass').click({ timeout: 5_000 })
+            await zeigtListe(einlass, 'zurück')
+            assert.deepEqual(await wand(), vorher)
+          }
+        })
+    ],
+    [
+      'Gespeicherte Playlists: „Starten“ bringt die angesehene auf die Wand, auch mit einem Doppelklick nur einmal; ein Klick auf einen Titel startet ab dort (B64)',
+      () =>
+        mitZweiPlaylists(async ({ einlass, gala, wand }) => {
+          const laeuft = async (name, platz) => {
+            await waitFor(async () => (await wand()).name === name, 5_000)
+            await sleep(400)
+            const w = await wand()
+            assert.deepEqual([w.name, w.platz, w.spielt], [name, platz, true])
+            return w
+          }
+          const vorher = await wand()
+          await reiter('Gala').click({ timeout: 5_000 })
+          await startKnopf().dblclick({ timeout: 5_000 })
+          const danach = await laeuft('Gala', 0)
+          assert.equal(danach.sprung, vorher.sprung + 1, 'mehr als ein Start')
+          assert.deepEqual(danach.titel, gala)
+          assert.equal(await wandZeile(), 'Auf der Wand: Gala')
+          assert.equal(await startKnopf().count(), 0)
+
+          await reiter('Einlass').click({ timeout: 5_000 })
+          await zeigtListe(einlass)
+          await zeilen().nth(2).getByText(einlass[2]).click({ timeout: 5_000 })
+          await laeuft('Einlass', 2)
+
+          // Von hier an folgt das Feld der Wand: Startet das Handy eine andere, zeigt es sie
+          const ids = (await bibliothek()).filter((m) => gala.includes(m.title)).map((m) => m.id)
+          await befehl({ type: 'replace', mediaIds: ids, name: 'Gala' })
+          await zeigtListe(gala, 'vom Handy gestartet')
+        })
+    ],
+    [
+      'Gespeicherte Playlists: Läuft nichts, startet Play die angesehene; ein Medium aus der Bibliothek kommt in die laufende, und das Feld zeigt sie wieder (B64)',
+      () =>
+        mitZweiPlaylists(async ({ gala, wand }) => {
+          await befehl({ type: 'clear' })
+          await reiter('Gala').click({ timeout: 5_000 })
+          await zeigtListe(gala)
+          assert.equal(await wandZeile(), 'Nicht auf der Wand. Es läuft nichts')
+          await page
+            .getByTestId('feld-buehne')
+            .getByRole('button', { name: 'Play', exact: true })
+            .click({ timeout: 5_000 })
+          await waitFor(async () => (await wand()).name === 'Gala', 5_000)
+          assert.deepEqual((await wand()).titel, gala)
+
+          await reiter('Einlass').click({ timeout: 5_000 })
+          const neu = (await bibliothek())[0].title
+          await medien().first().dblclick({ timeout: 5_000 })
+          await zeigtListe([...gala, neu], 'nach dem Doppelklick in der Bibliothek')
+          assert.equal(await wandZeile(), 'Auf der Wand: Gala · geändert')
+        })
+    ],
+    [
+      'Gespeicherte Playlists: Die laufende umbauen ändert die gespeicherte erst mit „Speichern“ (ihr Name steht schon da); gelöscht läuft sie auf der Wand weiter (B64)',
+      () =>
+        mitZweiPlaylists(async ({ einlass, wand }) => {
+          const anzahl = async () =>
+            (await page.evaluate(() => window.api.getSettings())).player.savedPlaylists.find(
+              (p) => p.name === 'Einlass'
+            )?.mediaIds.length
+          await sleep(400) // so lange nimmt ✕ nach einer neuen Reihenfolge nichts an
+          await zeilen().nth(3).getByRole('button', { name: 'Entfernen' }).click({ timeout: 5_000 })
+          await zeigtListe(einlass.slice(0, 3))
+          assert.equal(await wandZeile(), 'Auf der Wand: Einlass · geändert')
+          assert.equal(await anzahl(), 4, 'schon gespeichert')
+
+          await kopf().getByRole('button', { name: 'Speichern', exact: true }).click()
+          const name = kopf().getByRole('textbox', { name: 'Name der Playlist' })
+          assert.equal(await name.inputValue(), 'Einlass')
+          await name.press('Enter')
+          assert.ok(await waitFor(async () => (await anzahl()) === 3, 5_000), 'nicht gespeichert')
+          assert.ok(
+            await waitFor(async () => (await wandZeile()) === 'Auf der Wand: Einlass', 5_000)
+          )
+
+          const vorher = await wand()
+          await stubConfirm(app, true)
+          await page.getByRole('button', { name: 'Playlist „Einlass“ löschen' }).click()
+          await reiter('Ohne Namen').waitFor({ timeout: 5_000 })
+          await waitFor(async () => (await wand()).name === null, 5_000)
+          assert.deepEqual(await wand(), { ...vorher, name: null })
+          assert.equal(await wandZeile(), 'Auf der Wand: Ohne Namen')
+        })
+    ],
+    [
       'Playlist leeren … steht im Menü „⋯“ und fragt nach: Abbrechen lässt die Liste, Bestätigen leert sie',
       async () => {
         await fenster(1366, 768)
@@ -2212,7 +2392,7 @@ try {
       }
     ],
     [
-      'Gespeicherte Playlists: Gelöschtes zählt im Reiter nicht mehr mit („2 von 3“); ohne ein einziges Medium ist er gesperrt und sagt warum – was läuft, läuft weiter (B48)',
+      'Gespeicherte Playlists: Gelöschtes zählt im Reiter nicht mehr mit („2 von 3“); ohne ein einziges Medium lässt sie sich nicht starten und sagt warum – was läuft, läuft weiter (B48)',
       async () => {
         await fenster(1366, 768)
         const gespeichert = (await page.evaluate(() => window.api.getSettings())).player
@@ -2222,9 +2402,6 @@ try {
           const da = new Set((await bibliothek()).map((m) => m.id))
           return inhalt(name).filter((id) => da.has(id))
         }
-        // der Reiter selbst, nicht das ✕ daneben („Playlist „Pause“ löschen“)
-        const reiter = (name) =>
-          page.getByTestId('feld-playlist').getByRole('button', { name: new RegExp(`^${name}`) })
         const zeigt = async (name, zahl) => {
           const ist = () => reiter(name).locator('span').innerText({ timeout: 5_000 })
           await waitFor(async () => (await ist()) === zahl, 5_000)
@@ -2250,10 +2427,11 @@ try {
         await zeigt('Sponsoren', '4')
         await loesche(rest[0])
         await zeigt('Pause', '0 von 3')
-        assert.equal(await reiter('Pause').getAttribute('aria-disabled'), 'true', 'nicht gesperrt')
 
-        // Ein Klick lädt nichts und hält nichts an. `force`: Playwright klickt sonst nicht auf Gesperrtes
-        await reiter('Pause').click({ force: true, timeout: 5_000 })
+        // Ansehen geht, starten nicht
+        await reiter('Pause').click({ timeout: 5_000 })
+        assert.equal(await startKnopf().isDisabled(), true, '„Starten“ nicht gesperrt')
+        assert.match(await page.getByTestId('playlist-liste').innerText(), /gelöscht/)
         // Auf ihren Satz warten, nicht auf die Zeile: Sie steht oft noch vom Schritt davor da
         const satz = () =>
           page.getByTestId('info-zeile').evaluateAll((z) => z.map((el) => el.dataset.text).join())
@@ -2266,12 +2444,13 @@ try {
         await sleep(400)
         assert.deepEqual(await laeuft(), vorher)
 
-        // Ein Teil fehlt: Geladen wird, was noch da ist
+        // Ein Teil fehlt: Gestartet wird, was noch da ist
         const uebrig = (await vorhandene('Gala Abend')).length
         await zeigt('Gala Abend', `${uebrig} von ${inhalt('Gala Abend').length}`)
         await reiter('Gala Abend').click({ timeout: 5_000 })
+        await startKnopf().click({ timeout: 5_000 })
         await waitFor(async () => (await titel()).length === uebrig, 5_000)
-        assert.equal((await titel()).length, uebrig, '„Gala Abend“ geladen')
+        assert.equal((await titel()).length, uebrig, '„Gala Abend“ gestartet')
       }
     ],
     [

@@ -56,6 +56,9 @@ ${pwaHead('#09090b')}
   .item { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--muted);
     border-radius:10px; padding:8px; }
   .item.cur { border-color:var(--gold); }
+  /* Mit und ohne Griff und ✕ gleich hoch: Startet ein Tipp eine angesehene Playlist, trifft der zweite
+     eines doppelten sonst einen anderen Titel */
+  #playlist .item { min-height:66px; }
   .item img { width:64px; height:36px; object-fit:cover; border-radius:6px; background:#000; flex:0 0 auto; }
   .item .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
   .item .d { font-size:12px; color:var(--sub); flex:0 0 auto; }
@@ -96,8 +99,15 @@ ${pwaHead('#09090b')}
   .chip { background:var(--muted); border:1px solid #3f3f46; border-radius:999px;
     padding:10px 16px; font-size:15px; color:var(--fg); cursor:pointer; }
   .chip .n { color:var(--sub); font-size:12px; margin-left:7px; }
-  .chip:disabled { opacity:.5; cursor:default; filter:none; }
-  #plhint { margin-top:8px; font-size:12px; color:var(--sub); }
+  .chip.offen { border-color:var(--gold); background:rgba(255,206,44,.16); }
+  .chip.weg { color:var(--sub); }
+  .chip svg { display:inline-block !important; vertical-align:-1px; margin-right:6px; color:var(--gold); }
+  /* Immer gleich hoch, mit und ohne „Starten“: Sonst rückt die Liste, und der zweite Tipp trifft einen Titel */
+  #wand { display:flex; align-items:center; gap:10px; min-height:46px; margin:8px 0; }
+  #wandtext { flex:1; min-width:0; font-size:13px; line-height:1.35; color:var(--sub); overflow-wrap:anywhere; }
+  #starten { flex:0 0 auto; display:flex; align-items:center; gap:7px; font-weight:600;
+    background:var(--gold); color:#1a1505; border-color:var(--gold); }
+  #starten:disabled { opacity:.5; cursor:default; filter:none; }
   .setcard { display:flex; flex-direction:column; gap:14px; }
   .setlabel { font-size:12px; color:var(--sub); margin-bottom:6px; }
   .setpanel { margin-bottom:14px; }
@@ -206,10 +216,10 @@ ${pwaHead('#09090b')}
   <div id="plwrap" style="display:none">
     <h3>Playlists</h3>
     <div id="playlists" class="chips"></div>
-    <div id="plhint" style="display:none">Ausgegraute Playlists lassen sich nicht laden: Alle Medien darin sind gelöscht.</div>
   </div>
 
   <h3>Playlist</h3>
+  <div id="wand" style="display:none"><span id="wandtext"></span><button id="starten"></button></div>
   <div id="playlist" class="list"></div>
 
   <div class="libhead">
@@ -250,6 +260,9 @@ ${pwaHead('#09090b')}
   // Finger (gemessen nach 25 bis 55 ms, bei 20 bis 50 ms Laufzeit im Netz). Ein doppelter Tipp nähme
   // ihn mit weg. Deshalb nimmt ✕ nach einem Tipp und nach jeder neuen Reihenfolge kurz nichts an
   var X_SPERRE_MS=300, xFreiAb=0, folge='';
+  // Der offene Reiter, nur auf diesem Handy: Ansehen ändert auf der Wand nichts (B64). null = immer die
+  // laufende Playlist, auch wenn sie wechselt
+  var offen=null;
   function xSperren(){ xFreiAb=performance.now()+X_SPERRE_MS; }
   var libView='list';
   try{ var lv=localStorage.getItem('av-libview'); if(lv==='grid'||lv==='list') libView=lv; }catch(_e){}
@@ -276,11 +289,34 @@ ${pwaHead('#09090b')}
     video:'<path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/>'
   };
 
+  // Regeln wie am Rechner (tools/video-player/layout.ts): laufendePlaylist, angesehenePlaylist,
+  // vorhandeneMedien
+  function gespeichert(name){
+    var pls=(state&&state.savedPlaylists)||[];
+    for(var i=0;i<pls.length;i++) if(name!==null&&pls[i].name===name) return pls[i];
+    return null;
+  }
+  function laufende(){ return state?gespeichert(state.playlistName):null; }
+  function angesehene(){ return state&&offen!==state.playlistName?gespeichert(offen):null; }
+  // Was von einer gespeicherten noch da ist, je mit dem Platz in mediaIds (dort zählt der Befehl)
+  function vorhandene(p){
+    var je={}, da=[];
+    if(lib) lib.forEach(function(m){ je[m.id]=m; });
+    p.mediaIds.forEach(function(id,i){ if(je[id]) da.push({m:je[id],platz:i}); });
+    return da;
+  }
+  function starte(platz){
+    var p=angesehene();
+    if(p&&vorhandene(p).length) api({type:'replace',mediaIds:p.mediaIds,name:p.name,index:platz});
+  }
+
   function curItem(){ return state && state.index>=0 ? state.playlist[state.index] : null; }
 
   var FITS = { blur:'Blur', bars:'Letterbox', stretch:'Strecken', original:'Unverändert' };
   function render(){
     if(!state) return;
+    // Sie läuft jetzt oder ist gelöscht: Von hier an folgt die Liste wieder der Wand
+    if(offen!==null&&!angesehene()) offen=null;
     var c=curItem();
     el('title').textContent = c ? c.title : 'Nichts ausgewählt';
     el('meta').textContent = c ? (c.width+'×'+c.height+' · '+(FITS[c.fitMode]||c.fitMode)) : (state.playlist.length+' in der Playlist');
@@ -322,29 +358,54 @@ ${pwaHead('#09090b')}
     renderPlaylist();
   }
 
-  // Ein Reiter zählt, was ein Tipp lädt: Gelöschtes nicht. Ist nichts mehr da, ist er gesperrt – wie
-  // am Rechner (playlistReiter in tools/video-player/layout.ts)
+  function chip(name,zahl,pl,an,laeuft,weg){
+    return '<button class="chip'+(an?' offen':'')+(weg?' weg':'')+'" data-pl="'+pl+'" aria-pressed="'+an+'">'
+      + (laeuft?svg(IC.play,12):'')+esc(name)+'<span class="n">'+zahl+'</span></button>';
+  }
+  // Ein Tipp zeigt die Playlist nur, ▶ trägt die laufende. Der Reiter zählt, was beim Starten in der
+  // Liste steht: Gelöschtes nicht – wie am Rechner (playlistReiter in tools/video-player/layout.ts)
   function renderSaved(){
     var wrap=el('plwrap'), box=el('playlists');
     var pls=(state&&state.savedPlaylists)||[];
+    el('wand').style.display=pls.length?'':'none';
     if(!pls.length){ wrap.style.display='none'; box.innerHTML=''; return; }
     wrap.style.display='';
-    var da={}, h='', leere=false;
-    if(lib) lib.forEach(function(m){ da[m.id]=true; });
+    var p=angesehene(), l=laufende(), leer=!state.playlist.length, h='';
+    // Von Hand zusammengestellt: Ohne eigenen Reiter käme man von einer angesehenen nicht zurück
+    if(!l) h+=chip('Ohne Namen',state.playlist.length,-1,!p,!leer,false);
     for(var i=0;i<pls.length;i++){
-      var ids=pls[i].mediaIds, alle=ids.length;
-      var n=lib ? ids.filter(function(id){ return da[id]; }).length : alle;
-      var gesperrt=n===0&&alle>0;
-      if(gesperrt) leere=true;
-      h += '<button class="chip" data-pl="'+i+'"'+(gesperrt?' disabled':'')+'>'+esc(pls[i].name)
-        + '<span class="n">'+(n===alle?alle:n+' von '+alle)+'</span></button>';
+      var alle=pls[i].mediaIds.length, n=lib?vorhandene(pls[i]).length:alle, da=pls[i]===l;
+      h+=chip(pls[i].name,n===alle?alle:n+' von '+alle,i,p?pls[i]===p:da,da,!n&&alle>0);
     }
     box.innerHTML=h;
-    el('plhint').style.display=leere?'':'none';
+    var name=l?l.name:'Ohne Namen';
+    el('wandtext').textContent=p
+      ? 'Nicht auf der Wand. '+(leer?'Es läuft nichts':(state.playing?'Es läuft: ':'Angehalten: ')+name)
+      : leer?'Nichts auf der Wand':'Auf der Wand: '+name;
+    el('starten').style.display=p?'':'none';
+    el('starten').disabled=!p||!vorhandene(p).length;
+  }
+
+  // Nur ansehen: ohne Griff und ✕. Ein Tipp auf einen Titel startet die Playlist ab dort
+  function renderAngesehen(p){
+    var da=vorhandene(p), h='';
+    folge='';
+    for(var i=0;i<da.length;i++){
+      var m=da[i].m;
+      h += '<div class="item" data-start="'+da[i].platz+'">'
+        + (m.thumbUrl?'<img src="'+esc(m.thumbUrl)+'" />':'<img />')
+        + '<div class="t">'+(i+1)+'. '+esc(m.title)+'</div>'
+        + '<div class="d">'+(m.durationSec?fmt(m.durationSec):'Bild')+'</div>'
+        + '</div>';
+    }
+    if(!h&&lib) h='<div class="empty">'+(p.mediaIds.length?'Alle Medien dieser Playlist sind gelöscht':'Diese Playlist ist leer')+'</div>';
+    el('playlist').innerHTML=h;
   }
 
   function renderPlaylist(){
     if(dragging) return; // während des Ziehens nicht neu aufbauen
+    var p=angesehene();
+    if(p){ renderAngesehen(p); return; }
     var neu=state?state.playlist.map(function(m){ return m.id; }).join():'';
     if(neu!==folge){ folge=neu; xSperren(); }
     var box=el('playlist');
@@ -386,7 +447,10 @@ ${pwaHead('#09090b')}
   // Tippen: Transport. Play/Pause bekommt seinen Befehl erst mit dem ersten Stand (render), und
   // Schleife, Zufall und Stumm schicken bis dahin nichts – ihr Ziel wäre geraten
   document.querySelector('.transport').addEventListener('click',function(e){
-    var b=e.target.closest('button'); if(b&&b.dataset.cmd) api({type:b.dataset.cmd});
+    var b=e.target.closest('button'); if(!b||!b.dataset.cmd) return;
+    // Läuft nichts, startet Play die Playlist, die man gerade ansieht
+    if(b.dataset.cmd==='play'&&state&&state.index<0&&angesehene()) starte(0);
+    else api({type:b.dataset.cmd});
   });
   el('loop').addEventListener('click',function(){
     if(!state) return;
@@ -406,10 +470,12 @@ ${pwaHead('#09090b')}
   el('dur-inc').addEventListener('click',function(){ var v=(state&&state.imageDurationSec)||10; api({type:'setImageDuration',seconds:Math.min(3600,v+1)}); });
   el('view-toggle').addEventListener('click',function(){ setLibView(libView==='grid'?'list':'grid'); });
   el('playlists').addEventListener('click',function(e){
-    var b=e.target.closest('[data-pl]'); if(!b) return;
-    var pls=(state&&state.savedPlaylists)||[]; var p=pls[+b.dataset.pl];
-    if(p) api({type:'replace',mediaIds:p.mediaIds});
+    var b=e.target.closest('[data-pl]'); if(!b||!state) return;
+    var p=(state.savedPlaylists||[])[+b.dataset.pl];
+    offen=p&&p.name!==state.playlistName?p.name:null;
+    renderSaved(); renderPlaylist();
   });
+  el('starten').addEventListener('click',function(){ starte(0); });
 
   var seek=el('seek');
   seek.addEventListener('input',function(){ seeking=true; el('pos').textContent=fmt(+seek.value); });
@@ -439,6 +505,7 @@ ${pwaHead('#09090b')}
       api({type:'remove',index:+rm.dataset.remove,mediaId:rm.dataset.medium});
       return;
     }
+    var st=e.target.closest('[data-start]'); if(st){ starte(+st.dataset.start); return; }
     var go=e.target.closest('[data-goto]'); if(go) api({type:'goto',index:+go.dataset.goto});
   });
 
@@ -478,7 +545,10 @@ ${pwaHead('#09090b')}
     document.addEventListener('pointercancel', onDragEnd);
   });
   el('library').addEventListener('click',function(e){
-    var a=e.target.closest('[data-add]'); if(a) api({type:'add',mediaIds:[a.dataset.add]});
+    var a=e.target.closest('[data-add]'); if(!a) return;
+    // Es kommt in die laufende: Die zeigt die Liste dann auch, sonst landete es ungesehen auf der Wand
+    if(offen!==null){ offen=null; render(); }
+    api({type:'add',mediaIds:[a.dataset.add]});
   });
 
   // Hochladen: Dateien gehen nacheinander als roher Body an den Rechner, auch die der Kamera-Knöpfe.
@@ -635,7 +705,7 @@ ${pwaHead('#09090b')}
   });
   setInterval(function(){ if(meine.length) auswerten(); else if(laedt||geht) uploadZeigen(); },1000);
 
-  function loadLib(){ fetch('api/library').then(function(r){return r.json();}).then(function(l){ lib=l; renderLib(); renderSaved(); }).catch(function(){}); }
+  function loadLib(){ fetch('api/library').then(function(r){return r.json();}).then(function(l){ lib=l; renderLib(); renderSaved(); renderPlaylist(); }).catch(function(){}); }
 
   // Zustand und Ticks über den Verbindungs-Baustein. Die Bibliothek schickt der Server beim
   // Verbinden nicht mit -> bei jedem (Wieder-)Verbinden neu holen, unterwegs Verpasstes inklusive
@@ -657,6 +727,7 @@ ${pwaHead('#09090b')}
   el('next').innerHTML = svg(IC.next,22);
   el('cam-ic').innerHTML = svg(IC.cam,20);
   el('vid-ic').innerHTML = svg(IC.video,20);
+  el('starten').innerHTML = svg(IC.play,16)+'<span>Starten</span>';
   updateViewToggle();
 
   connect();

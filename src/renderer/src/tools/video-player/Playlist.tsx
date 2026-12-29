@@ -1,8 +1,10 @@
 // Playlist des Video-Players – ein Feld der Arbeitsfläche (components/WorkArea.tsx). Im Kopf
 // Anzahl und Gesamtdauer, rechts „Speichern“ und das Menü „⋯“ mit „Playlist leeren …“: Es fragt
 // nach, denn ein Klick daneben nähme in der Show das Bild weg. Darunter die gespeicherten
-// Playlists als Reiter und die laufende Liste – nur sie scrollt. Der Zustand bleibt im main
-// (api.player.command), das Fenster spiegelt ihn.
+// Playlists als Reiter, die Zeile „Auf der Wand“ (beides Reiter.tsx) und eine Liste – nur sie
+// scrollt. Sie zeigt, was läuft, oder die Playlist, die nur angesehen wird (B64): Dort startet ein
+// Klick auf einen Titel sie ab diesem Titel. Der Zustand bleibt im main (api.player.command), das
+// Fenster spiegelt ihn.
 //
 // Eine Zeile: Griff, Nummer bzw. ▶, Miniatur, Titel, „Danach“ am nächsten Eintrag, Dauer, ✕ (ein
 // Doppelklick entfernt nur einen Titel). Umsortiert wird am Griff (components/ui/sortable.tsx) oder
@@ -36,22 +38,52 @@ import { useNachruecken } from '@renderer/lib/useNachruecken'
 import { cn } from '@renderer/lib/utils'
 import type { MediaItem, PlayerState, SavedPlaylist } from '@shared/types'
 import { fmtTime } from './format'
-import { danachIndex, gesamtdauer, playlistReiter, zeilenSchluessel, zielPlatz } from './layout'
+import {
+  danachIndex,
+  gesamtdauer,
+  laufendePlaylist,
+  vorhandeneMedien,
+  zeilenSchluessel,
+  zielPlatz
+} from './layout'
+import { PlaylistTabs, WandZeile } from './Reiter'
 
 /** Das Feld „Playlist“: Kopf mit Anzahl, Gesamtdauer, „Speichern“ und „⋯“; Reiter, Liste */
 export function PlaylistFeld({
   pstate,
   library,
   saved,
+  angesehen,
+  onOffen,
+  onStarten,
   onSaveSaved
 }: {
   pstate: PlayerState
   /** `null`, bis sie geladen ist */
   library: MediaItem[] | null
   saved: SavedPlaylist[]
+  /** die Playlist, die nur angesehen wird; fehlt = die laufende */
+  angesehen: SavedPlaylist | undefined
+  onOffen: (name: string | null) => void
+  /** die angesehene starten, ab einem Platz in ihren `mediaIds` */
+  onStarten: (platz: number) => void
   onSaveSaved: (next: SavedPlaylist[]) => Promise<void>
 }): JSX.Element {
-  const n = pstate.playlist.length
+  const vorhanden = angesehen ? vorhandeneMedien(angesehen, library) : []
+  const liste = angesehen ? vorhanden.map((x) => x.medium) : pstate.playlist
+  const n = liste.length
+
+  async function loesche(name: string): Promise<void> {
+    // Erst nach der Rückfrage den aktuellen Stand lesen: Während der Dialog offen war, kann ein
+    // anderes Fenster eine Playlist gespeichert haben – die alte Liste würde sie wieder löschen
+    const cur = (await api.getSettings()).player.savedPlaylists ?? []
+    await onSaveSaved(cur.filter((x) => x.name !== name))
+    // Auf der Wand ändert sich nichts. Den Namen verliert sie aber: Eine neue Playlist, die später
+    // zufällig so heißt, trüge sonst das ▶
+    if ((await api.player.getState()).playlistName === name)
+      await api.player.command({ type: 'setPlaylistName', name: null })
+  }
+
   return (
     <Pane
       area="playlist"
@@ -63,13 +95,19 @@ export function PlaylistFeld({
             data-info-name="Playlist"
             data-info="Wie viele Einträge es sind und wie lange sie zusammen dauern."
           >
-            {n} · {fmtTime(gesamtdauer(pstate.playlist, pstate.imageDurationSec))}
+            {n} · {fmtTime(gesamtdauer(liste, pstate.imageDurationSec))}
           </span>
         ) : undefined
       }
       actions={
         <>
-          <PlaylistSpeichern saved={saved} playlist={pstate.playlist} onSave={onSaveSaved} />
+          {/* Gespeichert und geleert wird, was läuft – eine angesehene ist schon gespeichert */}
+          <PlaylistSpeichern
+            saved={saved}
+            pstate={pstate}
+            gesperrt={!!angesehen}
+            onSave={onSaveSaved}
+          />
           <Menu
             label="Playlist"
             knopf={<Ellipsis className="size-4" />}
@@ -80,7 +118,7 @@ export function PlaylistFeld({
             className="size-6 p-0 text-muted-foreground hover:text-foreground"
           >
             <MenuItem
-              disabled={n === 0}
+              disabled={n === 0 || !!angesehen}
               info="Nimmt nach einer Rückfrage alle Einträge heraus – die Medien bleiben."
               onSelect={() => void leeren(pstate.playlist.map((m) => m.id))}
             >
@@ -91,8 +129,42 @@ export function PlaylistFeld({
       }
       scroll={false}
     >
-      <PlaylistTabs saved={saved} library={library} onSave={onSaveSaved} />
-      <Playlist pstate={pstate} />
+      <PlaylistTabs
+        pstate={pstate}
+        saved={saved}
+        library={library}
+        angesehen={angesehen}
+        onOffen={onOffen}
+        onLoeschen={loesche}
+      />
+      {saved.length > 0 && (
+        <WandZeile
+          pstate={pstate}
+          saved={saved}
+          library={library}
+          angesehen={angesehen}
+          onStarten={n > 0 ? () => onStarten(0) : null}
+        />
+      )}
+      {/* key: Eine andere Playlist beginnt oben, die laufende bei ihrem Titel */}
+      {angesehen ? (
+        <Liste
+          key={`angesehen:${angesehen.name}`}
+          liste={liste}
+          bildSek={pstate.imageDurationSec}
+          klickInfo={`Ein Klick startet „${angesehen.name}“ ab diesem Titel auf der Wand.`}
+          onKlick={(i) => onStarten(vorhanden[i].platz)}
+          leer={
+            library === null
+              ? ''
+              : angesehen.mediaIds.length > 0
+                ? 'Alle Medien dieser Playlist sind aus der Bibliothek gelöscht.'
+                : 'Diese Playlist ist leer.'
+          }
+        />
+      ) : (
+        <LaufendeListe key="wand" pstate={pstate} />
+      )}
     </Pane>
   )
 }
@@ -118,14 +190,20 @@ async function leeren(ids: string[]): Promise<void> {
   await api.player.command({ type: 'clear' })
 }
 
-/** „Speichern“ im Kopf: fragt im Kopf nach dem Namen; ein gleichnamiger Stand wird ersetzt */
+/**
+ * „Speichern“ im Kopf: fragt im Kopf nach dem Namen; ein gleichnamiger Stand wird ersetzt. Kommt die
+ * laufende aus einer gespeicherten, steht deren Name schon da – Enter übernimmt, was umgebaut wurde.
+ */
 function PlaylistSpeichern({
   saved,
-  playlist,
+  pstate,
+  gesperrt,
   onSave
 }: {
   saved: SavedPlaylist[]
-  playlist: MediaItem[]
+  pstate: PlayerState
+  /** Das Feld zeigt gerade nicht, was läuft */
+  gesperrt: boolean
   /** neue Liste merken (settings.json) */
   onSave: (next: SavedPlaylist[]) => Promise<void>
 }): JSX.Element {
@@ -138,21 +216,26 @@ function PlaylistSpeichern({
     if (!n) return
     const next = [
       ...saved.filter((p) => p.name !== n),
-      { name: n, mediaIds: playlist.map((m) => m.id) }
+      { name: n, mediaIds: pstate.playlist.map((m) => m.id) }
     ].sort((a, b) => a.name.localeCompare(b.name))
-    void onSave(next)
+    // Die laufende heißt jetzt so: ▶ kommt an ihren Reiter
+    void onSave(next).then(() => api.player.command({ type: 'setPlaylistName', name: n }))
   }
 
-  if (!naming)
+  if (!naming || gesperrt)
     return (
       <Button
         variant="ghost"
         size="sm"
         className={KOPF_KNOPF}
-        disabled={playlist.length === 0}
-        title="Playlist unter einem Namen speichern"
+        disabled={pstate.playlist.length === 0 || gesperrt}
+        title={
+          gesperrt
+            ? 'Speichert die Playlist, die läuft – dafür ihren Reiter öffnen'
+            : 'Playlist unter einem Namen speichern'
+        }
         onClick={() => {
-          setName('')
+          setName(laufendePlaylist(pstate, saved)?.name ?? '')
           setNaming(true)
         }}
       >
@@ -166,6 +249,7 @@ function PlaylistSpeichern({
         aria-label="Name der Playlist"
         data-info="Enter speichert, Esc bricht ab – eine Playlist mit diesem Namen wird ersetzt."
         value={name}
+        onFocus={(e) => e.target.select()}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') speichern()
@@ -198,112 +282,76 @@ function PlaylistSpeichern({
   )
 }
 
-/**
- * Gespeicherte Playlists als Reiter (prominent mit Akzentfarbe + Anzahl) – in EINER Zeile, bei
- * vielen waagrecht scrollbar: Brächen sie um, nähmen sie der Liste darunter Zeilen weg. Ohne
- * gespeicherte Playlists fehlt die Zeile ganz. Was ein Reiter zählt und wann er gesperrt ist:
- * `playlistReiter`.
- */
-export function PlaylistTabs({
-  saved,
-  library,
-  onSave
-}: {
-  saved: SavedPlaylist[]
-  library: MediaItem[] | null
-  /** neue Liste merken (settings.json) */
-  onSave: (next: SavedPlaylist[]) => Promise<void>
-}): JSX.Element | null {
-  async function loadSaved(p: SavedPlaylist): Promise<void> {
-    // Atomar ersetzen statt clear + add: kein Zwischenstopp über eine leere Liste
-    // -> der Wechsel pausiert nicht und blendet nicht kurz aufs Idle-Bild.
-    await api.player.command({ type: 'replace', mediaIds: p.mediaIds })
-  }
-
-  if (saved.length === 0) return null
+/** Die laufende Playlist: Ein Klick springt, umgebaut wird direkt auf der Wand */
+function LaufendeListe({ pstate }: { pstate: PlayerState }): JSX.Element {
+  const cmd = api.player.command
   return (
-    <div className="mb-2 flex shrink-0 items-center gap-2 overflow-x-auto pb-1">
-      {saved.map((p) => {
-        const { zahl, gesperrt, titel } = playlistReiter(p, library)
-        return (
-          <span
-            key={p.name}
-            className={cn(
-              'flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border py-1 pl-3 pr-1.5 text-sm font-medium transition-colors',
-              gesperrt
-                ? 'border-border bg-muted/40 text-muted-foreground'
-                : 'border-primary/40 bg-primary/10 text-foreground hover:border-primary/70 hover:bg-primary/20'
-            )}
-          >
-            <button
-              // aria-disabled statt disabled: So sagen Info-Zeile und Tooltip, warum er gesperrt ist
-              aria-disabled={gesperrt || undefined}
-              onClick={() => {
-                if (!gesperrt) void loadSaved(p)
-              }}
-              title={titel}
-              data-info-name={p.name}
-              className={cn('flex items-center gap-1.5', gesperrt && 'cursor-not-allowed')}
-            >
-              {p.name}
-              <span
-                className={cn(
-                  'rounded-full px-1.5 text-xs tabular-nums',
-                  gesperrt ? 'bg-muted' : 'bg-primary/25 text-primary'
-                )}
-              >
-                {zahl}
-              </span>
-            </button>
-            <button
-              onClick={() =>
-                void api
-                  .confirm({
-                    message: `Playlist „${p.name}“ löschen?`,
-                    detail: 'Die Medien bleiben in der Bibliothek.',
-                    confirmLabel: 'Löschen',
-                    danger: true
-                  })
-                  // erst nach der Rückfrage den aktuellen Stand lesen: Während der
-                  // Dialog offen war, kann ein anderes Fenster eine Playlist gespeichert
-                  // haben – die alte Liste würde sie wieder löschen
-                  .then(async (ok) => {
-                    if (!ok) return
-                    const cur = (await api.getSettings()).player.savedPlaylists ?? []
-                    await onSave(cur.filter((x) => x.name !== p.name))
-                  })
-              }
-              className="text-muted-foreground hover:text-danger"
-              title="Playlist löschen"
-              aria-label={`Playlist „${p.name}“ löschen`}
-              data-info="Löscht die gespeicherte Playlist nach einer Rückfrage – die Medien bleiben."
-            >
-              <X className="size-3.5" />
-            </button>
-          </span>
-        )
-      })}
-    </div>
+    <Liste
+      liste={pstate.playlist}
+      bildSek={pstate.imageDurationSec}
+      index={pstate.index}
+      spielt={pstate.playing}
+      naechster={danachIndex(pstate)}
+      klickInfo="Ein Klick springt zu diesem Titel und spielt ihn ab."
+      onKlick={(index) => void cmd({ type: 'goto', index })}
+      leer="Playlist leer. Medien aus der Bibliothek doppelklicken oder herziehen."
+      umbau={{
+        verschiebe: (from, to) => void cmd({ type: 'move', from, to }),
+        entferne: (index, mediaId) => void cmd({ type: 'remove', index, mediaId }),
+        einfuegen: (mediaId, at) => void cmd({ type: 'add', mediaIds: [mediaId], at })
+      }}
+    />
   )
 }
 
-/** Die laufende Playlist – füllt das Feld unter den Reitern und scrollt in sich */
-export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
-  const cmd = api.player.command
-  const liste = pstate.playlist
+/** Umbauen einer Liste – alle Plätze zählen, wie die Zeilen dastehen */
+interface Umbau {
+  verschiebe: (von: number, nach: number) => void
+  entferne: (platz: number, mediaId: string) => void
+  /** ohne `platz` ans Ende */
+  einfuegen: (mediaId: string, platz?: number) => void
+}
+
+/** Titel einer Playlist – füllt das Feld unter den Reitern und scrollt in sich */
+function Liste({
+  liste,
+  bildSek,
+  index = -1,
+  spielt = false,
+  naechster = -1,
+  klickInfo,
+  onKlick,
+  leer,
+  umbau
+}: {
+  liste: MediaItem[]
+  /** Standzeit eines Bilds */
+  bildSek: number
+  /** laufender Eintrag; −1 = keiner, auch in jeder Playlist, die nicht auf der Wand ist */
+  index?: number
+  spielt?: boolean
+  /** Eintrag mit der Marke „Danach“ */
+  naechster?: number
+  /** Satz für die Info-Zeile: was ein Klick auf einen Titel tut */
+  klickInfo: string
+  onKlick: (platz: number) => void
+  /** steht da, wenn die Liste leer ist */
+  leer: string
+  /** fehlt: nur ansehen – ohne Griff, Pfeile und ✕, und nichts lässt sich hineinziehen */
+  umbau?: Umbau
+}): JSX.Element {
   const schluessel = zeilenSchluessel(liste)
-  const naechster = danachIndex(pstate)
   const listeRef = useRef<HTMLDivElement>(null)
 
   // Am Griff ziehen: Zeile `von` vor bzw. hinter `ziel` – der main rechnet mit Plätzen
   const sort = useSortable((von, ziel, hinter) => {
     const from = schluessel.indexOf(von)
     const to = zielPlatz(from, schluessel.indexOf(ziel), hinter)
-    if (to >= 0 && to !== from) void cmd({ type: 'move', from, to })
+    if (to >= 0 && to !== from) umbau?.verschiebe(from, to)
   })
 
   // Neuer laufender Eintrag – auch derselbe Platz mit einem anderen Medium (Playlist geladen)
-  const hand = useNachruecken(listeRef, `${pstate.index}:${schluessel[pstate.index] ?? ''}`)
+  const hand = useNachruecken(listeRef, `${index}:${schluessel[index] ?? ''}`)
 
   // Pfeil-Knöpfe: Die Zeile, die nach unten wandert, setzt React neu ins DOM, ihr Knopf verliert
   // dabei den Fokus. Ist der Platz im main umgesetzt, bekommt ihn derselbe Knopf zurück.
@@ -337,15 +385,14 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
     const to = richtung === 'hoch' ? i - 1 : i + 1
     if (to < 0 || to >= liste.length) return
     fokus.current = { key: schluessel[i], von: i, richtung, zeit: Date.now() }
-    void cmd({ type: 'move', from: i, to })
+    umbau?.verschiebe(i, to)
   }
 
   // Ein Doppelklick auf ✕ entfernt nur einen Titel; die Reihenfolge ändert sich auch vom Handy.
   // Ein neuer Stand mit derselben Liste (Loop, Ton) sperrt nicht. `mediaId` schützt nur, solange
   // hier noch die alte Liste steht – danach nennt der zweite Klick ja schon den nächsten Titel.
   const loeschen = useLoeschSperre(schluessel.join())
-  const entferne = (i: number): void =>
-    loeschen(() => void cmd({ type: 'remove', index: i, mediaId: liste[i].id }))
+  const entferne = (i: number): void => loeschen(() => umbau?.entferne(i, liste[i].id))
 
   // Medien aus der Bibliothek: auf einer Zeile davor, sonst ans Ende. Zeilen, die gerade zum
   // Sortieren gezogen werden, halten das Ereignis selbst an (sortable.tsx) – es kommt nur einmal
@@ -356,9 +403,7 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
     if (!mediaId) return
     const zeile = (e.target as Element).closest<HTMLElement>('[data-sort-id]')
     const at = zeile ? schluessel.indexOf(zeile.dataset.sortId ?? '') : -1
-    void cmd(
-      at >= 0 ? { type: 'add', mediaIds: [mediaId], at } : { type: 'add', mediaIds: [mediaId] }
-    )
+    umbau?.einfuegen(mediaId, at >= 0 ? at : undefined)
   }
 
   return (
@@ -366,19 +411,17 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
       ref={listeRef}
       data-testid="playlist-liste"
       className="min-h-0 flex-1 select-none space-y-1 overflow-auto"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={onDrop}
+      onDragOver={umbau ? (e) => e.preventDefault() : undefined}
+      onDrop={umbau ? onDrop : undefined}
       {...hand}
     >
       {liste.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          Playlist leer. Medien aus der Bibliothek doppelklicken oder herziehen.
-        </p>
+        <p className="py-8 text-center text-sm text-muted-foreground">{leer}</p>
       ) : (
         liste.map((m, i) => {
           const key = schluessel[i]
           const ziel = sort.item(key)
-          const laeuft = i === pstate.index
+          const laeuft = i === index
           return (
             <div
               key={key}
@@ -392,7 +435,7 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
                 ziel.className
               )}
             >
-              <Griff sort={sort} id={key} was="Eintrag" />
+              {umbau && <Griff sort={sort} id={key} was="Eintrag" />}
               <button
                 type="button"
                 className="flex min-w-0 flex-1 items-center gap-2 text-left"
@@ -400,12 +443,12 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
                 data-info={
                   laeuft
                     ? 'Dieser Titel ist gerade dran – ein Klick spielt ihn von vorn.'
-                    : 'Ein Klick springt zu diesem Titel und spielt ihn ab.'
+                    : klickInfo
                 }
-                onClick={() => void cmd({ type: 'goto', index: i })}
+                onClick={() => onKlick(i)}
               >
                 <span className="flex w-6 shrink-0 justify-end text-xs tabular-nums text-muted-foreground">
-                  {laeuft && pstate.playing ? <Play className="size-3.5 text-primary" /> : i + 1}
+                  {laeuft && spielt ? <Play className="size-3.5 text-primary" /> : i + 1}
                 </span>
                 <Miniatur m={m} />
                 <span className="truncate" title={m.title}>
@@ -429,51 +472,55 @@ export function Playlist({ pstate }: { pstate: PlayerState }): JSX.Element {
                 data-info={
                   m.durationSec
                     ? 'So lang ist das Video.'
-                    : `Ein Bild steht ${pstate.imageDurationSec} s – einstellbar unter „Wiedergabe“.`
+                    : `Ein Bild steht ${bildSek} s – einstellbar unter „Wiedergabe“.`
                 }
               >
                 {m.durationSec ? fmtTime(m.durationSec) : 'Bild'}
               </span>
-              {/* Für die Tastatur: unsichtbar, bis ein Element der Zeile den Tastaturfokus hat –
+              {umbau && (
+                <>
+                  {/* Für die Tastatur: unsichtbar, bis ein Element der Zeile den Tastaturfokus hat –
               mit der Maus wird am Griff gezogen, und die Zeile springt beim Klicken nicht */}
-              <span className="sr-only flex shrink-0 items-center group-has-[:focus-visible]:not-sr-only">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-5 text-muted-foreground"
-                  data-pfeil="hoch"
-                  disabled={i === 0}
-                  aria-label="Eintrag nach oben"
-                  title="nach oben"
-                  data-info="Schiebt den Eintrag einen Platz nach oben."
-                  onClick={() => verschiebe(i, 'hoch')}
-                >
-                  <ArrowUp className="size-3.5" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-5 text-muted-foreground"
-                  data-pfeil="runter"
-                  disabled={i === liste.length - 1}
-                  aria-label="Eintrag nach unten"
-                  title="nach unten"
-                  data-info="Schiebt den Eintrag einen Platz nach unten."
-                  onClick={() => verschiebe(i, 'runter')}
-                >
-                  <ArrowDown className="size-3.5" />
-                </Button>
-              </span>
-              <button
-                type="button"
-                className="shrink-0 text-muted-foreground hover:text-foreground"
-                onClick={() => entferne(i)}
-                aria-label="Entfernen"
-                title="Aus der Playlist entfernen"
-                data-info="Nimmt den Titel aus der Playlist – in der Bibliothek bleibt er."
-              >
-                <X className="size-4" />
-              </button>
+                  <span className="sr-only flex shrink-0 items-center group-has-[:focus-visible]:not-sr-only">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-5 text-muted-foreground"
+                      data-pfeil="hoch"
+                      disabled={i === 0}
+                      aria-label="Eintrag nach oben"
+                      title="nach oben"
+                      data-info="Schiebt den Eintrag einen Platz nach oben."
+                      onClick={() => verschiebe(i, 'hoch')}
+                    >
+                      <ArrowUp className="size-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-5 text-muted-foreground"
+                      data-pfeil="runter"
+                      disabled={i === liste.length - 1}
+                      aria-label="Eintrag nach unten"
+                      title="nach unten"
+                      data-info="Schiebt den Eintrag einen Platz nach unten."
+                      onClick={() => verschiebe(i, 'runter')}
+                    >
+                      <ArrowDown className="size-3.5" />
+                    </Button>
+                  </span>
+                  <button
+                    type="button"
+                    className="shrink-0 text-muted-foreground hover:text-foreground"
+                    onClick={() => entferne(i)}
+                    aria-label="Entfernen"
+                    title="Aus der Playlist entfernen"
+                    data-info="Nimmt den Titel aus der Playlist – in der Bibliothek bleibt er."
+                  >
+                    <X className="size-4" />
+                  </button>
+                </>
+              )}
             </div>
           )
         })

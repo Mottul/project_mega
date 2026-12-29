@@ -105,12 +105,15 @@ const RASTER_ZWEIZEILIG: CSSProperties = {
 export function Stage({
   pstate,
   playback,
+  playStartet,
   wand,
   vorschau,
   onVorschau
 }: {
   pstate: PlayerState
   playback: Playback
+  /** Läuft nichts und wird eine Playlist angesehen, startet Play diese; sonst `null` */
+  playStartet: (() => void) | null
   /**
    * Wand-Auflösung aus den Einstellungen (VideoPlayer), nicht `pstate.wall`: Die zieht der main
    * erst nach, wenn das Ausgabefenster aufgeht – die Vorschau stünde bis dahin im alten Format.
@@ -378,18 +381,20 @@ export function Stage({
           <Button
             size="icon"
             className="size-12 rounded-full"
-            onClick={() => void cmd({ type: 'toggle' })}
-            disabled={pstate.index < 0}
+            onClick={() => (playStartet ? playStartet() : void cmd({ type: 'toggle' }))}
+            disabled={pstate.index < 0 && !playStartet}
             aria-label={pstate.playing ? 'Pause' : 'Play'}
             title="Play/Pause (Leertaste)"
             data-info={
               pstate.playing
                 ? 'Hält die Wiedergabe an, das Bild bleibt stehen (Leertaste).'
-                : pstate.index < 0
-                  ? pstate.playlist.length === 0
-                    ? 'Erst ein Medium in die Playlist legen – es läuft dann gleich los.'
-                    : 'Erst einen Titel in der Playlist anklicken – er läuft dann gleich los.'
-                  : 'Setzt die Wiedergabe fort (Leertaste).'
+                : playStartet
+                  ? 'Startet die Playlist, die du gerade ansiehst (Leertaste).'
+                  : pstate.index < 0
+                    ? pstate.playlist.length === 0
+                      ? 'Erst ein Medium in die Playlist legen – es läuft dann gleich los.'
+                      : 'Erst einen Titel in der Playlist anklicken – er läuft dann gleich los.'
+                    : 'Setzt die Wiedergabe fort (Leertaste).'
             }
           >
             {pstate.playing ? <Pause className="size-6" /> : <Play className="size-6" />}

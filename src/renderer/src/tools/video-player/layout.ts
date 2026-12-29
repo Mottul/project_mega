@@ -125,38 +125,95 @@ export function danach(state: DanachStand): string | null {
 
 export interface PlaylistReiter {
   zahl: string
-  gesperrt: boolean
+  /** Alle Medien darin sind gelöscht: ansehen geht, starten nicht */
+  leer: boolean
   titel: string
 }
 
 /**
- * Reiter einer gespeicherten Playlist: Er sagt, dass ein Klick sie lädt und gleich startet, und
- * zählt, was dann in der Liste steht – „2 von 3“, sobald Medien daraus gelöscht sind (B48). Ist keines mehr da, ist er gesperrt und sagt, warum; eine leer
- * gespeicherte bleibt frei, sie leert die Liste. `bibliothek` ist `null`, bis sie geladen ist:
- * Solange zählt er voll, sonst stünde beim Öffnen kurz „0 von 3“ da.
- * Dieselbe Regel hat die Handy-Seite (main/services/player/remotePage.ts).
+ * Reiter einer gespeicherten Playlist: Ein Klick zeigt sie nur, gestartet wird extra (B64). Er zählt,
+ * was beim Starten in der Liste steht – „2 von 3“, sobald Medien daraus gelöscht sind (B48).
+ * `bibliothek` ist `null`, bis sie geladen ist: Solange zählt er voll, sonst stünde beim Öffnen kurz
+ * „0 von 3“ da. Dieselbe Regel hat die Handy-Seite (main/services/player/remotePage.ts).
  */
 export function playlistReiter(
   { name, mediaIds }: SavedPlaylist,
-  bibliothek: Pick<MediaItem, 'id'>[] | null
+  bibliothek: Pick<MediaItem, 'id'>[] | null,
+  aufDerWand = false
 ): PlaylistReiter {
   const vorhanden = new Set(bibliothek?.map((m) => m.id))
   const alle = mediaIds.length
   const da = bibliothek ? mediaIds.filter((id) => vorhanden.has(id)).length : alle
   const weg = alle - da
-  const gesperrt = da === 0 && alle > 0
-  const medien = da === 1 ? 'ein Medium' : `${da} Medien`
+  const leer = da === 0 && alle > 0
+  const medien = da === 0 ? 'leer' : da === 1 ? 'ein Medium' : `${da} Medien`
   const fehlt = weg === 0 ? '' : weg === 1 ? ', eines ist gelöscht' : `, ${weg} sind gelöscht`
-  const start = da > 1 ? 'mit dem ersten Titel starten' : 'starten'
   return {
     zahl: weg === 0 ? String(alle) : `${da} von ${alle}`,
-    gesperrt,
-    titel: gesperrt
-      ? `„${name}“ lässt sich nicht laden: Alle Medien darin sind aus der Bibliothek gelöscht`
-      : alle === 0
-        ? `„${name}“ ist leer gespeichert: Ein Klick leert die Playlist`
-        : `Playlist „${name}“ laden und ${start} (${medien}${fehlt})`
+    leer,
+    titel: aufDerWand
+      ? `„${name}“ ist auf der Wand – ein Klick zeigt, was läuft`
+      : leer
+        ? `„${name}“ lässt sich nicht starten: Alle Medien darin sind aus der Bibliothek gelöscht`
+        : `„${name}“ ansehen (${medien}${fehlt}) – auf der Wand ändert sich nichts`
   }
+}
+
+type LaufStand = Pick<PlayerState, 'playlist' | 'playlistName'>
+
+/**
+ * Die gespeicherte Playlist, die auf der Wand ist; `undefined`, wenn die laufende Liste ohne Namen
+ * zusammengestellt wurde oder ihre gespeicherte inzwischen gelöscht ist.
+ */
+export function laufendePlaylist(
+  state: LaufStand,
+  gespeichert: SavedPlaylist[]
+): SavedPlaylist | undefined {
+  return gespeichert.find((p) => p.name === state.playlistName)
+}
+
+/**
+ * Die gespeicherte Playlist, die nur angesehen wird – `undefined`, wenn das Feld die laufende zeigt.
+ * `offen` ist der Reiter, der in diesem Fenster gewählt ist (`null` = immer die laufende). Ist er
+ * gelöscht oder läuft er inzwischen, zeigt das Feld die laufende.
+ */
+export function angesehenePlaylist(
+  offen: string | null,
+  state: LaufStand,
+  gespeichert: SavedPlaylist[]
+): SavedPlaylist | undefined {
+  if (offen === null || offen === state.playlistName) return undefined
+  return gespeichert.find((p) => p.name === offen)
+}
+
+/**
+ * Was von einer gespeicherten Playlist noch da ist, je mit dem Platz in `mediaIds`: Der Befehl zum
+ * Starten zählt dort (`replace` in shared/types.ts), die Liste zeigt Gelöschtes nicht.
+ */
+export function vorhandeneMedien<T extends Pick<MediaItem, 'id'>>(
+  { mediaIds }: Pick<SavedPlaylist, 'mediaIds'>,
+  bibliothek: T[] | null
+): { medium: T; platz: number }[] {
+  const je = new Map(bibliothek?.map((m) => [m.id, m]))
+  return mediaIds.flatMap((id, platz) => {
+    const medium = je.get(id)
+    return medium ? [{ medium, platz }] : []
+  })
+}
+
+/**
+ * Weicht die laufende Liste von ihrer gespeicherten ab? Umgebaut wird in der Show nur, was läuft;
+ * gespeichert ist das erst mit „Speichern“. Ein gelöschtes Medium fehlt in beiden und zählt nicht.
+ */
+export function istGeaendert(
+  state: LaufStand,
+  gespeichert: SavedPlaylist[],
+  bibliothek: Pick<MediaItem, 'id'>[] | null
+): boolean {
+  const p = laufendePlaylist(state, gespeichert)
+  if (!p || !bibliothek) return false
+  const soll = vorhandeneMedien(p, bibliothek).map((x) => x.medium.id)
+  return soll.join() !== state.playlist.map((m) => m.id).join()
 }
 
 /**

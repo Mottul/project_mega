@@ -51,6 +51,20 @@ describe('Player-Fernsteuerung – Befehlsprüfung', () => {
     }
   })
 
+  it('starten nennt Playlist und Titel; eigene Programme dürfen beides weglassen (B64)', () => {
+    const start = { type: 'replace', mediaIds: [ID, ID], name: 'Gala „Süd“', index: 1 }
+    expect(parse({ ...start, extra: 1 })).toEqual(start)
+    // ohne brauchbaren Namen startet sie trotzdem, nur ohne ▶ am Reiter
+    const { name: _name, ...ohneName } = start
+    for (const name of ['', 7, null, ['Gala'], 'x'.repeat(201)]) {
+      expect(parse({ ...start, name })).toEqual(ohneName)
+    }
+    // ein unbrauchbarer Platz heißt nicht „von vorn“: dann nichts starten
+    for (const index of [-1, 1.5, '1', null]) expect(parse({ ...start, index })).toBeNull()
+    // den Namen der laufenden ändert nur der Rechner
+    expect(parse({ type: 'setPlaylistName', name: 'Gala' })).toBeNull()
+  })
+
   it('begrenzt Zahlenwerte auf sinnvolle Bereiche', () => {
     expect(parse({ type: 'seek', positionSec: -5 })).toEqual({ type: 'seek', positionSec: 0 })
     expect(parse({ type: 'seek', positionSec: 1e12 })).toEqual({

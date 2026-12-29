@@ -401,7 +401,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
-| **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden | M | B2 |
+| **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist starten | M | B2 |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug – Video-Player und Stage-Timer erledigt, die übrigen offen | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
@@ -410,7 +410,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
 | **B61** | Video-Player: Bildrate von Wand und Rechner zeigen, Hinweis, wenn sie nicht zusammenpassen | S | Vorschlag bestätigen, zwei Monitore zum Messen |
 | **B62** | Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist | S | – |
-| **B64** | Video-Player: Playlist ansehen, ohne sie zu starten, und im Betrieb eine neue anlegen | M (zwei PRs) | Entscheidung Nr. 24 |
+| **B64** | Video-Player: im Betrieb eine neue Playlist anlegen und eine umbauen, die nicht läuft | M (zweiter von zwei PRs) | – |
 
 ### B2 – Strg+K: Werkzeug wechseln von überall
 
@@ -573,7 +573,7 @@ jedem Schritt nach.
 ungültig, das Feld springt zurück); Test der Pfeiltasten mit Schritt, Umschalt und Grenzen; E2E:
 in der LED-Wall „6*0,5“ und Enter in ein Maßfeld – es steht 3 darin.
 
-### B33 – Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist laden
+### B33 – Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist starten
 
 **Heute (nach B2):** Strg+K wechselt nur das Werkzeug. Wer eine Ausgabe öffnen oder den Stream
 starten will, muss erst ins Werkzeug und dort den Knopf suchen.
@@ -582,7 +582,7 @@ starten will, muss erst ins Werkzeug und dort den Knopf suchen.
 nennt seine in seinem `ToolModule` (im `index.ts` des Werkzeugs, nicht in der lazy geladenen
 Seite – die Suche darf kein Werkzeug laden). Die ersten Befehle (Vorschlag, vor dem Bau
 festlegen): Ausgabe von Testbild, Player und Timer öffnen bzw. schließen, Stream und NDI starten
-bzw. stoppen, „Playlist laden: <Name>“ (die Namen kommen vom main), Timer starten bzw. pausieren,
+bzw. stoppen, „Playlist starten: <Name>“ (die Namen kommen vom main; `replace` mit `name`, damit ihr Reiter ▶ trägt), Timer starten bzw. pausieren,
 Show-Modus an/aus (F28), Notfall (F23). Ausgeführt über `api` auf demselben Weg wie die Knöpfe im
 Werkzeug – keine zweite Logik. In der Liste stehen Werkzeuge oben, Befehle darunter; ein Befehl,
 der etwas live schaltet, zeigt den Monitor und den roten Punkt (Rot-Regel). Wie B2 nicht in der
@@ -776,20 +776,22 @@ Arbeitsfläche beginnt je Fenster immer an derselben Stelle.
 **Wunsch** (Matthias, 28. Dezember 2026): Wechselt man die Playlist, läuft sofort ihr erster Eintrag – das
 soll nicht sein. Und ein Knopf, der eine Playlist hinzufügt, während die aktuelle weiterläuft.
 
-**Heute:** Der Player kennt nur eine Liste, die auf der Wand. Ein Klick auf einen Reiter ersetzt sie und
+**Vorher:** Der Player kennt nur eine Liste, die auf der Wand. Ein Klick auf einen Reiter ersetzt sie und
 springt auf den ersten Titel (`replace` in `player/playerState.ts`, auch vom Handy und aus der Pause
 heraus). Eine zweite Playlist lässt sich im Betrieb deshalb weder ansehen noch bauen. Beide Wünsche haben
 diese eine Ursache.
 
 ![Links die laufende Playlist, rechts eine andere, nur angesehen](bilder/playlist-ansehen-starten.svg)
 
-**So (Vorschlag):** Ansehen und Starten trennen. Ein Klick auf einen Reiter zeigt die Playlist nur, auf der
+**So** (entschieden, Nr. 24): Ansehen und Starten trennen. Ein Klick auf einen Reiter zeigt die Playlist nur, auf der
 Wand läuft alles weiter. „Starten“ oder ein Klick auf einen Titel darin bringt sie auf die Wand. „+ Neu“
 legt eine leere an.
 
-1. **Erster PR:** Der main merkt sich zur laufenden Liste, aus welcher gespeicherten sie kommt (▶ am Reiter);
-   welcher Reiter offen ist, weiß nur das Fenster. Zeile mit „Starten“, solange etwas anderes offen ist als
-   das, was läuft. Am Handy dasselbe: Ein Tipp zeigt, ein zweiter Knopf startet.
+1. **Erster PR – gebaut am 29. Dezember 2026:** Der main merkt sich zur laufenden Liste, aus welcher
+   gespeicherten sie kommt (`playlistName`, ▶ am Reiter); welcher Reiter offen ist, weiß nur das Fenster.
+   Zeile mit „Starten“, solange etwas anderes offen ist als das, was läuft. Am Handy dasselbe: Ein Tipp
+   zeigt, ein zweiter Knopf startet. Bis zum zweiten PR kommt ein Medium aus der Bibliothek immer in die
+   laufende, und das Feld zeigt sie dann wieder – so landet nichts ungesehen auf der Wand.
 2. **Zweiter PR:** „+ Neu“, Umbenennen, und eine offene Playlist umbauen, die nicht läuft (umsortieren,
    ✕, Medien aus der Bibliothek).
 
@@ -804,7 +806,6 @@ legt eine leere an.
 - **Bühne, „Danach“, Leiste, Handy-Kopf** zeigen immer, was läuft, nie das nur Angesehene.
 - **Die laufende gespeicherte wird gelöscht oder umbenannt:** Auf der Wand ändert sich nichts.
 - **Zwei Fenster, zwei Handys:** Was läuft, ist für alle gleich; was offen ist, hat jedes für sich.
-- **F12 und B33** heißen danach „starten“ statt „laden“.
 
 **Verworfen:** Den Wechsel nur nicht mehr starten lassen (angehalten auf dem ersten Titel). Das wäre klein,
 aber die Wand stünde bei jedem Wechsel, und eine zweite Playlist ließe sich weiter nicht vorbereiten. Den
@@ -1119,7 +1120,7 @@ Paket aus (Heute, So, Abnahme) und lässt es freigeben.
 | **F9** | OSC-Steuerung | Weitere Bedienelemente: Auto-Center-Fader/Wippe (federt in die Mitte zurück – Jog, PTZ, Speed), Tap-Tempo/BPM, Set-Wechsel-Knopf, Farbregler wahlweise vertikal |
 | **F10** | NovaStar-Steuerung | Testbild; Ist-Zustand vom Gerät lesen (heute zeigt die Oberfläche den zuletzt gesendeten Stand – seit W4 beginnt sie nach dem Schließen des kleinen Fensters wieder bei 100 %, die Verbindung bleibt); weitere Modelle (VX-Serie, MCTRL) |
 | **F11** | Video-Player | Logo-Overlay (PNG mit Alpha; Größe, Position, Deckkraft – als Ebene, nicht eingebacken) |
-| **F12** | Video-Player | Playlist beim Start von selbst laden und abspielen, Loop und Zufall über einen Neustart merken – heute heißt es nach dem Einschalten „Playlist antippen“ |
+| **F12** | Video-Player | Playlist beim Start der App von selbst starten, Loop und Zufall über einen Neustart merken – heute heißt es nach dem Einschalten „Playlist antippen“ |
 | **F13** | Video-Konverter | ProRes auf der GPU auch unter Windows/Linux (ffmpegs neuer `prores_ks_vulkan`) prüfen; ProRes 4444 mit Alpha über VideoToolbox freigeben, sobald auf einem Mac bestätigt (heute geht Transparenz bewusst über die CPU) |
 | **F14** | Stage-Timer | Steuerung per OSC (Start, Pause, ±1 min aus Companion oder Stream Deck) – heute nur über die HTTP-Fernsteuerung, siehe F4 |
 | **F15** | Testbildgenerator | AV-Sync auch als Video mit Ton exportieren (für Medienserver und Player ohne Mottulbox) |
@@ -1679,6 +1680,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit F25: Leiste „Jetzt live“ am Startbildschirm | ⏳ | mit zweitem Monitor, Stream und Ton in einem anderen Fenster |
 | Seit B60: Playlist über NDI und Stream, ohne das Werkzeug | ⏳ | alle fünf Punkte, der letzte am Mac |
 | Seit B63: Vorschau des Players nach dem Minimieren | ⏳ | mit Ausgabe auf dem zweiten Monitor, und wenn nichts sendet |
+| Seit B64: Playlist ansehen und starten | ⏳ | mit Ausgabe auf dem zweiten Monitor, am Rechner und am Handy |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
@@ -2084,6 +2086,14 @@ gemessen):
 2. Nichts sendet, eine Playlist läuft in der Vorschau: minimieren und nach einer Minute zurück. Ist sie
    weitergelaufen?
 
+⏳ **Seit B64, Playlist ansehen und starten** (29. Dezember 2026):
+
+1. Eine gespeicherte Playlist läuft auf dem zweiten Monitor: einen anderen Reiter anklicken. Läuft die Wand
+   ohne Ruckler weiter, und siehst du auf einen Blick, was läuft und was du nur ansiehst?
+2. „Starten“, danach ein Klick auf einen Titel in einer anderen Playlist: Wechselt die Wand ohne schwarzes
+   Bild dazwischen?
+3. Dasselbe am Handy: Ist der Knopf „Starten“ gut zu treffen, und startet beim Durchsehen nichts aus Versehen?
+
 ✅ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer:** passt (Matthias, 25. Dezember 2026) –
 kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nicht. Sie bleiben also. Die
 übrigen Werkzeuge bekommen ihre Sätze nach demselben Muster
@@ -2127,8 +2137,8 @@ nicht mit echtem WLAN und Handy-Browser):
 
 ## Entscheidungen
 
-Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026), Nr. 21 (seit dem
-22. Dezember 2026) und Nr. 24 (seit dem 28. Dezember 2026). In Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst.
+Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026) und Nr. 21 (seit dem
+22. Dezember 2026). In Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst.
 Entschiedene behalten ihre Nummer, damit Verweise darauf stimmen:
 
 1. **Reihenfolge** – entschieden am 6. Dezember 2026 („Ja, wie im Plan“): die Etappen wie in der
@@ -2204,9 +2214,9 @@ Entschiedene behalten ihre Nummer, damit Verweise darauf stimmen:
 23. **„Unverändert“ mit Ton, den der Player nicht kann: vorher fragen?** (B57) – entschieden am 25. Dezember
     2026 („Alle vier bauen“): ohne Frage umrechnen und es am Medium zeigen („· Ton umgerechnet“). Am Bild
     ändert sich nichts, und lädt jemand vom Handy hoch, sitzt vielleicht niemand am Rechner, der antwortet.
-24. **Playlist: ein Klick zeigt sie nur, gestartet wird extra?** (B64) (Ja, am Rechner und am Handy, wie in
-    der Skizze; eine Playlist, die nicht läuft, speichert Änderungen sofort, die laufende erst mit
-    „Speichern“.)
+24. **Playlist: ein Klick zeigt sie nur, gestartet wird extra?** (B64) – entschieden am 29. Dezember 2026
+    („Ja, so bauen“, in zwei PRs): ja, am Rechner und am Handy, wie in der Skizze. Eine Playlist, die nicht
+    läuft, speichert Änderungen sofort, die laufende erst mit „Speichern“.
 
 Entschieden – damit nichts neu gefragt wird:
 
