@@ -159,6 +159,14 @@ export function playlistReiter(
   }
 }
 
+/** Name für eine neue Playlist: „Neue Playlist“, sonst „Neue Playlist 2“, „… 3“ */
+export function freierName(vergeben: string[]): string {
+  const name = 'Neue Playlist'
+  let n = 1
+  while (vergeben.includes(n === 1 ? name : `${name} ${n}`)) n++
+  return n === 1 ? name : `${name} ${n}`
+}
+
 type LaufStand = Pick<PlayerState, 'playlist' | 'playlistName'>
 
 /**

@@ -25,6 +25,7 @@ import {
   Trash2
 } from 'lucide-react'
 import { Pane } from '@renderer/components/WorkArea'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@renderer/components/ui/menu'
@@ -51,7 +52,6 @@ const infoZeile = (name: string, info: string): Record<string, string> => ({
   'data-info': info
 })
 // Die Knöpfe an einem Medium nennen sich selbst: Sonst erbten sie Namen und Satz der Kachel
-const ZUR_PLAYLIST = infoZeile('Zur Playlist', 'Hängt das Medium hinten an die Playlist an.')
 const NEU_EINBACKEN = infoZeile(
   'Neu einbacken',
   'Rechnet das Medium aus dem Original neu, mit den jetzigen Einstellungen.'
@@ -83,7 +83,8 @@ export function Library({
   wallW,
   wallH,
   onReload,
-  onZurPlaylist
+  onZurPlaylist,
+  ziel
 }: {
   library: MediaItem[]
   fit: FitMode
@@ -93,11 +94,19 @@ export function Library({
   onReload: () => void
   /** Doppelklick, „+“ und „Alle zur Playlist“ */
   onZurPlaylist: (mediaIds: string[]) => void
+  /** Playlist, in die sie kommen, wenn es nicht die laufende ist */
+  ziel: string | null
 }): JSX.Element {
   const [view, setView] = useState<ViewMode>('large')
   const [suche, setSuche] = useState('')
   const auftraege = useImportAuftraege(onReload)
   const leer = library.length === 0
+  const plus = infoZeile(
+    'Zur Playlist',
+    ziel === null
+      ? 'Hängt das Medium hinten an die Playlist an.'
+      : `Hängt das Medium hinten an „${ziel}“ an – auf der Wand ändert sich nichts.`
+  )
   const treffer = sucheMedien(library, suche)
 
   function importSources(sources: string[]): void {
@@ -190,7 +199,12 @@ export function Library({
   function libraryItemDnd(m: MediaItem): HTMLAttributes<HTMLElement> {
     return {
       draggable: true,
-      ...infoZeile(m.title, 'Doppelklick oder Ziehen legt das Medium in die Playlist.'),
+      ...infoZeile(
+        m.title,
+        ziel === null
+          ? 'Doppelklick oder Ziehen legt das Medium in die Playlist.'
+          : `Doppelklick oder Ziehen legt das Medium in „${ziel}“, nicht auf die Wand.`
+      ),
       onDragStart: (e) => e.dataTransfer.setData('text/x-media-id', m.id),
       onDoubleClick: () => onZurPlaylist([m.id])
     }
@@ -203,8 +217,25 @@ export function Library({
       title="Bibliothek"
       count={
         leer ? undefined : (
-          <span {...infoZeile('Bibliothek', 'So viele Medien sind importiert.')}>
-            {library.length}
+          <span className="flex min-w-0 items-center gap-2">
+            <span {...infoZeile('Bibliothek', 'So viele Medien sind importiert.')}>
+              {library.length}
+            </span>
+            {/* Sonst wundert man sich, warum auf der Wand nichts ankommt */}
+            {ziel !== null && (
+              <Badge
+                tone="info"
+                data-testid="bibliothek-ziel"
+                className="max-w-40 px-1.5 py-0 text-[10px]"
+                title={`Medien kommen in „${ziel}“`}
+                {...infoZeile(
+                  'Ziel',
+                  'Medien kommen in die Playlist, die offen ist, nicht auf die Wand.'
+                )}
+              >
+                <span className="truncate">Kommt in „{ziel}“</span>
+              </Badge>
+            )}
           </span>
         )
       }
@@ -262,7 +293,7 @@ export function Library({
             <MenuSeparator />
             <MenuItem
               disabled={leer}
-              info="Hängt alle Medien der Bibliothek hinten an die Playlist an."
+              info="Hängt alle Medien der Bibliothek hinten an die Playlist, die offen ist."
               onSelect={() => onZurPlaylist(library.map((m) => m.id))}
             >
               Alle zur Playlist
@@ -376,7 +407,7 @@ export function Library({
                 className="shrink-0 rounded p-1 text-muted-foreground hover:bg-primary hover:text-primary-foreground"
                 onClick={() => onZurPlaylist([m.id])}
                 title="Zur Playlist"
-                {...ZUR_PLAYLIST}
+                {...plus}
               >
                 <Plus className="size-4" />
               </button>
@@ -444,7 +475,7 @@ export function Library({
                   className="rounded bg-black/70 p-1 text-white hover:bg-primary hover:text-primary-foreground"
                   onClick={() => onZurPlaylist([m.id])}
                   title="Zur Playlist hinzufügen"
-                  {...ZUR_PLAYLIST}
+                  {...plus}
                 >
                   <Plus className="size-3.5" />
                 </button>

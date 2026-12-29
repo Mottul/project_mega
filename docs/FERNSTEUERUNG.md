@@ -36,7 +36,8 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   aus der Bibliothek hinzufügen. **Ein Tipp auf eine gespeicherte Playlist zeigt sie nur**, auf der Wand
   läuft alles weiter (▶ steht an der laufenden). Erst „Starten“ oder ein Tipp auf einen Titel darin
   bringt sie auf die Wand. Was du ansiehst, sieht nur dein Handy; der Kopf der Seite zeigt immer, was
-  läuft. Ein Medium aus der Bibliothek kommt in die laufende Playlist. Was am Rechner aus der Bibliothek
+  läuft. Ein Medium aus der Bibliothek kommt in die laufende Playlist; neue anlegen und
+  andere umbauen geht am Rechner, das Handy zeigt es gleich. Was am Rechner aus der Bibliothek
   gelöscht wird, verschwindet auch am Handy. Gespeicherte Playlists zählen dann weniger („2 von 3“); ist
   von einer nichts mehr da, lässt sie sich nicht starten. **Hochladen** von Dateien sowie Fotos und Videos direkt mit der
   Kamera – sie werden wie beim Import auf die Wand gerechnet. Höchstens 8 GB je Datei, und auf dem

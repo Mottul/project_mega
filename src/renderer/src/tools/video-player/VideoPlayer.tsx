@@ -34,6 +34,8 @@ import {
   type MediaItem,
   type PlayerEncoderStatus,
   type PlayerState,
+  type PlaylistAuftrag,
+  type PlaylistErgebnis,
   type SavedPlaylist,
   type SettingsPatch
 } from '@shared/types'
@@ -118,12 +120,22 @@ export function VideoPlayer(): JSX.Element {
   const playback = usePlayback(pstate, playStartet)
 
   /**
-   * Medien aus der Bibliothek kommen in die laufende Playlist. Sieht man gerade eine andere an, zeigt
-   * das Feld wieder die laufende: Sonst landete etwas auf der Wand, ohne dass man es sieht.
+   * Gespeicherte Playlists ändert der main; dieses Fenster bekommt den neuen Stand als Antwort. Liste
+   * und offener Reiter wechseln zusammen – kurz eine ohne die andere, und das Feld spränge zur Wand.
    */
+  async function aenderePlaylist(auftrag: PlaylistAuftrag): Promise<PlaylistErgebnis> {
+    const ergebnis = await api.player.playlistAendern(auftrag)
+    setSaved(ergebnis.playlists)
+    if (ergebnis.ok && auftrag.type === 'neu') setOffen(auftrag.name)
+    if (ergebnis.ok && auftrag.type === 'umbenennen')
+      setOffen((o) => (o === auftrag.name ? auftrag.neu : o))
+    return ergebnis
+  }
+
+  /** Medien aus der Bibliothek kommen in die Playlist, die im Feld offen ist – nicht immer auf die Wand */
   function zurPlaylist(mediaIds: string[]): void {
-    setOffen(null)
-    void api.player.command({ type: 'add', mediaIds })
+    if (angesehen) void aenderePlaylist({ type: 'einfuegen', name: angesehen.name, mediaIds })
+    else void api.player.command({ type: 'add', mediaIds })
   }
 
   function loadLibrary(): void {
@@ -177,11 +189,6 @@ export function VideoPlayer(): JSX.Element {
     void persistPlayer({ wallWidth: ww, wallHeight: hh })
   }
 
-  async function persistSaved(next: SavedPlaylist[]): Promise<void> {
-    setSaved(next)
-    await api.setSettings({ player: { savedPlaylists: next } })
-  }
-
   const ffmpegMissing = enc && !enc.ffmpegFound
 
   return (
@@ -199,6 +206,7 @@ export function VideoPlayer(): JSX.Element {
               ? 'Das Medium, das gerade dran ist, mit Zeit und Dauer.'
               : 'Ein Doppelklick in der Bibliothek legt ein Medium in die Playlist.'
           }
+          statusKuerzt
           status={
             current ? (
               <>
@@ -207,9 +215,11 @@ export function VideoPlayer(): JSX.Element {
                 ) : (
                   <Pause className="size-3.5 shrink-0 text-muted-foreground" />
                 )}
-                <span className="max-w-[18rem] truncate font-medium">{current.title}</span>
+                <span className="max-w-[18rem] truncate font-medium" title={current.title}>
+                  {current.title}
+                </span>
                 {current.kind !== 'image' && (
-                  <span className="text-muted-foreground">
+                  <span className="shrink-0 whitespace-nowrap text-muted-foreground">
                     {fmtTime(position)} / {fmtTime(duration)}
                   </span>
                 )}
@@ -326,6 +336,7 @@ export function VideoPlayer(): JSX.Element {
                 wallH={wallH}
                 onReload={loadLibrary}
                 onZurPlaylist={zurPlaylist}
+                ziel={angesehen?.name ?? null}
               />
               <PlaylistFeld
                 pstate={pstate}
@@ -334,7 +345,7 @@ export function VideoPlayer(): JSX.Element {
                 angesehen={angesehen}
                 onOffen={setOffen}
                 onStarten={starteAngesehene}
-                onSaveSaved={persistSaved}
+                onAendern={aenderePlaylist}
               />
               <Stage
                 pstate={pstate}

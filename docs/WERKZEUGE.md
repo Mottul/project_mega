@@ -292,10 +292,14 @@ Playlist-Player für LED-Wände und Beamer.
   „Danach“ und die Leiste zeigen immer, was läuft; läuft nichts, startet Play die Playlist, die man
   gerade ansieht. Was offen ist, gilt nur in diesem Fenster. Die laufende ohne eigenen Namen hat den
   Reiter „Ohne Namen“.
-  **Umbauen gilt der laufenden und sofort auf der Wand;** in der gespeicherten steht es erst nach
-  „Speichern“ (ihr Name ist schon eingetragen), bis dahin sagt die Zeile „geändert“. Ein Medium aus der
-  Bibliothek kommt ebenfalls in die laufende, das Feld zeigt sie dann wieder. Löscht man die
-  gespeicherte, die gerade läuft, läuft sie auf der Wand weiter.
+  **Umbauen gilt der Playlist, die offen ist** – umsortieren, ✕, Medien aus der Bibliothek. Läuft sie
+  nicht, ist jede Änderung sofort gespeichert und auf der Wand passiert nichts; im Kopf der Bibliothek
+  steht dann „Kommt in „Gala““. Bei der laufenden gilt es sofort auf der Wand, in der gespeicherten steht
+  es erst nach „Speichern“ (ihr Name ist schon eingetragen), bis dahin sagt die Zeile „geändert“ – ein
+  schnelles ✕ in der Show ändert so nie die Vorlage.
+  **„+ Neu“** hinter den Reitern legt eine leere Playlist an und zeigt sie, während die Wand weiterläuft.
+  Im Menü „⋯“ stehen **„Umbenennen …“** und „Playlist leeren …“; ein Name, den es schon gibt, geht nicht.
+  Benennt man die laufende um oder löscht sie, läuft sie auf der Wand weiter.
   Ein Reiter zählt, was beim Starten in der Liste steht: Sind Medien daraus gelöscht, steht dort „2 von
   3“. Ist keines mehr da, lässt sie sich noch ansehen, aber nicht starten.
   Jede Zeile der Liste zeigt Griff, Nummer (▶ beim laufenden Eintrag), Miniatur, Titel, Dauer

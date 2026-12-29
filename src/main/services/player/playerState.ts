@@ -72,6 +72,16 @@ function normalizeShuffleNext(): void {
   }
 }
 
+/**
+ * Unter welchem Namen die laufende Liste gespeichert ist (playlists.ts); null = unter keinem. Meldet
+ * den Stand auch, wenn der Name bleibt: Darin bekommt das Handy die gespeicherten Playlists.
+ */
+export function benenneLaufende(name: string | null): void {
+  ensureInit()
+  state.playlistName = name
+  emitState()
+}
+
 function emitState(): void {
   normalizeShuffleNext()
   // Eine leere Liste ist keine laufende Playlist mehr: Ihr Reiter zeigte sonst ▶ über nichts
@@ -212,9 +222,6 @@ export function applyCommand(cmd: PlayerCommand): void {
       goToIndex(Math.min(davor.length, items.length - 1), items.length > 0)
       break
     }
-    case 'setPlaylistName':
-      state.playlistName = cmd.name
-      break
     case 'remove': {
       if (cmd.index < 0 || cmd.index >= state.playlist.length) break
       // Handy und Playlist nennen den Titel, den sie zeigen. Steht an dem Platz inzwischen ein

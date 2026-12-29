@@ -580,6 +580,11 @@ const reiter = (name) =>
     .getByRole('button', { name: new RegExp(`^(Auf der Wand )?${name}`) })
 /** Text der Zeile „Auf der Wand: …“ */
 const wandZeile = () => page.getByTestId('wand-zeile').innerText({ timeout: 5_000 })
+/** Wartet auf den Text: Was der main schon weiß, zeichnet das Fenster erst danach */
+const zeigtZeile = async (soll) => {
+  await waitFor(async () => (await wandZeile()) === soll, 5_000)
+  assert.equal(await wandZeile(), soll)
+}
 const startKnopf = () =>
   page.getByTestId('feld-playlist').getByRole('button', { name: 'Starten', exact: true })
 /** Titel, wie sie in der Liste stehen – bei einer angesehenen Playlist nicht die laufenden */
@@ -592,6 +597,13 @@ const gezeigt = () =>
 const zeigtListe = async (soll, wann) => {
   await waitFor(async () => isDeepStrictEqual(await gezeigt(), soll), 5_000)
   assert.deepEqual(await gezeigt(), soll, wann)
+}
+
+/** Titel einer gespeicherten Playlist, wie sie in settings.json steht */
+const gespeicherteTitel = async (name) => {
+  const lib = new Map((await bibliothek()).map((m) => [m.id, m.title]))
+  const { savedPlaylists } = (await page.evaluate(() => window.api.getSettings())).player
+  return savedPlaylists.find((p) => p.name === name)?.mediaIds.map((id) => lib.get(id))
 }
 
 /**
@@ -616,6 +628,10 @@ async function mitZweiPlaylists(lauf) {
     await fenster(1366, 768)
     await playerNeu()
     await befehl({ type: 'replace', mediaIds: ids(bilder), name: 'Einlass', index: 1 })
+    await zeigtListe(
+      bilder.map((m) => m.title),
+      'Vorbereitung'
+    )
     await lauf({
       einlass: bilder.map((m) => m.title),
       gala: videos.map((m) => m.title),
@@ -724,6 +740,52 @@ try {
         ]
       ]
     }),
+    [
+      'Leiste gleich hoch, egal wie lang der laufende Titel ist: Die Arbeitsfläche springt nicht (B62)',
+      async () => {
+        // Der main meldet denselben Stand, nur mit anderem Namen – angehalten, damit kein echter dazwischenkommt
+        await befehl({ type: 'pause' })
+        const s = await stand()
+        const lage = async (titel) => {
+          const playlist = s.playlist.map((m, i) =>
+            i === s.index ? { ...m, title: titel, kind: 'video' } : m
+          )
+          await app.evaluate(
+            ({ BrowserWindow }, neu) => {
+              for (const w of BrowserWindow.getAllWindows()) w.webContents.send('player:state', neu)
+            },
+            { ...s, playlist }
+          )
+          const status = page.getByTestId('tool-bar-status')
+          await status.getByText(titel, { exact: true }).waitFor({ timeout: 5_000 })
+          return page.evaluate(() => {
+            const r = (id) =>
+              document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect()
+            const [leiste, anzeige] = [r('tool-bar'), r('tool-bar-status')]
+            return {
+              oben: r('arbeitsflaeche').top,
+              imBild: anzeige.right <= leiste.right && anzeige.bottom <= leiste.bottom
+            }
+          })
+        }
+        try {
+          for (const w of [960, 1024, 1100, 1200, 1366]) {
+            await fenster(w, 600, false)
+            const kurz = await lage('Logo')
+            const lang = await lage(
+              'Begrüßung durch die Geschäftsführung, Fassung 3 mit Untertiteln'
+            )
+            assert.deepEqual(lang, kurz, `${w} px`)
+            assert.ok(lang.imBild, `${w} px: Anzeige ragt aus der Leiste`)
+            // Ab 1024 steht sie neben den Knöpfen: Kopf und eine Zeile
+            if (w >= 1024)
+              assert.ok(lang.oben < 125, `${w} px: Leiste bricht um, oben ${lang.oben}`)
+          }
+        } finally {
+          await befehl({ type: 'play' })
+        }
+      }
+    ],
     [
       '1024 × 600, Schublade offen und angeheftet gemerkt: Sie schwebt, Stufe „mittel“ wie ohne Schublade',
       async () => {
@@ -1600,7 +1662,7 @@ try {
       () =>
         mitZweiPlaylists(async ({ einlass, gala, wand }) => {
           await zeigtListe(einlass, 'anfangs')
-          assert.equal(await wandZeile(), 'Auf der Wand: Einlass')
+          await zeigtZeile('Auf der Wand: Einlass')
           for (const [spielt, zeile] of [
             [true, 'Nicht auf der Wand. Es läuft: Einlass'],
             [false, 'Nicht auf der Wand. Angehalten: Einlass']
@@ -1610,13 +1672,12 @@ try {
             assert.deepEqual([vorher.name, vorher.platz, vorher.spielt], ['Einlass', 1, spielt])
             await reiter('Gala').click({ timeout: 5_000 })
             await zeigtListe(gala, 'Gala angesehen')
-            assert.equal(await wandZeile(), zeile)
+            await zeigtZeile(zeile)
             assert.equal(await reiter('Gala').getAttribute('aria-pressed'), 'true')
-            // ▶ bleibt am laufenden, in der angesehenen ist nichts markiert und nichts umzubauen
+            // ▶ bleibt am laufenden, in der angesehenen ist nichts markiert
             assert.equal(await reiter('Einlass').getByLabel('Auf der Wand').count(), 1)
             assert.equal(await reiter('Gala').getByLabel('Auf der Wand').count(), 0)
             assert.equal(await page.locator(`${ZEILEN}[aria-current="true"]`).count(), 0)
-            assert.equal(await zeilen().getByRole('button', { name: 'Entfernen' }).count(), 0)
             await sleep(400)
             assert.deepEqual(await wand(), vorher, 'auf der Wand hat sich etwas geändert')
             await reiter('Einlass').click({ timeout: 5_000 })
@@ -1642,7 +1703,7 @@ try {
           const danach = await laeuft('Gala', 0)
           assert.equal(danach.sprung, vorher.sprung + 1, 'mehr als ein Start')
           assert.deepEqual(danach.titel, gala)
-          assert.equal(await wandZeile(), 'Auf der Wand: Gala')
+          await zeigtZeile('Auf der Wand: Gala')
           assert.equal(await startKnopf().count(), 0)
 
           await reiter('Einlass').click({ timeout: 5_000 })
@@ -1657,13 +1718,13 @@ try {
         })
     ],
     [
-      'Gespeicherte Playlists: Läuft nichts, startet Play die angesehene; ein Medium aus der Bibliothek kommt in die laufende, und das Feld zeigt sie wieder (B64)',
+      'Gespeicherte Playlists: Läuft nichts, startet Play die angesehene; ist die laufende offen, kommt ein Medium aus der Bibliothek auf die Wand (B64)',
       () =>
         mitZweiPlaylists(async ({ gala, wand }) => {
           await befehl({ type: 'clear' })
           await reiter('Gala').click({ timeout: 5_000 })
           await zeigtListe(gala)
-          assert.equal(await wandZeile(), 'Nicht auf der Wand. Es läuft nichts')
+          await zeigtZeile('Nicht auf der Wand. Es läuft nichts')
           await page
             .getByTestId('feld-buehne')
             .getByRole('button', { name: 'Play', exact: true })
@@ -1671,11 +1732,132 @@ try {
           await waitFor(async () => (await wand()).name === 'Gala', 5_000)
           assert.deepEqual((await wand()).titel, gala)
 
-          await reiter('Einlass').click({ timeout: 5_000 })
+          // Das Fenster zeichnet den Stand des main erst danach: Bis dahin gilt die Bibliothek der Gala
+          await page.getByTestId('bibliothek-ziel').waitFor({ state: 'detached', timeout: 5_000 })
           const neu = (await bibliothek())[0].title
           await medien().first().dblclick({ timeout: 5_000 })
           await zeigtListe([...gala, neu], 'nach dem Doppelklick in der Bibliothek')
-          assert.equal(await wandZeile(), 'Auf der Wand: Gala · geändert')
+          assert.deepEqual((await wand()).titel, [...gala, neu])
+          await zeigtZeile('Auf der Wand: Gala · geändert')
+        })
+    ],
+    [
+      'Gespeicherte Playlists: Eine, die nicht läuft, umbauen – sortieren, ✕, Doppelklick und Ziehen aus der Bibliothek: sofort gespeichert, die Wand läuft ohne Sprung weiter, danach startet sie so (B64)',
+      () =>
+        mitZweiPlaylists(async ({ einlass, gala, wand }) => {
+          const [a, b, c] = gala
+          const lib = (await bibliothek()).map((m) => m.title)
+          const vorher = await wand()
+          await reiter('Gala').click({ timeout: 5_000 })
+          await zeigtListe(gala)
+          assert.equal(await page.getByTestId('bibliothek-ziel').innerText(), 'Kommt in „Gala“')
+          const steht = async (soll, wann) => {
+            await zeigtListe(soll, wann)
+            assert.deepEqual(await gespeicherteTitel('Gala'), soll, `${wann}: nicht gespeichert`)
+            assert.deepEqual(await wand(), vorher, `${wann}: auf der Wand hat sich etwas geändert`)
+          }
+          await zeilen().first().getByRole('button', { name: 'Nach unten' }).focus()
+          await page.keyboard.press('Enter')
+          await steht([b, a, c], 'umsortiert')
+          await sleep(400) // so lange nimmt ✕ nach einer neuen Reihenfolge nichts an
+          await zeilen().nth(1).getByRole('button', { name: 'Entfernen' }).dblclick()
+          await steht([b, c], 'entfernt, auch mit einem Doppelklick nur eines')
+          await medien().first().dblclick({ timeout: 5_000 })
+          await steht([b, c, lib[0]], 'Doppelklick in der Bibliothek')
+          await medien().nth(1).dragTo(zeilen().nth(1), { timeout: 5_000 })
+          await steht([b, lib[1], c, lib[0]], 'hineingezogen')
+
+          await reiter('Einlass').click({ timeout: 5_000 })
+          await zeigtListe(einlass, 'die laufende')
+          assert.equal(await page.getByTestId('bibliothek-ziel').count(), 0)
+          await reiter('Gala').click({ timeout: 5_000 })
+          await startKnopf().click({ timeout: 5_000 })
+          await waitFor(async () => (await wand()).name === 'Gala', 5_000)
+          assert.deepEqual((await wand()).titel, [b, lib[1], c, lib[0]])
+          await zeigtZeile('Auf der Wand: Gala')
+        })
+    ],
+    [
+      'Gespeicherte Playlists: „+ Neu“ legt eine leere an und zeigt sie, umbenennen und leeren gehen im Menü – die Wand läuft weiter, vergebene Namen gehen nicht (B64)',
+      () =>
+        mitZweiPlaylists(async ({ einlass, wand }) => {
+          const vorher = await wand()
+          const feld = page.getByTestId('feld-playlist')
+          const name = feld.getByRole('textbox', { name: 'Name der Playlist' })
+          const menue = async (eintrag) => {
+            await feld.getByRole('button', { name: 'Mehr zur Playlist' }).click()
+            await page.getByRole('menuitem', { name: eintrag }).click({ timeout: 5_000 })
+          }
+          await feld.getByRole('button', { name: 'Neue Playlist', exact: true }).click()
+          assert.equal(await name.inputValue(), 'Neue Playlist')
+          await name.fill('Gala')
+          await name.press('Enter')
+          assert.equal(await feld.getByRole('alert').innerText(), 'Gibt es schon')
+          await name.fill('Umbau')
+          await name.press('Enter')
+          await reiter('Umbau').waitFor({ timeout: 5_000 })
+          assert.equal(await reiter('Umbau').getAttribute('aria-pressed'), 'true')
+          assert.equal(await startKnopf().isDisabled(), true)
+          await feld.getByText('Diese Playlist ist leer').waitFor({ timeout: 5_000 })
+          const erstes = (await bibliothek())[0].title
+          await medien().first().dblclick({ timeout: 5_000 })
+          await zeigtListe([erstes])
+
+          // Nur angesehen: Sie bleibt offen, obwohl ihr Reiter jetzt anders heißt
+          await menue('Umbenennen …')
+          assert.equal(await name.inputValue(), 'Umbau')
+          await name.fill('Abbau')
+          await name.press('Enter')
+          await reiter('Abbau').waitFor({ timeout: 5_000 })
+          assert.equal(await reiter('Abbau').getAttribute('aria-pressed'), 'true')
+          assert.equal(await reiter('Umbau').count(), 0)
+          await zeigtListe([erstes], 'umbenannt')
+
+          await stubConfirm(app, true)
+          await menue('Playlist leeren …')
+          await zeigtListe([], 'geleert')
+          assert.deepEqual(await gespeicherteTitel('Abbau'), [])
+          assert.deepEqual(await wand(), vorher)
+
+          // Viele Playlists, und die neue käme ganz hinten: Ihr Reiter ist zu sehen, „+ Neu“ auch
+          await page.evaluate(async () => {
+            for (let i = 0; i < 12; i++)
+              await window.api.player.playlistAendern({ type: 'neu', name: `Reihe ${i}` })
+          })
+          await playerNeu()
+          await befehl({ type: 'play' }) // ohne Ausgabe hält der Player beim Verlassen des Werkzeugs an
+          await feld.getByRole('button', { name: 'Neue Playlist', exact: true }).click()
+          await name.fill('Zugabe')
+          await name.press('Enter')
+          await reiter('Zugabe').waitFor({ timeout: 5_000 })
+          await sleep(200)
+          const lage = await feld.evaluate((f) => {
+            const rand = (el) => el.getBoundingClientRect()
+            const zeile = rand(f.querySelector('[data-testid="playlist-reiter"]'))
+            const offen = rand(f.querySelector('[aria-pressed="true"]').parentElement)
+            const plus = rand(f.querySelector('[aria-label="Neue Playlist"]'))
+            return [
+              offen.left >= zeile.left - 1,
+              offen.right <= zeile.right + 1,
+              plus.right <= rand(f).right
+            ]
+          })
+          assert.deepEqual(lage, [true, true, true], 'Reiter links, Reiter rechts, „+ Neu“')
+          await reiter('Abbau').click({ timeout: 5_000 })
+          await zeigtListe([])
+
+          // Ein Namensfeld gehört zu seiner Playlist: beim Wechsel ist es weg
+          await menue('Umbenennen …')
+          await reiter('Einlass').click({ timeout: 5_000 })
+          await zeigtListe(einlass)
+          assert.equal(await name.count(), 0)
+          // Die laufende: ▶ und Zeile ziehen mit
+          await menue('Umbenennen …')
+          await name.fill('Foyer')
+          await name.press('Enter')
+          await zeigtZeile('Auf der Wand: Foyer')
+          assert.equal(await reiter('Foyer').getByLabel('Auf der Wand').count(), 1)
+          assert.deepEqual(await wand(), { ...vorher, name: 'Foyer' })
         })
     ],
     [
@@ -1689,7 +1871,7 @@ try {
           await sleep(400) // so lange nimmt ✕ nach einer neuen Reihenfolge nichts an
           await zeilen().nth(3).getByRole('button', { name: 'Entfernen' }).click({ timeout: 5_000 })
           await zeigtListe(einlass.slice(0, 3))
-          assert.equal(await wandZeile(), 'Auf der Wand: Einlass · geändert')
+          await zeigtZeile('Auf der Wand: Einlass · geändert')
           assert.equal(await anzahl(), 4, 'schon gespeichert')
 
           await kopf().getByRole('button', { name: 'Speichern', exact: true }).click()
@@ -1697,9 +1879,7 @@ try {
           assert.equal(await name.inputValue(), 'Einlass')
           await name.press('Enter')
           assert.ok(await waitFor(async () => (await anzahl()) === 3, 5_000), 'nicht gespeichert')
-          assert.ok(
-            await waitFor(async () => (await wandZeile()) === 'Auf der Wand: Einlass', 5_000)
-          )
+          await zeigtZeile('Auf der Wand: Einlass')
 
           const vorher = await wand()
           await stubConfirm(app, true)
@@ -1707,7 +1887,7 @@ try {
           await reiter('Ohne Namen').waitFor({ timeout: 5_000 })
           await waitFor(async () => (await wand()).name === null, 5_000)
           assert.deepEqual(await wand(), { ...vorher, name: null })
-          assert.equal(await wandZeile(), 'Auf der Wand: Ohne Namen')
+          await zeigtZeile('Auf der Wand: Ohne Namen')
         })
     ],
     [
