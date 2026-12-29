@@ -40,6 +40,9 @@ const badge = () =>
 const hhmm = (d) =>
   String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
 const show = (page, id) => page.evaluate((i) => document.getElementById(i)?.textContent ?? '', id)
+/** Bei jedem Versuch neu gegen die Uhr: Einmal vorher gemerkt, war sie kurz vor der vollen Minute falsch */
+const zeigtUhrzeit = (page, id) =>
+  waitFor(async () => (await show(page, id)).startsWith(hhmm(new Date())))
 const visible = (page, id) =>
   page.evaluate((i) => {
     const e = document.getElementById(i)
@@ -181,11 +184,7 @@ try {
       'Uhr-Modus zeigt die Uhrzeit des Rechners',
       async () => {
         await timer({ type: 'setDisplayMode', mode: 'clock' })
-        const t = hhmm(new Date())
-        assert.ok(
-          await waitFor(async () => (await show(pg, 'cbig')).startsWith(t)),
-          await show(pg, 'cbig')
-        )
+        assert.ok(await zeigtUhrzeit(pg, 'cbig'), await show(pg, 'cbig'))
         await timer({ type: 'setDisplayMode', mode: 'timer' })
       }
     ],
@@ -262,10 +261,9 @@ try {
     [
       `Uhrzeit des Rechners, nicht die des Geräts (Zone ${deviceZone})`,
       async () => {
-        const t = hhmm(new Date())
         assert.ok(
-          await waitFor(async () => (await show(pg, 'hclock')).startsWith(t)),
-          `${await show(pg, 'hclock')} statt ${t}`
+          await zeigtUhrzeit(pg, 'hclock'),
+          `${await show(pg, 'hclock')} statt ${hhmm(new Date())}`
         )
       }
     ],
