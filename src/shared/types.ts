@@ -885,6 +885,9 @@ export interface PlayerEncoderStatus {
 /** Vollständiger Player-Zustand (main -> alle Fenster + Tablet). */
 export interface PlayerState {
   playlist: MediaItem[]
+  /** Die gespeicherte Playlist, aus der die laufende Liste kommt (▶ am Reiter). null = ohne Namen
+   *  zusammengestellt. Welche ein Fenster oder Handy gerade ansieht, steht hier nicht (B64) */
+  playlistName: string | null
   index: number // -1 = leer
   playing: boolean
   loop: LoopMode
@@ -930,7 +933,11 @@ export type PlayerCommand =
   | { type: 'goto'; index: number }
   | { type: 'seek'; positionSec: number }
   | { type: 'add'; mediaIds: string[]; at?: number }
-  | { type: 'replace'; mediaIds: string[] } // Playlist atomar ersetzen (nahtloser Wechsel)
+  /** Playlist atomar ersetzen und starten (nahtloser Wechsel). `name`: die gespeicherte, aus der sie
+   *  kommt; `index`: Platz in `mediaIds`, mit dem sie beginnt (sonst der erste) */
+  | { type: 'replace'; mediaIds: string[]; name?: string; index?: number }
+  /** Die laufende Liste wurde unter diesem Namen gespeichert; null = ihre gespeicherte ist gelöscht */
+  | { type: 'setPlaylistName'; name: string | null }
   | { type: 'remove'; index: number; mediaId?: string } // mit mediaId nur, wenn es dort steht
   | { type: 'move'; from: number; to: number }
   | { type: 'clear' }

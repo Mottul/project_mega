@@ -1,8 +1,8 @@
 // Prüfung der Befehle, die von der Handy-/Tablet-Seite des Video-Players kommen – fremde
 // Eingaben aus dem LAN, ohne Passwort. Durch kommt nur, was die Steuerseite braucht, Feld
 // für Feld geprüft und auf sinnvolle Bereiche begrenzt. Das Idle-Bild (beliebige Adressen),
-// „Playlist leeren“ und das „ended“-Signal des Ausgabefensters bleiben dem Rechner
-// vorbehalten. Rein -> testbar.
+// „Playlist leeren“, der Name der laufenden Playlist und das „ended“-Signal des Ausgabefensters
+// bleiben dem Rechner vorbehalten. Rein -> testbar.
 
 import {
   FIT_MODES,
@@ -19,6 +19,8 @@ const TRANSITION: readonly TransitionMode[] = ['cut', 'crossfade']
 const MEDIA_ID = /^[\w-]{1,64}$/
 /** Obergrenze je Befehl (eine ganze Playlist vom Handy). */
 const MAX_IDS = 1000
+/** Längster Name einer Playlist, den das Handy nennen darf */
+const MAX_NAME = 200
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v)
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -80,7 +82,14 @@ export function parsePlayerRemoteCommand(body: string): PlayerCommand | null {
     }
     case 'replace': {
       const ids = mediaIds(c.mediaIds)
-      return ids ? { type, mediaIds: ids } : null
+      if (!ids) return null
+      const cmd: PlayerCommand = { type, mediaIds: ids }
+      // Ein unbrauchbarer Name kostet nur das ▶ am Reiter. Ein unbrauchbarer Platz ist aber nicht „von
+      // vorn“: dann lieber nichts starten
+      if (typeof c.name === 'string' && c.name && c.name.length <= MAX_NAME) cmd.name = c.name
+      if (c.index === undefined) return cmd
+      const i = index(c.index)
+      return i === null ? null : { ...cmd, index: i }
     }
     case 'setLoop': {
       const loop = oneOf(LOOP, c.loop)

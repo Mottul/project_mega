@@ -161,6 +161,14 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
       Seite kann jeder im Netz öffnen.
     - Verschwindet unter dem Finger etwas (die Leiste nach ✕), liegt 0,3 s ein durchsichtiges Schild
       (`#schild`) über der Seite – ein doppelter Tipp träfe sonst, was darunter lag.
+12. **Ansehen und Auslösen sind zwei Tipps, wo das Auslösen auf der Wand landet** (B64, Playlists des
+    Players). Was jemand nur ansieht, steht in einer Variablen der Seite (`offen`) und geht nie an den
+    Rechner; was läuft, kommt aus dem Stand (`playlistName`). Sobald beides dasselbe ist oder das
+    Angesehene fehlt, folgt die Seite wieder dem Stand (`offen=null`). Kopf und Transport gelten immer dem
+    Laufenden. Der Knopf zum Auslösen und die Zeilen darunter behalten in beiden Ansichten ihre Höhe:
+    Beim ersten Entwurf war eine Zeile ohne ✕ 12 px niedriger, und der zweite Tipp eines doppelten hätte
+    den Titel daneben gestartet. Dieselben Regeln rechnet am Rechner `video-player/layout.ts` – beide
+    Stellen gleich halten.
 
 ## Prüfen
 

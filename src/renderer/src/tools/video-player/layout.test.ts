@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { BUEHNE_BREITE, GRENZEN, stufe } from '@renderer/components/workAreaRaster'
-import type { MediaItem } from '@shared/types'
+import type { MediaItem, PlayerState } from '@shared/types'
 import {
+  angesehenePlaylist,
   danach,
   danachIndex,
   gesamtdauer,
+  istGeaendert,
+  laufendePlaylist,
   playlistReiter,
   sucheMedien,
   PLAYER_RASTER,
   PLAYER_RASTER_OHNE_VORSCHAU,
+  vorhandeneMedien,
   zeilenSchluessel,
   zielPlatz
 } from './layout'
@@ -249,45 +253,92 @@ describe('playlistReiter – gelöschte Medien zählen nicht mehr mit (B48)', ()
   it('alles da: nur die Zahl; dasselbe Medium zweimal zählt zweimal', () => {
     expect(playlistReiter(gala, lib('ABC'))).toEqual({
       zahl: '3',
-      gesperrt: false,
-      titel: 'Playlist „Gala“ laden und mit dem ersten Titel starten (3 Medien)'
+      leer: false,
+      titel: '„Gala“ ansehen (3 Medien) – auf der Wand ändert sich nichts'
     })
     expect(playlistReiter({ name: 'Logo', mediaIds: ['C'] }, lib('C')).titel).toBe(
-      'Playlist „Logo“ laden und starten (ein Medium)'
+      '„Logo“ ansehen (ein Medium) – auf der Wand ändert sich nichts'
     )
   })
 
-  it('ein Teil fehlt: „2 von 3“, laden geht weiter', () => {
+  it('ein Teil fehlt: „2 von 3“', () => {
     expect(playlistReiter(gala, lib('AC'))).toEqual({
       zahl: '2 von 3',
-      gesperrt: false,
-      titel: 'Playlist „Gala“ laden und mit dem ersten Titel starten (2 Medien, eines ist gelöscht)'
+      leer: false,
+      titel: '„Gala“ ansehen (2 Medien, eines ist gelöscht) – auf der Wand ändert sich nichts'
     })
     expect(playlistReiter(gala, lib('BC'))).toEqual({
       zahl: '1 von 3',
-      gesperrt: false,
-      titel: 'Playlist „Gala“ laden und starten (ein Medium, 2 sind gelöscht)'
+      leer: false,
+      titel: '„Gala“ ansehen (ein Medium, 2 sind gelöscht) – auf der Wand ändert sich nichts'
     })
   })
 
-  it('nichts mehr da: gesperrt und sagt, warum', () => {
+  it('nichts mehr da: sagt, warum sie nicht startet', () => {
     expect(playlistReiter(gala, [])).toEqual({
       zahl: '0 von 3',
-      gesperrt: true,
-      titel: '„Gala“ lässt sich nicht laden: Alle Medien darin sind aus der Bibliothek gelöscht'
+      leer: true,
+      titel: '„Gala“ lässt sich nicht starten: Alle Medien darin sind aus der Bibliothek gelöscht'
     })
   })
 
   it('Bibliothek noch nicht geladen: Jede andere Zahl wäre geraten', () => {
-    expect(playlistReiter(gala, null)).toMatchObject({ zahl: '3', gesperrt: false })
+    expect(playlistReiter(gala, null)).toMatchObject({ zahl: '3', leer: false })
   })
 
-  it('leer gespeichert: nicht gesperrt, sie leert die Liste wie bisher', () => {
-    expect(playlistReiter({ name: 'Leer', mediaIds: [] }, lib('A'))).toMatchObject({
-      zahl: '0',
-      gesperrt: false,
-      titel: '„Leer“ ist leer gespeichert: Ein Klick leert die Playlist'
-    })
+  it('auf der Wand: sagt das statt „ansehen“', () => {
+    expect(playlistReiter(gala, lib('ABC'), true).titel).toBe(
+      '„Gala“ ist auf der Wand – ein Klick zeigt, was läuft'
+    )
+  })
+})
+
+describe('Playlist ansehen, ohne sie zu starten (B64)', () => {
+  const lib = (ids: string): MediaItem[] => [...ids].map((id) => ({ id }) as MediaItem)
+  const gala = { name: 'Gala', mediaIds: ['A', 'B', 'A', 'C'] }
+  const pause = { name: 'Pause', mediaIds: ['C'] }
+  const gespeichert = [gala, pause]
+  const laeuft = (
+    playlistName: string | null,
+    ids = 'ABAC'
+  ): Pick<PlayerState, 'playlist' | 'playlistName'> => ({
+    playlistName,
+    playlist: lib(ids)
+  })
+
+  it('ein anderer Reiter ist offen: Er wird angesehen, die Wand bleibt', () => {
+    expect(angesehenePlaylist('Pause', laeuft('Gala'), gespeichert)).toBe(pause)
+    expect(laufendePlaylist(laeuft('Gala'), gespeichert)).toBe(gala)
+  })
+
+  it('das Feld zeigt die laufende: nichts gewählt, der Reiter läuft selbst oder ist gelöscht', () => {
+    expect(angesehenePlaylist(null, laeuft('Gala'), gespeichert)).toBeUndefined()
+    expect(angesehenePlaylist('Gala', laeuft('Gala'), gespeichert)).toBeUndefined()
+    expect(angesehenePlaylist('Weg', laeuft('Gala'), gespeichert)).toBeUndefined()
+  })
+
+  it('ohne Namen zusammengestellt oder die gespeicherte gelöscht: kein Reiter läuft', () => {
+    expect(laufendePlaylist(laeuft(null), gespeichert)).toBeUndefined()
+    expect(laufendePlaylist(laeuft('Weg'), gespeichert)).toBeUndefined()
+  })
+
+  it('Gelöschtes fehlt in der Liste, der Platz zählt in der gespeicherten', () => {
+    const da = (ids: MediaItem[] | null): string[] =>
+      vorhandeneMedien(gala, ids).map((x) => `${x.medium.id}${x.platz}`)
+    expect(da(lib('ABC'))).toEqual(['A0', 'B1', 'A2', 'C3'])
+    expect(da(lib('CA'))).toEqual(['A0', 'A2', 'C3'])
+    expect(da([])).toEqual([])
+    expect(da(null)).toEqual([])
+  })
+
+  it('geändert: umsortiert, dazu oder weg – nicht, wenn nur ein Medium gelöscht wurde', () => {
+    const geaendert = (ids: string, bibliothek: MediaItem[] | null = lib('ABCD')): boolean =>
+      istGeaendert(laeuft('Gala', ids), gespeichert, bibliothek)
+    expect(geaendert('ABAC')).toBe(false)
+    expect(['BAAC', 'ABACD', 'ABA'].map((ids) => geaendert(ids))).toEqual([true, true, true])
+    expect(geaendert('AAC', lib('ACD'))).toBe(false)
+    expect(geaendert('BAAC', null)).toBe(false) // noch nicht geladen
+    expect(istGeaendert(laeuft(null, 'B'), gespeichert, lib('AB'))).toBe(false)
   })
 })
 

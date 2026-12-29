@@ -74,6 +74,8 @@ function normalizeShuffleNext(): void {
 
 function emitState(): void {
   normalizeShuffleNext()
+  // Eine leere Liste ist keine laufende Playlist mehr: Ihr Reiter zeigte sonst ▶ über nichts
+  if (state.playlist.length === 0) state.playlistName = null
   stateSink({ ...state, playlist: [...state.playlist] })
 }
 
@@ -202,10 +204,17 @@ export function applyCommand(cmd: PlayerCommand): void {
       // gespeicherte leert die Liste
       if (items.length === 0 && cmd.mediaIds.length > 0) break
       state.playlist = items
+      state.playlistName = cmd.name ?? null
       state.shuffleNext = -1 // der gewürfelte Eintrag stand in der alten Liste: neu würfeln
-      goToIndex(items.length ? 0 : -1, items.length > 0)
+      // Der Platz zählt in der Liste des Befehls, Gelöschtes davor fällt weg. Ist der gewählte Titel
+      // selbst weg, beginnt der nächste danach, am Ende der letzte
+      const davor = cmd.mediaIds.slice(0, Math.max(0, cmd.index ?? 0)).filter((id) => getMedia(id))
+      goToIndex(Math.min(davor.length, items.length - 1), items.length > 0)
       break
     }
+    case 'setPlaylistName':
+      state.playlistName = cmd.name
+      break
     case 'remove': {
       if (cmd.index < 0 || cmd.index >= state.playlist.length) break
       // Handy und Playlist nennen den Titel, den sie zeigen. Steht an dem Platz inzwischen ein

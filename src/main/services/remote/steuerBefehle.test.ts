@@ -107,58 +107,160 @@ describe('Video-Player am Handy: jeder Knopf schickt, was er zeigt', () => {
   })
 })
 
-describe('Video-Player am Handy: gespeicherte Playlists zählen, was noch da ist (B48)', () => {
-  const GESPEICHERT = {
+describe('Video-Player am Handy: Playlist ansehen, ohne sie zu starten (B64)', () => {
+  const GALA = { name: 'Gala', mediaIds: ['A', 'B', 'A'] }
+  const PAUSE = { name: 'Pause', mediaIds: ['C', 'D'] }
+  const titel = (ids: string): unknown[] =>
+    ids.split(' ').flatMap((id) => (id ? [{ ...MEDIUM, id, title: id }] : []))
+  /** „Gala“ läuft */
+  const STAND = {
     ...PLAYER,
-    savedPlaylists: [
-      { name: 'Gala', mediaIds: ['A', 'B', 'A'] },
-      { name: 'Pause', mediaIds: ['C', 'D'] }
-    ]
+    playing: true,
+    playlist: titel('A B A'),
+    playlistName: 'Gala' as string | null,
+    savedPlaylists: [GALA, PAUSE]
   }
   let s: ReturnType<typeof oeffnen>
-  /** Name und Zahl je Reiter */
+  /** Name und Zahl je Reiter: ▶ läuft, [ ] ist offen, – hat nichts mehr zum Starten */
   const reiter = (): string[] =>
-    s
-      .element('playlists')
-      .kinder.map(
-        (k) => `${k.textContent} ${k.kinder[0]?.textContent ?? ''}${k.disabled ? ', gesperrt' : ''}`
-      )
-  const hinweis = (): boolean => s.element('plhint').style.display !== 'none'
+    s.element('playlists').kinder.map((k) => {
+      const klassen = k.className.split(' ')
+      const zahl = k.kinder.find((x) => x.className === 'n')?.textContent ?? ''
+      const text = `${k.kinder.some((x) => x.tag === 'svg') ? '▶ ' : ''}${k.textContent} ${zahl}`
+      return `${klassen.includes('offen') ? `[${text}]` : text}${klassen.includes('weg') ? ' –' : ''}`
+    })
+  const tippeReiter = (i: number): void => s.tippen(s.element('playlists').kinder[i])
+  const zeilen = (): string[] =>
+    s.element('playlist').kinder.map((z) => z.kinder.find((k) => k.className === 't')!.textContent)
+  const wand = (): string => s.element('wandtext').textContent
+  /** Knopf „Starten“: fehlt, gesperrt oder frei */
+  const starten = (): string =>
+    s.element('starten').style.display === 'none'
+      ? 'fehlt'
+      : s.element('starten').disabled
+        ? 'gesperrt'
+        : 'frei'
 
-  beforeEach(() => {
+  beforeEach(async () => {
     s = oeffnen(MOBILE_PAGE)
-    s.zustand(GESPEICHERT)
-  })
-
-  it('Bibliothek noch nicht geladen: alle zählen voll, keine ist gesperrt', () => {
-    expect(reiter()).toEqual(['Gala 3', 'Pause 2'])
-    expect(hinweis()).toBe(false)
-  })
-
-  it('alles da: nur die Zahl; dasselbe Medium zweimal zählt zweimal', async () => {
+    s.zustand(STAND)
     await s.bibliothek('A B C D')
-    expect(reiter()).toEqual(['Gala 3', 'Pause 2'])
-    expect(hinweis()).toBe(false)
   })
 
-  it('am Rechner gelöscht: Der Reiter zählt weniger, ohne neuen Stand vom Player', async () => {
-    await s.bibliothek('A B C D')
-    await s.bibliothek('A C D')
-    expect(reiter()).toEqual(['Gala 2 von 3', 'Pause 2'])
-    s.tippen(s.element('playlists').kinder[0])
-    expect(s.befehle()).toEqual([{ type: 'replace', mediaIds: ['A', 'B', 'A'] }])
+  it('ein Tipp auf einen Reiter zeigt die Playlist und schickt nichts', () => {
+    expect(reiter()).toEqual(['[▶ Gala 3]', 'Pause 2'])
+    expect([wand(), starten()]).toEqual(['Auf der Wand: Gala', 'fehlt'])
+    tippeReiter(1)
+    expect(reiter()).toEqual(['▶ Gala 3', '[Pause 2]'])
+    expect(zeilen()).toEqual(['1. C', '2. D'])
+    expect([wand(), starten()]).toEqual(['Nicht auf der Wand. Es läuft: Gala', 'frei'])
+    // der Kopf zeigt weiter, was läuft
+    expect(s.element('title').textContent).toBe('A')
+    tippeReiter(0)
+    expect(zeilen()).toEqual(['1. A', '2. B', '3. A'])
+    expect(s.befehle()).toEqual([])
   })
 
-  it('keines mehr da: gesperrt, die Seite sagt warum, ein Tipp schickt nichts', async () => {
+  it('„Starten“ beginnt vorn, ein Tipp auf einen Titel ab dort; danach folgt die Liste der Wand', () => {
+    tippeReiter(1)
+    s.tippen('starten')
+    s.tippen(s.element('playlist').kinder[1])
+    const start = { type: 'replace', mediaIds: ['C', 'D'], name: 'Pause' }
+    expect(s.befehle()).toEqual([
+      { ...start, index: 0 },
+      { ...start, index: 1 }
+    ])
+    expect(s.gesendet.map(parsePlayerRemoteCommand)).toEqual(s.befehle())
+    s.zustand({ ...STAND, playlist: titel('C D'), playlistName: 'Pause' })
+    expect(reiter()).toEqual(['Gala 3', '[▶ Pause 2]'])
+    expect(starten()).toBe('fehlt')
+    // Wechselt der Rechner, wechselt sie mit
+    s.zustand(STAND)
+    expect(reiter()).toEqual(['[▶ Gala 3]', 'Pause 2'])
+  })
+
+  it('aus der Pause startet ein Tipp auf einen Reiter nichts, und Play gilt der Wand', () => {
+    s.zustand({ ...STAND, playing: false })
+    tippeReiter(1)
+    expect(wand()).toBe('Nicht auf der Wand. Angehalten: Gala')
+    s.tippen('play')
+    expect(s.befehle()).toEqual([{ type: 'play' }])
+  })
+
+  it('läuft nichts, startet Play die angesehene', () => {
+    s.zustand({ ...STAND, playing: false, index: -1, playlist: [], playlistName: null })
+    expect(reiter()).toEqual(['[Ohne Namen 0]', 'Gala 3', 'Pause 2'])
+    expect(wand()).toBe('Nichts auf der Wand')
+    tippeReiter(2)
+    expect(wand()).toBe('Nicht auf der Wand. Es läuft nichts')
+    s.tippen('play')
+    expect(s.befehle()).toEqual([
+      { type: 'replace', mediaIds: ['C', 'D'], name: 'Pause', index: 0 }
+    ])
+  })
+
+  it('ohne Namen zusammengestellt: eigener Reiter, über den man zurückkommt', () => {
+    s.zustand({ ...STAND, playlist: titel('D'), playlistName: null })
+    expect(reiter()).toEqual(['[▶ Ohne Namen 1]', 'Gala 3', 'Pause 2'])
+    tippeReiter(1)
+    expect(wand()).toBe('Nicht auf der Wand. Es läuft: Ohne Namen')
+    tippeReiter(0)
+    expect(zeilen()).toEqual(['1. D'])
+  })
+
+  it('ein Medium antippen: Es kommt in die laufende, und die Liste zeigt sie wieder', () => {
+    tippeReiter(1)
+    s.tippen(s.element('library').kinder[3])
+    expect(s.befehle()).toEqual([{ type: 'add', mediaIds: ['D'] }])
+    expect(reiter()).toEqual(['[▶ Gala 3]', 'Pause 2'])
+  })
+
+  it('die angesehene wird am Rechner gelöscht: Die Liste zeigt wieder die laufende', () => {
+    tippeReiter(1)
+    s.zustand({ ...STAND, savedPlaylists: [GALA] })
+    expect(reiter()).toEqual(['[▶ Gala 3]'])
+    expect(zeilen()).toHaveLength(3)
+  })
+
+  it('ohne gespeicherte Playlists keine Reiter und keine Zeile', () => {
+    s.zustand({ ...STAND, savedPlaylists: [] })
+    expect(s.element('plwrap').style.display).toBe('none')
+    expect(s.element('wand').style.display).toBe('none')
+  })
+
+  // Gelöschte Medien (B48)
+  it('Bibliothek noch nicht geladen: Alle zählen voll, gestartet wird erst danach', () => {
+    s = oeffnen(MOBILE_PAGE)
+    s.zustand(STAND)
+    tippeReiter(1)
+    expect(reiter()).toEqual(['▶ Gala 3', '[Pause 2]'])
+    expect(zeilen()).toEqual([])
+    expect(starten()).toBe('gesperrt')
+  })
+
+  it('am Rechner gelöscht: Der Reiter zählt weniger, der Titel fehlt, der Platz stimmt', async () => {
+    tippeReiter(1)
+    await s.bibliothek('A B D')
+    expect(reiter()).toEqual(['▶ Gala 3', '[Pause 1 von 2]'])
+    expect(zeilen()).toEqual(['1. D'])
+    s.tippen(s.element('playlist').kinder[0])
+    expect(s.befehle()).toEqual([
+      { type: 'replace', mediaIds: ['C', 'D'], name: 'Pause', index: 1 }
+    ])
+  })
+
+  it('keines mehr da: ansehen geht, starten nicht', async () => {
     await s.bibliothek('A B')
-    expect(reiter()).toEqual(['Gala 3', 'Pause 0 von 2, gesperrt'])
-    expect(hinweis()).toBe(true)
-    s.tippen(s.element('playlists').kinder[1])
+    expect(reiter()).toEqual(['[▶ Gala 3]', 'Pause 0 von 2 –'])
+    tippeReiter(1)
+    expect(starten()).toBe('gesperrt')
+    expect(s.element('playlist').kinder[0].textContent).toMatch(/gelöscht/)
+    s.zustand({ ...STAND, playing: false, index: -1, playlist: [], playlistName: null })
+    s.tippen('play')
     expect(s.befehle()).toEqual([])
     // wieder importiert: wieder frei
     await s.bibliothek('A B C')
-    expect(reiter()).toEqual(['Gala 3', 'Pause 1 von 2'])
-    expect(hinweis()).toBe(false)
+    expect(starten()).toBe('frei')
   })
 })
 

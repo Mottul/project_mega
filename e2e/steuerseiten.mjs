@@ -799,7 +799,7 @@ try {
 
   await runSteps('Handy-Steuerseiten: am Rechner gelöscht', [
     [
-      'Video-Player: Das Medium verschwindet auch am Handy; gespeicherte Playlists zählen weniger, ohne ein einziges Medium sind sie gesperrt – was läuft, läuft weiter (B48)',
+      'Video-Player: Das Medium verschwindet auch am Handy; gespeicherte Playlists zählen weniger. Ein Tipp zeigt sie nur, erst „Starten“ bringt sie auf die Wand – ohne ein einziges Medium geht das nicht (B48, B64)',
       () =>
         mitVierTiteln(async (pg, [, b, c]) => {
           const [idA, idB, idC, idD] = await w.evaluate(async () =>
@@ -813,18 +813,22 @@ try {
             )
           const tippe = (i) =>
             pg.evaluate((n) => document.querySelectorAll('#playlists .chip')[n].click(), i)
-          const erwarte = async (reiter, medien, hinweis) => {
-            const soll = { reiter, medien, hinweis }
+          // Reiter („▶ Gala 3“), Medien der Bibliothek, Titel in der Liste und „Starten“
+          const erwarte = async (reiter, medien, liste, starten) => {
+            const soll = { reiter, medien, liste, starten }
             const ist = () =>
               pg.evaluate(() => {
-                const h = document.getElementById('plhint')
+                const s = document.getElementById('starten')
+                const fehlt = !s || getComputedStyle(s).display === 'none'
                 return {
                   reiter: [...document.querySelectorAll('#playlists .chip')].map((k) => {
                     const zahl = k.querySelector('.n').textContent
-                    return `${k.firstChild.textContent} ${zahl}${k.disabled ? ', gesperrt' : ''}`
+                    const name = k.textContent.slice(0, -zahl.length)
+                    return `${k.querySelector('svg') ? '▶ ' : ''}${name} ${zahl}`
                   }),
                   medien: document.querySelectorAll('#library .item').length,
-                  hinweis: !!h && getComputedStyle(h).display !== 'none'
+                  liste: document.querySelectorAll('#playlist .item').length,
+                  starten: fehlt ? 'fehlt' : s.disabled ? 'gesperrt' : 'frei'
                 }
               })
             await waitFor(async () => isDeepStrictEqual(await ist(), soll), 5000)
@@ -843,19 +847,41 @@ try {
             )
             // Aus den Schritten davor liegt vielleicht noch etwas in der Bibliothek
             const n = await w.evaluate(async () => (await window.api.player.libraryList()).length)
-            await erwarte(['Gala 3', 'Pause 1'], n, false)
+            await erwarte(['▶ Ohne Namen 2', 'Gala 3', 'Pause 1'], n, 2, 'fehlt')
             await loesche(idA)
-            await erwarte(['Gala 2 von 3', 'Pause 1'], n - 1, false)
+            await erwarte(['▶ Ohne Namen 2', 'Gala 2 von 3', 'Pause 1'], n - 1, 2, 'fehlt')
             await loesche(idD)
-            await erwarte(['Gala 2 von 3', 'Pause 0 von 1, gesperrt'], n - 2, true)
+            const reiter = ['▶ Ohne Namen 2', 'Gala 2 von 3', 'Pause 0 von 1']
+            await erwarte(reiter, n - 2, 2, 'fehlt')
 
             await w.evaluate(() => window.api.player.command({ type: 'goto', index: 1 }))
+            await tippe(2)
+            await erwarte(reiter, n - 2, 0, 'gesperrt')
             await tippe(1)
+            await erwarte(reiter, n - 2, 2, 'frei')
+            const hoehen = () =>
+              pg.evaluate(() =>
+                [...document.querySelectorAll('#playlist .item')].map((z) =>
+                  Math.round(z.getBoundingClientRect().height)
+                )
+              )
+            const angesehen = await hoehen()
             await sleep(400)
-            assert.deepEqual(await amRechner(), { titel: [b, c], laeuft: c })
-            await tippe(0) // lädt, was noch da ist, und beginnt vorn
+            assert.deepEqual(await amRechner(), { titel: [b, c], laeuft: c }, 'nur angesehen')
+            // Starten: was noch da ist, von vorn
+            await pg.evaluate(() => document.getElementById('starten').click())
             await waitFor(async () => (await amRechner()).laeuft === b, 5000)
             assert.deepEqual(await amRechner(), { titel: [b, c], laeuft: b })
+            await erwarte(['▶ Gala 2 von 3', 'Pause 0 von 1'], n - 2, 2, 'fehlt')
+            // gleich hoch: Der zweite Tipp eines doppelten träfe sonst einen anderen Titel
+            assert.deepEqual(await hoehen(), angesehen)
+            // ein Tipp auf einen Titel startet ab dort
+            await w.evaluate(() => window.api.player.command({ type: 'clear' }))
+            await erwarte(['Ohne Namen 0', 'Gala 2 von 3', 'Pause 0 von 1'], n - 2, 0, 'fehlt')
+            await tippe(1)
+            await pg.evaluate(() => document.querySelectorAll('#playlist .item')[1].click())
+            await waitFor(async () => (await amRechner()).laeuft === c, 5000)
+            assert.deepEqual(await amRechner(), { titel: [b, c], laeuft: c })
           } finally {
             await speichere([])
           }

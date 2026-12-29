@@ -82,7 +82,8 @@ export function Library({
   fit,
   wallW,
   wallH,
-  onReload
+  onReload,
+  onZurPlaylist
 }: {
   library: MediaItem[]
   fit: FitMode
@@ -90,11 +91,12 @@ export function Library({
   wallH: number
   /** Bibliothek neu laden (ein Import ist fertig) */
   onReload: () => void
+  /** Doppelklick, „+“ und „Alle zur Playlist“ */
+  onZurPlaylist: (mediaIds: string[]) => void
 }): JSX.Element {
   const [view, setView] = useState<ViewMode>('large')
   const [suche, setSuche] = useState('')
   const auftraege = useImportAuftraege(onReload)
-  const cmd = api.player.command
   const leer = library.length === 0
   const treffer = sucheMedien(library, suche)
 
@@ -128,7 +130,7 @@ export function Library({
 
   /**
    * „Bibliothek leeren …“ – erst nach der Rückfrage. Sie nennt alles, was mitgeht: Der main leert
-   * auch die Playlist, und gespeicherte Playlists laden danach nichts mehr. Kam oder ging
+   * auch die Playlist, und gespeicherte Playlists lassen sich danach nicht mehr starten. Kam oder ging
    * währenddessen ein Medium (Handy, anderes Fenster), gilt die Antwort nicht für die neue
    * Bibliothek: dann noch einmal fragen, wie bei „Playlist leeren …“.
    */
@@ -140,7 +142,9 @@ export function Library({
       detail: [
         leerenHinweis(medien),
         'Die Playlist wird mit geleert: Was gerade läuft, stoppt.',
-        ...(gespeicherte.length > 0 ? ['Gespeicherte Playlists laden danach nichts mehr.'] : [])
+        ...(gespeicherte.length > 0
+          ? ['Gespeicherte Playlists lassen sich danach nicht mehr starten.']
+          : [])
       ].join(' '),
       confirmLabel: 'Leeren',
       danger: true
@@ -188,7 +192,7 @@ export function Library({
       draggable: true,
       ...infoZeile(m.title, 'Doppelklick oder Ziehen legt das Medium in die Playlist.'),
       onDragStart: (e) => e.dataTransfer.setData('text/x-media-id', m.id),
-      onDoubleClick: () => void cmd({ type: 'add', mediaIds: [m.id] })
+      onDoubleClick: () => onZurPlaylist([m.id])
     }
   }
 
@@ -259,7 +263,7 @@ export function Library({
             <MenuItem
               disabled={leer}
               info="Hängt alle Medien der Bibliothek hinten an die Playlist an."
-              onSelect={() => void cmd({ type: 'add', mediaIds: library.map((m) => m.id) })}
+              onSelect={() => onZurPlaylist(library.map((m) => m.id))}
             >
               Alle zur Playlist
             </MenuItem>
@@ -370,7 +374,7 @@ export function Library({
               </div>
               <button
                 className="shrink-0 rounded p-1 text-muted-foreground hover:bg-primary hover:text-primary-foreground"
-                onClick={() => void cmd({ type: 'add', mediaIds: [m.id] })}
+                onClick={() => onZurPlaylist([m.id])}
                 title="Zur Playlist"
                 {...ZUR_PLAYLIST}
               >
@@ -438,7 +442,7 @@ export function Library({
               <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity has-[:focus-visible]:opacity-100 group-hover:opacity-100">
                 <button
                   className="rounded bg-black/70 p-1 text-white hover:bg-primary hover:text-primary-foreground"
-                  onClick={() => void cmd({ type: 'add', mediaIds: [m.id] })}
+                  onClick={() => onZurPlaylist([m.id])}
                   title="Zur Playlist hinzufügen"
                   {...ZUR_PLAYLIST}
                 >

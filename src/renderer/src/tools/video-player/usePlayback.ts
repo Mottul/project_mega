@@ -18,7 +18,8 @@ export interface Playback {
   commitSeek: () => void
 }
 
-export function usePlayback(pstate: PlayerState): Playback {
+/** `playStartet`: Läuft nichts und wird eine Playlist angesehen, startet die Leertaste diese (B64) */
+export function usePlayback(pstate: PlayerState, playStartet: (() => void) | null): Playback {
   const [tick, setTick] = useState<{ positionSec: number; durationSec: number } | null>(null)
   // Live gezogene Position (während des Scrubbens) und die committe Zielposition,
   // die gehalten wird, bis der Tick sie erreicht -> kein Zurückspringen auf die
@@ -37,8 +38,9 @@ export function usePlayback(pstate: PlayerState): Playback {
 
   // Aktuelle Wiedergabewerte für die Tastatursteuerung -> der Handler unten liest
   // sie über die Ref, statt bei jedem Tick neu zu binden.
-  const kbRef = useRef({ position, duration, seekable, volume: pstate.volume, muted: pstate.muted })
-  kbRef.current = { position, duration, seekable, volume: pstate.volume, muted: pstate.muted }
+  const { volume, muted } = pstate
+  const kbRef = useRef({ position, duration, seekable, volume, muted, playStartet })
+  kbRef.current = { position, duration, seekable, volume, muted, playStartet }
 
   function scrubTo(v: number): void {
     scrubRef.current = v
@@ -96,7 +98,7 @@ export function usePlayback(pstate: PlayerState): Playback {
       const tag = t?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return
       if (e.ctrlKey || e.metaKey || e.altKey) return
-      const { position, duration, seekable, volume, muted } = kbRef.current
+      const { position, duration, seekable, volume, muted, playStartet } = kbRef.current
       const seek = (v: number): void => {
         if (seekable) {
           void api.player.command({ type: 'seek', positionSec: Math.max(0, Math.min(v, duration)) })
@@ -107,7 +109,8 @@ export function usePlayback(pstate: PlayerState): Playback {
         case 'k':
         case 'K':
           e.preventDefault()
-          void api.player.command({ type: 'toggle' })
+          if (playStartet) playStartet()
+          else void api.player.command({ type: 'toggle' })
           break
         case 'ArrowLeft':
           e.preventDefault()

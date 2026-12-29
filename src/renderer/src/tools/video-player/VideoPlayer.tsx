@@ -38,7 +38,12 @@ import {
   type SettingsPatch
 } from '@shared/types'
 import { fmtTime } from './format'
-import { PLAYER_RASTER, PLAYER_RASTER_OHNE_VORSCHAU } from './layout'
+import {
+  angesehenePlaylist,
+  PLAYER_RASTER,
+  PLAYER_RASTER_OHNE_VORSCHAU,
+  vorhandeneMedien
+} from './layout'
 import { Library } from './Library'
 import { NdiSection, usePlayerNdi } from './NdiPanel'
 import { PlaylistFeld } from './Playlist'
@@ -78,7 +83,6 @@ export function VideoPlayer(): JSX.Element {
   const ndi = usePlayerNdi(wallW, wallH)
   const streamCfg = useSettings((s) => s.player.stream) ?? DEFAULT_PLAYER_SETTINGS.stream
   const stream = useStream(api.player, streamCfg)
-  const playback = usePlayback(pstate)
   const [fit, setFit] = useState<FitMode>('blur')
   const [blurStrength, setBlurStrength] = useState(50)
   const [blurDarken, setBlurDarken] = useState(0)
@@ -91,6 +95,36 @@ export function VideoPlayer(): JSX.Element {
 
   const rc = useRemoteControl(api.player, 8088)
   const [saved, setSaved] = useState<SavedPlaylist[]>([])
+  // Der offene Reiter – nur dieses Fensters: Ansehen ändert auf der Wand nichts (B64). null = immer
+  // die laufende, auch wenn sie wechselt
+  const [offen, setOffen] = useState<string | null>(null)
+  const angesehen = angesehenePlaylist(offen, pstate, saved)
+  useEffect(() => {
+    // Sie läuft jetzt oder ist gelöscht: Von hier an folgt das Feld wieder der Wand
+    if (offen !== null && !angesehen) setOffen(null)
+  }, [offen, angesehen])
+
+  /** Die angesehene Playlist auf die Wand bringen, ab einem Platz in ihren `mediaIds` */
+  function starteAngesehene(platz: number): void {
+    if (!angesehen) return
+    const { name, mediaIds } = angesehen
+    void api.player.command({ type: 'replace', mediaIds, name, index: platz })
+  }
+  // Läuft nichts, startet Play die Playlist, die man gerade ansieht. Sonst gilt es immer der Wand
+  const playStartet =
+    pstate.index < 0 && angesehen && vorhandeneMedien(angesehen, geladen).length > 0
+      ? () => starteAngesehene(0)
+      : null
+  const playback = usePlayback(pstate, playStartet)
+
+  /**
+   * Medien aus der Bibliothek kommen in die laufende Playlist. Sieht man gerade eine andere an, zeigt
+   * das Feld wieder die laufende: Sonst landete etwas auf der Wand, ohne dass man es sieht.
+   */
+  function zurPlaylist(mediaIds: string[]): void {
+    setOffen(null)
+    void api.player.command({ type: 'add', mediaIds })
+  }
 
   function loadLibrary(): void {
     void api.player.libraryList().then(setLibrary)
@@ -291,16 +325,21 @@ export function VideoPlayer(): JSX.Element {
                 wallW={wallW}
                 wallH={wallH}
                 onReload={loadLibrary}
+                onZurPlaylist={zurPlaylist}
               />
               <PlaylistFeld
                 pstate={pstate}
                 library={geladen}
                 saved={saved}
+                angesehen={angesehen}
+                onOffen={setOffen}
+                onStarten={starteAngesehene}
                 onSaveSaved={persistSaved}
               />
               <Stage
                 pstate={pstate}
                 playback={playback}
+                playStartet={playStartet}
                 wand={{ width: wallW, height: wallH }}
                 vorschau={vorschau}
                 onVorschau={() => {

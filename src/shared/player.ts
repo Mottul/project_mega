@@ -6,6 +6,7 @@ import type { MediaItem, PlayerState } from './types'
 
 export const EMPTY_PLAYER_STATE: PlayerState = {
   playlist: [],
+  playlistName: null,
   index: -1,
   playing: false,
   loop: 'all',

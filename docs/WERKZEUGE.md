@@ -285,10 +285,19 @@ Playlist-Player für LED-Wände und Beamer.
   **„Speichern“** (Name eingeben, Enter; ein gleichnamiger Stand wird ersetzt) und das Menü
   **„⋯“** mit **„Playlist leeren …“** – es fragt nach, die Medien bleiben in der Bibliothek.
   Gespeicherte Playlists stehen als Reiter in einer Zeile darunter, bei vielen waagrecht
-  scrollbar (ein Klick lädt und startet sofort den ersten Titel, ohne dass die Wiedergabe kurz aufs
-  Idle-Bild fällt; Löschen nur nach Rückfrage). Ein Reiter zählt, was ein Klick lädt: Sind Medien
-  daraus gelöscht, steht dort „2 von 3“. Ist keines mehr da, ist er ausgegraut und lädt nichts – was
-  gerade läuft, läuft weiter.
+  scrollbar (Löschen nur nach Rückfrage). **Ein Klick auf einen Reiter zeigt die Playlist nur:** Auf der
+  Wand läuft alles weiter, ▶ steht am Reiter der laufenden. Die Zeile darunter sagt „Nicht auf der Wand.
+  Es läuft: Einlass“, und **„Starten“** bringt die angesehene auf die Wand – mit dem ersten Titel und
+  ohne dass kurz das Idle-Bild zu sehen ist. Ein Klick auf einen Titel darin startet sie ab dort. Bühne,
+  „Danach“ und die Leiste zeigen immer, was läuft; läuft nichts, startet Play die Playlist, die man
+  gerade ansieht. Was offen ist, gilt nur in diesem Fenster. Die laufende ohne eigenen Namen hat den
+  Reiter „Ohne Namen“.
+  **Umbauen gilt der laufenden und sofort auf der Wand;** in der gespeicherten steht es erst nach
+  „Speichern“ (ihr Name ist schon eingetragen), bis dahin sagt die Zeile „geändert“. Ein Medium aus der
+  Bibliothek kommt ebenfalls in die laufende, das Feld zeigt sie dann wieder. Löscht man die
+  gespeicherte, die gerade läuft, läuft sie auf der Wand weiter.
+  Ein Reiter zählt, was beim Starten in der Liste steht: Sind Medien daraus gelöscht, steht dort „2 von
+  3“. Ist keines mehr da, lässt sie sich noch ansehen, aber nicht starten.
   Jede Zeile der Liste zeigt Griff, Nummer (▶ beim laufenden Eintrag), Miniatur, Titel, Dauer
   und ✕. Was als Nächstes kommt, trägt die Marke **„Danach“** – auch bei Zufall, mit Loop „Eines“
   der laufende Eintrag selbst, am Ende ohne Loop keiner. **Der laufende Eintrag bleibt im Bild:**
@@ -302,7 +311,7 @@ Playlist-Player für LED-Wände und Beamer.
   ans Ende. Dasselbe Medium darf mehrmals in der Liste stehen: Beim Umsortieren, Einfügen und
   Entfernen – auch wenn ein Medium aus der Bibliothek verschwindet – bleibt ▶ an dem Eintrag, der
   gerade läuft. Ebenso bleibt „Danach“ bei Zufall an dem gewürfelten Eintrag, den die Ausgabe
-  schon vorgeladen hat; fällt er selbst weg oder wird eine gespeicherte Playlist geladen, wird neu
+  schon vorgeladen hat; fällt er selbst weg oder wird eine gespeicherte Playlist gestartet, wird neu
   gewürfelt. **Ein Doppelklick auf ✕ entfernt nur einen Titel:** Nach einem Klick und immer, wenn
   die Liste nachrückt, nimmt es 0,3 Sekunden nichts an, wie am Handy – mehrere Titel nacheinander
   entfernen geht weiter, etwa drei pro Sekunde. Wird der laufende Eintrag entfernt (✕ oder sein
@@ -412,7 +421,7 @@ Playlist-Player für LED-Wände und Beamer.
   Playlist. Die Knöpfe an der Kachel (zur Playlist, neu einbacken, löschen) erscheinen, sobald die
   Maus darüber steht oder man sie mit Tab erreicht. Löschen fragt nach, ebenso „Bibliothek leeren …“: Die Frage nennt die Zahl
   der Medien und was mitgeht – die Playlist wird leer, was läuft, stoppt, und gespeicherte Playlists
-  laden danach nichts mehr. **Originale am Rechner bleiben immer, wo sie sind.** Nur was vom Handy
+  lassen sich danach nicht mehr starten. **Originale am Rechner bleiben immer, wo sie sind.** Nur was vom Handy
   kam, liegt bei der Mottulbox selbst: Dieses Original geht mit dem letzten Medium, das daraus
   entstand, und die Frage sagt es dazu. Nennt kein Medium es (Reste früherer Versionen,
   gescheiterte Importe), räumt der Start es weg, sobald es älter als 30 Tage ist. Medien in einer

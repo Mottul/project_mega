@@ -31,7 +31,7 @@ export class Element {
   get innerHTML(): string {
     return ''
   }
-  /** Baut die Elemente mit data-Attributen, `disabled` und ihrem eigenen Text nach – genug, um
+  /** Baut die Elemente mit data-Attributen, Klasse, `disabled` und ihrem eigenen Text nach – genug, um
    *  Knöpfe darin zu lesen und anzutippen */
   set innerHTML(html: string) {
     this.kinder = []
@@ -43,6 +43,7 @@ export class Element {
         const e = new Element(tag)
         for (const [, k, v] of attribute.matchAll(/data-([\w-]+)="([^"]*)"/g)) e.dataset[k] = v
         e.disabled = /\sdisabled(?=\s|$)/.test(attribute)
+        e.className = /\sclass="([^"]*)"/.exec(attribute)?.[1] ?? ''
         offen[0].appendChild(e)
         if (!leer) offen.unshift(e)
       }

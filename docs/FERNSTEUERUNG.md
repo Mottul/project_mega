@@ -32,10 +32,13 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
 
 ## Was die Steuerseiten können
 
-- **Video-Player:** Transport, Playlists wechseln, Playlist ordnen (ziehen, entfernen), Medien aus
-  der Bibliothek hinzufügen. Was am Rechner aus der Bibliothek gelöscht wird, verschwindet auch am
-  Handy. Gespeicherte Playlists zählen dann weniger („2 von 3“); ist von einer nichts mehr da, ist sie
-  ausgegraut. **Hochladen** von Dateien sowie Fotos und Videos direkt mit der
+- **Video-Player:** Transport, Playlists ansehen und starten, Playlist ordnen (ziehen, entfernen), Medien
+  aus der Bibliothek hinzufügen. **Ein Tipp auf eine gespeicherte Playlist zeigt sie nur**, auf der Wand
+  läuft alles weiter (▶ steht an der laufenden). Erst „Starten“ oder ein Tipp auf einen Titel darin
+  bringt sie auf die Wand. Was du ansiehst, sieht nur dein Handy; der Kopf der Seite zeigt immer, was
+  läuft. Ein Medium aus der Bibliothek kommt in die laufende Playlist. Was am Rechner aus der Bibliothek
+  gelöscht wird, verschwindet auch am Handy. Gespeicherte Playlists zählen dann weniger („2 von 3“); ist
+  von einer nichts mehr da, lässt sie sich nicht starten. **Hochladen** von Dateien sowie Fotos und Videos direkt mit der
   Kamera – sie werden wie beim Import auf die Wand gerechnet. Höchstens 8 GB je Datei, und auf dem
   Rechner müssen danach noch 2 GB frei bleiben; abgewiesene Dateien meldet die Seite mit Grund.
   Eine Leiste unten am Rand zeigt, wie weit die Datei ist („Lädt 1/3“, Prozent, „850 MB von 2,0 GB ·

@@ -93,6 +93,77 @@ describe('gespeicherte Playlist laden, aus der Medien gelöscht sind (B48)', () 
   })
 })
 
+describe('woher die laufende Playlist kommt, und ab welchem Titel sie startet (B64)', () => {
+  const GALA = {
+    type: 'replace' as const,
+    mediaIds: ['A', 'weg', 'B', 'A', 'C'],
+    name: 'Gala'
+  }
+  const name = (): string | null => zustand().playlistName
+
+  it('ohne Platz vom ersten Titel, auch aus der Pause', () => {
+    starte('X D', 1)
+    befehl({ type: 'pause' })
+    befehl(GALA)
+    expect(liste()).toBe('A B A C')
+    expect(zustand()).toMatchObject({ playlistName: 'Gala', index: 0, playing: true })
+  })
+
+  it.each([
+    ['das zweite A, hinter einem gelöschten', 3, 2],
+    ['der gelöschte selbst: der nächste danach', 1, 1],
+    ['hinter dem Ende: der letzte', 99, 3]
+  ])('mit Platz: %s', (_was, index, platz) => {
+    befehl({ ...GALA, index })
+    expect(zustand()).toMatchObject({ index: platz, playing: true })
+  })
+
+  it('der letzte gewählt und gelöscht: der davor statt nichts', () => {
+    befehl({ type: 'replace', mediaIds: ['A', 'B', 'weg'], index: 2 })
+    expect(zustand()).toMatchObject({ index: 1, playing: true })
+  })
+
+  it('umbauen und weiterschalten behält den Namen, eine andere Liste nicht', () => {
+    befehl(GALA)
+    befehl({ type: 'add', mediaIds: ['D'] })
+    befehl({ type: 'move', from: 0, to: 2 })
+    befehl({ type: 'remove', index: 0 })
+    befehl({ type: 'next' })
+    expect(name()).toBe('Gala')
+    befehl({ type: 'replace', mediaIds: ['D'] })
+    expect(name()).toBeNull()
+  })
+
+  it('alles gelöscht: Es läuft weiter, was läuft, auch dem Namen nach', () => {
+    befehl(GALA)
+    befehl({ type: 'replace', mediaIds: ['weg'], name: 'Pause' })
+    expect(name()).toBe('Gala')
+  })
+
+  it('gespeichert, umbenannt oder gelöscht: nur der Name ändert sich', () => {
+    befehl(GALA)
+    const vorher = structuredClone(zustand())
+    befehl({ type: 'setPlaylistName', name: 'Gala 2' })
+    expect(zustand()).toEqual({ ...vorher, playlistName: 'Gala 2' })
+    befehl({ type: 'setPlaylistName', name: null })
+    expect(zustand()).toEqual({ ...vorher, playlistName: null })
+  })
+
+  it('leer hat keinen Namen: geleert, letzter Titel entfernt, alle Medien gelöscht', () => {
+    const leeren: (() => void)[] = [
+      () => befehl({ type: 'clear' }),
+      () => befehl({ type: 'remove', index: 0 }),
+      () => player.dropMediaFromPlaylist('A')
+    ]
+    for (const leere of leeren) {
+      befehl({ type: 'replace', mediaIds: ['A'], name: 'Logo' })
+      expect(name()).toBe('Logo')
+      leere()
+      expect(name()).toBeNull()
+    }
+  })
+})
+
 describe('laufender Eintrag bei doppelten Medien', () => {
   it('verschieben davor: A B A, das zweite A läuft, B nach vorn – Platz 2', () => {
     starte('A B A', 2)
