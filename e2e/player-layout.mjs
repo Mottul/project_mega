@@ -580,6 +580,11 @@ const reiter = (name) =>
     .getByRole('button', { name: new RegExp(`^(Auf der Wand )?${name}`) })
 /** Text der Zeile „Auf der Wand: …“ */
 const wandZeile = () => page.getByTestId('wand-zeile').innerText({ timeout: 5_000 })
+/** Wartet auf den Text: Was der main schon weiß, zeichnet das Fenster erst danach */
+const zeigtZeile = async (soll) => {
+  await waitFor(async () => (await wandZeile()) === soll, 5_000)
+  assert.equal(await wandZeile(), soll)
+}
 const startKnopf = () =>
   page.getByTestId('feld-playlist').getByRole('button', { name: 'Starten', exact: true })
 /** Titel, wie sie in der Liste stehen – bei einer angesehenen Playlist nicht die laufenden */
@@ -623,6 +628,10 @@ async function mitZweiPlaylists(lauf) {
     await fenster(1366, 768)
     await playerNeu()
     await befehl({ type: 'replace', mediaIds: ids(bilder), name: 'Einlass', index: 1 })
+    await zeigtListe(
+      bilder.map((m) => m.title),
+      'Vorbereitung'
+    )
     await lauf({
       einlass: bilder.map((m) => m.title),
       gala: videos.map((m) => m.title),
@@ -1607,7 +1616,7 @@ try {
       () =>
         mitZweiPlaylists(async ({ einlass, gala, wand }) => {
           await zeigtListe(einlass, 'anfangs')
-          assert.equal(await wandZeile(), 'Auf der Wand: Einlass')
+          await zeigtZeile('Auf der Wand: Einlass')
           for (const [spielt, zeile] of [
             [true, 'Nicht auf der Wand. Es läuft: Einlass'],
             [false, 'Nicht auf der Wand. Angehalten: Einlass']
@@ -1617,7 +1626,7 @@ try {
             assert.deepEqual([vorher.name, vorher.platz, vorher.spielt], ['Einlass', 1, spielt])
             await reiter('Gala').click({ timeout: 5_000 })
             await zeigtListe(gala, 'Gala angesehen')
-            assert.equal(await wandZeile(), zeile)
+            await zeigtZeile(zeile)
             assert.equal(await reiter('Gala').getAttribute('aria-pressed'), 'true')
             // ▶ bleibt am laufenden, in der angesehenen ist nichts markiert
             assert.equal(await reiter('Einlass').getByLabel('Auf der Wand').count(), 1)
@@ -1648,7 +1657,7 @@ try {
           const danach = await laeuft('Gala', 0)
           assert.equal(danach.sprung, vorher.sprung + 1, 'mehr als ein Start')
           assert.deepEqual(danach.titel, gala)
-          assert.equal(await wandZeile(), 'Auf der Wand: Gala')
+          await zeigtZeile('Auf der Wand: Gala')
           assert.equal(await startKnopf().count(), 0)
 
           await reiter('Einlass').click({ timeout: 5_000 })
@@ -1669,7 +1678,7 @@ try {
           await befehl({ type: 'clear' })
           await reiter('Gala').click({ timeout: 5_000 })
           await zeigtListe(gala)
-          assert.equal(await wandZeile(), 'Nicht auf der Wand. Es läuft nichts')
+          await zeigtZeile('Nicht auf der Wand. Es läuft nichts')
           await page
             .getByTestId('feld-buehne')
             .getByRole('button', { name: 'Play', exact: true })
@@ -1677,12 +1686,13 @@ try {
           await waitFor(async () => (await wand()).name === 'Gala', 5_000)
           assert.deepEqual((await wand()).titel, gala)
 
-          assert.equal(await page.getByTestId('bibliothek-ziel').count(), 0)
+          // Das Fenster zeichnet den Stand des main erst danach: Bis dahin gilt die Bibliothek der Gala
+          await page.getByTestId('bibliothek-ziel').waitFor({ state: 'detached', timeout: 5_000 })
           const neu = (await bibliothek())[0].title
           await medien().first().dblclick({ timeout: 5_000 })
           await zeigtListe([...gala, neu], 'nach dem Doppelklick in der Bibliothek')
           assert.deepEqual((await wand()).titel, [...gala, neu])
-          assert.equal(await wandZeile(), 'Auf der Wand: Gala · geändert')
+          await zeigtZeile('Auf der Wand: Gala · geändert')
         })
     ],
     [
@@ -1718,8 +1728,7 @@ try {
           await startKnopf().click({ timeout: 5_000 })
           await waitFor(async () => (await wand()).name === 'Gala', 5_000)
           assert.deepEqual((await wand()).titel, [b, lib[1], c, lib[0]])
-          await waitFor(async () => (await wandZeile()) === 'Auf der Wand: Gala', 5_000)
-          assert.equal(await wandZeile(), 'Auf der Wand: Gala')
+          await zeigtZeile('Auf der Wand: Gala')
         })
     ],
     [
@@ -1800,8 +1809,7 @@ try {
           await menue('Umbenennen …')
           await name.fill('Foyer')
           await name.press('Enter')
-          await waitFor(async () => (await wandZeile()) === 'Auf der Wand: Foyer', 5_000)
-          assert.equal(await wandZeile(), 'Auf der Wand: Foyer')
+          await zeigtZeile('Auf der Wand: Foyer')
           assert.equal(await reiter('Foyer').getByLabel('Auf der Wand').count(), 1)
           assert.deepEqual(await wand(), { ...vorher, name: 'Foyer' })
         })
@@ -1817,7 +1825,7 @@ try {
           await sleep(400) // so lange nimmt ✕ nach einer neuen Reihenfolge nichts an
           await zeilen().nth(3).getByRole('button', { name: 'Entfernen' }).click({ timeout: 5_000 })
           await zeigtListe(einlass.slice(0, 3))
-          assert.equal(await wandZeile(), 'Auf der Wand: Einlass · geändert')
+          await zeigtZeile('Auf der Wand: Einlass · geändert')
           assert.equal(await anzahl(), 4, 'schon gespeichert')
 
           await kopf().getByRole('button', { name: 'Speichern', exact: true }).click()
@@ -1825,9 +1833,7 @@ try {
           assert.equal(await name.inputValue(), 'Einlass')
           await name.press('Enter')
           assert.ok(await waitFor(async () => (await anzahl()) === 3, 5_000), 'nicht gespeichert')
-          assert.ok(
-            await waitFor(async () => (await wandZeile()) === 'Auf der Wand: Einlass', 5_000)
-          )
+          await zeigtZeile('Auf der Wand: Einlass')
 
           const vorher = await wand()
           await stubConfirm(app, true)
@@ -1835,7 +1841,7 @@ try {
           await reiter('Ohne Namen').waitFor({ timeout: 5_000 })
           await waitFor(async () => (await wand()).name === null, 5_000)
           assert.deepEqual(await wand(), { ...vorher, name: null })
-          assert.equal(await wandZeile(), 'Auf der Wand: Ohne Namen')
+          await zeigtZeile('Auf der Wand: Ohne Namen')
         })
     ],
     [
