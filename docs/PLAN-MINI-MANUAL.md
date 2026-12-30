@@ -881,7 +881,7 @@ Kachel-UUIDs und Bildschirm-IDs sind nur auf diesem Rechner gültig.
 | Jingle-Player | Bänke mit Tasten und Tastaturkürzeln | Store | gering |
 | Fernsteuerungen | Adressen und Ports, QR | `api.remoteApp.status()` | gering |
 | Packliste | Ersatzteile vor Ort | Store, später Abschnitt | gering |
-| Kundenansicht | „startet gesperrt im Werkzeug X, Strg+Shift+K zum Verlassen“ | `kioskToolId` + Registry | gering |
+| Kundenansicht | „startet gesperrt im Werkzeug X, Strg+Umschalt+K zum Verlassen“ | `kioskToolId` + Registry | gering |
 | Manuals-Bibliothek | Verweis auf Geräte-Handbücher | `api.manuals.list()` | gering |
 | Video-Konverter | Zielformat für „Inhalte tauschen“ | Einstellungen | gering |
 

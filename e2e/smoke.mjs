@@ -600,12 +600,12 @@ try {
       () =>
         mitKundenansicht('media-info', async (kunde) => {
           await kunde.page
-            .getByText('Kundenansicht · Strg+Shift+K zum Verlassen')
+            .getByText(/^Kundenansicht · .+ zum Verlassen$/)
             .waitFor({ timeout: 15_000 })
           const geladen = await kunde.geladen()
           assert.match(geladen[0].url, /#\/tool\/media-info\?kiosk=1$/, JSON.stringify(geladen))
           assert.equal(await kunde.startbildschirm(), false, 'Startbildschirm war im Dokument')
-          // Strg+Shift+K verlässt sie wie bisher
+          // Strg+Umschalt+K verlässt sie wie bisher
           await kunde.page.keyboard.press('Control+Shift+K')
           await kunde.page.getByPlaceholder('Werkzeug suchen…').waitFor({ timeout: 5_000 })
         })

@@ -455,7 +455,13 @@ try {
           await knopf.click()
           const dlg = page.getByRole('dialog', { name: 'Einstellungen der ganzen App' })
           await dlg.waitFor()
-          for (const name of ['Darstellung', 'Ordner und Profil', 'Programme', 'Über']) {
+          for (const name of [
+            'Darstellung',
+            'Ordner und Profil',
+            'Programme',
+            'Tastenkürzel',
+            'Über'
+          ]) {
             await dlg.getByRole('tab', { name }).click()
             const panel = dlg.getByRole('tabpanel', { name })
             await panel.waitFor()
@@ -492,6 +498,45 @@ try {
         } finally {
           if (vorher) await page.setViewportSize(vorher)
         }
+      }
+    ],
+    [
+      'Tastenkürzel (B20): eigener Bereich im Dialog, geordnet nach App und Werkzeug, der Ausgang der Kundenansicht steht darin, nichts abgeschnitten',
+      async () => {
+        await page.getByRole('button', { name: 'Mottulbox', exact: true }).click()
+        const dlg = page.getByRole('dialog', { name: 'Einstellungen der ganzen App' })
+        await dlg.getByRole('tab', { name: 'Tastenkürzel' }).click()
+        const panel = dlg.getByTestId('einstellungen-kuerzel')
+        await panel.getByText('Werkzeug suchen und öffnen').waitFor()
+        const mac = process.platform === 'darwin'
+        const zeile = (wirkung) =>
+          panel.locator('dl > div', { hasText: wirkung }).locator('dt').textContent()
+        assert.equal(await zeile('Werkzeug suchen und öffnen'), mac ? '⌘K' : 'Strg+K')
+        assert.equal(await zeile('Kundenansicht verlassen'), mac ? '⌃⇧K' : 'Strg+Umschalt+K')
+        const titel = await panel.locator('h3').allTextContents()
+        assert.ok(titel[0].startsWith('Überall'), titel.join(', '))
+        for (const name of ['Video-Player', 'Jingle-Player', 'ATEM-Steuerung']) {
+          assert.ok(
+            titel.some((t) => t.startsWith(name)),
+            `${name} fehlt: ${titel.join(', ')}`
+          )
+        }
+        const abgeschnitten = await panel.evaluate((p) =>
+          [...p.querySelectorAll('h3 span, dt, dd')]
+            .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0)
+            .map((e) => e.textContent)
+        )
+        assert.deepEqual(abgeschnitten, [])
+        // Linux und Mac haben breitere Schriften als Windows: Dort brachen zwei Zeilen um, und der
+        // Bereich scrollte. Mit Verdana fällt es überall auf
+        const breit = await page.addStyleTag({
+          content: '*:not(.font-mono) { font-family: Verdana, "DejaVu Sans" !important }'
+        })
+        const [hoch, platz] = await panel.evaluate((p) => [p.scrollHeight, p.clientHeight])
+        await breit.evaluate((s) => s.remove())
+        assert.ok(hoch <= platz, `scrollt mit breiter Schrift: ${hoch} > ${platz}`)
+        await page.keyboard.press('Escape')
+        await dlg.waitFor({ state: 'detached' })
       }
     ],
     [

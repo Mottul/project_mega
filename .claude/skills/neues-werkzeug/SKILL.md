@@ -282,7 +282,10 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      Tastenkürzel für das ganze Werkzeug: rein prüfen (Muster `atem-control/tastatur.ts`), nie in
      Textfeldern, den Fokus nach Mausklicks abgeben (Skill `review-checkliste`, Fenster). Die App
      hat kein Programm-Menü (Electrons Standardmenü ist entfernt, seine Kürzel schlossen
-     Ausgaben) – Kürzel also immer selbst auswerten, nie über Menü-Rollen.
+     Ausgaben) – Kürzel also immer selbst auswerten, nie über Menü-Rollen. Jedes steht in
+     `lib/kuerzel.ts` (Bereich „Tastenkürzel“ im Einstellungs-Dialog); ⓘ, Menüs (`tastenText`) und
+     Schublade (`KuerzelListe`) lesen dort. `kuerzel.test.ts` ist rot, wenn ein Werkzeug auf Tasten hört
+     und dort fehlt. Der Bereich ist bei 1024 × 600 fast voll (`e2e/layout.mjs`): kurz fassen.
      Läuft etwas nur im Fenster (Ton wie Testton und Jingle), mit `useAktivMelden(key, an, stopp)`
      (`@renderer/lib/aktivMelden`; `stopp` per `useCallback`, „Jetzt live“ am Startbildschirm ruft es)
      melden – sonst nennt die Rückfrage beim Beenden es nicht, und

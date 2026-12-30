@@ -202,7 +202,7 @@ try {
         await page.keyboard.press('Escape')
         await page.locator('[role="dialog"]').waitFor({ state: 'detached' })
         await page.getByRole('button', { name: 'Kundenansicht' }).click()
-        await page.getByText('Strg+Shift+K zum Verlassen').waitFor()
+        await page.getByText(/K zum Verlassen$/).waitFor()
         await oeffnetNichts(page, 'in der Kundenansicht')
         await page.keyboard.press('Control+Shift+K')
         await kachel('Video-Konverter').waitFor()

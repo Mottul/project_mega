@@ -16,6 +16,7 @@ import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@renderer/components/u
 import { Segmented } from '@renderer/components/ui/segmented'
 import { STATUS } from '@renderer/components/ui/status'
 import { api } from '@renderer/lib/api'
+import { TASTEN, tastenText } from '@renderer/lib/kuerzel'
 import { useDateiAblage } from '@renderer/lib/useDateiAblage'
 import { cn } from '@renderer/lib/utils'
 import { rateText } from '@shared/convertPlan'
@@ -141,17 +142,21 @@ export function StoryboardFeld({
             <MenuLabel>Auswahl</MenuLabel>
             <MenuItem
               disabled={selected.length === 0}
-              shortcut="Alt+←"
+              shortcut={tastenText(TASTEN.nachVorn)}
               onSelect={() => onNudge(-1)}
             >
               Nach vorn
             </MenuItem>
-            <MenuItem disabled={selected.length === 0} shortcut="Alt+→" onSelect={() => onNudge(1)}>
+            <MenuItem
+              disabled={selected.length === 0}
+              shortcut={tastenText(TASTEN.nachHinten)}
+              onSelect={() => onNudge(1)}
+            >
               Nach hinten
             </MenuItem>
             <MenuItem
               disabled={selected.length === 0}
-              shortcut="Entf"
+              shortcut={tastenText(TASTEN.entfernen)}
               onSelect={() => onRemove(selected)}
             >
               Entfernen

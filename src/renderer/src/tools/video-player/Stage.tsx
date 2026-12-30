@@ -34,6 +34,7 @@ import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { InfoTip } from '@renderer/components/ui/info-tip'
 import { api } from '@renderer/lib/api'
+import { kuerzelZeilen } from '@renderer/lib/kuerzel'
 import { useElementWidth } from '@renderer/lib/useElementWidth'
 import { flag, usePersistentState } from '@renderer/lib/usePersistentState'
 import { cn } from '@renderer/lib/utils'
@@ -80,17 +81,8 @@ function loopInfo(loop: LoopMode, zufall: boolean): string {
     : 'Nach dem letzten Titel hält der Player an – ein Klick wiederholt die Playlist.'
 }
 
-/** Tastenkürzel aus usePlayback – hinter dem ⓘ statt als eigene Zeile */
-const KUERZEL = [
-  'Leertaste oder K: Play/Pause',
-  '← / →: 5 s zurück / vor',
-  'J / L: 10 s zurück / vor',
-  'Pos1: an den Anfang',
-  'P / N: voriger / nächster Titel',
-  '↑ / ↓: Lautstärke',
-  'M: Stumm',
-  'Gilt, solange kein Eingabefeld den Fokus hat.'
-].join('\n')
+/** Die Tasten wertet usePlayback aus – hinter dem ⓘ statt als eigene Zeile */
+const KUERZEL = `${kuerzelZeilen('video-player')}\nGilt, solange kein Eingabefeld den Fokus hat.`
 
 /** Ton links, Transport in der Mitte, Modi rechts – oder Transport oben, beides darunter */
 const RASTER_EINZEILIG: CSSProperties = {

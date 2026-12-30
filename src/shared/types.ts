@@ -2034,7 +2034,7 @@ export interface AppSettings {
   player: PlayerSettings
   osc: OscSettings
   /** Kundenansicht: beim Start direkt in dieses Tool springen (gesperrt, ohne
-   *  Zurück). null = normaler Start mit Übersicht. Exit per Strg+Shift+K. */
+   *  Zurück). null = normaler Start mit Übersicht. Exit per Strg+Umschalt+K. */
   kioskToolId: string | null
   /** Als Favorit markierte Werkzeuge (Tool-IDs) -> eigene Reihe oben im
    *  Startbildschirm für schnellen Zugriff. Reihenfolge = eigene Sortierung

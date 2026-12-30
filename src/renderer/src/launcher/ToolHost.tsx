@@ -8,7 +8,7 @@ import { AppMenu } from '@renderer/components/app/AppMenu'
 import { KopfzeileFrei } from '@renderer/components/InfoZeile'
 import { ToolChromeContext } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
-import { istMac } from '@renderer/lib/istMac'
+import { TASTEN, tastenText } from '@renderer/lib/kuerzel'
 import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
 import { cn } from '@renderer/lib/utils'
 import { useTitleDetail } from '@renderer/lib/windowTitle'
@@ -69,7 +69,7 @@ export function ToolHost(): JSX.Element {
     if (kioskLeer) navigate('/', { replace: true })
   }, [kioskLeer, navigate])
 
-  // In der Kundenansicht: Strg+Shift+K verlässt sie (und hebt den Auto-Start auf).
+  // In der Kundenansicht: Strg+Umschalt+K verlässt sie (und hebt den Auto-Start auf).
   useEffect(() => {
     if (!kiosk) return
     const onKey = (e: KeyboardEvent): void => {
@@ -123,7 +123,7 @@ export function ToolHost(): JSX.Element {
             <Button
               variant="ghost"
               size="sm"
-              data-info={`Zurück zum Startbildschirm; mit ${istMac ? '⌘K' : 'Strg+K'} geht es direkt zu einem anderen Werkzeug.`}
+              data-info={`Zurück zum Startbildschirm; mit ${tastenText(TASTEN.suche)} geht es direkt zu einem anderen Werkzeug.`}
               onClick={() => navigate('/')}
             >
               <ArrowLeft className="size-4" /> Start
@@ -137,7 +137,7 @@ export function ToolHost(): JSX.Element {
         <span ref={setSettingsSlot} className="ml-2 flex items-center" />
         {kiosk && (
           <span className="text-xs text-muted-foreground">
-            Kundenansicht · Strg+Shift+K zum Verlassen
+            Kundenansicht · {tastenText(TASTEN.kundenansichtEnde)} zum Verlassen
           </span>
         )}
         {/* freier Platz: Name und Erklärung unter der Maus (B34), sonst während der Show die

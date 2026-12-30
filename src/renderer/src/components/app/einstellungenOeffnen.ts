@@ -7,9 +7,15 @@
 import { create } from 'zustand'
 import { writeStored, type Codec } from '@renderer/lib/usePersistentState'
 
-export type EinstellungenReiter = 'darstellung' | 'ordner' | 'programme' | 'ueber'
+export type EinstellungenReiter = 'darstellung' | 'ordner' | 'programme' | 'kuerzel' | 'ueber'
 
-const REITER_IDS: readonly EinstellungenReiter[] = ['darstellung', 'ordner', 'programme', 'ueber']
+const REITER_IDS: readonly EinstellungenReiter[] = [
+  'darstellung',
+  'ordner',
+  'programme',
+  'kuerzel',
+  'ueber'
+]
 
 /** Der zuletzt offene Bereich gilt beim nächsten Öffnen wieder (Bedien-Kleinigkeit) */
 export const REITER_KEY = 'app:einstellungen-reiter'

@@ -210,7 +210,7 @@ offener Tastatur sichtbar bleibt, ist am Gerät zu prüfen.
 
 ## So wird ein Paket umgesetzt
 
-Ein Auftrag lautet: **„Setze Paket B20 aus docs/PLAN.md um.“** Mehr braucht es nicht – alles
+Ein Auftrag lautet: **„Setze Paket B30 aus docs/PLAN.md um.“** Mehr braucht es nicht – alles
 Weitere steht hier und in den genannten Dateien. So lässt sich ein Paket auch einem anderen Modell
 geben, das die Vorgeschichte nicht kennt.
 
@@ -292,9 +292,9 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B12, B20, B27, B30, B32 bis B35, B37, B54, B61 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B54 vom 24. Dezember, B61 vom 26. Dezember, B64 vom 28. Dezember) |
+| **3 – Täglich spürbar** | B12, B27, B30, B32 bis B35, B37, B54, B61, B65 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B54 vom 24. Dezember, B61 vom 26. Dezember, B64 vom 28. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
-| **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
+| **5 – Mehr Nutzen** | F2, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
 | **Laufend** | Update-PRs, [Abnahmen am Gerät](#abnahmen-am-gerät) | montags bzw. wenn das Gerät da ist |
 
@@ -395,7 +395,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
-| **B20** | Tastenkürzel-Übersicht in der App | M | – |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
@@ -405,6 +404,7 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
 | **B61** | Video-Player: Bildrate von Wand und Rechner zeigen, Hinweis, wenn sie nicht zusammenpassen | S | Vorschlag bestätigen, zwei Monitore zum Messen |
+| **B65** | Stream und NDI des Video-Players ohne Tonausgabe am Rechner: Ton abgreifen, bevor das erste Video startet | S | – |
 
 ### B12 – ATEM: Mischer im Netz suchen
 
@@ -422,18 +422,6 @@ er per Ethernet angeschlossen?“ Die Adressliste und das Gruppieren als reine F
 192.168.1.0/24 ohne die eigene Adresse; Netze größer als /24 werden auf das /24 um die eigene
 Adresse begrenzt, wie im Scanner). Am echten Mischer von Hand – der Schein-Mischer der E2E
 lauscht nur auf 127.0.0.1.
-
-### B20 – Tastenkürzel-Übersicht in der App
-
-**Heute:** Die Kürzel stehen je Werkzeug hinter dem ⓘ und in [WERKZEUGE.md](WERKZEUGE.md); den
-Ausgang aus der Kundenansicht (`kiosk.tsx`) kennt nur, wer den Code liest.
-
-**So:** Eine Übersicht als eigener Reiter im Einstellungs-Dialog (B7), gruppiert nach App und Werkzeug. Die
-Kürzel kommen aus einer Liste im Code, die auch die Werkzeuge für ihre ⓘ-Texte nutzen – nicht
-abgeschrieben, sonst läuft sie auseinander. Mit F23 kommt das Kürzel des Notfall-Knopfs dazu.
-
-**Abnahme:** Unit-Test: Jedes Kürzel der Liste ist eindeutig je Bereich; E2E: Übersicht öffnen,
-der Ausgang der Kundenansicht steht darin.
 
 ### B27 – Schublade: ziehbare Breite, abhängige Optionen, Abweichung von der Vorgabe
 
@@ -550,7 +538,7 @@ Kundenansicht, in Ausgaben und in den Fenstern der kleinen Werkzeuge.
 
 **Stolpersteine:** Nur Befehle für das, was der main ohne offenes Werkzeug kann (Player, Timer,
 Stream, Ausgaben). Was nur im Fenster läuft (Testton, `useAktivMelden`), öffnet das Werkzeug statt
-eines Befehls. Neue Befehle kommen in die Kürzel-Übersicht (B20), wenn sie ein Kürzel haben.
+eines Befehls. Neue Befehle kommen in die Liste der Kürzel (`lib/kuerzel.ts`), wenn sie eins haben.
 
 **Abnahme:** Unit-Test der Suche über Werkzeuge und Befehle (Reihenfolge, Treffer); E2E:
 Strg+K, „testbild ausgabe“, Enter – das Ausgabefenster ist offen; noch einmal Strg+K – oben
@@ -680,6 +668,25 @@ Bildern/s; danach beide auf 50 Hz). Ruckelt es nicht, bleibt nur die Anzeige der
 **Abnahme:** Unit-Test der Regel, welche Rate worauf aufgeht (auch 23,976 und 29,97); E2E: Die Auswahl
 nennt die Hz.
 
+### B65 – Stream und NDI ohne Tonausgabe: Ton abgreifen, bevor das erste Video startet
+
+**Heute** (30. Dezember 2026, einmal in der Windows-CI, danach am Rechner nachgestellt): An einem Rechner ganz
+ohne Tonausgabe kann der Stream des Players stumm bleiben und „CORS-Load der Medien fehlgeschlagen“ melden,
+im schlimmsten Fall steht die Playlist. Der Spiegel lädt erst das AudioWorklet und hängt dann die Videos an
+den Abgriff (`setup` in `video-player/PlaybackEngine.tsx`). Startet das erste Video vorher, spielt es über die
+Tonausgabe des Rechners. Ohne eine scheitert es mit `AUDIO_RENDERER_ERROR`, und `onTapVideoError` hält jeden
+Ladefehler für einen CORS-Fehler. Mit `--fail-audio-stream-creation` und verzögertem `addModule`: 0, 100 und
+400 ms gut, bei 1500 ms steht die Playlist. NDI nutzt denselben Spiegel, ist aber nicht eigens geprüft.
+
+**So:** Die Videos gleich mit dem Kontext verbinden (`createMediaElementSource` vor `addModule`), an den Tap,
+sobald es ihn gibt. Die Meldung nennt den Fehler des Videos statt CORS zu vermuten.
+
+**Stolperstein:** Bis der Kontext läuft, steht jedes Video mit Tonspur. Am Mac fällt er ohne Gerät ganz aus
+(`onTonAusfall`), dort beginnt der Spiegel neu.
+
+**Abnahme:** `e2e/playlist-lauf.mjs`, „ein Rechner ohne Tonausgabe“, auch mit 1,5 s verzögertem `addModule` –
+am heutigen Stand rot.
+
 ## D – Rückgängig
 
 **Heute:** Kein Editor der App kennt Strg+Z – weder die OSC-Fläche noch der Kabelverlauf, das
@@ -732,7 +739,6 @@ Ausgearbeitete Pakete, darunter die Wünsche je Werkzeug und die Verzahnung.
 | **F1** | Sicherung und Umzug auf einen anderen Rechner | L | eigener Entwurf nötig |
 | **F2** | Show-Datei: OSC, Jingle, Timer, Packliste in der `.mottul` | M je Werkzeug | – |
 | **F3** | Stage-Timer: bis Uhrzeit, Ablauf einfügen | S–M | – |
-| **F4** | Steuer-Schnittstelle dokumentieren | S | – |
 | **F22** | Netzwerk-Scanner, Stufe 2: PJLink-Suche, Art-Net, Allen & Heath, Brompton-Prozessoren | M | Mitschnitte vom Gerät |
 | **F23** | Notfall-Knopf: alle Ausgaben schwarz, alles stumm | M | Skizze (Fragen entschieden) |
 | **F24** | Wiederaufnahme nach einem Absturz | M–L | – (Fragen entschieden) |
@@ -771,16 +777,6 @@ Zwei unabhängige Pakete (das dritte, der Schnellstart, ist seit dem 24. Dezembe
   Bühnen-Anzeige müssen ihn kennen (Skill `fernsteuerung-seite`).
 - **Ablauf einfügen (S–M):** Zeilen aus Excel einfügen („Titel ⇥ Dauer“, auch „Redner ⇥ Titel ⇥
   Dauer“), Dauer als `mm:ss` oder Minuten. Reiner Leser mit Tests, Vorschau vor dem Übernehmen.
-
-### F4 – Steuer-Schnittstelle dokumentieren
-
-Die Fernsteuerungen nehmen Befehle als `POST api/command` an – das taugt für Companion, Stream
-Deck und eigene Skripte, steht aber nirgends. Neuer Abschnitt in `docs/FERNSTEUERUNG.md`: je
-Werkzeug Adresse, Befehle mit Feldern und Grenzen (aus den Prüfern: `parseTimerCommand` in
-`timerRemoteServer.ts`, `parsePlayerRemoteCommand` in `player/remoteCommand.ts`, die Prüfer von
-OSC und Jingle), `api/state` zum Lesen, je ein Beispiel mit `curl`. Hinweis: ohne
-`Origin`-Kopfzeile schicken (Herkunftsprüfung). Ein Test hält die Liste der Befehle in der
-Doku und im Code gleich.
 
 ### F22 – Netzwerk-Scanner, Stufe 2
 
@@ -843,7 +839,7 @@ Testbild, Player, Timer, NDI und Stream schwarz, Player, Jingle und Testton stum
 schon beisammen, mit Ziel und Beenden (`WEGE` in `live/jetztLive.ts`, aus F25). Der main wertet
 das Kürzel aus (wie Esc in den Ausgaben, `outputWindow.ts`), damit es auch in einer Ausgabe mit
 Fokus wirkt. Danach zeigt jedes Werkzeug, dass es im Notfall-Zustand ist (Rot-Regel: das ist kein
-„live“). Eintrag in der Kürzel-Übersicht (B20).
+„live“). Eintrag in der Liste der Kürzel (`lib/kuerzel.ts`).
 
 **Entschieden am 6. Dezember 2026** (alle Vorschläge angenommen; vor dem Bau eine Skizze):
 
@@ -916,7 +912,7 @@ Tastatur schalten dort nichts. In allen anderen Werkzeugen steht mitten in der S
 die Wand, „Neu“ im Datei-Menü leert das Werkzeug, eine aufgezogene Schublade verdeckt die Vorschau.
 
 **So (Richtung, Design-Runde vom 6. Dezember 2026):** Ein Schalter „Show-Modus“ im App-Menü
-(`components/app/AppMenu.tsx`) und als Kürzel (Eintrag in B20). Der Zustand steht in
+(`components/app/AppMenu.tsx`) und als Kürzel (Eintrag in `lib/kuerzel.ts`). Der Zustand steht in
 settings.json, damit alle Fenster und der main ihn kennen und er einen Neustart übersteht (F24).
 Im Show-Modus:
 
@@ -986,7 +982,7 @@ Paket aus (Heute, So, Abnahme) und lässt es freigeben.
 | **F11** | Video-Player | Logo-Overlay (PNG mit Alpha; Größe, Position, Deckkraft – als Ebene, nicht eingebacken) |
 | **F12** | Video-Player | Playlist beim Start der App von selbst starten, Loop und Zufall über einen Neustart merken – heute heißt es nach dem Einschalten „Playlist antippen“ |
 | **F13** | Video-Konverter | ProRes auf der GPU auch unter Windows/Linux (ffmpegs neuer `prores_ks_vulkan`) prüfen; ProRes 4444 mit Alpha über VideoToolbox freigeben, sobald auf einem Mac bestätigt (heute geht Transparenz bewusst über die CPU) |
-| **F14** | Stage-Timer | Steuerung per OSC (Start, Pause, ±1 min aus Companion oder Stream Deck) – heute nur über die HTTP-Fernsteuerung, siehe F4 |
+| **F14** | Stage-Timer | Steuerung per OSC (Start, Pause, ±1 min aus Companion oder Stream Deck) – heute nur über die HTTP-Fernsteuerung ([FERNSTEUERUNG.md](FERNSTEUERUNG.md#steuern-aus-eigenen-programmen)) |
 | **F15** | Testbildgenerator | AV-Sync auch als Video mit Ton exportieren (für Medienserver und Player ohne Mottulbox) |
 | **F16** | Jingle-Player | Ducking, MIDI-Pads |
 | **F17** | Manuals-Bibliothek | OCR für gescannte PDFs; Stecker-/Kabel-Kompendium mit Pin-Belegungen, Steckertypen und technischen Daten |
@@ -2311,6 +2307,14 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Tastenkürzel-Übersicht und Anleitung zum Steuern aus eigenen Programmen (B20, F4, 30. Dezember).
+  - **Tastenkürzel (B20):** eigener Bereich im Einstellungs-Dialog, bei 1024 × 600 ohne Scrollen. Alle Kürzel
+    stehen in `lib/kuerzel.ts`; das ⓘ des Players, „Tastatur“ der ATEM-Steuerung und die Menüs lesen dort. Ein
+    Test vergleicht mit dem, was Player und ATEM auswerten, und meldet ein Werkzeug, das auf Tasten hört und
+    nicht darin steht. Nicht aufgenommen: F12 (Diagnose) und was jedes Programm so macht (Enter im Feld).
+  - **Steuern aus eigenen Programmen (F4):** Abschnitt in [FERNSTEUERUNG.md](FERNSTEUERUNG.md) mit Adresse,
+    allen Befehlen und Grenzen je Werkzeug. Ein Test schickt jedes Beispiel durch den Prüfer der App und
+    vergleicht die Namen – ein neuer Befehl ohne Zeile dort ist rot. Mit einem echten Companion nicht probiert.
 - **Dezember 2026:** Schneller zum nächsten Werkzeug (B18, B2, 30. Dezember; in der gebauten App geprüft).
   Am Gerät offen: ob die Reihe an der richtigen Stelle steht.
   - **„Zuletzt benutzt“ (B18):** die letzten sechs, das neueste links, unter „Alle“ direkt über den
