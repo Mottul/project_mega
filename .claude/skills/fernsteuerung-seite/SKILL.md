@@ -215,4 +215,6 @@ hat damit gehalten; nach einem Umbau des Bausteins wieder am Handy prüfen. Am 2
 Video-Player: Nach zehn Sekunden Flugmodus verbindet sich die Seite selbst, zweimal schnell auf ✕ nimmt
 einen Titel weg, ein Video mit 2 GB kommt ganz an. Dabei fiel auf, was kein Test meldet: „Lade 1/1“ über
 eine Minute lang sah aus wie ein Hänger, und ein gescheiterter Import stand nur am Rechner. Daraus wurde
-Regel 11; die neue Leiste ist am Handy noch nicht abgenommen (Stand 25. Dezember 2026).
+Regel 11. Am 30. Dezember 2026 abgenommen: die neue Leiste beim Hochladen (2,2 GB, der Fortschritt ist gut
+zu erkennen) und der Flugmodus an allen vier Steuerseiten. Offen sind die Leiste nach dem Neuladen der Seite,
+der Home-Balken am iPhone und ein Upload über fünf Minuten.

@@ -1499,22 +1499,27 @@ Was kein Test kann und nur Matthias mit dem Gerät prüfen kann. Ergebnisse geh�
 neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen · 🟡 teilweise ·
 ⏳ offen · ❌ Mangel (als Paket eingetragen).
 
+Zum Abarbeiten gibt es die offenen Punkte seit dem 30. Dezember 2026 auch als Abfrage im Browser (Artefakt
+„Mottulbox Abnahmen“, nur für Matthias sichtbar): Man wählt, welche Geräte da sind, und bekommt je Punkt die
+Schritte, „Passt, wenn“, vier Knöpfe und ein Feld für Notizen. Quelle bleibt dieser Abschnitt – Antworten von
+dort hierher übertragen, und was hier dazukommt oder wegfällt, dort nachziehen.
+
 **Stand auf einen Blick:**
 
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
-| Seit B17, B21, B40, B42, B44 und B56: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten, langes Hochladen und die Leiste dabei | 🟡 Player, 25.12. | die Leiste beim Hochladen; Flugmodus bei Jingles, OSC und Stage-Timer; zweimal auf Play; beim Hochladen ausschalten; wirklich über fünf Minuten hochladen und dabei sperren |
+| Seit B17, B21, B40, B42, B44 und B56: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten, langes Hochladen und die Leiste dabei | 🟡 Player, 25. und 30.12., Flugmodus überall | die Leiste nach dem Neuladen der Seite und am iPhone; zweimal auf Play; beim Hochladen ausschalten; wirklich über fünf Minuten hochladen und dabei sperren |
 | Video-Player | 🟡 Windows, 6. und 25.12. | seit B55 die Anzeige beim Import, seit B57 „Unverändert“ mit Kamera-Video; seit B24 die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; seit B25 die Aufteilung ohne Vorschau |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6. und 25.12. | Android der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
 | ATEM-Steuerung am Mischer | ⏳ | alle sieben Punkte; im Probebetrieb blieb der Rechner wach (25.12.), der Bildschirm soll es seit B58 auch |
 | Mini-Manual und LED-Wall | ⏳ | alles |
 | Video-Konverter | 🟡 Quick Sync 6.12., NVENC 18.12. | AMF, VideoToolbox, ProRes 4444 am Mac |
-| Stream fürs Heimnetz und NDI | 🟡 Player, 6. und 25.12. | zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
+| Stream fürs Heimnetz und NDI | 🟡 Player, 6. und 25.12. | der Ton über Titelwechsel (seit B65); zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | 🟡 VLC, 25.12. | Manuals-Suche |
-| Seit B26, B31 und B19: Startbildschirm | 🟡 helles Design, 25.12. | Touch-Monitor (auch OSC-Kacheln), Farben auf Beamer oder mattem Monitor |
+| Seit B26, B31 und B19: Startbildschirm | 🟡 helles Design, 25.12. | „Zuletzt benutzt“ und Strg+K (seit B18 und B2); Touch-Monitor (auch OSC-Kacheln), Farben auf Beamer oder mattem Monitor |
 | Seit G3: Show-Check | 🟡 Windows, 10. und 25.12. | Monitor abziehen; Knöpfe „Einstellungen …“ am Mac |
 | Seit B35: Schubladen in Gruppen, seit B28 die Modul-Knöpfe | ⏳ | alle fünf Punkte |
 | Seit W2: Stage-Timer als Arbeitsfläche | ⏳ | alle drei Punkte |
@@ -1527,6 +1532,7 @@ neues Paket in diesem Plan. Jeder Punkt trägt vorn sein Zeichen: ✅ abgenommen
 | Seit B60: Playlist über NDI und Stream, ohne das Werkzeug | ⏳ | alle fünf Punkte, der letzte am Mac |
 | Seit B63: Vorschau des Players nach dem Minimieren | ⏳ | mit Ausgabe auf dem zweiten Monitor, und wenn nichts sendet |
 | Seit B64: Playlist ansehen und starten | ⏳ | mit Ausgabe auf dem zweiten Monitor, am Rechner und am Handy |
+| Seit F4: Steuern aus eigenen Programmen | ⏳ | mit einem echten Companion, falls genutzt |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
 Ausgabe auf einem zweiten Monitor öffnen, im laufenden Betrieb umsortieren – am Griff ziehen,
@@ -1761,8 +1767,11 @@ zu spät für seinen Platz“ und „ffmpeg kommt nicht nach“ suchen (höchste
 mit Anzahl). NDI und Stream gleichzeitig mit echten Empfängern (NDI Studio Monitor und
 Heimkino-Box bzw. VLC): Am unteren Rand des NDI-Bildes steht keine Leiste mit der Kennung; NDI
 ein- und ausschalten, während der Stream läuft – fängt sich das Bild nach dem kurzen Neustart von
-ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit NDI „Wand 1:1“: steht sie im Stream eingepasst
-mit schwarzem Rand?
+ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit der NDI-Auflösung „Wand (3840 × 1080)“: steht sie im
+Stream eingepasst mit schwarzem Rand?
+**Seit B65 (30. Dezember 2026), Ton über Titelwechsel:** Eine Playlist aus mehreren Videos mit Ton über Stream und
+NDI, über mindestens zwei Titelwechsel. Ist der Ton vom ersten Video an da, bleibt er, und passt er zum
+Bild? Sein Weg ist umgebaut, damit ein Rechner ohne Tonausgabe nicht stehen bleibt.
 
 🟡 **Seit R1 (Review vom 4. Dezember):**
 
@@ -1946,6 +1955,10 @@ gemessen):
 4. Während eine läuft: „+ Neu“, Medien hineinlegen, umsortieren, dann starten. Ist immer klar, dass die Medien
    dort landen und nicht auf der Wand?
 
+⏳ **Seit F4, Steuern aus eigenen Programmen** (30. Dezember 2026, nur falls genutzt): in Companion eine
+Verbindung „Generic HTTP“ nach [FERNSTEUERUNG.md](FERNSTEUERUNG.md) anlegen und den Player starten. Reicht die
+Anleitung, um weitere Befehle einzurichten?
+
 ✅ **Seit B34, Sätze der Info-Zeile in Video-Player und Stage-Timer:** passt (Matthias, 25. Dezember 2026) –
 kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nicht. Sie bleiben also. Die
 übrigen Werkzeuge bekommen ihre Sätze nach demselben Muster
@@ -1955,17 +1968,13 @@ kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nic
 eingefrorener und gebremster Verbindung, zwei Tipps ohne Abstand und halb geschickten Dateien, aber
 nicht mit echtem WLAN und Handy-Browser):
 
-- ⏳ **Leiste beim Hochladen** (B56): im Player am Handy ein großes Video auswählen, am besten weit weg vom
-  WLAN-Router. Steigt die Prozentzahl gleichmäßig, und passt „noch etwa …“ ungefähr? Stimmt danach, was
-  die Leiste über den Rechner sagt, bis „In der Bibliothek“ dasteht? Einmal mittendrin die Seite neu
-  laden, solange der Rechner rechnet: Die Leiste ist wieder da. Stört sie unten am Rand, während du etwas
-  anderes bedienst? Am iPhone: Ist die unterste Zeile frei vom Home-Balken?
-- 🟡 **Flugmodus** (B21; am Video-Player passt es, Matthias, 25. Dezember 2026 – offen sind Jingles, OSC und
-  Stage-Timer mit demselben Baustein): Video-Player, Jingles, OSC und Stage-Timer nacheinander am Handy öffnen,
-  Flugmodus zehn Sekunden an und wieder aus, ohne neu zu laden. Kommt das Banner „Keine Verbindung
-  zur Mottulbox …“ nach höchstens etwa fünf Sekunden, geht es danach von selbst weg, und zeigt die
-  Seite, was sich derweil am Rechner geändert hat? Liegt eine Seite nur ruhig da, darf nie ein
-  Banner aufblitzen.
+- 🟡 **Leiste beim Hochladen** (B56): Sie ist da, der Fortschritt ist gut zu erkennen, und danach meldet sie, dass
+  der Rechner den Ton umrechnet (Matthias, 30. Dezember 2026, ein Video mit 2,2 GB). Offen: die Seite neu laden,
+  solange der Rechner rechnet – die Leiste ist wieder da. Am iPhone: Ist die unterste Zeile frei vom
+  Home-Balken?
+- ✅ **Flugmodus** (B21) an allen vier Steuerseiten – Video-Player, Jingles, OSC und Stage-Timer: Im Flugmodus sind
+  die Bedienelemente gesperrt, danach geht die Seite rasch wieder (Matthias, Player 25. Dezember, alle
+  30. Dezember 2026).
 - ⏳ **Zweimal schnell tippen** (B17) auf Play im Player, Start im Timer und ein Jingle-Pad im
   Modus „Toggle“, am besten weit weg vom WLAN-Router: Es spielt bzw. läuft. Im schnellen WLAN zeigt
   der Knopf beim zweiten Tipp oft schon „Pause“ und schickt das dann auch – das ist kein Fehler
@@ -1979,10 +1988,10 @@ nicht mit echtem WLAN und Handy-Browser):
   auswählen und am Rechner „Handy“ ausschalten, solange das erste noch hochlädt. Kommt das erste
   ganz in die Bibliothek, und steht das zweite am Handy unter „nicht geladen“? Dann erscheint das
   Banner, und nichts lässt sich mehr steuern. Wieder eingeschaltet, verbindet sich die Seite selbst.
-- 🟡 **Länger als fünf Minuten hochladen** (B44): Ein Video mit 2 GB kam zweimal ganz an (Matthias,
-  25. Dezember 2026), im schnellen WLAN aber schon nach 68 und 81 Sekunden – die fünf Minuten sind damit nicht
-  geprüft. Dafür im Player am Handy ein Video auswählen, das so
-  lange braucht (bei 40 MBit/s etwa 2 GB, am besten weit weg vom Router), und das Display anlassen.
+- 🟡 **Länger als fünf Minuten hochladen** (B44): Videos mit 2 GB und mehr kamen dreimal ganz an (Matthias, 25. und
+  30. Dezember 2026), aber schon nach 68, 81 und 161 Sekunden – die fünf Minuten sind damit nicht geprüft.
+  Dafür im Player am Handy ein Video auswählen, das so lange braucht (im schnellen WLAN mehr als 4 GB, höchstens
+  8 GB; sonst weit weg vom Router), und das Display anlassen.
   Kommt es ganz in die Bibliothek? Danach dasselbe noch einmal und das Handy dabei sperren: Lädt es
   weiter, oder steht nach dem Entsperren „Verbindung abgebrochen“ da? Der Rechner wartet eine Minute
   auf das nächste Stück. Ist das für ein Handy in der Hosentasche zu kurz, lässt es sich ändern.
@@ -2430,7 +2439,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   - **Storyboard des Video-Generators:** Der Balken, der zeigt, wo eingefügt wird, geht weg, sobald man
     das Ziehen mit Esc abbricht oder das Storyboard verlässt – vorher blieb er bis zum nächsten Ziehen.
 - **Dezember 2026:** Vier Pakete aus der Abnahme am 25. Dezember (B55 bis B58, noch vor 0.3.0). Am Gerät
-  offen: alle vier.
+  passt die Leiste beim Hochladen (B56, 30. Dezember); offen sind die übrigen drei.
   - **Der Import sagt, was gerade passiert (B55):** „Analyse“ stand minutenlang neben einem Balken, der
     fest auf einem Drittel stand – fast immer maß die App dabei die Lautheit und las dafür die ganze Datei.
     Jetzt nennt jeder Auftrag seinen Schritt mit Fortschritt („Misst die Lautheit · 45 %“), im Import, im
@@ -2705,7 +2714,8 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   nur auf ruhigen Verbindungen). Abnahme: `remote/steuerBefehle.test.ts` (die Skripte der Seiten in
   einer Nachbildung des Browsers, bis in den echten Zustand von Player und Timer),
   `remoteHttp.test.ts` und `e2e/steuerseiten.mjs` (am alten Stand 18 Tests und 5 von 11 Schritten
-  rot: Player, Jingle und OSC merkten den Abriss nicht). Am Gerät offen; dazu Entscheidung 21.
+  rot: Player, Jingle und OSC merkten den Abriss nicht). Am Gerät ist B21 abgenommen (30. Dezember 2026), B17
+  offen; dazu Entscheidung 21.
 - **Dezember 2026:** Video-Player: Bühne fest 450 px breit (B24, 22. Dezember; entschieden am
   6. Dezember) und kein Zwischenschritt „untereinander“ beim Schmalerziehen (B23, aus der Abnahme
   am 6. Dezember). Die Bühne steht in `breit` und `mittel` fest 450 px breit wie im Stage-Timer –
