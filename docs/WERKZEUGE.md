@@ -46,7 +46,8 @@ Jedes Werkzeug ist gleich aufgebaut:
   Werkzeuge ohne Live-Ausgabe zeigen dort ihren Auftrag (Video-Konverter: Ziel, Ordner,
   „Konvertieren“; Video-Generator: „Video erzeugen“; Handbücher: Import) – **bernsteinfarben**,
   vorn „Läuft“ statt der Beschriftung, solange er läuft. So schiebt das Schild beim Start keinen
-  Knopf weiter.
+  Knopf weiter. Ein langer Name rechts (Titel, Abschnitt, Projekt, Datei) endet mit „…“, ganz steht er
+  im Tooltip – die Leiste bleibt gleich hoch, darunter rutscht nichts.
 - **Ein Doppelklick auf einen Start-Knopf der Leiste startet nur einmal** („Vollbild starten“, „Im
   Fenster starten“, „Konvertieren“, „Scannen“, „Laden“): Gleich danach liegt an derselben Stelle
   meist der Knopf, der wieder beendet; er nimmt 0,3 Sekunden lang nichts an. Dasselbe gilt nach dem
@@ -161,7 +162,8 @@ Jedes Werkzeug ist gleich aufgebaut:
   unter dem Stern, mit dem Symbol daneben links neben ihm) und in den Favoriten-Kategorien unten
   rechts die Pfeile zum Verschieben. **Am Touch-Monitor** gibt es kein Darüberfahren: Nach der ersten
   Berührung stehen Stern, Fenster-Knopf und Pfeile halb sichtbar an jeder Kachel, bis sich wieder die
-  Maus bewegt. Der Handy-Knopf oben zeigt den QR-Code der [Fernsteuer-App](FERNSTEUERUNG.md).
+  Maus bewegt – ebenso die Knöpfe neben dem Namen einer Favoriten-Kategorie und im Video-Player die an
+  den Kacheln der Bibliothek und über der Vorschau. Der Handy-Knopf oben zeigt den QR-Code der [Fernsteuer-App](FERNSTEUERUNG.md).
 - **Eigene Fenster:** Jedes große Werkzeug lässt sich zusätzlich in einem eigenen Fenster öffnen
   („In neuem Fenster öffnen“ an der Kachel, „Eigenes Fenster“ in der Kopfleiste) – etwa Video-Player
   und Jingles gleichzeitig. Ist ein Werkzeug in mehreren Fenstern offen, zeigen alle denselben
@@ -244,7 +246,8 @@ Jedes Werkzeug ist gleich aufgebaut:
   Video-Generator, Medien-Info, Builder im LED-Wall-Konfigurator, OSC-Steuerung, RTA, Kontakte im
   Firmenprofil, auf dem Startbildschirm die Sterne und die Kategorien der Favoriten. Nach einem
   Klick nimmt dort 0,3 Sekunden lang kein ✕ etwas an; mehrere Einträge nacheinander zu entfernen
-  geht weiter, etwa drei pro Sekunde. Auch „Abbrechen“ im YouTube-Downloader trifft nur einen
+  geht weiter, etwa drei pro Sekunde. Das gilt auch, wenn das Fenster zwischen den zwei Klicks kurz
+  hängt. Auch „Abbrechen“ im YouTube-Downloader trifft nur einen
   Download. Im Video-Konverter bleibt nach „Abbrechen“ der Platz des Knopfs frei, damit ein zweiter
   Klick nicht die Medien-Info daneben öffnet. Ebenso trifft ein Doppelklick auf das Auge im
   Video-Player nichts von dem, was danach unter der Maus liegt.

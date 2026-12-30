@@ -90,7 +90,8 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    Gesperrt wird beim Neuzeichnen, wenn sich die Folge der Kennungen geändert hat (die ganze Liste
    vergleichen: bei A A B sieht die erste Zeile danach gleich aus), nicht bei jedem Stand – sonst
    sperrt jede Lautstärke-Änderung mit. Uhr ist `performance.now()` (`Date.now()` springt, wenn das
-   Handy die Zeit stellt); ein gesperrtes ✕ darf nicht als Tipp auf die Zeile dahinter zählen
+   Handy die Zeit stellt), für den Tipp seine eigene Zeit (`tippZeit(e)`, sonst zählt er nach einem Hänger
+   doch, B52); ein gesperrtes ✕ darf nicht als Tipp auf die Zeile dahinter zählen
    (Sprung). Am Rechner halten es alle Listen genauso (`SPERRE_MS` in `lib/doppelklick.ts`, B41 und
    B43): Dauer und Regel an beiden Stellen gleich halten.
 7. **Mehrere offene Fenster:** Befehle gehen nur an das Fenster, dessen Stand das Handy zeigt –

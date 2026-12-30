@@ -25,6 +25,7 @@ import { InfoTip } from '@renderer/components/ui/info-tip'
 import { Select } from '@renderer/components/ui/select'
 import { api } from '@renderer/lib/api'
 import { migrateLocalStorage, updateSettings, useSettings } from '@renderer/lib/settings'
+import { cn } from '@renderer/lib/utils'
 import {
   DEFAULT_TIMER_SETTINGS,
   type RemoteStatus,
@@ -208,6 +209,7 @@ export function StageTimer(): JSX.Element {
 
   const isClock = state.displayMode === 'clock'
   const seg = state.current >= 0 ? state.segments[state.current] : undefined
+  const abschnittName = seg?.title || seg?.speaker || `Abschnitt ${state.current + 1}`
 
   return (
     <ToolShell
@@ -235,6 +237,7 @@ export function StageTimer(): JSX.Element {
                 ? 'Der Abschnitt, der gerade dran ist, und seine Restzeit.'
                 : '„Hinzufügen“ im Feld „Abschnitte“ legt den ersten an.'
           }
+          statusKuerzt
           status={
             isClock ? (
               <span className="text-muted-foreground">Uhr</span>
@@ -245,10 +248,15 @@ export function StageTimer(): JSX.Element {
                 ) : (
                   <Pause className="size-3.5 shrink-0 text-muted-foreground" />
                 )}
-                <span className="max-w-[16rem] truncate font-medium">
-                  {seg.title || seg.speaker || `Abschnitt ${state.current + 1}`}
+                <span className="max-w-[16rem] truncate font-medium" title={abschnittName}>
+                  {abschnittName}
                 </span>
-                <span className={remaining < 0 ? 'text-danger' : 'text-muted-foreground'}>
+                <span
+                  className={cn(
+                    'shrink-0 whitespace-nowrap',
+                    remaining < 0 ? 'text-danger' : 'text-muted-foreground'
+                  )}
+                >
                   {remaining < 0
                     ? `${fmtTimer(-remaining)} überzogen`
                     : `noch ${fmtTimer(remaining)}`}

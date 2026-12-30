@@ -19,6 +19,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 export const SPERRE_MS = 300
 
 /**
+ * Wann der Klick kam, nicht wann das Fenster ihn verarbeitet: Hängt es nach dem ersten, wartet der
+ * zweite so lange, und nach der Uhr wäre die Sperre dann vorbei – gemessen 459 statt 122 ms, zwei
+ * Einträge weg (B52). `timeStamp` läuft nach derselben Uhr wie `performance.now()`. Ein Klick, der vor
+ * der neuen Liste kam, galt der alten und zählt damit nie.
+ */
+function zeitDesKlicks(): number {
+  const jetzt = performance.now()
+  const kam = typeof window === 'undefined' ? undefined : window.event?.timeStamp
+  return kam ? Math.min(kam, jetzt) : jetzt
+}
+
+/**
  * Der letzte Klick, der gezählt hat – einer fürs ganze Fenster, nicht je Zeile: Der zweite Klick
  * trifft das ✕ der nächsten Zeile, oft eine eigene Komponente, die vom ersten nichts weiß.
  */
@@ -26,9 +38,9 @@ let geklickt = -SPERRE_MS
 
 /** `tun` ausführen – außer, der Klick kommt kurz nach dem vorigen (der zweite eines Doppelklicks) */
 export function ohneDoppelklick(tun: () => void): void {
-  const jetzt = performance.now()
-  if (jetzt - geklickt < SPERRE_MS) return
-  geklickt = jetzt
+  const kam = zeitDesKlicks()
+  if (kam - geklickt < SPERRE_MS) return
+  geklickt = kam
   tun()
 }
 
@@ -47,7 +59,7 @@ export function useLoeschSperre(folge: string): (loeschen: () => void) => void {
     neuSeit.current = performance.now()
   }, [folge])
   return useCallback((loeschen) => {
-    if (performance.now() - neuSeit.current >= SPERRE_MS) ohneDoppelklick(loeschen)
+    if (zeitDesKlicks() - neuSeit.current >= SPERRE_MS) ohneDoppelklick(loeschen)
   }, [])
 }
 
@@ -70,7 +82,7 @@ export function useWechselSperre(laeuft: boolean): (tun: () => void) => void {
     vorher.current = laeuft
   }, [laeuft])
   return useCallback((tun) => {
-    if (performance.now() - gewechselt.current >= SPERRE_MS) ohneDoppelklick(tun)
+    if (zeitDesKlicks() - gewechselt.current >= SPERRE_MS) ohneDoppelklick(tun)
   }, [])
 }
 

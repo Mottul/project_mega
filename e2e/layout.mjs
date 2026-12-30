@@ -8,7 +8,18 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { beendenNennt, launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
+import {
+  beendenNennt,
+  deckkraft,
+  launchApp,
+  mitFinger,
+  mitGrobemZeiger,
+  openRoute,
+  runSteps,
+  Skip,
+  sleep,
+  waitFor
+} from './harness.mjs'
 
 const ctx = await launchApp()
 const { app, page } = ctx
@@ -87,50 +98,6 @@ function seitenHoehe(w) {
         .height
     )
   )
-}
-/** `fn` mit grobem Zeiger wie am Handy (`pointer: coarse`): Zeilen und Knopfgruppen der Rechner
- *  sind dann höher als mit der Maus. Per CDP wie die Geräte-Emulation der DevTools, danach
- *  wieder die Maus (B36). */
-async function mitGrobemZeiger(w, fn) {
-  const cdp = await app.context().newCDPSession(w)
-  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
-  try {
-    assert.ok(await w.evaluate(() => matchMedia('(pointer: coarse)').matches), 'Zeiger nicht grob')
-    return await fn()
-  } finally {
-    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
-    await cdp.detach()
-  }
-}
-/** `fn` mit einem Finger auf der Seite: `tipp(x, y)` und `wische(x, y, dy)` wie am Handy. Rohe
- *  Berührungen, aus denen Chromium selbst Klick oder Scrollen macht – die fertigen Gesten des
- *  Protokolls (`Input.synthesizeTapGesture`, `synthesizeScrollGesture`) lösten beides nicht aus
- *  (gemessen mit Electron 45, B22). */
-async function mitFinger(w, fn) {
-  const pause = (ms) => new Promise((r) => setTimeout(r, ms))
-  return mitGrobemZeiger(w, async () => {
-    const cdp = await app.context().newCDPSession(w)
-    const beruehre = (type, ...punkte) =>
-      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: punkte })
-    const wische = async (x, y, dy) => {
-      await beruehre('touchStart', { x, y })
-      for (let i = 1; i <= 12; i++) {
-        await beruehre('touchMove', { x, y: y + (dy * i) / 12 })
-        await pause(16)
-      }
-      await beruehre('touchEnd')
-    }
-    const tipp = async (x, y) => {
-      await beruehre('touchStart', { x, y })
-      await pause(50)
-      await beruehre('touchEnd')
-    }
-    try {
-      return await fn({ tipp, wische })
-    } finally {
-      await cdp.detach()
-    }
-  })
 }
 /** Die Rechner merken sich die Eingaben (K4): Wer Werte verstellt, holt am Ende die
  *  Beispielwerte zurück – spätere Schritte erwarten den Auslieferungszustand. Der Knopf muss da
@@ -750,27 +717,16 @@ try {
       }
     ],
     [
-      'Finger: Nach einer Berührung sieht man Stern, „Neues Fenster“ und Pfeile der Kacheln, mit der Maus wieder nur beim Darüberfahren – ebenso „Duplizieren“ und „Entfernen“ in der OSC-Steuerung (B19)',
+      'Finger: Nach einer Berührung sieht man Stern, „Neues Fenster“ und Pfeile der Kacheln, mit der Maus wieder nur beim Darüberfahren – ebenso „Duplizieren“ und „Entfernen“ in der OSC-Steuerung (B19), und die Leiste einer Favoriten-Kategorie (B53)',
       async () => {
-        /** Wie deutlich man die Knöpfe sieht: ihre Deckkraft mal die ihrer Leiste, je Wert einmal */
-        const deckkraft = (knoepfe) =>
-          page.evaluate(
-            (sel) => [
-              ...new Set(
-                [...document.querySelectorAll(sel)].map((el) => {
-                  let o = 1
-                  for (let e = el; !e.matches('.group'); e = e.parentElement)
-                    o *= Number(getComputedStyle(e).opacity)
-                  return Math.round(o * 100) / 100
-                })
-              )
-            ],
-            knoepfe
-          )
         const zeigt = async (soll, knoepfe, wann) => {
           for (const k of knoepfe) {
-            await waitFor(async () => isDeepStrictEqual(await deckkraft(k), [soll]), 2_000, 50)
-            assert.deepEqual(await deckkraft(k), [soll], `${wann}: ${k}`)
+            await waitFor(
+              async () => isDeepStrictEqual(await deckkraft(page, k), [soll]),
+              2_000,
+              50
+            )
+            assert.deepEqual(await deckkraft(page, k), [soll], `${wann}: ${k}`)
           }
         }
         const mitte = async (l) => {
@@ -785,7 +741,9 @@ try {
         const AB_WERK = ['[title="Zu Favoriten hinzufügen"]', '[title="In neuem Fenster öffnen"]']
         const FAVORIT = [
           '[data-farbe] [title="Aus Favoriten entfernen"]',
-          '[data-farbe] [title$="verschieben"]:not(:disabled)'
+          '[data-farbe] [title$="verschieben"]:not(:disabled)',
+          // die Leiste der Kategorie (B53)
+          '[aria-label^="Kategorie "][title="Umbenennen"]'
         ]
         await openRoute(page, '/')
         const leer = page.getByRole('heading', { name: /^Wiedergabe & Show/ })
@@ -831,8 +789,8 @@ try {
         // Mit der Tastatur: ganz, aber nur an der Kachel, bei der man gerade ist
         await page.locator(OSC[0]).first().focus()
         await page.keyboard.press('Tab')
-        await waitFor(async () => (await deckkraft(OSC[1])).includes(1), 2_000, 50)
-        assert.deepEqual((await deckkraft(OSC[1])).sort(), [0, 1], 'mit der Tastatur')
+        await waitFor(async () => (await deckkraft(page, OSC[1])).includes(1), 2_000, 50)
+        assert.deepEqual((await deckkraft(page, OSC[1])).sort(), [0, 1], 'mit der Tastatur')
       }
     ],
     [

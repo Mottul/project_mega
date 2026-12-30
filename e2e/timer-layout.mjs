@@ -605,6 +605,87 @@ const schritte = [
     }
   ],
   [
+    'Doppelklick auf ✕, das Fenster hängt nach dem ersten Klick 450 ms: ein Abschnitt weg, nicht zwei (B52)',
+    async () => {
+      await fenster(1366, 768)
+      const cdp = await w.context().newCDPSession(w)
+      try {
+        // Stockt der Rechner zwischen den Klicks, ist es keiner mehr – dann noch einmal
+        for (let versuch = 1; ; versuch++) {
+          await timer({ type: 'setSegments', segments: abschnitte() })
+          assert.ok(
+            await waitFor(async () => (await mass()).zeilen.length === 8, 5_000),
+            'keine acht Zeilen'
+          )
+          // länger als die Sperre der App nach jeder neuen Reihenfolge
+          await sleep(400)
+          const ort = await w.evaluate((x) => {
+            window.klicks = []
+            const merken = (e) => {
+              const knopf = e.target.closest(x)
+              window.klicks.push({ x: !!knopf, kam: e.timeStamp, dran: performance.now() })
+            }
+            window.addEventListener('click', merken, true)
+            const knopf = document.querySelector(x)
+            const beobachter = new MutationObserver(() => {
+              if (document.querySelectorAll(x).length !== 7) return
+              beobachter.disconnect()
+              const bis = performance.now() + 450
+              while (performance.now() < bis);
+            })
+            beobachter.observe(document.body, { childList: true, subtree: true })
+            window.klicksWeg = () => {
+              beobachter.disconnect()
+              window.removeEventListener('click', merken, true)
+            }
+            const r = knopf.getBoundingClientRect()
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+          }, LOESCHEN.knopf)
+          // Echte Mausklicks: Nur bei ihnen kann zwischen Klick und Verarbeiten Zeit vergehen
+          const klick = (nr) =>
+            Promise.all(
+              ['mousePressed', 'mouseReleased'].map((type) =>
+                cdp.send('Input.dispatchMouseEvent', {
+                  type,
+                  ...ort,
+                  button: 'left',
+                  clickCount: nr
+                })
+              )
+            )
+          const erster = klick(1)
+          await sleep(120)
+          await Promise.all([erster, klick(2)])
+          await sleep(400)
+          const [a, b] = await w.evaluate(() => {
+            window.klicksWeg()
+            return window.klicks
+          })
+          assert.ok(a?.x && b?.x, `ein Klick traf kein ✕: ${JSON.stringify([a, b])}`)
+          const [kam, dran] = [b.kam - a.kam, b.dran - a.dran]
+          if ((kam > 250 || dran < 320) && versuch < 4) continue
+          assert.ok(
+            kam <= 250 && dran >= 320,
+            `Vorbedingung: ${Math.round(kam)}, ${Math.round(dran)} ms`
+          )
+          const uebrig = await w.evaluate(
+            (x) => document.querySelectorAll(x).length,
+            LOESCHEN.knopf
+          )
+          assert.equal(
+            uebrig,
+            7,
+            `Klicks ${Math.round(kam)} ms auseinander, verarbeitet ${Math.round(dran)}`
+          )
+          break
+        }
+      } finally {
+        await cdp.detach()
+        await timer({ type: 'setSegments', segments: abschnitte() })
+      }
+    }
+  ],
+  [
     'Ein Wechsel der Stufe baut Vorschau und Felder der Liste nicht neu auf (Marke am Element)',
     async () => {
       await fenster(1920, 1080)

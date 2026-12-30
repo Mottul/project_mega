@@ -215,9 +215,10 @@ export function LedWall(): JSX.Element {
         <ToolBar
           label="Projekt"
           kind="job"
+          statusKuerzt
           status={
             project.length ? (
-              <span className="truncate">
+              <span className="truncate" title={project.join(' · ')}>
                 <span className="font-medium">{project[0]}</span>
                 {project[1] && <span className="text-muted-foreground"> · {project[1]}</span>}
               </span>

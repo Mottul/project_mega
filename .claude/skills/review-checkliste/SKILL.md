@@ -333,8 +333,9 @@ wo nicht anders gesagt):
   Papierkorb ohne Rückfrage fragen: Was trifft der zweite Klick? Vor B43 waren es an 24 Stellen zwei
   Einträge. Zwei davon (Medien-Info, Import-Liste des Players) zeigten es erst, wenn die Liste lang
   genug war, um in sich zu scrollen; der Stern unter „Alle“ erst, wenn darüber eine ganze Reihe
-  Favoriten wegfiel. Offen: Hängt das Fenster zwischen den Klicks, zählt der zweite doch, denn die
-  Sperre fragt, wann er verarbeitet wird, nicht wann er kam (450 ms Hänger, gemessen 24.12.2026, B52).
+  Favoriten wegfiel. Gerechnet wird mit der Zeit des Klicks
+  (`event.timeStamp`), nicht mit der des Verarbeitens: Hing das Fenster dazwischen 450 ms, zählte der
+  zweite sonst doch (B52, 30.12.2026). Jede neue Sperre gegen Doppelklick ebenso.
   Und die Reihenfolge muss schon beim Öffnen stimmen: Der YouTube-Downloader
   ordnete seine Liste erst mit der ersten Meldung – das war der Abbruch selbst, und der zweite Klick
   brach einen anderen Download ab. Dort half keine Sperre, sondern gleich zu sortieren.
@@ -382,7 +383,8 @@ wo nicht anders gesagt):
   Hauptzeiger, und das ist an einem Rechner mit Touch-Monitor die Maus. `any-pointer: coarse` träfe
   jedes Notebook mit Touchscreen, auch wenn ihn niemand berührt. `lib/finger.ts` merkt sich darum,
   womit zuletzt bedient wurde. Halb, damit nicht jede Kachel voller Knöpfe steht; ganz (`opacity-100`),
-  wo sie über Text liegen – halb durchsichtig las man dort beides nicht. In der PWA greift sie nicht
+  wo sie über Text liegen – halb durchsichtig las man dort beides nicht. Seit B53 an allen Stellen;
+  neue Knöpfe dieser Art bekommen beides gleich mit (`grep -rn "opacity-0" src/renderer`). In der PWA greift sie nicht
   (`beobachteFinger` ruft nur die App auf), dort genügt `pointer: coarse`.
 - **Klebt oben in einem Feld etwas (`sticky`), brauchen die Knöpfe darunter `scroll-mt-…` in dessen
   Höhe.** Der Browser rollt ein Element mit Tastaturfokus nur bis an den Rand des Felds, und dort
