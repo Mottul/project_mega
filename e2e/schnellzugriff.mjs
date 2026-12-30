@@ -37,9 +37,11 @@ const feld = () => dialog().getByRole('combobox')
 const treffer = () => dialog().getByRole('option')
 const gewaehlt = () => dialog().locator('[aria-selected="true"]').getAttribute('id')
 const route = (w = page) => w.evaluate(() => location.hash)
+/** Die Kacheln stehen sofort da, die Reihe erst mit den Einstellungen, die der Startbildschirm lädt */
+const reiheDa = () => page.getByTestId('zuletzt').waitFor()
 const zumStart = async () => {
   await page.getByRole('button', { name: 'Start', exact: true }).click()
-  await kachel('Video-Konverter').waitFor()
+  await reiheDa()
 }
 /** Fenster eines kleinen Werkzeugs, sobald es seinen Inhalt zeigt */
 const fensterVon = async (id) => {
@@ -213,12 +215,13 @@ try {
     [
       'Zuletzt benutzt: nach einem Neustart der App noch da (B18)',
       async () => {
+        await reiheDa()
         const vorher = await reihe()
         assert.deepEqual(vorher.slice(0, 2), ['DMX-Dip-Schalter', 'Stage-Timer & Uhr'])
         await ctx.close()
         ctx = await launchApp({ userData })
         ;({ app, page } = ctx)
-        await page.getByTestId('zuletzt').waitFor()
+        await reiheDa()
         assert.deepEqual(await reihe(), vorher)
       }
     ]

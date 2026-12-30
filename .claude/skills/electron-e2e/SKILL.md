@@ -510,6 +510,10 @@ eigener Branch mit einem eigenen kleinen Ablauf misst in etwa 10 min (PR 358, 26
   rot, im Pull Request überall grün (24.12.2026, `e2e/player-layout.mjs`). Auf den Inhalt warten,
   nicht auf das Element, und in der Meldung nennen, was da stand. Nachgestellt mit verzögertem
   `MessagePort.postMessage` (siehe unten, „Nach dem Löschen“).
+  Ebenso **was der Startbildschirm aus den Einstellungen zeigt** (Favoriten, „Zuletzt benutzt“): Er lädt
+  sie bei jedem Zurückkommen neu, die Kacheln stehen schon vorher da – auf eine Kachel zu warten genügt
+  nicht (PR 365, nur unter Linux rot, `reiheDa()` in `e2e/schnellzugriff.mjs`). Nachgestellt, indem
+  `ipcMain._invokeHandlers` für `settings:get` 500 ms später antwortet.
   Feste Pausen (`sleep(900)`, dann einmal
   messen) kippen unter Last: In der vollen Suite blendete der Testton nach 900 ms noch ein
   (`e2e/testton.mjs`). Liegt der Zielwert auf dem Weg einer Rampe (Einblenden, Pegel-Deckel),
