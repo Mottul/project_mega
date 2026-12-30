@@ -509,6 +509,39 @@ try {
         if (process.platform === 'darwin') assert.match(error ?? '', /ohne Ton/)
         else assert.equal(error, null)
       }
+    ],
+    [
+      // Der Spiegel lädt erst sein AudioWorklet. Startete das erste Video vorher, spielte es über die
+      // Tonausgabe des Rechners – ohne eine scheiterte es (AUDIO_RENDERER_ERROR), der Stream blieb
+      // stumm, und die Playlist stand. Auf einem langsamen Rechner kam das von selbst vor.
+      'ohne Tonausgabe, und der Ton-Abgriff braucht lange (B65): Das Video wartet nicht auf ihn und scheitert nicht',
+      async () => {
+        brauchtMedien()
+        await streamAus()
+        await app.context().addInitScript(() => {
+          const laden = AudioWorklet.prototype.addModule
+          AudioWorklet.prototype.addModule = async function (...x) {
+            await new Promise((r) => setTimeout(r, 1500))
+            return laden.apply(this, x)
+          }
+          window.__videoFehler = []
+          document.addEventListener(
+            'error',
+            (e) => {
+              if (e.target instanceof HTMLVideoElement)
+                window.__videoFehler.push(e.target.error?.message)
+            },
+            true
+          )
+        })
+        await streamAn()
+        await spiele([medien['Film 1'], medien['Film 2'], medien['Film 3']])
+        await laeuftWeiter(3, 'mit langsamem Ton-Abgriff', 2)
+        assert.deepEqual(await seite('/player-ndi').evaluate(() => window.__videoFehler), [])
+        const { error } = await page.evaluate(() => window.api.player.streamStatus())
+        if (process.platform === 'darwin') assert.match(error ?? '', /ohne Ton/)
+        else assert.equal(error, null)
+      }
     ]
   ])
 } finally {
