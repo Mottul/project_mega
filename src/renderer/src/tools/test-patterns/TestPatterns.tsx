@@ -210,6 +210,8 @@ export function TestPatterns(): JSX.Element {
     patch({ cycleColors: next })
   }
 
+  const musterName =
+    PATTERN_OPTIONS.find((o) => o.value === config.pattern)?.label ?? config.pattern
   const isSolid = config.pattern === 'solid'
   const isCycle = config.pattern === 'colorcycle'
   const isScroll = config.pattern === 'scroll'
@@ -230,16 +232,22 @@ export function TestPatterns(): JSX.Element {
         <ToolBar
           label="Ausgabe"
           active={outputOpen || tone.playing}
+          statusKuerzt
           status={
             <>
-              <span className="max-w-[16rem] truncate font-medium">
-                {PATTERN_OPTIONS.find((o) => o.value === config.pattern)?.label ?? config.pattern}
+              <span className="max-w-[16rem] truncate font-medium" title={musterName}>
+                {musterName}
               </span>
-              <span className="text-muted-foreground">
+              <span className="shrink-0 whitespace-nowrap text-muted-foreground">
                 {config.width} × {config.height}
               </span>
               {tone.playing && (
-                <span className="text-muted-foreground">Ton: {toneSummary(tone.settings)}</span>
+                <span
+                  className="truncate text-muted-foreground"
+                  title={`Ton: ${toneSummary(tone.settings)}`}
+                >
+                  Ton: {toneSummary(tone.settings)}
+                </span>
               )}
             </>
           }

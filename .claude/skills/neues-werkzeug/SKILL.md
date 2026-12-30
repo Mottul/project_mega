@@ -173,7 +173,8 @@ den gemessenen Rechtecken und Texten erzeugen: Maße und Zahlen sind dann die de
      auch einen Satz** (Muster Video-Player und Stage-Timer): Knöpfe und Anzeigen als `data-info`
      (Name aus `aria-label`, sichtbarem Text oder `data-info-name`), `PanelSection`, `Menu`,
      `MenuItem`, `InfoTip` und die Möglichkeiten von `Segmented` als `info`, die Anzeige rechts in der
-     `ToolBar` als `statusName`/`statusInfo`; ein eigener Baustein mit `label`/`hint` legt beides als
+     `ToolBar` als `statusName`/`statusInfo` (steht darin ein Name, dazu `statusKuerzt`: Er endet mit „…“,
+     statt die Leiste umzubrechen, B62); ein eigener Baustein mit `label`/`hint` legt beides als
      `data-info-name`/`data-info` an seine Hülle (Muster `components/ui/field.tsx`). Der Satz sagt,
      was passiert, bei einem Schalter auch, was der nächste Klick macht, an einem gesperrten Knopf,
      was vorher fehlt. Zwei Fallen: Was an einer Hülle steht, erbt alles darin, und zwar Name und Satz

@@ -359,7 +359,9 @@ export function ToolBar({
   statusInfo?: string
   /**
    * Die Anzeige nimmt, was in der Zeile frei ist, und ihr Text endet mit „…“, statt in eine zweite Zeile
-   * zu rücken: Die schöbe bei jedem längeren Titel die ganze Arbeitsfläche 28 px nach unten (B62)
+   * zu rücken: Die schöbe bei jedem längeren Titel die ganze Arbeitsfläche 28 px nach unten (B62).
+   * Überall setzen, wo ein Name darin steht; gekürzt wird nur er (`truncate` mit `title`), Zeit und
+   * Zähler bekommen `shrink-0 whitespace-nowrap`
    */
   statusKuerzt?: boolean
   children: ReactNode

@@ -264,6 +264,9 @@ ${pwaHead('#09090b')}
   // laufende Playlist, auch wenn sie wechselt
   var offen=null;
   function xSperren(){ xFreiAb=performance.now()+X_SPERRE_MS; }
+  // Wann der Tipp kam, nicht wann die Seite ihn verarbeitet: Hängt sie kurz, wäre die Sperre sonst vorbei
+  // (B52). Alte Browser zählen timeStamp seit 1970 – dann gilt die Uhr
+  function tippZeit(e){ var j=performance.now(), t=e.timeStamp; return t>0&&t<j ? t : j; }
   var libView='list';
   try{ var lv=localStorage.getItem('av-libview'); if(lv==='grid'||lv==='list') libView=lv; }catch(_e){}
 
@@ -499,7 +502,7 @@ ${pwaHead('#09090b')}
     var rm=e.target.closest('[data-remove]');
     if(rm){
       e.stopPropagation();
-      if(performance.now()<xFreiAb) return;
+      if(tippZeit(e)<xFreiAb) return;
       xSperren();
       // mit dem Medium: Steht am Rechner dort schon ein anderes, bleibt es
       api({type:'remove',index:+rm.dataset.remove,mediaId:rm.dataset.medium});

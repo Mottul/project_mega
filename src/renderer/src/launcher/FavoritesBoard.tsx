@@ -379,8 +379,9 @@ function GroupHeader({
         </h3>
       )}
       {editable && !editing && (
-        // Leiste erscheint beim Überfahren der Kategorie bzw. mit Tastaturfokus
-        <div className="ml-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/panel:opacity-100">
+        // Leiste erscheint beim Überfahren der Kategorie bzw. mit Tastaturfokus, halb nach einer
+        // Berührung (`finger:`, B53)
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/panel:opacity-100 finger:opacity-50">
           <button
             type="button"
             className={btn}

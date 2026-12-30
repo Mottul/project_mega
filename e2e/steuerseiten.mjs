@@ -382,6 +382,32 @@ try {
         })
     ],
     [
+      'Video-Player, Playlist: Der zweite Tipp auf ✕ kommt gleich, die Seite hängt aber und verarbeitet ihn erst nach 0,5 s – der nächste Titel bleibt (B52)',
+      () =>
+        mitVierTiteln(async (pg, [, b, c, d]) => {
+          const getroffen = await pg.evaluate(async () => {
+            const liste = document.getElementById('playlist')
+            const erstes = () => liste.querySelector('[data-remove="0"]')
+            const nachgerueckt = new Promise((fertig) => {
+              new MutationObserver(() => {
+                if (liste.children.length === 3) fertig(true)
+              }).observe(liste, { childList: true })
+              setTimeout(() => fertig(false), 5000)
+            })
+            erstes().click()
+            if (!(await nachgerueckt)) return 'nichts, die Liste ist nicht nachgerückt'
+            // Ein Ereignis trägt die Zeit, zu der es entstand
+            const tipp = new MouseEvent('click', { bubbles: true, cancelable: true })
+            await new Promise((r) => setTimeout(r, 500))
+            const zeile = erstes().closest('.item')
+            erstes().dispatchEvent(tipp)
+            return zeile.querySelector('.t').textContent
+          })
+          assert.equal(getroffen, `1. ${b}`)
+          assert.deepEqual(await nachDemEntfernen(3), { titel: [b, c, d], laeuft: b })
+        })
+    ],
+    [
       'Jingles, Pad im Modus „Toggle“: zweimal tippen startet, noch zweimal stoppt',
       () =>
         mitSeite('jingles', async (pg) => {

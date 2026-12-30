@@ -124,16 +124,19 @@ export function PackingList(): JSX.Element {
         <ToolBar
           label="Projekt"
           kind="job"
+          statusKuerzt
           status={
-            <span className="truncate">
+            // Gekürzt wird nur der Name, nie die Zahl der offenen Positionen
+            <span className="flex min-w-0">
               {name ? (
-                <span className="font-medium">{name}</span>
+                <span className="truncate font-medium" title={name}>
+                  {name}
+                </span>
               ) : (
-                <span className="text-muted-foreground">ohne Projektnamen</span>
+                <span className="truncate text-muted-foreground">ohne Projektnamen</span>
               )}
-              <span className="text-muted-foreground">
-                {' '}
-                · {openCount} von {s.items.length} offen
+              <span className="shrink-0 whitespace-pre text-muted-foreground">
+                {` · ${openCount} von ${s.items.length} offen`}
               </span>
             </span>
           }

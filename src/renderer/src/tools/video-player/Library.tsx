@@ -470,7 +470,7 @@ export function Library({
               )}
               {/* Nur beim Darüberfahren oder mit der Tastatur. Nicht `focus-within`: Nach einem
               Mausklick behält der Knopf den Fokus, und die Leiste bliebe über dem Bild stehen */}
-              <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity has-[:focus-visible]:opacity-100 group-hover:opacity-100">
+              <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity has-[:focus-visible]:opacity-100 group-hover:opacity-100 finger:opacity-50">
                 <button
                   className="rounded bg-black/70 p-1 text-white hover:bg-primary hover:text-primary-foreground"
                   onClick={() => onZurPlaylist([m.id])}

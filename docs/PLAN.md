@@ -210,7 +210,7 @@ offener Tastatur sichtbar bleibt, ist am Gerät zu prüfen.
 
 ## So wird ein Paket umgesetzt
 
-Ein Auftrag lautet: **„Setze Paket B2 aus docs/PLAN.md um.“** Mehr braucht es nicht – alles
+Ein Auftrag lautet: **„Setze Paket B20 aus docs/PLAN.md um.“** Mehr braucht es nicht – alles
 Weitere steht hier und in den genannten Dateien. So lässt sich ein Paket auch einem anderen Modell
 geben, das die Vorgeschichte nicht kennt.
 
@@ -292,7 +292,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B2, B12, B18, B20, B27, B30, B32 bis B35, B37, B52 bis B54, B61, B62 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B52 bis B54 vom 24. Dezember, B61 und B62 vom 26. Dezember, B64 vom 28. Dezember) |
+| **3 – Täglich spürbar** | B12, B20, B27, B30, B32 bis B35, B37, B54, B61 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B54 vom 24. Dezember, B61 vom 26. Dezember, B64 vom 28. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F4, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -394,41 +394,17 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 
 | Paket | Inhalt | Größe | Braucht |
 | ----- | ------ | ----- | ------- |
-| **B2** | Strg+K: Werkzeug wechseln von überall | M | – |
 | **B12** | ATEM: Mischer im Netz suchen | M | – |
-| **B18** | Startbildschirm: „Zuletzt benutzt“ | M | – |
 | **B20** | Tastenkürzel-Übersicht in der App | M | – |
 | **B27** | Schublade: ziehbare Breite, abhängige Optionen eingerückt, Abweichung von der Vorgabe – Kategorie-Leiste nach B35 neu entscheiden | M | Entscheidung Nr. 19, erst messen |
 | **B30** | Stream fürs Heimnetz: QR-Code der Adresse (Player, Stage-Timer) | S | – |
 | **B32** | Zahlenfelder wie in Profi-Software: Pfeiltasten, Mausrad, Rechnen im Feld | M | – |
-| **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist starten | M | B2 |
+| **B33** | Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist starten | M | – |
 | **B34** | Info-Zeile: kurze Erklärungen je Werkzeug – Video-Player und Stage-Timer erledigt, die übrigen offen | S je Werkzeug | – |
 | **B35** | Einstellungen der Werkzeuge aufräumen: Schubladen nach demselben Muster wie der Dialog aus B7 – Schritte 1 bis 4 erledigt, offen die Abnahme am Gerät | M | – (entschieden, Entwurf PLAN-EINSTELLUNGEN) |
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
-| **B52** | Doppelklick auf ✕: auch dann nur ein Eintrag weg, wenn das Fenster dazwischen kurz hängt | S | – |
-| **B53** | Mit dem Finger sichtbar auch in Favoriten, Bibliothek und Player-Bühne | S | – |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
 | **B61** | Video-Player: Bildrate von Wand und Rechner zeigen, Hinweis, wenn sie nicht zusammenpassen | S | Vorschlag bestätigen, zwei Monitore zum Messen |
-| **B62** | Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist | S | – |
-
-### B2 – Strg+K: Werkzeug wechseln von überall
-
-**So:** Strg+K (macOS Cmd+K) öffnet in jedem Fenster mit Kopfleiste ein kleines Suchfeld über
-der Seite: tippen, Pfeiltasten, Enter öffnet, Esc schließt. Gleiche Suche wie am Startbildschirm
-(`matches()` in `launcher/Launcher.tsx`, dafür in ein eigenes Modul gezogen), die Treffer in der
-Reihenfolge der Anzeige dort (erst Favoriten-Kategorien, dann die Kategorien von oben nach unten)
-– als reine Funktion mit Unit-Test; geöffnet wird auf demselben Weg wie mit einem Klick auf die
-Kachel (kleine Werkzeuge im eigenen Fenster). Das Suchfeld des Startbildschirms bleibt, wie es
-ist (B1 ist gestrichen). Nicht in der Kundenansicht, nicht in Ausgabefenstern, nicht in den
-Fenstern der kleinen Werkzeuge. Ausgewertet im Renderer (`keydown`), nicht im main – die App hat
-kein Programm-Menü. Die Treffer als Liste von Einträgen bauen, nicht nur von Werkzeugen: B33
-bringt Befehle in dieselbe Suche.
-
-**Vorher prüfen:** Belegt ein Werkzeug Strg+K schon? (`grep -rn "'k'" src/renderer`: die
-Kundenansicht nutzt Strg+**Shift**+K.)
-
-**Abnahme:** E2E: im Video-Konverter Strg+K, „timer“, Enter – Route `/tool/stage-timer`; in der
-Kundenansicht öffnet sich nichts.
 
 ### B12 – ATEM: Mischer im Netz suchen
 
@@ -446,22 +422,6 @@ er per Ethernet angeschlossen?“ Die Adressliste und das Gruppieren als reine F
 192.168.1.0/24 ohne die eigene Adresse; Netze größer als /24 werden auf das /24 um die eigene
 Adresse begrenzt, wie im Scanner). Am echten Mischer von Hand – der Schein-Mischer der E2E
 lauscht nur auf 127.0.0.1.
-
-### B18 – Startbildschirm: „Zuletzt benutzt“
-
-**Heute:** `useToolActivity.ts` zeigt nur, was gerade läuft. Wer vor zehn Minuten ein Werkzeug
-offen hatte, sucht es unter 28 wieder heraus oder muss es vorher zu den Favoriten gelegt haben.
-
-**So:** Die letzten sechs geöffneten Werkzeuge (auch die kleinen im eigenen Fenster) als Reihe
-über den Kategorien, in der Ansicht „Alle“. Gespeichert neben den Favoriten in settings.json
-(`favoriteToolIds`), fortgeschrieben beim Öffnen. Entschieden am 6. Dezember 2026 (Vorschlag
-angenommen, Skizze im Chat): nur in der Ansicht „Alle“, ausgeblendet, sobald die Suche Text
-enthält; Werkzeuge, die schon Favorit sind, stehen trotzdem in der Reihe. Die Skizze gefiel
-(„Zuletzt benutzt gefällt mir“); ihre Kacheln haben die Form aus B26 (erledigt am
-8. Dezember 2026, `launcher/ToolCard.tsx`).
-
-**Abnahme:** E2E: drei Werkzeuge öffnen, zurück zum Start – die Reihe zeigt sie in umgekehrter
-Reihenfolge; nach einem Neustart der App noch da.
 
 ### B20 – Tastenkürzel-Übersicht in der App
 
@@ -574,7 +534,8 @@ in der LED-Wall „6*0,5“ und Enter in ein Maßfeld – es steht 3 darin.
 
 ### B33 – Strg+K: auch Befehle – Ausgabe öffnen, Stream starten, Playlist starten
 
-**Heute (nach B2):** Strg+K wechselt nur das Werkzeug. Wer eine Ausgabe öffnen oder den Stream
+**Heute:** Strg+K wechselt nur das Werkzeug (`launcher/SchnellSuche.tsx`; ihre Zeilen sind schon
+`Eintrag`, nicht `ToolModule`). Wer eine Ausgabe öffnen oder den Stream
 starten will, muss erst ins Werkzeug und dort den Knopf suchen.
 
 **So (Design-Runde vom 6. Dezember 2026):** Dieselbe Suche findet auch Befehle. Jedes Werkzeug
@@ -677,41 +638,6 @@ Skizze `docs/bilder/curving-rechner-handy.svg` ab („12 Module · je 30°“) �
 höchstens 657 px hoch; die Kreis-Messung in `e2e/layout.mjs` gilt dann auch unter macOS (heute nur
 unter Windows).
 
-### B52 – Doppelklick auf ✕, während das Fenster hängt
-
-**Heute** (gefunden am 24. Dezember 2026 beim Härten der E2E-Klicks; gemessen in der gebauten App am
-Stage-Timer mit echten Mausklicks, 120 ms auseinander): Hängt das Fenster nach dem ersten Klick 450 ms
-oder länger, entfernt ein Doppelklick auf ✕ doch zwei Einträge, bei 250 ms nur einen. Ursache: Die
-Sperre in `lib/doppelklick.ts` fragt `performance.now()`, also wann das Fenster den Klick verarbeitet,
-nicht wann er kam. Der zweite wartet, bis das Fenster wieder frei ist, und dann sind die 0,3 s vorbei.
-Aus dem Code gelesen, nicht gemessen: Dasselbe gilt für Start und Stopp in der Leiste
-(`useWechselSperre`) und für ✕ auf der Handy-Seite des Players (`xFreiAb` in `player/remotePage.ts`).
-
-**So:** mit der Zeit des Klicks rechnen. `window.event.timeStamp` läuft nach derselben Uhr wie
-`performance.now()` und nannte im selben Versuch die richtigen 120 ms, verarbeitet wurden die Klicks
-471 ms auseinander. Ohne Ereignis wie bisher. Ein Klick, der vor der neuen Liste kam, zählt damit
-nie: Er galt der alten.
-
-**Abnahme:** ein Schritt in `e2e/timer-layout.mjs`: zwei echte Mausklicks (CDP,
-`Input.dispatchMouseEvent`) 120 ms auseinander, das Fenster hängt nach dem ersten 450 ms. Danach
-fehlt ein Abschnitt, am alten Stand zwei. Die übrigen Schritte klicken per `el.click()`; deren
-Ereignis trägt die echte Zeit, nicht die angehaltene aus `mitStehenderUhr` (`e2e/harness.mjs`) – der
-Helfer muss sie dann mitgeben.
-
-### B53 – Mit dem Finger sichtbar: Favoriten, Bibliothek, Player-Bühne
-
-**Heute** (gefunden bei B19 am 24. Dezember 2026): An drei Stellen erscheinen Knöpfe weiter nur beim
-Darüberfahren mit der Maus oder mit Tab, am Touch-Monitor also nicht: die Leiste einer
-Favoriten-Kategorie (`launcher/FavoritesBoard.tsx`), die Knöpfe an den Kacheln der Bibliothek
-(`video-player/Library.tsx`) und „FPS“ und „Live-Vorschau“ über der Vorschau (`video-player/Stage.tsx`).
-Antippen lassen sie sich trotzdem, nur sieht man nicht, was man trifft.
-
-**So:** dieselbe Variante wie in B19: `finger:opacity-50`, oder `finger:opacity-100`, wo der Knopf über
-Text liegt. Vorher im Bild ansehen: An den kleinen Kacheln der Bibliothek verdecken drei Knöpfe viel vom
-Vorschaubild.
-
-**Abnahme:** die drei Stellen in den Schritt „Finger: …“ von `e2e/layout.mjs` aufnehmen.
-
 ### B54 – NovaStar-Steuerung merkt, dass der Prozessor aus ist
 
 **Heute** (bei F26 aus dem Code gelesen, nicht nachgestellt, 24. Dezember 2026): Geht der Prozessor ohne
@@ -753,20 +679,6 @@ Bildern/s; danach beide auf 50 Hz). Ruckelt es nicht, bleibt nur die Anzeige der
 
 **Abnahme:** Unit-Test der Regel, welche Rate worauf aufgeht (auch 23,976 und 29,97); E2E: Die Auswahl
 nennt die Hz.
-
-### B62 – Ausgabe-Leiste: gleich hoch, egal wie lang der laufende Titel ist
-
-**Im Video-Player gebaut** (29. Dezember 2026, mit B64): Rechts in der Leiste stehen Titel und Zeit. Passte
-ein langer Titel nicht daneben, rückte er in eine zweite Zeile, und die ganze Arbeitsfläche rutschte 28 px
-nach unten. Mit der Zeile „Auf der Wand“ fiel dabei bei 1024 × 600 der fünfte Titel der Playlist aus dem Bild
-(in der CI unter Linux rot). Jetzt nimmt die Anzeige den freien Rest, und der Titel endet mit „…“
-(`statusKuerzt` an `ToolBar` in `components/ToolShell.tsx`).
-
-**Offen:** dasselbe für die übrigen Werkzeuge mit dieser Leiste. Vorher je Werkzeug ansehen, was dort steht –
-kürzen darf nur ein Name, nie eine Zeit oder ein Fortschritt.
-
-**Abnahme:** E2E wie in `player-layout.mjs`: bei 960, 1024, 1100, 1200 und 1366 px abwechselnd eine kurze und
-eine lange Anzeige – die Arbeitsfläche beginnt je Fenster immer an derselben Stelle.
 
 ## D – Rückgängig
 
@@ -1881,11 +1793,15 @@ mit schwarzem Rand?
 
 ⏳ **Seit B26, B31 und B19, Startbildschirm** (8. und 24. Dezember 2026):
 
+- ⏳ **„Zuletzt benutzt“ und Strg+K** (seit B18 und B2, 30. Dezember 2026): Steht die Reihe unter den Favoriten
+  richtig, oder lieber ganz oben? Und passt die Reihenfolge der Treffer von Strg+K beim schnellen Tippen?
 - ⏳ **Touch-Monitor:** Stern, Punkt und „In neuem Fenster öffnen“ an der neuen Kachel antippen,
   in beiden Anordnungen (Symbol oben und daneben) – der Stern schaltet den Favoriten um, ohne das
   Werkzeug zu öffnen. Seit B19 sind Stern, Fenster-Knopf und die Pfeile der Favoriten nach der ersten
   Berührung halb sichtbar und verschwinden, sobald sich die Maus bewegt. Ebenso in der OSC-Steuerung
-  im Edit-Modus „Duplizieren“ und „Entfernen“, dort ganz. Reicht halb, oder lieber deutlicher?
+  im Edit-Modus „Duplizieren“ und „Entfernen“, dort ganz. Seit B53 auch an drei weiteren Stellen, alle
+  halb: die Leiste einer Favoriten-Kategorie, die Knöpfe an den Kacheln der Player-Bibliothek, „FPS“ und
+  „Live-Vorschau“ über der Vorschau. Reicht halb, oder lieber deutlicher?
 - 🟡 **Helles Design und am echten Bildschirm:** Im hellen Design ist alles lesbar (Matthias,
   25. Dezember 2026). Offen: Sind die sechs Farben der Kategorie-Titel und einer getönten
   Favoriten-Kategorie auch auf einem Beamer oder einem matten Monitor gut zu unterscheiden? Der
@@ -2231,7 +2147,7 @@ Entschieden – damit nichts neu gefragt wird:
   2. Die Korrekturen in der Arbeitskopie gehen als zwei Pull Requests nach main: Sicherheit und
      Technik (R1), Bedienung (R2) – beide erledigt (7. und 5. Dezember 2026).
   3. Als Pakete aufgenommen: Notfall-Knopf (F23), Wiederaufnahme nach einem Absturz (F24),
-     Leiste „Jetzt live“ (F25, umgesetzt am 26. Dezember 2026), „Zuletzt benutzt“ (B18). Die übrigen Vorschläge stehen als
+     Leiste „Jetzt live“ (F25, umgesetzt am 26. Dezember 2026), „Zuletzt benutzt“ (B18, umgesetzt am 30. Dezember 2026). Die übrigen Vorschläge stehen als
      kleinere Pakete in B, E und S oder unter [Nicht tun](#nicht-tun-nicht-geplant).
   4. Der Bericht selbst wird nicht aufbewahrt: Was offen ist, steht hier; die Prüfaufträge der
      vier Prüfer stehen im Skill `review-checkliste`.
@@ -2365,8 +2281,8 @@ Regeln, die über die einzelnen Pakete hinaus gelten:
 Bewusst nicht geplant:
 
 - **Startbildschirm: Enter im Suchfeld öffnet den ersten Treffer** (früher B1; 24. November
-  2026, „B1 nein (find ich nicht so sinnvoll)“). Strg+K (B2) bleibt als Vorschlag und bringt die
-  Reihenfolge der Treffer selbst mit.
+  2026, „B1 nein (find ich nicht so sinnvoll)“). Bei Strg+K (B2, umgesetzt am 30. Dezember 2026) öffnet Enter
+  den gewählten Treffer.
 - **Video-Generator:** Schnitt-Editor (Clips teilen, mehrere Ausschnitte je Clip, Schnittmarken,
   mehrere Spuren) – dafür gibt es Schnittprogramme.
 - **Mini-Manual:** DOCX-Export, englische Ausgabe, „Sie“-Form; Rich-Text- oder WYSIWYG-Editor;
@@ -2395,6 +2311,34 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Schneller zum nächsten Werkzeug (B18, B2, 30. Dezember; in der gebauten App geprüft).
+  Am Gerät offen: ob die Reihe an der richtigen Stelle steht.
+  - **„Zuletzt benutzt“ (B18):** die letzten sechs, das neueste links, unter „Alle“ direkt über den
+    Kategorien und unter den Favoriten – so rückt, was man selbst angeordnet hat, nicht nach unten. Bei
+    mittlerer Kachel eine Zeile im Fenster ab Werk (1240 px), bei großer zwei. Es zählt jeder Weg zu einem
+    Werkzeug, auch Strg+K und das eigene Fenster, nur nicht die Kundenansicht: Sie öffnet sich selbst.
+    Die Liste schreibt allein der main (`recentToolIds`), zwei Fenster überschrieben sich sonst.
+  - **Strg+K (B2):** Suche über der Seite, auch am Startbildschirm. Ohne Text stehen alle Werkzeuge da, die
+    Favoriten zuerst. Am Mac nur Cmd+K, weil Ctrl+K dort in Textfeldern bis zum Zeilenende löscht. Über
+    einem offenen Dialog öffnet sie sich nicht. Sie fängt die Taste vor allen anderen ab: Im Jingle-Player
+    startete Strg+K sonst das Pad auf „K“. Zu finden ist das Kürzel in der Info-Zeile von „Start“.
+- **Dezember 2026:** Drei kleine Pakete zur Bedienung (B52, B53, B62, 30. Dezember; je ein Schritt im E2E, am
+  alten Stand rot). Am Gerät offen: nur B53 am Touch-Monitor.
+  - **Doppelklick auf ✕, während das Fenster hängt (B52):** Die Sperre rechnet mit der Zeit, zu der der Klick
+    kam (`timeStamp`), nicht mit der, zu der das Fenster ihn verarbeitet. Gemessen mit echten Mausklicks:
+    122 ms auseinander, nach einem Hänger 459 ms auseinander verarbeitet – vorher fehlten zwei Abschnitte,
+    jetzt einer. Ebenso bei Start und Stopp in der Leiste und bei ✕ auf der Handy-Seite des Players.
+  - **Mit dem Finger sichtbar (B53):** Die Leiste einer Favoriten-Kategorie, die Knöpfe an den Kacheln der
+    Bibliothek und über der Vorschau sind nach einer Berührung halb zu sehen (`finger:opacity-50`). Halb auch
+    an den kleinen Kacheln: Im Bild angesehen bleibt vom Vorschaubild genug frei.
+  - **Leiste gleich hoch (B62):** Ein langer Name rechts in der Leiste schob die Arbeitsfläche 28 px nach
+    unten, im Stage-Timer von selbst beim nächsten Abschnitt. Jetzt endet er mit „…“ (`statusKuerzt` an
+    `ToolBar`): im Video-Player (seit B64), in Stage-Timer, LED-Wall, Packliste, Testbildgenerator und beim
+    Import der Bedienungsanleitungen. Zeit, Zähler und Auflösung stehen immer ganz da. Nicht nötig, weil
+    kein Name darin steht und der längste Text bei 960 px passt: Video-Konverter, YouTube-Downloader,
+    Jingle-Player, ATEM (dort darf nur eine Fehlermeldung umbrechen, die soll man lesen). Im Video-Generator
+    ist neben dem einen Knopf immer Platz. Nicht mit umgebaut: das Mini-Manual, dessen Knöpfe selbst unter
+    1200 px zwei Zeilen brauchen.
 - **Dezember 2026:** Playlists des Video-Players ansehen, umbauen und neu anlegen, während eine andere läuft
   (B64, 29. Dezember; gemeldet von Matthias, Entscheidung Nr. 24). Am Gerät offen: vier Punkte. Vorher gab es
   nur eine Liste, die auf der Wand: Ein Klick auf einen Reiter ersetzte sie und startete ihren ersten Titel.
@@ -2531,7 +2475,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
     Darüberfahren). Jetzt zählt, womit zuletzt bedient wurde (`lib/finger.ts`, Variante `finger:`). An
     den OSC-Kacheln zeigt sie auch der Tastaturfokus, am Startbildschirm war das schon so. Die andere
     Hälfte des Pakets, der Dialog des App-Menüs, war mit dem Einstellungs-Dialog erledigt. Dabei
-    gefunden: B53.
+    gefunden: B53 (erledigt am 30. Dezember).
   - **Zwei Punkte aus E6:** Die Kachel des Video-Players zeigt auch eine laufende NDI-Ausgabe
     (`ndiActive` im Zustand, wie beim Stage-Timer). Im Storyboard des Video-Generators steht die
     Einfüge-Markierung beim Ziehen still; sie sprang bei jeder Bewegung zwischen der Kachel und dem Ende
@@ -2549,7 +2493,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
     den zwei Klicks eines Doppelklicks 344 ms. Die Sperre von 0,3 s war zu Recht vorbei, der Schritt
     rot. Jetzt steht die Uhr der Seite dabei still (`mitStehenderUhr` in `e2e/harness.mjs`).
     Gegenprobe mit 400 ms Hänger: vorher 28 Schritte rot, jetzt keiner; ohne Sperre in der App
-    weiter 29 rot. Dabei gefunden: B52.
+    weiter 29 rot. Dabei gefunden: B52 (erledigt am 30. Dezember).
 - **Dezember 2026:** Info-Zeile mit einem Satz für alles in Video-Player und Stage-Timer (B34, 24.
   Dezember, die übrigen Werkzeuge bleiben in B34). Der Schritt im E2E klappt alles auf, fährt jedes
   Bedienelement an und nennt, was keinen Satz hat; am alten Stand rot. Am Gerät offen, samt der Frage

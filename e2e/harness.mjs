@@ -271,9 +271,72 @@ export const eintraege = (page, eintrag) =>
     eintrag
   )
 
+/** `fn` mit grobem Zeiger wie am Handy (`pointer: coarse`): Zeilen und Knopfgruppen der Rechner
+ *  sind dann höher als mit der Maus. Per CDP wie die Geräte-Emulation der DevTools, danach
+ *  wieder die Maus (B36). */
+export async function mitGrobemZeiger(w, fn) {
+  const cdp = await w.context().newCDPSession(w)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+  try {
+    assert.ok(await w.evaluate(() => matchMedia('(pointer: coarse)').matches), 'Zeiger nicht grob')
+    return await fn()
+  } finally {
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+    await cdp.detach()
+  }
+}
+/** `fn` mit einem Finger auf der Seite: `tipp(x, y)` und `wische(x, y, dy)` wie am Handy. Rohe
+ *  Berührungen, aus denen Chromium selbst Klick oder Scrollen macht – die fertigen Gesten des
+ *  Protokolls (`Input.synthesizeTapGesture`, `synthesizeScrollGesture`) lösten beides nicht aus
+ *  (gemessen mit Electron 45, B22). */
+export async function mitFinger(w, fn) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+  return mitGrobemZeiger(w, async () => {
+    const cdp = await w.context().newCDPSession(w)
+    const beruehre = (type, ...punkte) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: punkte })
+    const wische = async (x, y, dy) => {
+      await beruehre('touchStart', { x, y })
+      for (let i = 1; i <= 12; i++) {
+        await beruehre('touchMove', { x, y: y + (dy * i) / 12 })
+        await pause(16)
+      }
+      await beruehre('touchEnd')
+    }
+    const tipp = async (x, y) => {
+      await beruehre('touchStart', { x, y })
+      await pause(50)
+      await beruehre('touchEnd')
+    }
+    try {
+      return await fn({ tipp, wische })
+    } finally {
+      await cdp.detach()
+    }
+  })
+}
 /**
- * `fn` in der Seite ausführen, während deren Uhr steht: `performance.now()` geht nur weiter, wenn
- * `fn` `window.uhrVor(ms)` ruft. Für zwei Klicks kurz nacheinander: Die Sperre der App dagegen
+ * Wie deutlich man die Knöpfe (CSS `knoepfe`) sieht: ihre Deckkraft mal die ihrer Leiste bis zur
+ * Kachel, die sie beim Darüberfahren zeigt (`group`) – je Wert einmal
+ */
+export const deckkraft = (page, knoepfe) =>
+  page.evaluate(
+    (sel) => [
+      ...new Set(
+        [...document.querySelectorAll(sel)].map((el) => {
+          let o = 1
+          for (let e = el; !e.matches('.group, .group\\/panel'); e = e.parentElement)
+            o *= Number(getComputedStyle(e).opacity)
+          return Math.round(o * 100) / 100
+        })
+      )
+    ],
+    knoepfe
+  )
+
+/**
+ * `fn` in der Seite ausführen, während deren Uhr steht: `performance.now()` und die Zeit der Klicks
+ * (`timeStamp`, danach rechnet die Sperre seit B52) gehen nur weiter, wenn `fn` `window.uhrVor(ms)` ruft. Für zwei Klicks kurz nacheinander: Die Sperre der App dagegen
  * (`lib/doppelklick.ts`, 0,3 s) liest diese Uhr. Stockt der Rechner zwischen den Klicks länger, wäre
  * sie sonst zu Recht vorbei und der Schritt rot (macOS in der CI, 344 ms, Lauf 51483886550).
  */
@@ -282,6 +345,8 @@ export async function mitStehenderUhr(page, fn, arg) {
     let jetzt = performance.now()
     performance.now = () => jetzt
     window.uhrVor = (ms) => (jetzt += ms)
+    window.echteZeit = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp')
+    Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get: () => jetzt })
   })
   try {
     return await page.evaluate(fn, arg)
@@ -290,6 +355,8 @@ export async function mitStehenderUhr(page, fn, arg) {
     await page.evaluate(() => {
       delete performance.now
       delete window.uhrVor
+      Object.defineProperty(Event.prototype, 'timeStamp', window.echteZeit)
+      delete window.echteZeit
     })
   }
 }
