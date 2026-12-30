@@ -22,7 +22,7 @@ export function KuerzelSettings(): JSX.Element {
             )}
           </h3>
           {/* überall gleich breit: Die Wirkungen stehen so in einer Flucht */}
-          <KuerzelListe eintraege={g.eintraege} className="grid-cols-[7rem_1fr] gap-y-0.5" />
+          <KuerzelListe eintraege={g.eintraege} className="grid-cols-[7rem_1fr] gap-y-0" />
         </section>
       ))}
     </div>

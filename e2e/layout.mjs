@@ -527,6 +527,14 @@ try {
             .map((e) => e.textContent)
         )
         assert.deepEqual(abgeschnitten, [])
+        // Linux und Mac haben breitere Schriften als Windows: Dort brachen zwei Zeilen um, und der
+        // Bereich scrollte. Mit Verdana fällt es überall auf
+        const breit = await page.addStyleTag({
+          content: '*:not(.font-mono) { font-family: Verdana, "DejaVu Sans" !important }'
+        })
+        const [hoch, platz] = await panel.evaluate((p) => [p.scrollHeight, p.clientHeight])
+        await breit.evaluate((s) => s.remove())
+        assert.ok(hoch <= platz, `scrollt mit breiter Schrift: ${hoch} > ${platz}`)
         await page.keyboard.press('Escape')
         await dlg.waitFor({ state: 'detached' })
       }

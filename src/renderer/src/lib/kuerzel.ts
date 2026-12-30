@@ -66,7 +66,7 @@ export const KUERZEL: readonly KuerzelGruppe[] = [
       { tasten: ['P', 'N'], wirkung: 'voriger / nächster Titel' },
       { tasten: ['↑', '↓'], wirkung: 'lauter / leiser' },
       { tasten: ['M'], wirkung: 'Stumm' },
-      { tasten: ['D'], wirkung: 'Diagnose, nur im Ausgabefenster' }
+      { tasten: ['D'], wirkung: 'Diagnose in der Ausgabe' }
     ]
   },
   {
@@ -74,7 +74,7 @@ export const KUERZEL: readonly KuerzelGruppe[] = [
     eintraege: [
       {
         tasten: [ersteUndLetzte(HOTKEYS.slice(0, 9)), ersteUndLetzte(HOTKEYS.slice(9))],
-        wirkung: 'Pads der Reihe nach, nur in „Live“'
+        wirkung: 'Pads im Modus „Live“'
       },
       { tasten: ['Leertaste', 'Esc'], wirkung: 'alles stoppen' }
     ]
