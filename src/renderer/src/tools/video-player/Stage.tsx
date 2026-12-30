@@ -206,7 +206,7 @@ export function Stage({
           weil oben rechts die FPS-Zahl der Engine steht; z-20, weil die Ebenen der Engine (z-index
           bis 10) sonst darüber lägen. Der Klick darf nicht zur Vorschau durchgehen – die schaltet
           sonst Live/Standbild um. */}
-          <div className="absolute left-1.5 top-1.5 z-20 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          <div className="absolute left-1.5 top-1.5 z-20 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 finger:opacity-50">
             <OverlayKnopf
               an={showFps}
               onClick={() => setShowFps((v) => !v)}

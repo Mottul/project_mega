@@ -14,6 +14,7 @@ const all = [
   'tone-generator',
   'show-check',
   'info-zeile',
+  'leiste',
   'schublade-gruppen',
   'doppelklick',
   'timer',

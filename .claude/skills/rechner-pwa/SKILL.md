@@ -189,7 +189,7 @@ Leitbild und Teil K.
   `click()` aus JavaScript, Felder mit dem nativen `value`-Setter (siehe „Prüfen“). Dort ist der
   Zeiger grob: das ist der Fall am Handy, das E2E misst mit der Maus (niedriger). Soll das E2E
   eine Höhe wie am Handy prüfen, schaltet es den groben Zeiger per CDP ein (`mitGrobemZeiger` in
-  `e2e/layout.mjs`: `Emulation.setTouchEmulationEnabled` macht `pointer: coarse` und
+  `e2e/harness.mjs`: `Emulation.setTouchEmulationEnabled` macht `pointer: coarse` und
   `hover: none` wahr, still in einem versteckten Electron-Fenster nachgeprüft) – mit der Maus lag
   der Curving-Rechner mit „Kreis“ auch am alten Stand unter 657 px. Ob ein Teil die
   Höhe mitbestimmt (etwas absolut Gelegtes wie die Draufsicht ragt sonst unbemerkt in
@@ -256,7 +256,7 @@ Leitbild und Teil K.
   rückt die Blase nach. **Jedes Wischen beginnt mit `pointerdown`:** Wer am Handy etwas beim Tippen
   daneben schließt, wartet auf `pointerup` nahe am Aufsetzen (unter 10 px) und lässt es bei
   `pointercancel` offen – das kommt, sobald der Browser den Finger zum Scrollen nimmt (B22; vorher
-  ging die Blase zu, bevor etwas scrollte). Nachstellen im E2E: `mitFinger()` in `e2e/layout.mjs`; unter
+  ging die Blase zu, bevor etwas scrollte). Nachstellen im E2E: `mitFinger()` in `e2e/harness.mjs`; unter
   Android am Gerät bestätigt (25. Dezember 2026).
   Ändert eine Wahl, was ein Ergebnis bedeutet, sagt es das ⓘ der Karte nur bei
   dieser Wahl (Stromlast dreiphasig) – keine Zeile mehr in der Karte. Die Blase klappt nicht nach

@@ -191,17 +191,26 @@ export function ManualsLibrary(): JSX.Element {
             label="Import"
             kind="job"
             active={importing}
+            statusKuerzt
             status={
-              importing || progress ? (
-                <span className="truncate text-muted-foreground">
-                  {progress
-                    ? `${PROGRESS_LABEL[progress.phase]} · ${basename(progress.file)} (${progress.fileIndex}/${progress.fileCount})${
-                        progress.page && progress.pageCount
-                          ? ` · Seite ${progress.page}/${progress.pageCount}`
-                          : ''
-                      }`
-                    : 'Import läuft…'}
+              progress ? (
+                // Gekürzt wird nur der Dateiname, nie Schritt und Zähler
+                <span className="flex min-w-0 text-muted-foreground">
+                  <span className="shrink-0 whitespace-pre">
+                    {`${PROGRESS_LABEL[progress.phase]} · `}
+                  </span>
+                  <span className="truncate" title={basename(progress.file)}>
+                    {basename(progress.file)}
+                  </span>
+                  <span className="shrink-0 whitespace-pre">
+                    {` (${progress.fileIndex}/${progress.fileCount})`}
+                    {progress.page && progress.pageCount
+                      ? ` · Seite ${progress.page}/${progress.pageCount}`
+                      : ''}
+                  </span>
                 </span>
+              ) : importing ? (
+                <span className="text-muted-foreground">Import läuft…</span>
               ) : summary ? (
                 <span className="text-muted-foreground">
                   Import abgeschlossen: {summary.imported} neu, {summary.skipped} übersprungen

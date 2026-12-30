@@ -24,6 +24,7 @@ Arbeitet gerade jemand am Rechner: siehe „Unsichtbar und stumm“ unten.
 | `schublade-gruppen.mjs` | Schublade in Gruppen (B35): Video-Player und Stage-Timer mit Inhalt, Ablauf, Ausgaben, Erweitert in fester Reihenfolge, Ausgaben so benannt wie die Schalter der Leiste, Import zugeklappt; Timer oder Uhr über der Vorschau (als Uhr fällt „Ablauf“ weg), „Handy & Browser“ ohne Start-Knopf; im Dialog „Linien“: keine Überschrift, Linie ab der zweiten Gruppe (`getComputedStyle(g, '::before')`), mindestens 70 px kürzer. Gemeinsame Bausteine (Schritt 2): NDI in Player und Timer mit Kopf „„Name“ · B × H · fps“, mit Binding dieselben Felder (Ton nur im Player), ohne der Hinweis; Auflösung in Player („Wand-Auflösung“), Testbild („Auflösung“) und Video-Generator („Größe“) mit Breite, Höhe, vier Vorgaben (`aria-pressed`) und „Aus LED-Wall“ (frischer Konfigurator: 1920 × 1200, Herkunft darunter). Aktionen raus aus der Schublade (Schritt 3): Menü „Vorlagen ▾“ (`getByRole('menu', { name: 'Vorlagen' })`) in Testbild, LED-Wall und Packliste – speichern über den Namensdialog, laden (Testbild: Auflösung 1280 statt 1920), löschen per `aktion` mit `stubConfirm` (danach „Noch keine gespeichert.“), die alten Abschnitte fehlen; Medien-Info „Kopieren & Export“ in der Arbeitsfläche, OSC-Monitor nur in der Leiste, Anmeldung nicht mehr im Downloader, Jingle „Set „Set 2“ löschen“ neben „+“; Encoder im Player nur angezeigt, „Ändern …“ öffnet den Dialog auf „Programme“ (`aria-selected`), dort „Nur CPU“ und „Cookies aus“ bis in settings.json. Die übrigen Werkzeuge (Schritt 4): je Werkzeug Gruppen und Abschnittstitel ab Werk gegen `SCHUBLADEN`, Reihenfolge gegen `ORDNUNG`, kein Abschnitt außerhalb einer Gruppe, jede Ausgabe mit Knopf gleichen Namens in der Leiste, „Erweitert“ zu (NovaStar ist seit W4 ein kleines Werkzeug ohne Schublade); OSC: ohne Auswahl keine Gruppe „Auswahl“, nach „+ Widget“ steht sie oben; LED-Wall: Modul als `group` „Modul“ über der `region` „Kennzahlen“, Schublade ab Werk ohne Scrollen, uS2+ bringt Curving; seit B28 je Modul-Knopf genau über zwei Kennzahlen (Kanten ±1 px), mindestens 56 px hoch, das gewählte mit der Akzentfarbe als Fläche (Vergleich mit einem Probe-Element `hsl(var(--primary))`, nach dem Ende von `transition-colors`), Mauszeiger `pointer`, Auswahlkreis `[data-auswahlkreis]`, Moduldaten im Tooltip (`title`), keine Zeile daneben; Platz: 1366 × 768 scrollt nicht, bei 1024 × 600 ist die Arbeitsfläche nicht höher als ihre Mindesthöhe (34rem), gemessene Höhen im Protokoll; Mini-Manual: `prueflisten` in `tool-main`, zugeklappt. Die Einstellung im Test über den Dialog setzen: `api.setSettings` erreicht das eigene Fenster nicht, nur die anderen. Still |
 | `doppelklick.mjs` | Doppelklick auf ✕ oder Papierkorb (B43) in jeder Liste, die ohne Rückfrage löscht und nachrückt: Packliste (Positionen; Kategorien bei 1024 px, da eine Spalte), Musik im Video-Generator, Dateien im Video-Konverter, Mini-Manual (Geräte, Ausgänge, Zugänge, Kontakte, Schritte, Blöcke, leere Seiten eines Bedienfelds, Schritte eines Fehlerfalls), Builder der LED-Wall, OSC (Einträge, Zuordnungen), Medien-Info („Entfernen“ unter der Liste, 14 Dateien), Import-Liste des Players (sechs Schein-Aufträge über ersetzte IPC-Handler, kein ffmpeg), Kontakte im Firmenprofil, Stern (in den Favoriten und, bei 820 px, unter „Alle“) und Kategorien der Favoriten, Referenzen im RTA. Zwei Klicks auf dieselbe Stelle, nach der angehaltenen Uhr der Seite 80 ms auseinander, entfernen genau einen Eintrag, ein dritter nach 0,4 s den nächsten (`pruefeDoppelklick` aus dem Harness). Dazu der YouTube-Downloader gleich nach dem Öffnen (drei Schein-Downloads): Seine Reihenfolge steht von Anfang an, der zweite Klick trifft nichts. Und der Video-Konverter (B45, drei Schein-Aufträge): zwei echte Mausklicks auf „Abbrechen“ brechen einen Auftrag ab, das Werkzeug bleibt offen, und die Lupe daneben steht still. Dazu fünf Schritte „Leiste, …“ (B46, alles mit Schein-Antworten, kein Fenster geht auf): Ein Doppelklick auf „Konvertieren“ (linker und rechter Rand), „Vollbild starten“ und „beenden“, „Scannen“ und „Stopp“ zählt einmal, der Knopf steht danach an derselben Stelle; „Laden“ lädt, ein einzelner Klick auf „Prüfe…“ bricht ab; „Stopp“ im Jingle-Player (stille Datei) steht beim Start still und stoppt sofort, das kleine am laufenden Pad ist ein gefülltes Quadrat (B4, `getComputedStyle(rect).fill` ist nicht `none`; „Stopp (Esc)“ prüft `layout.mjs`, den Stage-Timer `timer-layout.mjs`). Eine neue Liste dieser Art bekommt hier eine Zeile `liste({ name, vorbereiten, knopf, eintrag, n })`; die Playlist prüft `player-layout.mjs`, die Abschnitte `timer-layout.mjs`. Still, etwa eine Minute |
 | `info-zeile.mjs` | Info-Zeile der Kopfzeile (B34): Kachel und Stern auf dem Startbildschirm, Checkbox mit ⓘ im Werkzeug (Name und nur der erste Satz, höchstens zwei Zeilen), Tab, nichts hinter einem modalen Dialog, kleines Fenster (Höhe erst messen, wenn main sie dem Inhalt angepasst hat; ein langer `data-info` per `evaluate` bricht auf zwei Zeilen um – Kopf und Fenster bleiben gleich hoch, denn die Zeile liegt `absolute` über dem freien Platz), keine Zeile in einer Ausgabe; mit `MOTTULBOX_TEST_AKKU=1` die Akku-Tönung, die bleibt, während ihr Text weicht (bei ruhender Maus nur 3 s – auch `show-check.mjs` wartet deshalb bis zu 10 s auf den Text, die Maus liegt dort nach „Erneut prüfen“ auf dem Knopf). Name und Text der Zeile stehen nur als CSS-Inhalt im Bild – lesen über `data-name`/`data-text`, `innerText` ist leer. Vor jedem Messen die Maus auf den freien Platz der Kopfzeile (`header [data-info-aus]`) fahren: Nach einem Seitenwechsel beschreibt die Zeile sonst, was unter der ruhenden Maus liegt, und verdeckt die Akku-Warnung. **Ein Satz für alles** (Stage-Timer leer, mit Abschnitten und als Uhr, Video-Player mit zwei Medien und einem gescheiterten Import, offene Ausgabe als Fenster): `ohneSatz(p, auswahl)` fährt jedes sichtbare Element an und liefert, wo der Satz fehlt oder nicht in zwei Zeilen passt; gesperrte Knöpfe zählen mit, was die Maus nicht trifft (Pfeile der Playlist), bekommt den Fokus. `anzeigenOhneSatz` nimmt dazu, was kein Bedienelement ist (Restzeit, „Danach“, Anzahl im Kopf eines Felds), `allesAuf` klappt die Schublade auf, `menue` öffnet ein Menü. Mit `E2E_SAETZE=1` druckt das Skript jeden Satz – durchlesen, der Test prüft nur, dass einer da ist |
+| `leiste.mjs` | Leiste unter der Kopfzeile gleich hoch, egal wie lang der Name darin ist (B62): Stage-Timer, LED-Wall, Packliste, Testbildgenerator, Import der Bedienungsanleitungen (Meldung `manuals:importProgress` vom main nachgestellt), je kurz und lang bei 960 bis 1366 px; nichts ragt heraus, Zeit und Zähler ungekürzt. Den Video-Player prüft `player-layout.mjs`. Neues Werkzeug mit einem Namen in der Leiste: Zeile hier ergänzen |
 | `show-check.mjs` | Show-Check (kleines Fenster, nur App): sieben Zeilen mit `data-stufe` in fester Reihenfolge (erster Probelauf der Encoder bis 45 s), Gesamtampel, „Erneut prüfen“; Akku-Warnung über `MOTTULBOX_TEST_AKKU=1` (main spielt Akku vor, nur ungepackt) und still „etwas läuft“ per `api.setAktiv('jingle', true)` – getönte Kopfzeile (`akku-hinweis`) im Hauptfenster und im kleinen Fenster, gleich hoch wie ohne; geht wieder mit `setAktiv(…, false)`. Die Knöpfe „Einstellungen …“ nie klicken: Sie öffnen die echten Systemeinstellungen |
 | `toneTap.mjs` | kein Skript: Analysator vor jedem Ausgang (links, rechts, Summe), `record` (je Messung Wanduhr und Zeit des Audio-Kontexts), `hang` (Seite blockieren, danach Spitze messen), `onsets` mit Hysterese (`timeCol: AUDIO_MS` für Takte), `checkBeatGaps` (Schlagabstände im Takt, ein ausgelassener Schlag erlaubt), `aufnahmeLage` (für die Fehlermeldung: hing die Seite, oder stockte die Audioausgabe?) – für `testton.mjs` und `tone-generator.mjs` |
 | `timer.mjs` | Startbildschirm-Status, Ausgabe schließen bei minimiertem Hauptfenster, Bühnen-Anzeige im Browser, Abbruch/Neuverbindung, Zeitzone, toter Strom |
@@ -74,7 +75,8 @@ Helfer in `e2e/harness.mjs`: `launchApp`, `openRoute`, `waitFor` (statt `sleep`)
 `stubConfirmSequence`, `holdConfirm`/`resolveConfirm`, `beendenNennt` (Beenden anstoßen, mit
 „Abbrechen“ antworten: welche Zeilen nennt „Wirklich beenden?“), `openBrowserWindow`, `findFfmpeg`,
 `portFree`, `frierbareWeiterleitung` (Verbindung einfrieren), `mitStehenderUhr` (`performance.now()`
-der Seite anhalten), `Skip` (Schritt überspringen), `runSteps` (✓/✗/–, Exit-Code 1 bei Fehlern).
+und `timeStamp` der Seite anhalten), `mitFinger`/`mitGrobemZeiger` (Berührungen), `deckkraft` (wie
+deutlich man Knöpfe sieht, die beim Darüberfahren erscheinen), `Skip` (Schritt überspringen), `runSteps` (✓/✗/–, Exit-Code 1 bei Fehlern).
 
 `openRoute` setzt nur den Hash und wartet nicht aufs Rendern. Beim Wechsel zwischen Werkzeugen
 deshalb erst warten, bis die alte Leiste weg ist (`getByTestId('tool-bar').waitFor({ state:
@@ -120,7 +122,7 @@ ohne Fokus, nicht in der Taskleiste, die Maus geht hindurch, der Ton ist aus. F�
 offen (`isVisible()`), gezeichnet wird mit voller Rate (gemessen 59 Bilder/s).
 
 - Skripte ohne Ausgaben und ohne echten Fensterfokus laufen so: `player-layout`, `layout`,
-  `doppelklick`, `timer-layout`, `smoke`, `info-zeile`, `schublade-gruppen`, `mini-manual`,
+  `doppelklick`, `timer-layout`, `smoke`, `info-zeile`, `leiste`, `schublade-gruppen`, `mini-manual`,
   `mini-manual-layout`, `video-generator-layout`, `jetzt-live` und `playlist-lauf` (Ausgaben nur als
   Fenster), `steuerseiten`. Braucht ein
   Schritt den echten Fokus oder prüft er das Vollbild auf dem Monitor, entscheidet die CI.
@@ -246,9 +248,8 @@ eigener Branch mit einem eigenen kleinen Ablauf misst in etwa 10 min (PR 358, 26
   Werkzeugs ersetzen und das eine Element auslassen.
 - **Einen Schritt allein laufen lassen (`E2E_NUR`) heißt auch: ohne die Fenstergröße der Schritte davor.**
   `info-zeile` war so mit drei Sätzen „zu lang“ rot, im ganzen Lauf grün (26.12.2026).
-- **Bei 1024 px ist der Video-Player nicht immer gleich hoch:** Mit einem langen laufenden Titel bricht die
-  Leiste um, und die Listen werden 28 px niedriger (B62). Wer dort Zeilen zählt, misst mit dem Titel, der
-  dann läuft – oder nimmt 1366 px.
+- **Bricht die Leiste um, sind die Listen darunter 28 px niedriger** (B62) – unter Linux früher als unter
+  Windows, weil die Schrift breiter ist. In Werkzeugen mit `statusKuerzt` geschieht das nicht mehr.
 - **Abgeschnittenen Text prüfen:** bei `truncate` `scrollWidth > clientWidth + 1`, bei
   `line-clamp` `scrollHeight > clientHeight + 1` (Chromium meldet dort die volle Höhe), Zeilen als
   `scrollHeight / lineHeight` (`e2e/smoke.mjs`). **Schriften sind je System verschieden breit:**
@@ -586,7 +587,10 @@ eigener Branch mit einem eigenen kleinen Ablauf misst in etwa 10 min (PR 358, 26
   Recht vorbei, der Schritt rot, obwohl die App richtig lag. So eine Härtung in beide Richtungen
   gegenprüfen: Mit einem Hänger von 400 ms vor dem zweiten Klick (Schleife über `Date.now()`, in einer
   Kopie des Ordners `e2e`) ist der alte Helfer rot und der neue grün, ohne Sperre in der App sind es
-  beide. Was am Gerät bei einem echten Hänger passiert, prüft das nicht (B52).
+  beide. Einen echten Hänger prüft der Schritt zu B52 in `e2e/timer-layout.mjs`: Mausklicks per CDP
+  (`Input.dispatchMouseEvent`) 120 ms auseinander, dazwischen hält eine Schleife die Seite 450 ms an.
+  `el.click()` taugt dafür nicht, sein `timeStamp` entsteht erst beim Aufruf; ohne Hänger geht es mit einem
+  `new MouseEvent()`, das man später abschickt (`e2e/steuerseiten.mjs`).
   Läuft die Sperre über `setTimeout` statt über diese Uhr (`useSchild`), die Zeitgeber mit 300 ms
   zurückhalten, bis beide Klicks da sind (`schildBleibt` in `e2e/player-layout.mjs`, B25).
   **Eine Sperre hat mehrere Auslöser, jeder braucht seinen Fall:** Der
@@ -652,11 +656,13 @@ eigener Branch mit einem eigenen kleinen Ablauf misst in etwa 10 min (PR 358, 26
   `ELECTRON_OVERRIDE_DIST_PATH=<…>/node_modules/electron/dist` nimmt für den Lauf eine bekannte
   `electron.exe` derselben Version.
 - **Mit dem Finger tippen und wischen:** `mitFinger(w, async ({ tipp, wische }) => …)` in
-  `e2e/layout.mjs` schickt einzelne Berührungen (`Input.dispatchTouchEvent`), Chromium macht daraus
+  `e2e/harness.mjs` schickt einzelne Berührungen (`Input.dispatchTouchEvent`), Chromium macht daraus
   Klick oder Scrollen samt `pointercancel`. Die fertigen Gesten `Input.synthesizeTapGesture` und
   `synthesizeScrollGesture` lösten beides nicht aus, es kamen nur `pointerdown` und `pointerup` an
   (gemessen am 23.12.2026 mit Electron 45.7, B22). Zum Wischen an einer Stelle aufsetzen, an der
-  nichts zu bedienen ist, und auf die neue Lage warten statt auf eine Zeit.
+  nichts zu bedienen ist, und auf die neue Lage warten statt auf eine Zeit. Ein Tipp ins Leere trifft den
+  nächsten Knopf im Umkreis: (4, 4) öffnete das App-Menü, und erst die Schritte danach waren rot
+  (30.12.2026). Darum auf eine Überschrift mitten in einem Feld tippen.
 - **Testmedien per lavfi** (`findFfmpeg()`), ohne ffmpeg `throw new Skip(…)`.
 - **Mikrofon einspeisen:** `launchApp({ args: ['--use-fake-device-for-media-stream',
   '--use-file-for-fake-audio-capture=<datei.wav>'] })` (Beispiel `e2e/rta.mjs`). **Nicht**

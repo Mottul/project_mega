@@ -38,8 +38,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import {
+  deckkraft,
   findFfmpeg,
   launchApp,
+  mitFinger,
   mitStehenderUhr,
   openRoute,
   resolveConfirm,
@@ -740,6 +742,46 @@ try {
         ]
       ]
     }),
+    [
+      'Finger: Nach einer Berührung sieht man die Knöpfe an den Kacheln der Bibliothek und über der Vorschau halb, mit der Maus wieder nur beim Darüberfahren (B53)',
+      async () => {
+        await fenster(1366, 768, false)
+        const KNOEPFE = [
+          '[data-testid="feld-bibliothek"] [title="Zur Playlist hinzufügen"]',
+          '[data-testid="feld-bibliothek"] [title="Aus der Bibliothek löschen"]',
+          '[data-testid="feld-buehne"] [title^="FPS-Anzeige"]'
+        ]
+        const zeigt = async (soll, wann) => {
+          for (const k of KNOEPFE) {
+            await waitFor(
+              async () => isDeepStrictEqual(await deckkraft(page, k), [soll]),
+              2_000,
+              50
+            )
+            assert.deepEqual(await deckkraft(page, k), [soll], `${wann}: ${k}`)
+          }
+        }
+        /** Eine echte Bewegung der Maus, an eine Stelle ohne Kachel */
+        const maus = async () => {
+          await page.mouse.move(1, 1)
+          await page.mouse.move(4, 4)
+        }
+        await maus()
+        await zeigt(0, 'mit der Maus')
+        await mitFinger(page, async ({ tipp }) => {
+          // Auf eine Überschrift: Am Rand sucht sich Chromium den nächsten Knopf, hier das App-Menü
+          const r = await page
+            .getByTestId('feld-bibliothek')
+            .getByText('Bibliothek', { exact: true })
+            .boundingBox()
+          await tipp(r.x + r.width / 2, r.y + r.height / 2)
+          await zeigt(0.5, 'nach einem Tipp')
+        })
+        assert.equal(await page.locator('[role="dialog"]').count(), 0, 'der Tipp öffnet nichts')
+        await maus()
+        await zeigt(0, 'wieder mit der Maus')
+      }
+    ],
     [
       'Leiste gleich hoch, egal wie lang der laufende Titel ist: Die Arbeitsfläche springt nicht (B62)',
       async () => {
