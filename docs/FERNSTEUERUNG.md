@@ -104,6 +104,118 @@ läuft, solange die Fernsteuerung des Stage-Timers eingeschaltet ist.
 Ist ein Werkzeug in mehreren Fenstern offen, gehen Befehle vom Handy nur an das Fenster, dessen
 Stand das Handy zeigt – nichts wird doppelt abgespielt.
 
+## Steuern aus eigenen Programmen
+
+Was die Steuerseiten am Handy können, geht auch aus Companion, einem Stream-Deck-Plugin oder einem
+eigenen Skript: ein HTTP-`POST` mit einem Befehl als JSON.
+
+- **Adresse:** `http://<IP-des-Rechners>:<Port>/api/command`, der Port steht unten je Werkzeug.
+  Dieselben Befehle nimmt die Fernsteuer-App unter Port 8090 an, z. B. `…:8090/player/api/command`.
+  Es gelten die Ports ab Werk, im Werkzeug lassen sie sich ändern.
+- **Voraussetzung:** „Handy“ ist im Werkzeug eingeschaltet. Video-Player und Stage-Timer müssen dafür nicht
+  offen sein, Jingle-Player und OSC-Steuerung schon.
+- **Kein Passwort, keine besonderen Kopfzeilen.** Wer eine `Origin`-Kopfzeile mitschickt, bekommt
+  meist 403: So weist die App fremde Websites ab.
+- **Nur `POST`.** Ein einfacher Aufruf der Adresse (`GET`) löst nichts aus.
+- **Antwort:** `{"ok":true}` heißt „angekommen“. Einen Befehl mit unbekanntem Namen oder falschem Feld
+  verwirft die App; nur der Video-Player sagt das mit `{"ok":false}`. Ob etwas geschah, zeigt der Stand.
+- **Stand lesen:** `GET …/api/state` liefert ihn als JSON, `GET …/api/events` schickt jede Änderung von
+  selbst (Server-Sent Events; auf einem ruhigen Strom jede Sekunde `{"type":"ping"}`).
+
+**Companion:** eine Verbindung „Generic HTTP“, Aktion „POST“, die Adresse von oben und als Body einen
+Befehl aus den Tabellen. Zum Ausprobieren in der Eingabeaufforderung oder im Terminal:
+
+```
+curl -d "{\"type\":\"play\"}" http://192.168.1.20:8088/api/command
+```
+
+In der PowerShell:
+
+```
+Invoke-RestMethod -Method Post http://192.168.1.20:8088/api/command -Body '{"type":"play"}'
+```
+
+Lieber den Zielzustand schicken (`play`, `pause`) als umschalten (`toggle`): Kommt ein Befehl doppelt an,
+bleibt es dabei. Plätze zählen überall ab 0, der erste Titel hat `"index":0`.
+
+### Video-Player (Port 8088)
+
+| Befehl | Wirkung | Werte |
+| ------ | ------- | ----- |
+| `{"type":"play"}` | spielen | |
+| `{"type":"pause"}` | anhalten | |
+| `{"type":"toggle"}` | umschalten | |
+| `{"type":"next"}` | nächster Titel | |
+| `{"type":"prev"}` | voriger Titel | |
+| `{"type":"goto","index":2}` | Titel der laufenden Playlist starten | Platz ab 0 |
+| `{"type":"seek","positionSec":30}` | an eine Stelle im Titel springen | Sekunden, 0 bis 86400 |
+| `{"type":"replace","mediaIds":["…"],"name":"Pause","index":0}` | andere Playlist starten | bis 1000 Medien; `name` (▶ am Reiter) und `index` (Titel, mit dem sie beginnt) dürfen fehlen |
+| `{"type":"add","mediaIds":["…"],"at":1}` | Medien in die laufende Playlist | bis 1000; ohne `at` ans Ende |
+| `{"type":"remove","index":2,"mediaId":"…"}` | Titel aus der laufenden Playlist nehmen | mit `mediaId` nur, wenn dort noch dieses Medium steht; ohne zählt nur der Platz |
+| `{"type":"move","from":3,"to":0}` | Titel verschieben | Plätze ab 0 |
+| `{"type":"setVolume","volume":0.8}` | Lautstärke | 0 bis 1 |
+| `{"type":"setMuted","muted":true}` | stumm | `true`, `false` |
+| `{"type":"setLoop","loop":"all"}` | wiederholen | `none`, `one` (Titel), `all` (Playlist) |
+| `{"type":"setShuffle","shuffle":true}` | Zufall | `true`, `false` |
+| `{"type":"setTransition","transition":"crossfade","transitionMs":800}` | Übergang | `cut`, `crossfade`; Dauer 100 bis 5000 ms, darf fehlen |
+| `{"type":"setImageDuration","seconds":10}` | Standzeit der Bilder | 1 bis 3600 s |
+| `{"type":"setDefaultFit","fit":"blur"}` | Aufbereitung neuer Uploads | `blur`, `bars` (Letterbox), `stretch`, `original` |
+
+Die Kennungen der Medien (`id`) nennt `GET …/api/library`. Gespeicherte Playlists stehen im Stand unter
+`savedPlaylists`, mit `name` und `mediaIds`: beides so an `replace` geben, und sie läuft.
+
+### Jingle-Player (Port 8089)
+
+| Befehl | Wirkung | Werte |
+| ------ | ------- | ----- |
+| `{"type":"trigger","padId":"…"}` | wie ein Klick auf das Pad | ein Pad im Modus „Toggle“ schaltet um |
+| `{"type":"setPlaying","padId":"…","playing":true}` | Pad starten oder stoppen | läuft es schon (nicht), geschieht nichts |
+| `{"type":"stopAll"}` | alles stoppen | |
+
+Die Kennungen der Pads stehen im Stand unter `pads` (`id`, `label`), aber nur die der Bank, die am Rechner
+offen ist. `playing` nennt, was läuft.
+
+### OSC-Steuerung (Port 8091)
+
+Hier heißt das erste Feld `kind`. `id` ist die Kachel; die Kennungen stehen im Stand unter `widgets`, mit
+`type`, `label`, `min` und `max`. Gesendet wird die OSC-Adresse der Kachel.
+
+| Befehl | Wirkung | Werte |
+| ------ | ------- | ----- |
+| `{"kind":"fader","id":"…","value":0.5}` | Fader stellen | `min` bis `max` der Kachel, die App begrenzt nicht |
+| `{"kind":"toggle","id":"…","on":true}` | Schalter | `true`, `false` |
+| `{"kind":"button","id":"…","down":true}` | Taster drücken, mit `false` loslassen | beide schicken, sonst bleibt er gedrückt |
+| `{"kind":"xy","id":"…","x":0.5,"y":0.5}` | XY-Feld | wie beim Fader |
+| `{"kind":"color","id":"…","r":1,"g":0.5,"b":0,"a":1}` | Farbe | je 0 bis 1; `a` darf fehlen (1) |
+| `{"kind":"select","id":"…","index":1}` | Auswahl | Platz ab 0 |
+| `{"kind":"bank","id":"…","index":1,"value":1}` | Feld einer Bank | Schalter und Taster: 1 an, 0 aus; Potis: ihr Wert |
+| `{"kind":"knob","id":"…","value":0.5}` | Poti | wie beim Fader |
+| `{"kind":"knobStep","id":"…","delta":1}` | Endlos-Poti, ein Schritt | 1 oder −1 |
+| `{"kind":"selectSet","id":"…"}` | Set wechseln | Kennung aus `sets` im Stand |
+
+Wer nur OSC senden will, schickt es besser direkt an MadMapper oder das Pult. Diese Befehle lohnen sich,
+wenn die Oberfläche am Rechner mitgehen soll.
+
+### Stage-Timer (Port 8092)
+
+| Befehl | Wirkung | Werte |
+| ------ | ------- | ----- |
+| `{"type":"start"}` | starten, nach einer Pause weiter | |
+| `{"type":"pause"}` | anhalten | |
+| `{"type":"toggle"}` | umschalten | |
+| `{"type":"reset"}` | Abschnitt auf volle Zeit | läuft er, läuft er weiter |
+| `{"type":"resetAll"}` | stopp, zurück zum ersten Abschnitt | |
+| `{"type":"next"}` | nächster Abschnitt | läuft der Timer, läuft er weiter |
+| `{"type":"prev"}` | voriger Abschnitt | ebenso |
+| `{"type":"goto","index":2}` | Abschnitt anspringen | Platz ab 0 |
+| `{"type":"adjust","deltaSec":60}` | Restzeit ändern | Sekunden, −3600 bis 3600 je Befehl |
+| `{"type":"message","text":"Bitte zum Ende kommen","flash":true}` | Nachricht an die Bühne | bis 200 Zeichen; `flash` blinkt, darf fehlen |
+| `{"type":"clearMessage"}` | Nachricht wegnehmen | |
+| `{"type":"setDisplayMode","mode":"clock"}` | Bühne zeigt Timer oder Uhr | `timer`, `clock` |
+
+Im Stand: `remainingSec` (Restzeit, beim Überziehen negativ), `running`, `current` (Abschnitt ab 0) und
+`segments`.
+
 ## Vollbild
 
 - **iPhone:** Vollbild gibt es nur als Web-App vom Home-Bildschirm – in Safari *Teilen → „Zum
@@ -125,11 +237,6 @@ Stand das Handy zeigt – nichts wird doppelt abgespielt.
   IP-Adresse aus dem QR-Code oder den Namen des Rechners (`regie-pc`, `regie-pc.local`,
   `regie-pc.fritz.box`). Ein anderer Name, der nur auf den Rechner zeigt (eigener DNS-Eintrag,
   Reverse-Proxy), wird abgewiesen – dann die IP-Adresse nehmen.
-- **Steuern aus eigenen Programmen** (Companion, Stream Deck, Skripte) geht wie bisher: ein
-  POST an `api/command` ohne `Origin`-Kopfzeile. Zum Umschalten mit einer Taste gibt es weiter
-  `toggle` (Player, Timer) und `trigger` (Jingle-Pad). `remove` des Players entfernt, was an dem
-  Platz `index` steht; mit der Kennung des Mediums dazu (`mediaId`) nur, wenn dort noch dieses
-  steht. Wer `api/events` mitliest: Auf einem ruhigen Strom kommt jede Sekunde `{"type":"ping"}`.
 - **Der Rechner bleibt wach**, solange ein Gerät verbunden ist – ein Handy als Jingle-Fernbedienung
   soll auch nach einer halben Stunde Pause noch auslösen. Verlässt ein Gerät das WLAN, ohne die
   Seite zu schließen, gilt es noch einige Minuten als verbunden.

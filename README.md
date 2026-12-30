@@ -9,7 +9,7 @@ Rigging und Projektion. Läuft offline – Internet braucht nur der YouTube-Down
   gerade läuft, und ordnet Favoriten in eigenen Kategorien.
 - **Show-tauglich:** Vollbild-Ausgaben auf wählbarem Monitor (oder als Fenster, zweimal Esc
   schließt), optional NDI, eine Fehlergrenze je
-  Werkzeug und eine gesperrte Kundenansicht (Start direkt in einem Werkzeug, Strg+Shift+K beendet
+  Werkzeug und eine gesperrte Kundenansicht (Start direkt in einem Werkzeug, Strg+Umschalt+K beendet
   sie).
 - **Handy als Fernbedienung:** Video-Player, Jingles, OSC-Pult und Stage-Timer im WLAN steuern.
 - **Ein Konvertierungs-Kern:** Video-Konverter, Player-Import und Testbild-Export nutzen dieselbe

@@ -34,6 +34,7 @@ import {
   ToolBar,
   ToolShell
 } from '@renderer/components/ToolShell'
+import { KuerzelListe } from '@renderer/components/KuerzelListe'
 import { Alert } from '@renderer/components/ui/alert'
 import { Button } from '@renderer/components/ui/button'
 import { Card } from '@renderer/components/ui/card'
@@ -44,6 +45,7 @@ import { Segmented } from '@renderer/components/ui/segmented'
 import { Select } from '@renderer/components/ui/select'
 import { TextField } from '@renderer/components/ui/text-field'
 import { api } from '@renderer/lib/api'
+import { kuerzelVon } from '@renderer/lib/kuerzel'
 import { updateSettings, useSettings } from '@renderer/lib/settings'
 import { flag, usePersistentState, type Codec } from '@renderer/lib/usePersistentState'
 import { SeiteAux } from './SeiteAux'
@@ -53,13 +55,6 @@ import { SeiteMedien } from './SeiteMedien'
 import { SeiteMischen } from './SeiteMischen'
 import { UebergangSpalte } from './UebergangSpalte'
 import { useAtem } from './useAtem'
-
-const TASTEN: [string, string][] = [
-  ['1–9', 'Vorschau'],
-  ['Umschalt + 1–9', 'Programm'],
-  ['Leertaste', 'Cut'],
-  ['Eingabe', 'Auto']
-]
 
 const SEITEN = [
   { id: 'mischen', label: 'Mischen', icon: SlidersVertical },
@@ -294,14 +289,7 @@ export function AtemControl(): JSX.Element {
               </Field>
             </PanelSection>
             <PanelSection id="tastatur" title="Tastatur" icon={Keyboard} defaultOpen={false}>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                {TASTEN.map(([taste, wirkung]) => (
-                  <div key={taste} className="contents">
-                    <dt className="font-mono text-xs leading-5 text-muted-foreground">{taste}</dt>
-                    <dd>{wirkung}</dd>
-                  </div>
-                ))}
-              </dl>
+              <KuerzelListe eintraege={kuerzelVon('atem-control')} />
             </PanelSection>
           </PanelGroup>
         </>

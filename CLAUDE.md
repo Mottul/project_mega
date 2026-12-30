@@ -89,6 +89,8 @@ Fenster und IPC an – Versionen von Hilfsprogrammen über `services/binaryVersi
   Mini-Manual, Netzwerk-Scanner, Medien-Info, Video-Konverter, RTA, Testtongenerator, NovaStar) nutzen `debouncedStorage()` aus
   `@renderer/lib/persistStorage` (NIE die synchrone Default-Storage – Tipp-Lag), tragen
   eine `version` (migrierbar) und rufen `syncAcrossWindows(store)` (Fenster-Abgleich).
+- **Tastenkürzel** stehen alle in `@renderer/lib/kuerzel` (Übersicht im Einstellungs-Dialog, ⓘ, Menüs);
+  ein neues dort eintragen, nie abschreiben.
 - **Eingabefelder mit Puffer:** immer `useDraft()` aus `@renderer/lib/useDraft`
   verwenden (externer Wert wird nur unfokussiert übernommen).
 - **Löschen ohne Rückfrage** (✕, Papierkorb) in einer Liste, die nachrückt: immer über
@@ -204,7 +206,7 @@ NDI, ENTWICKLUNG (Setup, Aufbau, Paketierung), SICHERHEIT, PLAN (Gesamtplan), IN
 Was ansteht, steht NUR im Gesamtplan `docs/PLAN.md`: Leitbild (sieben Regeln und zwei Muster für
 die Bedienung – Arbeitsfläche nach dem Video-Player, kleines Werkzeug nach Testtongenerator und
 RTA – mit Messwerten je Werkzeug), Pakete mit Kennung (B2, F3, S1 …), Reihenfolge, Abnahmen am
-Gerät, Entscheidungen. Ein Auftrag lautet „Setze Paket B20 aus docs/PLAN.md um“; der Ablauf steht
+Gerät, Entscheidungen. Ein Auftrag lautet „Setze Paket B30 aus docs/PLAN.md um“; der Ablauf steht
 dort, Erledigtes wird dort gestrichen. Große Vorhaben haben zusätzlich einen Entwurf
 `docs/PLAN-*.md` (Messwerte, Festlegungen, Stolpersteine – heute ATEM, Mini-Manual,
 Video-Generator, Einstellungen der Werkzeuge; Stand und Reihenfolge stehen auch für sie im Gesamtplan) – vor der Umsetzung

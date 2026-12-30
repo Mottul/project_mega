@@ -15,6 +15,7 @@ import {
   FolderCog,
   Heading,
   Info,
+  Keyboard,
   Monitor,
   Moon,
   Palette,
@@ -38,6 +39,7 @@ import { REITER_KEY, reiterCodec, type EinstellungenReiter } from './einstellung
 import { EncoderSettings } from './EncoderSettings'
 import { FfmpegSettings } from './FfmpegSettings'
 import { Kasten } from './Kasten'
+import { KuerzelSettings } from './KuerzelSettings'
 import { OnlineSettings } from './OnlineSettings'
 import { ProjectsSettings } from './ProjectsSettings'
 import { UeberSettings } from './UeberSettings'
@@ -63,6 +65,7 @@ const REITER = [
   { id: 'darstellung', label: 'Darstellung', icon: Palette },
   { id: 'ordner', label: 'Ordner und Profil', icon: FolderCog },
   { id: 'programme', label: 'Programme', icon: Wrench },
+  { id: 'kuerzel', label: 'Tastenkürzel', icon: Keyboard },
   { id: 'ueber', label: 'Über', icon: Info }
 ] as const satisfies readonly { id: EinstellungenReiter; label: string; icon: typeof Palette }[]
 
@@ -295,6 +298,8 @@ export function EinstellungenDialog({
                 </Kasten>
               </>
             )}
+
+            {reiter === 'kuerzel' && <KuerzelSettings />}
 
             {reiter === 'ueber' && <UeberSettings update={update} onWasIstNeu={onWasIstNeu} />}
           </div>

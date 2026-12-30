@@ -26,12 +26,14 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Kopfleiste:** links das Menü **„Mottulbox ▾“** mit allem, was die ganze App betrifft, dann
   „Start“, das Werkzeug und sein Knopf **„Einstellungen“**; rechts nur Aktionen des Werkzeugs:
   „Eigenes Fenster“, „Kundenansicht“. „Mottulbox ▾“ (auf dem Startbildschirm „App-Einstellungen“)
-  öffnet einen Dialog mit vier Bereichen links und Kästen nebeneinander rechts:
+  öffnet einen Dialog mit fünf Bereichen links und Kästen nebeneinander rechts:
   **Darstellung** (Design, Anzeige, Gruppen in der Schublade, Akzentfarbe), **Ordner und Profil** (Projektordner,
-  Online-Ablage, Firmenprofil), **Programme** (ffmpeg, yt-dlp, Encoder, Anmeldung für yt-dlp) und **Über**. Kein Bereich scrollt,
+  Online-Ablage, Firmenprofil), **Programme** (ffmpeg, yt-dlp, Encoder, Anmeldung für yt-dlp), **Tastenkürzel** und **Über**. Kein Bereich scrollt,
   auch nicht bei 1024 × 600; Überschriften und der gewählte Bereich tragen die Akzentfarbe. Er
   merkt sich den zuletzt offenen Bereich und schließt mit Esc oder einem Klick daneben; Design,
   Akzent und Anzeige wirken sofort.
+- **Tastenkürzel:** alle Tasten auf einen Blick, geordnet nach App und Werkzeug – auch, wie man die
+  Kundenansicht verlässt. Am Mac mit den Zeichen des Mac (⌘, ⌃, ⇧).
 - **Über:** links Version, neue Version (dann trägt „Über“ einen Punkt), „Was ist neu“ und die
   Prüfung beim Start; rechts **System und Diagnose** – Versionen von Mottulbox, Electron,
   Chromium, Node, ffmpeg und yt-dlp und das Betriebssystem. **„Angaben kopieren“** legt sie als
@@ -207,7 +209,7 @@ Jedes Werkzeug ist gleich aufgebaut:
   kurz zu sehen ist – ohne „Zurück“ und ohne heikle
   Einstellungen (der Video-Player verbirgt z. B. Wand/Auflösung, Encoder, Lautheit und Idle-Bild,
   Medien-Info und Video-Konverter die Sprünge in andere Werkzeuge, der Video-Konverter auch die
-  Encoder-Wahl). **Strg+Shift+K** verlässt die Kundenansicht und hebt den Autostart auf. Die
+  Encoder-Wahl). **Strg+Umschalt+K** verlässt die Kundenansicht und hebt den Autostart auf. Die
   Entwicklerwerkzeuge (F12) öffnen sich in der Kundenansicht nicht.
 - **Darstellung** (Menü „Mottulbox“ bzw. „App-Einstellungen“ am Startbildschirm): Design Dunkel
   (Standard), Hell oder wie das System; 13 Akzentfarben (Gold, Bernstein, Türkis, Blau, Violett,

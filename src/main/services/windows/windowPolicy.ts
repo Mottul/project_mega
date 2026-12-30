@@ -171,7 +171,7 @@ export function appMenuTemplate(platform: NodeJS.Platform, appName: string): Men
  * Öffnet dieser Tastendruck die DevTools? F12 oder Strg+Shift+I – auch in der fertigen App, zur
  * Diagnose. Nicht in der Kundenansicht: Dort sitzt jemand am Rechner, der nichts verstellen
  * soll; über die DevTools käme er an jede Einstellung und aus der Sperre heraus. Wer sie
- * braucht, verlässt die Kundenansicht vorher (Strg+Shift+K).
+ * braucht, verlässt die Kundenansicht vorher (Strg+Umschalt+K).
  */
 export function opensDevTools(
   input: { type: string; key: string; control?: boolean; shift?: boolean },

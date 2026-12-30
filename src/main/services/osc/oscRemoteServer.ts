@@ -18,7 +18,7 @@ const EMPTY: OscRemoteSnapshot = {
 }
 
 /** Plausibilitätsprüfung eingehender Steuerbefehle (fremde Eingaben). */
-function parseCommand(body: string): OscRemoteCommand | null {
+export function parseOscCommand(body: string): OscRemoteCommand | null {
   let raw: unknown
   try {
     raw = JSON.parse(body)
@@ -72,7 +72,7 @@ const srv = createSnapshotServer<OscRemoteSnapshot, OscRemoteCommand>({
   page: OSC_MOBILE_PAGE,
   empty: EMPTY,
   defaultPort: 8091,
-  parseCommand
+  parseCommand: parseOscCommand
 })
 
 export const setOscCommandSink = srv.setCommandSink

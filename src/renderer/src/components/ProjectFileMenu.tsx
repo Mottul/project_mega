@@ -8,12 +8,10 @@ import { ChevronDown, FileText } from 'lucide-react'
 import { projectDisplayName } from '@shared/projectFile'
 import { Button } from '@renderer/components/ui/button'
 import { api } from '@renderer/lib/api'
-import { istMac } from '@renderer/lib/istMac'
+import { TASTEN, tastenText } from '@renderer/lib/kuerzel'
 import type { ProjectFileControls } from '@renderer/lib/projectFile'
 import { useSettings } from '@renderer/lib/settings'
 import { cn } from '@renderer/lib/utils'
-
-const MOD = istMac ? '⌘' : 'Strg+'
 
 /** Eintrag eines Leisten-Menüs (auch im Mini-Manual: Menü „Handy“) */
 export function MenuItem({
@@ -101,16 +99,13 @@ export function ProjectFileMenu({ file }: { file: ProjectFileControls }): JSX.El
             className="absolute left-0 top-full z-50 mt-1 w-72 rounded-lg border border-border bg-card p-1.5 shadow-xl"
           >
             <MenuItem onClick={() => run(file.newFile)}>Neu</MenuItem>
-            <MenuItem onClick={() => run(() => file.open())} shortcut={`${MOD}O`}>
+            <MenuItem onClick={() => run(() => file.open())} shortcut={tastenText(TASTEN.oeffnen)}>
               Öffnen …
             </MenuItem>
-            <MenuItem onClick={() => run(file.save)} shortcut={`${MOD}S`}>
+            <MenuItem onClick={() => run(file.save)} shortcut={tastenText(TASTEN.speichern)}>
               Speichern
             </MenuItem>
-            <MenuItem
-              onClick={() => run(file.saveAs)}
-              shortcut={`${MOD}${istMac ? '⇧' : 'Umschalt+'}S`}
-            >
+            <MenuItem onClick={() => run(file.saveAs)} shortcut={tastenText(TASTEN.speichernUnter)}>
               Speichern unter …
             </MenuItem>
             <MenuItem

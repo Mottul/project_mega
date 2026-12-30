@@ -69,6 +69,9 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
 6. **Befehle vom Handy sind fremde Eingaben:** feldweise prüfen (Allowlist, Werte begrenzen),
    Muster `parseTimerCommand` in `timerRemoteServer.ts` und `player/remoteCommand.ts`; Größe der
    Anfrage begrenzen (`readBody` – liest als UTF-8, Umlaute auf einer Blockgrenze bleiben ganz).
+   **Jeder Befehl steht mit einem gültigen Beispiel in `docs/FERNSTEUERUNG.md`** („Steuern aus eigenen
+   Programmen“, für Companion und Stream Deck, F4): `remote/steuerSchnittstelle.test.ts` vergleicht die
+   Namen mit den `case` des Prüfers und schickt jedes Beispiel hindurch.
    **Dateien** (Medien, Vorschaubilder) nur mit `sendFile()` aus `services/serveFile.ts`
    ausliefern: versteht `Range` samt `bytes=-N` (`shared/range.ts`) und schließt die Datei,
    wenn das Handy mitten im Abruf abbricht – mit `pipe()` blieb sie offen.
