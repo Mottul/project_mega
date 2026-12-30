@@ -292,7 +292,7 @@ alles andere lässt sich vorziehen.
 | ------ | ------ | ---------------------- |
 | **1 – Zuerst** | – | Erledigt: die Korrekturen aus dem Review vom 4. Dezember (R1, 7. Dezember 2026; R2 am 5. Dezember) und der vorgezogene Rechner Betrachtungsabstand (G1, 6. Dezember 2026) – weiter mit Etappe 2 |
 | **2 – Muster übertragen** | – | Erledigt: der Show-Check (G3, 10. Dezember 2026) und die Arbeitsfläche für die großen Werkzeuge – den Video-Generator hat W1 umgebaut, den Stage-Timer W2, den Testbildgenerator W3, die NovaStar-Steuerung ist seit W4 ein kleines Werkzeug, die Rechner passen seit K6 aufs Handy; beim Mini-Manual bleibt die Vorschau schon im Bild (W5 entfallen, 21. Dezember 2026) – weiter mit Etappe 3 |
-| **3 – Täglich spürbar** | B12, B27, B30, B32 bis B35, B37, B54, B61, B65 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B54 vom 24. Dezember, B61 vom 26. Dezember, B64 vom 28. Dezember) |
+| **3 – Täglich spürbar** | B12, B27, B30, B32 bis B35, B37, B54, B61 · F3 | Kleine Pakete, die man bei jeder Benutzung merkt (B27, B30, B32 und B33 aus der Design-Runde vom 6. Dezember, B34 vom 10. Dezember, B37 vom 21. Dezember, B54 vom 24. Dezember, B61 vom 26. Dezember, B64 vom 28. Dezember) |
 | **4 – Sicherheitsnetz** | S3 · D · F1 · E4 · F28 | Aktualisierung, damit Korrekturen ohne neuen Installer ankommen; Rückgängig und Sicherung, damit nichts verloren geht; der Show-Modus sperrt, was mitten in der Show etwas zerstört |
 | **5 – Mehr Nutzen** | F2, F6 bis F17, F22 bis F24, F27, F29, V1 bis V5 · AT · MM · VG · ST · G | Funktionen nach Show-Bedarf; die großen Vorhaben nach ihrem Entwurf |
 | **Nebenher** | E1 bis E4, E6 bis E15 · U1 bis U3 · H1 bis H4 · S1, S4, S6 bis S9 | Wenn das Thema ohnehin anfällt oder ein Paket es braucht (S1 vor AT8) |
@@ -404,7 +404,6 @@ Kleine Pakete, die man täglich merkt. Unabhängig voneinander, soweit nichts an
 | **B37** | Curving-Rechner am Handy: Kopf der Antwort mit „Kreis“ auch mit der Schrift des iPhone in einer Zeile | S | Messung am iPhone, Vorschlag bestätigen |
 | **B54** | NovaStar-Steuerung merkt, dass der Prozessor aus ist | S | Prozessor zum Testen |
 | **B61** | Video-Player: Bildrate von Wand und Rechner zeigen, Hinweis, wenn sie nicht zusammenpassen | S | Vorschlag bestätigen, zwei Monitore zum Messen |
-| **B65** | Stream und NDI des Video-Players ohne Tonausgabe am Rechner: Ton abgreifen, bevor das erste Video startet | S | – |
 
 ### B12 – ATEM: Mischer im Netz suchen
 
@@ -667,25 +666,6 @@ Bildern/s; danach beide auf 50 Hz). Ruckelt es nicht, bleibt nur die Anzeige der
 
 **Abnahme:** Unit-Test der Regel, welche Rate worauf aufgeht (auch 23,976 und 29,97); E2E: Die Auswahl
 nennt die Hz.
-
-### B65 – Stream und NDI ohne Tonausgabe: Ton abgreifen, bevor das erste Video startet
-
-**Heute** (30. Dezember 2026, einmal in der Windows-CI, danach am Rechner nachgestellt): An einem Rechner ganz
-ohne Tonausgabe kann der Stream des Players stumm bleiben und „CORS-Load der Medien fehlgeschlagen“ melden,
-im schlimmsten Fall steht die Playlist. Der Spiegel lädt erst das AudioWorklet und hängt dann die Videos an
-den Abgriff (`setup` in `video-player/PlaybackEngine.tsx`). Startet das erste Video vorher, spielt es über die
-Tonausgabe des Rechners. Ohne eine scheitert es mit `AUDIO_RENDERER_ERROR`, und `onTapVideoError` hält jeden
-Ladefehler für einen CORS-Fehler. Mit `--fail-audio-stream-creation` und verzögertem `addModule`: 0, 100 und
-400 ms gut, bei 1500 ms steht die Playlist. NDI nutzt denselben Spiegel, ist aber nicht eigens geprüft.
-
-**So:** Die Videos gleich mit dem Kontext verbinden (`createMediaElementSource` vor `addModule`), an den Tap,
-sobald es ihn gibt. Die Meldung nennt den Fehler des Videos statt CORS zu vermuten.
-
-**Stolperstein:** Bis der Kontext läuft, steht jedes Video mit Tonspur. Am Mac fällt er ohne Gerät ganz aus
-(`onTonAusfall`), dort beginnt der Spiegel neu.
-
-**Abnahme:** `e2e/playlist-lauf.mjs`, „ein Rechner ohne Tonausgabe“, auch mit 1,5 s verzögertem `addModule` –
-am heutigen Stand rot.
 
 ## D – Rückgängig
 
@@ -1317,6 +1297,12 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   Änderung am AAC-Encoder), und 9.0.3 gab es bei evermeet nicht. Sobald eine davon da ist: Adressen
   in `scripts/download-ffmpeg.mjs` ändern, dann muss die Mac-CI grün sein (Ablauf im Skill
   `abhaengigkeiten`).
+
+- **Ein Video, das der Spiegel nicht laden kann, schaltet den Ton von NDI und Stream ab:** Aus dem Code
+  gelesen (30. Dezember 2026, bei B65), nicht gemessen. `onTapVideoError` in `video-player/PlaybackEngine.tsx`
+  lädt nach jedem Fehler ohne CORS neu, und dabei bleibt es bis zum nächsten Start der Ausgabe – auch wenn
+  nur eine Datei defekt war. Erst nachstellen (Playlist mit einer defekten Datei, danach ein Video mit Ton),
+  dann entscheiden.
 
 ### E7 – Tests für Player-Zustand, yt-dlp und Fernsteuer-Parser
 
@@ -2307,6 +2293,12 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Stream und NDI ohne Tonausgabe am Rechner (B65, 30. Dezember). Die Videos des Spiegels
+  hängen jetzt am Ton-Kontext, sobald es ihn gibt, bis zum Tap am stummen Ausgang – vorher erst nach dem Laden
+  des Worklets. Startete ein Video früher, scheiterte es ohne Tonausgabe, der Stream blieb stumm, und die
+  Playlist konnte stehen (einmal in der Windows-CI). Kommt der Tap gar nicht zustande, läuft die Playlist
+  trotzdem weiter. Die Meldung nennt den Fehler des Videos statt CORS zu vermuten. Nachgestellt mit 1,5 s
+  Verzug (`e2e/playlist-lauf.mjs`, am alten Stand rot).
 - **Dezember 2026:** Tastenkürzel-Übersicht und Anleitung zum Steuern aus eigenen Programmen (B20, F4, 30. Dezember).
   - **Tastenkürzel (B20):** eigener Bereich im Einstellungs-Dialog, bei 1024 × 600 ohne Scrollen. Alle Kürzel
     stehen in `lib/kuerzel.ts`; das ⓘ des Players, „Tastatur“ der ATEM-Steuerung und die Menüs lesen dort. Ein

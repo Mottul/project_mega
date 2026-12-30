@@ -101,7 +101,9 @@ rechnet er dann ohne Gerät weiter (`setSinkId({ type: 'none' })`), der Ton komm
 Zeitgeber nach, den Chromium dafür nimmt, und die Videos liefen zu langsam: Dort spielt der Spiegel stumm
 weiter, NDI und Stream melden es. Auf denselben Zeitgeber wechselt Chromium auch mit Lautsprechern, sobald
 30 s nichts zu hören war, und der Spiegel ist immer still. Am Mac hängt der Abgriff deshalb nicht am
-Ausgang, das verhindert den Wechsel (`PlaybackEngine.tsx`, `PlayerNdiOutput.tsx`).
+Ausgang, das verhindert den Wechsel (`PlaybackEngine.tsx`, `PlayerNdiOutput.tsx`). Bis das Worklet geladen
+ist, hängen die Videos am stummen Ausgang: Ein Video, das vor dem Abgriff startet, spielte sonst über die
+Tonausgabe des Rechners und scheiterte ohne eine.
 
 Was die Erfassung absichert: `closed` zählt nur vom aktuellen Fenster; ein Bild wird nur
 umgewandelt, wenn ein Ausgang es gerade braucht (NDI nicht, solange ein Bild im Flug ist); im Takt

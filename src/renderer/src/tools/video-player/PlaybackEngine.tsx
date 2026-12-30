@@ -559,14 +559,15 @@ export function PlaybackEngine({
 
   // CORS-Modus des Audio-Taps mit Sicherheitsnetz: scheitert der CORS-Load der
   // Medien (z.B. Scheme ohne corsEnabled -> schwarzes Bild), wird SOFORT ohne
-  // CORS neu geladen -- Video hat Vorrang, der Ton meldet sich sichtbar ab.
+  // CORS neu geladen -- Video hat Vorrang, der Ton meldet sich sichtbar ab. Ob es an CORS lag,
+  // sagt der Browser nicht; die Meldung nennt daher seinen Fehler, statt zu vermuten (B65).
   const [tapCors, setTapCors] = useState(audioTap)
-  function onTapVideoError(): void {
+  function onTapVideoError(fehler: MediaError | null): void {
     if (!audioTap || !tapCors) return
     setTapCors(false)
     api.player.ndiTapError(
-      'CORS-Load der Medien fehlgeschlagen -- Spiegel lädt ohne CORS neu ' +
-        '(Video läuft, Ton bleibt stumm). media://-corsEnabled/ACAO prüfen.'
+      `Ein Video ließ sich nicht mit Ton laden (${fehler?.message || `Fehler ${fehler?.code ?? '?'}`}). ` +
+        'NDI und Stream laufen ohne Ton weiter.'
     )
   }
   useEffect(() => {
@@ -676,6 +677,20 @@ export function PlaybackEngine({
       }
       if (istMac) ctx.addEventListener('error', ausfall, { once: true })
       else ctx.addEventListener('statechange', () => void ohneGeraet().catch(gescheitert))
+      // Die Videos gleich in den Kontext nehmen, nicht erst, wenn das Worklet geladen ist (B65): Ein
+      // Video, das vorher startet, spielt über die Tonausgabe des Rechners, und ohne eine scheitert
+      // es. Bis der Tap da ist – und falls er nie kommt –, hängen sie am stummen Ausgang: Eine Quelle,
+      // die nirgends hängt, holt keinen Ton, und das Video steht.
+      const stumm = ctx.createGain()
+      stumm.gain.value = 0
+      stumm.connect(ctx.destination)
+      const quellen: MediaElementAudioSourceNode[] = []
+      for (const v of videoRefs.current) {
+        if (!v) continue
+        const quelle = ctx.createMediaElementSource(v)
+        quelle.connect(stumm)
+        quellen.push(quelle)
+      }
       // Worklet als Blob-URL laden: funktioniert in dev UND paketiert (asar)
       // identisch; CSP erlaubt blob: für script/worker.
       const blobUrl = URL.createObjectURL(
@@ -694,12 +709,8 @@ export function PlaybackEngine({
       })
       // Am Mac hängt der Tap nicht am Ausgang: Einen losen Knoten rechnet Chromium trotzdem mit, und
       // solange es einen gibt, bleibt es beim Takt der Tonausgabe, auch nach 30 s Stille
-      if (!istMac) {
-        const silent = ctx.createGain()
-        silent.gain.value = 0
-        tap.connect(silent)
-        silent.connect(ctx.destination)
-      }
+      if (istMac) stumm.disconnect()
+      else tap.connect(stumm)
       tap.port.onmessage = (ev: MessageEvent<{ channels: Float32Array[]; frame: number }>) => {
         if (!ctx) return
         // Wann wurde das letzte Sample gerendert? ctx.currentTime steht am Anfang des nächsten
@@ -717,8 +728,9 @@ export function PlaybackEngine({
           gerendert: Date.now() - Math.max(0, seitEnde) * 1000
         })
       }
-      for (const v of videoRefs.current) {
-        if (v) ctx.createMediaElementSource(v).connect(tap)
+      for (const quelle of quellen) {
+        quelle.connect(tap)
+        quelle.disconnect(stumm)
       }
       await ctx.resume()
     }
@@ -753,7 +765,7 @@ export function PlaybackEngine({
             // CORS-Modus nur im NDI-Spiegel: media:// ist cross-origin, und ohne
             // crossOrigin+ACAO-Header liefert MediaElementSource nur Stille.
             crossOrigin={tapCors ? 'anonymous' : undefined}
-            onError={onTapVideoError}
+            onError={(e) => onTapVideoError(e.currentTarget.error)}
             onEnded={() => onVideoEnded(i)}
             onTimeUpdate={() => onVideoTime(i)}
             style={{
