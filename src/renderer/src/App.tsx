@@ -1,5 +1,6 @@
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Launcher } from './launcher/Launcher'
+import { SchnellSuche } from './launcher/SchnellSuche'
 import { ToolHost } from './launcher/ToolHost'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Toaster } from './components/Toaster'
@@ -39,6 +40,7 @@ export function App(): JSX.Element {
           {/* OSC-Monitor in eigenem Fenster */}
           <Route path="/osc-monitor" element={<OscMonitorWindow />} />
         </Routes>
+        <SchnellSuche />
       </ErrorBoundary>
       {!isOutputWindow && <Toaster />}
     </HashRouter>

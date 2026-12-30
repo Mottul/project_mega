@@ -18,6 +18,8 @@ export interface LauncherPrefs {
   toggle: (id: string) => void
   /** Kategorien ändern (Funktion bekommt den aktuellen Stand) und speichern */
   updateGroups: (fn: (groups: FavoriteGroup[]) => FavoriteGroup[]) => void
+  /** Zuletzt geöffnete Werkzeuge, das neueste vorn (schreibt der main) */
+  recent: string[]
   favoritesOnly: boolean
   setFavoritesOnly: (on: boolean) => void
   tileSize: LauncherTileSize
@@ -31,6 +33,7 @@ export const readTileLayout = (x: unknown): LauncherTileLayout => (x === 'links'
 
 export function useLauncherPrefs(): LauncherPrefs {
   const [groups, setGroups] = useState<FavoriteGroup[]>([])
+  const [recent, setRecent] = useState<string[]>([])
   const [favoritesOnly, setOnly] = useState(false)
   const [tileSize, setSize] = useState<LauncherTileSize>('medium')
   const [tileLayout, setLayout] = useState<LauncherTileLayout>('oben')
@@ -40,6 +43,7 @@ export function useLauncherPrefs(): LauncherPrefs {
     const apply = (s: AppSettings): void => {
       if (!alive) return
       setGroups(normalizeGroups(s.favoriteGroups, s.favoriteToolIds))
+      setRecent(s.recentToolIds ?? [])
       setOnly(s.launcherFavoritesOnly ?? false)
       setSize(s.launcherTileSize ?? 'medium')
       setLayout(readTileLayout(s.launcherTileLayout))
@@ -93,6 +97,7 @@ export function useLauncherPrefs(): LauncherPrefs {
     isFavorite,
     toggle,
     updateGroups,
+    recent,
     favoritesOnly,
     setFavoritesOnly,
     tileSize,

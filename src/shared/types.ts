@@ -2040,6 +2040,9 @@ export interface AppSettings {
    *  Startbildschirm für schnellen Zugriff. Reihenfolge = eigene Sortierung
    *  (Ziehen/Pfeile im Startbildschirm); neu markierte kommen ans Ende. */
   favoriteToolIds: string[]
+  /** Zuletzt geöffnete Werkzeuge (Tool-IDs), das neueste vorn, höchstens sechs. Schreibt nur der
+   *  main (services/windows/zuletzt.ts). */
+  recentToolIds: string[]
   /** Startbildschirm zeigt nur die Favoriten (Suche findet trotzdem alle). */
   launcherFavoritesOnly: boolean
   /** Eigene Kategorien der Favoriten (Name, Breite, Reihenfolge). Quelle der Wahrheit
@@ -2113,6 +2116,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   osc: DEFAULT_OSC_SETTINGS,
   kioskToolId: null,
   favoriteToolIds: [],
+  recentToolIds: [],
   launcherFavoritesOnly: false,
   favoriteGroups: [],
   launcherTileSize: 'medium',

@@ -8,6 +8,7 @@ import { AppMenu } from '@renderer/components/app/AppMenu'
 import { KopfzeileFrei } from '@renderer/components/InfoZeile'
 import { ToolChromeContext } from '@renderer/components/ToolShell'
 import { api } from '@renderer/lib/api'
+import { istMac } from '@renderer/lib/istMac'
 import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
 import { cn } from '@renderer/lib/utils'
 import { useTitleDetail } from '@renderer/lib/windowTitle'
@@ -53,6 +54,13 @@ export function ToolHost(): JSX.Element {
     void api.openToolWindow(tool.id)
     navigate('/', { replace: true })
   }, [redirect, tool, navigate])
+
+  // „Zuletzt benutzt“ am Startbildschirm: hier, weil jeder Weg zu einem Werkzeug hier endet (Kachel,
+  // Strg+K, „Jetzt live“, eigenes Fenster). Die Kundenansicht zählt nicht, sie öffnet sich selbst.
+  const geoeffnet = tool && !redirect && !kiosk ? tool.id : null
+  useEffect(() => {
+    if (geoeffnet) void api.toolOpened(geoeffnet)
+  }, [geoeffnet])
 
   // Kundenansicht mit einem Werkzeug, das es nicht (mehr) gibt (ältere Fassung, umbenannt): Das
   // Hauptfenster lädt es ungeprüft – der Startbildschirm hilft weiter, eine Fehlerseite nicht.
@@ -115,7 +123,7 @@ export function ToolHost(): JSX.Element {
             <Button
               variant="ghost"
               size="sm"
-              data-info="Zurück zum Startbildschirm mit allen Werkzeugen."
+              data-info={`Zurück zum Startbildschirm; mit ${istMac ? '⌘K' : 'Strg+K'} geht es direkt zu einem anderen Werkzeug.`}
               onClick={() => navigate('/')}
             >
               <ArrowLeft className="size-4" /> Start

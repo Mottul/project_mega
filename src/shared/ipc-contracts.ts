@@ -166,6 +166,8 @@ export const Channels = {
   getLogPath: anfrage<() => string>('app:logPath'),
   /** Öffnet ein Tool in einem eigenen Fenster (parallele Nutzung). */
   openToolWindow: anfrage<(id: string) => void>('window:openTool'),
+  /** Dieses Fenster zeigt jetzt ein Werkzeug – für „Zuletzt benutzt“ am Startbildschirm. */
+  toolOpened: anfrage<(id: string) => void>('window:toolOpened'),
   /**
    * Kleines Werkzeugfenster: gemessene Inhaltshöhe (Kopfleiste + Seite, CSS-px) melden – main
    * passt die Fensterhöhe an (Schrift je System, Kompaktmodus, Breite). Andere Fenster: nichts.

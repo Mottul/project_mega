@@ -8,7 +8,16 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { beendenNennt, launchApp, openRoute, runSteps, Skip, sleep, waitFor } from './harness.mjs'
+import {
+  beendenNennt,
+  katalogKachel,
+  launchApp,
+  openRoute,
+  runSteps,
+  Skip,
+  sleep,
+  waitFor
+} from './harness.mjs'
 
 const ctx = await launchApp()
 const { app, page } = ctx
@@ -798,7 +807,7 @@ try {
             await tipp(...(await mitte(leer)))
             await zeigt(0.5, AB_WERK, 'nach einem Tipp')
             for (const name of favoriten) {
-              const kachel = page.getByRole('button', { name, exact: true })
+              const kachel = katalogKachel(page, name)
               await tipp(...(await mitte(kachel.locator('[title="Zu Favoriten hinzufügen"]'))))
               await sleep(350) // lib/doppelklick.ts
             }
@@ -1374,9 +1383,7 @@ try {
       async () => {
         await openRoute(page, '/')
         await page.getByPlaceholder('Werkzeug suchen…').waitFor({ timeout: 10_000 })
-        const w = await openSmall('timecode', () =>
-          page.getByRole('button', { name: 'Timecode-Rechner', exact: true }).click()
-        )
+        const w = await openSmall('timecode', () => katalogKachel(page, 'Timecode-Rechner').click())
         assert.match(w.url(), /#\/tool\/timecode\?fenster=1$/)
         assert.match(page.url(), /#\/$/)
         assert.equal((await winInfo('timecode')).content[0], 520)
@@ -1391,7 +1398,7 @@ try {
       'zweiter Klick holt dasselbe Fenster nach vorn – kein zweites',
       async () => {
         const before = await windowCount()
-        await page.getByRole('button', { name: 'Timecode-Rechner', exact: true }).click()
+        await katalogKachel(page, 'Timecode-Rechner').click()
         await new Promise((r) => setTimeout(r, 800))
         assert.equal(await windowCount(), before)
       }
