@@ -182,6 +182,13 @@ export async function openRoute(page, route) {
 }
 
 /**
+ * Kachel eines Werkzeugs in seiner Kategorie am Startbildschirm. Nicht über den Namen allein: Als
+ * Favorit und unter „Zuletzt benutzt“ steht dasselbe Werkzeug noch einmal darüber (B18).
+ */
+export const katalogKachel = (page, name) =>
+  page.locator('section:has(> [data-kategorie])').getByRole('button', { name, exact: true })
+
+/**
  * Die native Ja/Nein-Rückfrage (`api.confirm` -> dialog.showMessageBox im main) durch eine
  * feste Antwort ersetzen; sonst blockiert der Dialog den Test.
  */

@@ -13,6 +13,7 @@ import {
 import { createWindow, nachVorn } from './appWindows'
 import { logLine } from '../log'
 import { getSettings, setSettings } from '../store'
+import { werkzeugGeoeffnet } from './zuletzt'
 
 // Fenster der kleinen Werkzeuge: je Werkzeug höchstens eines (ein zweiter Klick holt es nach
 // vorn), Lage und Breite gemerkt (settings.json, toolWindowBounds), die Höhe folgt dem Inhalt
@@ -38,6 +39,8 @@ export function openToolWindow(id: unknown): void {
   const open = smallToolWindows.get(id)
   if (open && !open.isDestroyed()) {
     nachVorn(open)
+    // schon geladen, seine Seite meldet sich nicht noch einmal
+    werkzeugGeoeffnet(id)
     return
   }
   const size = toolWindowSize(id)

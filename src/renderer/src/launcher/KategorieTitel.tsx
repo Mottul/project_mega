@@ -8,6 +8,7 @@ import {
   Cable,
   Calculator,
   Film,
+  History,
   MonitorPlay,
   Projector,
   SlidersHorizontal,
@@ -51,6 +52,17 @@ export function KategorieTitel({
         {anzahl}
         <span className="sr-only"> {anzahl === 1 ? 'Werkzeug' : 'Werkzeuge'}</span>
       </span>
+    </h2>
+  )
+}
+
+/** Titel der Reihe „Zuletzt benutzt“ (B18): dieselbe Form, aber ohne eigene Farbe – sie ist keine
+ *  Kategorie, und dieselben Werkzeuge stehen darunter noch einmal. */
+export function ZuletztTitel(): JSX.Element {
+  return (
+    <h2 className="mb-3 flex items-center gap-2 border-l-[3px] border-muted-foreground/40 pl-2.5 text-base font-semibold">
+      <History className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+      Zuletzt benutzt
     </h2>
   )
 }

@@ -378,6 +378,10 @@ wo nicht anders gesagt):
   `focus-within` hilft, lässt sie aber nach jedem Mausklick stehen, weil der Knopf den Fokus behält –
   über einem Bild oder Titel stört das (Kacheln der Bibliothek, B14). Prüfen: Tab darauf, dann
   klicken und mit der Maus wegfahren.
+- **Ein Kürzel für die ganze App hört in der Capture-Phase zu und hält die Taste an**
+  (`stopImmediatePropagation`, `launcher/SchnellSuche.tsx`, B2). Werkzeuge hören am `window` mit, und nicht
+  alle prüfen auf Strg: Im Jingle-Player startete Strg+K das Pad auf „K“. Umgekehrt fragt ein Werkzeug, das
+  einzelne Buchstaben auswertet, immer erst nach `ctrlKey`, `metaKey` und `altKey`.
 - **… und `finger:opacity-50` für den Touch-Monitor** (B19, 24.12.2026). Dort fährt nichts darüber,
   die Knöpfe waren unsichtbar und trotzdem antippbar. `pointer: coarse` hilft nicht: Es fragt nach dem
   Hauptzeiger, und das ist an einem Rechner mit Touch-Monitor die Maus. `any-pointer: coarse` träfe

@@ -125,6 +125,14 @@ Jedes Werkzeug ist gleich aufgebaut:
 - **Ansicht „Alle“ oder „Favoriten“.** Der Stern an einer Kachel macht ein Werkzeug zum Favoriten.
   In „Alle“ stehen die Werkzeuge nach Kategorien; jeder Titel trägt ein Symbol und einen
   Farbstrich der Kategorie und die Zahl der Werkzeuge (mit Suche: der Treffer).
+- **Zuletzt benutzt:** Unter „Alle“ stehen über den Kategorien die sechs Werkzeuge, die zuletzt offen
+  waren, das neueste links – auch kleine Werkzeuge, Favoriten und was in einem eigenen Fenster lief. Mit
+  Suchtext und in der Ansicht „Favoriten“ ist die Reihe weg. Sie übersteht den Neustart; die Kundenansicht
+  zählt nicht.
+- **Strg+K (am Mac Cmd+K) wechselt das Werkzeug von überall:** tippen, mit den Pfeiltasten wählen, Enter
+  öffnet, Esc schließt. Gesucht wird wie am Startbildschirm, die Favoriten stehen vorn. Große Werkzeuge
+  öffnen sich im selben Fenster, kleine in ihrem eigenen. Was gerade läuft, läuft dabei weiter wie nach
+  „Start“. Nicht in der Kundenansicht, nicht in den kleinen Fenstern, nicht solange ein Dialog offen ist.
 - **Favoriten-Kategorien:** selbst benannt, frei angeordnet und mit eigener Breite (ganze Zeile,
   ¾, ⅔, ½, ⅓, ¼) – so stehen eine bis vier Kategorien nebeneinander. Kacheln und Kategorien
   lassen sich ziehen oder mit den Pfeil-Knöpfen (auch per Tastatur) verschieben, eine Kategorie

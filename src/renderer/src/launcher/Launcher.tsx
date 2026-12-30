@@ -23,31 +23,24 @@ import { api } from '@renderer/lib/api'
 import { ohneDoppelklick } from '@renderer/lib/doppelklick'
 import { useAkkuKopfzeile } from '@renderer/lib/useAkku'
 import { APP_NAME } from '@shared/brand'
-import { isSmallTool, kioskRoute } from '@shared/toolWindows'
+import { kioskRoute } from '@shared/toolWindows'
 import { MottulboxLogo } from '@renderer/components/MottulboxLogo'
 import { cn } from '@renderer/lib/utils'
 import { findTool, tools } from '@renderer/tools/registry'
 import type { ToolModule } from '@renderer/tools/types'
-import type { LauncherTileLayout, LauncherTileSize, ToolCategoryId } from '@shared/types'
+import type { LauncherTileLayout, LauncherTileSize } from '@shared/types'
 import { FavoritesBoard, type DragItem } from './FavoritesBoard'
 import { flatten } from './favoriteGroups'
 import { JetztLive } from './JetztLive'
-import { KategorieTitel } from './KategorieTitel'
+import { KategorieTitel, ZuletztTitel } from './KategorieTitel'
+import { CATEGORY_ORDER } from './reihenfolge'
 import { matches } from './suche'
 import { ToolCard, tileGridStyle, type TileDrag, type TileDrop, type TileMove } from './ToolCard'
 import { useLauncherPrefs } from './useLauncherPrefs'
 import { useToolActivity } from './useToolActivity'
+import { useWerkzeugOeffnen } from './useWerkzeugOeffnen'
 import { RemoteAppButton } from './RemoteAppButton'
 import { remoteToolIds, useRemoteApp } from './useRemoteApp'
-
-const CATEGORY_ORDER: ToolCategoryId[] = [
-  'playback',
-  'control',
-  'visual',
-  'media',
-  'rigging',
-  'calc'
-]
 
 const TILE_SIZES: { value: LauncherTileSize; label: string; Icon: typeof Square }[] = [
   { value: 'small', label: 'Kleine Kacheln', Icon: Grid3x3 },
@@ -106,6 +99,7 @@ function Segmented<T extends string | boolean>({
 export function Launcher(): JSX.Element {
   const [q, setQ] = useState('')
   const navigate = useNavigate()
+  const oeffne = useWerkzeugOeffnen()
   const activity = useToolActivity()
   const remoteApp = useRemoteApp()
   const remoteTools = remoteToolIds(remoteApp)
@@ -165,10 +159,7 @@ export function Launcher(): JSX.Element {
       remote={remoteTools.has(tool.id)}
       favorite={prefs.isFavorite(tool.id)}
       {...extras}
-      // kleine Werkzeuge immer im eigenen Fenster, nie im Hauptfenster (shared/toolWindows)
-      onOpen={() =>
-        isSmallTool(tool.id) ? void api.openToolWindow(tool.id) : navigate(`/tool/${tool.id}`)
-      }
+      onOpen={() => oeffne(tool.id)}
       // Danach kann ein anderer Stern unter dem Zeiger liegen: In den Favoriten rückt die nächste
       // Kachel nach, unter „Alle“ alles um eine Reihe, wenn oben eine dazukommt oder wegfällt
       onToggleFavorite={() => ohneDoppelklick(() => prefs.toggle(tool.id))}
@@ -189,6 +180,8 @@ export function Launcher(): JSX.Element {
           onDragEnd: () => setDrag(null)
         }
 
+  // „Zuletzt benutzt“ (B18): nur unter „Alle“ und ohne Suchtext; auch Favoriten stehen darin
+  const zuletzt = favoritesOnly || q ? [] : prefs.recent.flatMap((id) => findTool(id) ?? [])
   const showBoard = groups.length > 0 && (!q || favHits > 0)
   const nothing = favoritesOnly
     ? q !== '' && favHits === 0 && otherHits.length === 0
@@ -322,6 +315,14 @@ export function Launcher(): JSX.Element {
                 </h2>
                 <div className={grid} style={tileGridStyle(tileSize, tileLayout)}>
                   {otherHits.map((tool) => card(tool))}
+                </div>
+              </section>
+            )}
+            {zuletzt.length > 0 && (
+              <section data-testid="zuletzt">
+                <ZuletztTitel />
+                <div className={grid} style={tileGridStyle(tileSize, tileLayout)}>
+                  {zuletzt.map((tool) => card(tool, { drag: catalogDrag(tool) }))}
                 </div>
               </section>
             )}
