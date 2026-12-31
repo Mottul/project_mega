@@ -684,6 +684,65 @@ describe('Ende eines Titels', () => {
   })
 })
 
+// Bis das Ausgabefenster geladen ist, meldet niemand die Stelle: Es begann dort, wo beim Klick die
+// letzte Meldung war – 0,5 s zu früh in der gebauten App, 1,2 s mit `npm run dev` (B67)
+describe('Zustand für ein Fenster, das gerade aufgeht', () => {
+  const vergeht = (sek: number): void => void vi.advanceTimersByTime(sek * 1000)
+  const melde = (stelle: number): void => player.reportPlayback(stelle, 10, zustand().seekSeq)
+  const stelle = (): number => player.playerStateJetzt().positionSec
+  beforeEach(() => {
+    vi.useFakeTimers()
+    starte('A B', 0)
+    melde(4)
+  })
+  afterEach(() => void vi.useRealTimers())
+
+  it('nennt die Stelle von jetzt, nicht die der letzten Meldung', () => {
+    vergeht(1.2)
+    expect(stelle()).toBeCloseTo(5.2)
+    expect(zustand().positionSec).toBe(4) // gemeldet ist weiter nur, was eine Engine zeigt
+    melde(4.3)
+    expect(stelle()).toBeCloseTo(4.3)
+  })
+
+  it('angehalten bleibt die Stelle, auch nach „Play“ zählt die Pause nicht mit', () => {
+    befehl({ type: 'pause' })
+    vergeht(2)
+    expect(stelle()).toBe(4)
+    befehl({ type: 'play' })
+    expect(stelle()).toBe(4)
+    befehl({ type: 'toggle' })
+    vergeht(2)
+    befehl({ type: 'toggle' })
+    expect(stelle()).toBe(4)
+  })
+
+  it('läuft der Titel nirgends, beginnt er, wo er steht: am Handy gestartet, erst später geöffnet', () => {
+    befehl({ type: 'next' })
+    vergeht(3)
+    expect(stelle()).toBe(0)
+    befehl({ type: 'seek', positionSec: 6 })
+    vergeht(3)
+    expect(stelle()).toBe(6)
+  })
+
+  it('meldet lange niemand etwas, steht der Titel – es gilt die letzte Meldung', () => {
+    vergeht(10.1)
+    expect(stelle()).toBe(4)
+  })
+
+  it('kurz vor dem Ende nie darüber hinaus, in der Schleife von vorn', () => {
+    melde(9)
+    vergeht(3)
+    expect(stelle()).toBe(9.5)
+    melde(9.8)
+    vergeht(3)
+    expect(stelle()).toBe(9.8)
+    befehl({ type: 'setLoop', loop: 'one' })
+    expect(stelle()).toBeCloseTo(2.8)
+  })
+})
+
 // Der nächste Titel begann, wo der gelöschte stand: 1,3 s im Bild, in der App nachgestellt (B60)
 describe('Der laufende Titel wird aus der Bibliothek gelöscht: Der nächste beginnt von vorn', () => {
   it.each([

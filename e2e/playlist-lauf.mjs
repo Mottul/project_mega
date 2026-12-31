@@ -58,7 +58,8 @@ const werkzeugZu = () => openRoute(page, '/')
 
 /** Seite eines Fensters, das nicht das Hauptfenster ist: '/player-ndi' (Spiegel), '/player-output' */
 const seite = (route) => app.windows().find((w) => w.url().split('#')[1]?.startsWith(route))
-/** Wartet, bis das aktuelle Video dort läuft bzw. zu Ende ist */
+/** Wartet, bis das aktuelle Video dort läuft bzw. zu Ende ist. Die Stelle allein sagt es nicht:
+ *  `currentTime` nennt schon vor dem Laden, wo es beginnen soll */
 const video = (route, zustand) =>
   waitFor(
     () =>
@@ -66,7 +67,7 @@ const video = (route, zustand) =>
         ?.evaluate(
           (wie) =>
             [...document.querySelectorAll('video')].some((v) =>
-              wie === 'zu Ende' ? v.ended : !v.paused && v.currentTime > 0
+              wie === 'zu Ende' ? v.ended : !v.paused && v.readyState > 2 && v.currentTime > 0
             ),
           zustand
         )
@@ -104,25 +105,28 @@ async function spiele(ids, bildSek = 1) {
     const lauf = (window.__lauf ??= {})
     lauf.titel = []
     lauf.zurueck = []
+    lauf.stelle = 0
     if (lauf.an) return
     lauf.an = true
     let marke = null
-    let stelle = 0
     window.api.player.onState((s) => {
       if (s.seekSeq === marke) return
       marke = s.seekSeq
-      stelle = s.positionSec
+      lauf.stelle = s.positionSec
       lauf.titel.push({ platz: s.index, ms: performance.now() })
     })
     window.api.player.onTick(({ positionSec }) => {
-      if (positionSec < stelle - 0.4)
-        lauf.zurueck.push(`${stelle.toFixed(1)} → ${positionSec.toFixed(1)} s`)
-      stelle = positionSec
+      if (positionSec < lauf.stelle - 0.4)
+        lauf.zurueck.push(`${lauf.stelle.toFixed(1)} → ${positionSec.toFixed(1)} s`)
+      lauf.stelle = positionSec
     })
   })
   await cmd({ type: 'replace', mediaIds: ids })
 }
 const titel = () => page.evaluate(() => window.__lauf.titel)
+/** Die zuletzt gemeldete Stelle. `zustand()` rechnet zwischen zwei Meldungen weiter (B67), auch wenn
+ *  gar nichts mehr spielt – dass etwas läuft, beweisen nur die Meldungen */
+const gemeldet = () => page.evaluate(() => window.__lauf.stelle)
 
 /**
  * Die Playlist läuft `n` Titel weiter als jetzt, und zwar der Reihe nach: Bisher kam jeder genau
@@ -144,6 +148,17 @@ async function laeuftWeiter(n, was, kurz = 1) {
   }
   const zurueck = await page.evaluate(() => window.__lauf.zurueck)
   assert.deepEqual(zurueck, [], `${bild} – ein Titel begann neu`)
+}
+
+/** Um so viele Sekunden liegt das lange Video in `p` vor (+) oder hinter (−) dem in `gegen` */
+async function versatz(p, gegen) {
+  // Stelle minus Uhrzeit: So zählt nicht mit, dass nacheinander gelesen wird
+  const stelle = (x) =>
+    x.evaluate(() => {
+      const v = [...document.querySelectorAll('video')].find((v) => v.duration > 40)
+      return v ? v.currentTime + (Date.now() % 1e8) / -1000 : NaN
+    })
+  return (await stelle(p)) - (await stelle(gegen))
 }
 
 /** Tempo des Videos im Spiegel, gemessen über `sek` Sekunden: 1 = so schnell wie die Uhr */
@@ -257,8 +272,7 @@ try {
         await werkzeugZu()
         await streamAn()
         await spiele([medien['Bild 1'], medien['Bild 2'], medien['Bild 3']], 4)
-        const bei = (sek) =>
-          waitFor(async () => (await zustand()).positionSec >= sek && sek, 10_000, 50)
+        const bei = (sek) => waitFor(async () => (await gemeldet()) >= sek && sek, 10_000, 50)
         assert.ok(await bei(1), 'die Standzeit zählt nicht')
         await ausgabe(true)
         assert.ok(await waitFor(() => seite('/player-output'), 10_000, 50))
@@ -266,6 +280,41 @@ try {
         await ausgabe(false)
         await laeuftWeiter(1, 'Ausgabe wieder zu', 4)
         assert.equal((await titel()).at(-1).platz, 1)
+      }
+    ],
+    [
+      // Solange das Fenster lädt, meldet niemand, wo der Titel ist. Vorher begann die Ausgabe an der
+      // Stelle vom Klick, und die Uhr fiel mit ihr zurück (B67). Das Laden dauert hier 3 s länger.
+      'das Ausgabefenster lädt langsam, der Stream läuft: Es beginnt dort, wo der Stream ist',
+      async () => {
+        brauchtMedien()
+        await werkzeugZu()
+        await streamAn()
+        await spiele([medien['Film 4'], medien['Bild 1']])
+        assert.ok(await video('/player-ndi', 'läuft'), 'der Spiegel spielt nicht')
+        assert.ok(await waitFor(async () => (await gemeldet()) > 1, 10_000, 50))
+        const langsam = (an) =>
+          app.evaluate(({ BrowserWindow }, an) => {
+            const { prototype } = BrowserWindow
+            if (!an) return globalThis.__laden.forEach(([art, fn]) => (prototype[art] = fn))
+            globalThis.__laden = ['loadFile', 'loadURL'].map((art) => [art, prototype[art]])
+            for (const [art, fn] of globalThis.__laden)
+              prototype[art] = async function (...was) {
+                await new Promise((r) => setTimeout(r, 3_000))
+                return fn.apply(this, was)
+              }
+          }, an)
+        await langsam(true)
+        try {
+          await ausgabe(true)
+          assert.ok(await video('/player-output', 'läuft'), 'Ausgabe spielt nicht')
+          const daneben = await versatz(seite('/player-output'), seite('/player-ndi'))
+          console.log(`    Ausgabe gegen Stream: ${daneben.toFixed(2)} s`)
+          assert.ok(Math.abs(daneben) < 1.5, `${daneben.toFixed(1)} s neben dem Stream`)
+        } finally {
+          await langsam(false)
+          await ausgabe(false)
+        }
       }
     ],
     [
@@ -372,14 +421,8 @@ try {
           await spiele([medien['Film 4'], medien['Bild 1']])
           assert.ok(await video('/player-output', 'läuft'), 'Ausgabe spielt nicht')
           // seit dem Schritt davor ist sie live
-          const stelle = (p) =>
-            p.evaluate(() => {
-              const v = [...document.querySelectorAll('video')].find((v) => v.duration > 40)
-              return v ? v.currentTime + (Date.now() % 1e8) / -1000 : null
-            })
-          // Stelle minus Uhrzeit: So zählt nicht mit, dass nacheinander gelesen wird
-          const versatz = async () => (await stelle(page)) - (await stelle(seite('/player-output')))
-          assert.ok(await waitFor(async () => Math.abs(await versatz()) < 0.5, 5_000, 100))
+          const daneben = () => versatz(page, seite('/player-output'))
+          assert.ok(await waitFor(async () => Math.abs(await daneben()) < 0.5, 5_000, 100))
           for (const mal of [1, 2]) {
             await vorschau().evaluate(async (e) => {
               const v = [...e.querySelectorAll('video')].find((v) => v.duration > 40)
@@ -392,10 +435,10 @@ try {
               await v.play()
               document.dispatchEvent(new Event('visibilitychange'))
             })
-            const gleich = await waitFor(async () => Math.abs(await versatz()) < 0.5, 1_500, 50)
+            const gleich = await waitFor(async () => Math.abs(await daneben()) < 0.5, 1_500, 50)
             assert.ok(
               gleich,
-              `beim ${mal}. Mal ${(await versatz()).toFixed(1)} s neben der Ausgabe`
+              `beim ${mal}. Mal ${(await daneben()).toFixed(1)} s neben der Ausgabe`
             )
           }
         } finally {
@@ -443,7 +486,7 @@ try {
         await werkzeugAuf()
         await spiele([medien['Bild 1'], medien['Bild 2']], 60)
         assert.ok(await waitFor(() => wachZeile().includes('bleibt wach'), 8_000), wachZeile())
-        assert.ok(await waitFor(async () => (await zustand()).positionSec > 1, 5_000, 50))
+        assert.ok(await waitFor(async () => (await gemeldet()) > 1, 5_000, 50))
         await werkzeugZu()
         assert.ok(await waitFor(async () => !(await zustand()).playing, 3_000, 50), 'spielt weiter')
         const { positionSec } = await zustand()
@@ -456,11 +499,7 @@ try {
           { playing: false, positionSec }
         )
         await cmd({ type: 'play' })
-        const weiter = await waitFor(
-          async () => (await zustand()).positionSec > positionSec + 0.4,
-          3_000,
-          50
-        )
+        const weiter = await waitFor(async () => (await gemeldet()) > positionSec + 0.4, 3_000, 50)
         assert.ok(weiter, 'auf „Play“ geht es nicht weiter')
         assert.deepEqual(await page.evaluate(() => window.__lauf.zurueck), [], 'begann von vorn')
       }

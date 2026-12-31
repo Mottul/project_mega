@@ -27,6 +27,7 @@ import {
   applyCommand,
   dropMediaFromPlaylist,
   getPlayerState,
+  playerStateJetzt,
   refreshPlaylist,
   reportPlayback,
   setStateSink,
@@ -194,7 +195,7 @@ export function registerPlayerHandlers(): void {
   )
 
   // Wiedergabe & Ausgabe
-  handle(Channels.player.getState, () => getPlayerState())
+  handle(Channels.player.getState, () => playerStateJetzt())
   handle(Channels.player.command, (_e, cmd: PlayerCommand) => applyCommand(cmd))
   handle(Channels.player.playlistAendern, (e, a) => aenderePlaylists(a, e.sender.id))
   handle(Channels.player.report, (_e, positionSec, durationSec, seekSeq) =>

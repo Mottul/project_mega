@@ -444,7 +444,8 @@ Playlist-Player für LED-Wände und Beamer.
   gescheiterte Importe), räumt der Start es weg, sobald es älter als 30 Tage ist. Medien in einer
   anderen Wand-Auflösung meldet ein Hinweis über den Medien, „Neu konvertieren“ rechnet sie neu.
 - **In-App-Vorschau**, die auch ohne Ausgabefenster abspielt, solange das Werkzeug offen ist – praktisch
-  ohne zweiten Bildschirm.
+  ohne zweiten Bildschirm. Startet man Ausgabe, NDI oder Stream mitten in einem Titel, geht es dort weiter,
+  wo er gerade ist.
 - **Wenn nichts läuft:** schwarz, ein Testbild oder ein eigenes Bild oder Video als Ausweichbild
   auf der Ausgabe (Schublade, Gruppe „Ablauf“). Den Import (gleichzeitige Importe, Lautheit)
   stellt man einmal ein – er steht zugeklappt unter „Erweitert“; der Encoder steht dort nur zur

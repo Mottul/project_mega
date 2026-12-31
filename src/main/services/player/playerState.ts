@@ -2,7 +2,13 @@
 // hierher; die Engine, die treibt (treiber in shared/player.ts), meldet Position/Ende zurück.
 // Jede Änderung wird an ALLE Fenster gebroadcastet -> ein einziger, geteilter Zustand.
 
-import { EMPTY_PLAYER_STATE, nextIndex, prevIndex, rollShuffleNext } from '@shared/player'
+import {
+  EMPTY_PLAYER_STATE,
+  inSchleife,
+  nextIndex,
+  prevIndex,
+  rollShuffleNext
+} from '@shared/player'
 import type { MediaItem, PlayerCommand, PlayerState, PlayerTick } from '@shared/types'
 import { getMedia } from './mediaLibrary'
 import { getSettings, setSettings } from '../store'
@@ -49,6 +55,28 @@ let werkzeugWarOffen = false
 export function getPlayerState(): PlayerState {
   ensureInit()
   return state
+}
+
+/** Wann die Engine, die treibt, die Stelle gemeldet hat (performance.now()); null = seit Start, Sprung
+ *  oder „Play“ noch nicht. Dann weiß niemand, ob der Titel irgendwo läuft */
+let gemeldetUm: number | null = null
+/** Länger (ms) lädt kein Fenster. Meldet so lange niemand etwas, steht der Titel */
+const UEBERGABE_MS = 10_000
+
+/**
+ * Der Zustand für ein Fenster, das gerade aufgeht: mit der Stelle, an der der laufende Titel jetzt ist.
+ * Solange es lädt, meldet niemand mehr. Vorher begann die Ausgabe um die Ladezeit zu früh und blieb so
+ * weit hinter Stream und NDI, bis der nächste Titel kam (B67).
+ */
+export function playerStateJetzt(): PlayerState {
+  ensureInit()
+  const { playing, positionSec, durationSec } = state
+  const seitMs = gemeldetUm === null ? Infinity : performance.now() - gemeldetUm
+  if (!playing || seitMs > UEBERGABE_MS || durationSec <= 0) return state
+  const stelle = positionSec + seitMs / 1000
+  if (inSchleife(state)) return { ...state, positionSec: stelle % durationSec }
+  // nicht bis ans Ende: Ein <video>, das dort steht, begänne beim Abspielen von vorn
+  return { ...state, positionSec: Math.max(positionSec, Math.min(stelle, durationSec - 0.5)) }
 }
 
 // Hält den vorab gewürfelten Shuffle-Index gültig: nach Konsum (ended, ⏭, ✕ am laufenden) oder
@@ -153,6 +181,7 @@ function goToIndex(i: number, play: boolean): void {
   state.durationSec = i >= 0 ? (state.playlist[i]?.durationSec ?? 0) : 0
   state.playing = i >= 0 ? play : false
   state.seekSeq++ // die Engines beginnen den Titel von vorn
+  gemeldetUm = null
 }
 
 export function applyCommand(cmd: PlayerCommand): void {
@@ -160,12 +189,14 @@ export function applyCommand(cmd: PlayerCommand): void {
   switch (cmd.type) {
     case 'play':
       if (state.index >= 0) state.playing = true
+      gemeldetUm = null // die letzte Meldung ist von vor der Pause
       break
     case 'pause':
       state.playing = false
       break
     case 'toggle':
       if (state.index >= 0) state.playing = !state.playing
+      gemeldetUm = null
       break
     case 'next':
       goToIndex(nextIndex(state), state.playing)
@@ -191,6 +222,7 @@ export function applyCommand(cmd: PlayerCommand): void {
     case 'seek':
       state.positionSec = Math.max(0, cmd.positionSec)
       state.seekSeq++
+      gemeldetUm = null
       break
     case 'add': {
       const items = cmd.mediaIds.map(getMedia).filter((m): m is MediaItem => m !== null)
@@ -314,6 +346,7 @@ export function reportPlayback(positionSec: number, durationSec: number, seekSeq
   ensureInit()
   if (seekSeq !== state.seekSeq) return
   state.positionSec = positionSec
+  gemeldetUm = performance.now()
   if (durationSec > 0) state.durationSec = durationSec
   tickSink({ positionSec, durationSec: state.durationSec })
 }
