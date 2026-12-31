@@ -670,6 +670,12 @@ export function PlaybackEngine({
       if (!cancelled) api.player.ndiTapError(err instanceof Error ? err.message : String(err))
     }
     const setup = async (): Promise<void> => {
+      // Bei `npm run dev` startet React jeden Effekt erst zur Probe und verwirft ihn gleich wieder
+      // (StrictMode). Ein <video> hängt aber für immer an dem Ton-Kontext, der es zuerst bekommt: Bekäme
+      // es der verworfene, stünde jedes Video mit Tonspur still und mit ihm die Playlist (B66). Einen
+      // Schritt später steht fest, welcher bleibt; ein Titel kommt frühestens danach.
+      await Promise.resolve()
+      if (cancelled) return
       ctx = new AudioContext({ sampleRate: 48000 })
       // `error` kommt auch, wenn der Kontext noch gar nicht lief – der Wechsel des Zustands dann nicht
       const ausfall = (): void => {

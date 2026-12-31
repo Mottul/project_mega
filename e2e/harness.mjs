@@ -33,6 +33,33 @@ export function aufraeumen(dir) {
 }
 
 /**
+ * E2E_DEV=1: die Oberfläche wie bei `npm run dev`, aus dem Vite-Server statt aus out/ – mit der
+ * Entwicklungsfassung von React, die jeden Effekt erst zur Probe startet (StrictMode). Was sich nur
+ * einmal anbinden lässt, bricht nur dort: Ein <video> hing am verworfenen Ton-Kontext, NDI und Stream
+ * standen still, und jeder Lauf mit der gebauten App war grün (B66). main und Preload kommen aus out/.
+ */
+let devServer = null
+async function devAdresse() {
+  devServer ??= (async () => {
+    const { resolveConfig } = await import('electron-vite')
+    const { createServer, mergeConfig } = await import('vite')
+    const { config } = await resolveConfig({ root }, 'serve', 'development')
+    const server = await createServer(
+      mergeConfig(config.renderer, {
+        // eigener Zwischenspeicher und Port: Nebenher darf `npm run dev` laufen
+        cacheDir: join(root, 'node_modules', '.vite-e2e'),
+        logLevel: 'error',
+        server: { port: 5290, hmr: false, watch: null }
+      })
+    )
+    await server.listen()
+    server.httpServer.unref() // sonst endete der Lauf nicht
+    return server.resolvedUrls.local[0]
+  })()
+  return devServer
+}
+
+/**
  * Startet die App. `env` ergänzt die Umgebung, `args` kommt vor dem Projektordner.
  * `userData`: vorhandenen Ordner weiterverwenden (Neustart nachstellen) – der Aufrufer räumt ihn
  * dann selbst auf. `settings` ergänzt die Start-Einstellungen eines frischen Ordners.
@@ -61,6 +88,8 @@ export async function launchApp({
     )
   }
   const full = { ...process.env, ...env }
+  // Die gepackte App lädt nur ihre eigene Oberfläche (devServerUrl in windows/windowPolicy.ts)
+  if (process.env.E2E_DEV && !executablePath) full.ELECTRON_RENDERER_URL = await devAdresse()
   // Von einer Electron-Umgebung (z. B. der Claude-Desktop-App) geerbt, würde die Binary als
   // reines Node starten statt als App.
   delete full.ELECTRON_RUN_AS_NODE

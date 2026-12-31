@@ -1289,7 +1289,9 @@ November 2026 gemeldet wird und der Stand bis zum Schließen erhalten bleibt
   Player 1,00 s und Timer 1,11 s hinter der Uhr. Der Import wartete dabei richtig, und beide Ströme
   fielen zugleich zurück, erst in den letzten vier Sekunden – vermutlich stockte der Runner. In den
   20 Mac-Läufen davor (21. und 22. Dezember) waren es meist unter 0,3 s, höchstens 0,77 s, im
-  nächsten danach 0,09 und 0,06 s (CI 51178108970). (Vorschlag: Auf knappen Rechnern den Rückstand
+  nächsten danach 0,09 und 0,06 s (CI 51178108970). Zum zweiten Mal rot am 30. Dezember in einem Pull
+  Request, der nur Text änderte (CI 52852329431, Versuch 2): Timer 1,34 s, Player 0,59 s, der Import wartete
+  wieder richtig; im Versuch danach 0,03 und 0,06 s. (Vorschlag: Auf knappen Rechnern den Rückstand
   nur noch ausgeben und nur werten, dass der Import wartet – das hält den Schritt dort nach der
   Gegenprobe im Skill `electron-e2e` verlässlich rot, die Zeit kaum.)
 - **ffmpeg am Mac heben:** Seit B59 fest auf 9.0.2 vom 18. September 2026, spätere Korrekturen fehlen
@@ -1529,9 +1531,9 @@ dort hierher übertragen, und was hier dazukommt oder wegfällt, dort nachziehen
 | Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
 | Seit B34: Sätze der Info-Zeile in Video-Player und Stage-Timer | ✅ 25.12. | – (die Tooltips bleiben) |
 | Seit F25: Leiste „Jetzt live“ am Startbildschirm | ⏳ | mit zweitem Monitor, Stream und Ton in einem anderen Fenster |
-| Seit B60: Playlist über NDI und Stream, ohne das Werkzeug | ⏳ | alle fünf Punkte, der letzte am Mac |
-| Seit B63: Vorschau des Players nach dem Minimieren | ⏳ | mit Ausgabe auf dem zweiten Monitor, und wenn nichts sendet |
-| Seit B64: Playlist ansehen und starten | ⏳ | mit Ausgabe auf dem zweiten Monitor, am Rechner und am Handy |
+| Seit B60: Playlist über NDI und Stream, ohne das Werkzeug | 🟡 30.12. | alles, was sendet: der erste Punkt noch einmal (der Mangel vom 30.12. ist mit B66 behoben), mit Vollbild, HDMI-Monitor abziehen, am Mac |
+| Seit B63: Vorschau des Players nach dem Minimieren | 🟡 30.12. | mit Ausgabe auf dem zweiten Monitor |
+| Seit B64: Playlist ansehen und starten | 🟡 Handy, 30.12. | mit Ausgabe auf dem zweiten Monitor |
 | Seit F4: Steuern aus eigenen Programmen | ⏳ | mit einem echten Companion, falls genutzt |
 
 🟡 **Video-Player** (nach P1 bis P3, wieder nach P4 und P5): ein echtes Video mit Ton abspielen, die
@@ -1923,35 +1925,38 @@ Fenster, stille Jingles und den Testton, einen zweiten Monitor hat die CI nicht)
    derselben Stelle und läuft nicht von selbst los. Passt das so? (Neu und nicht vorher gefragt; vorher
    lief er beim Öffnen von selbst weiter, mit Ton.)
 
-⏳ **Seit B60, Playlist über NDI und Stream ohne das Werkzeug** (26. Dezember 2026; das E2E prüft Bilder und
+🟡 **Seit B60, Playlist über NDI und Stream ohne das Werkzeug** (26. Dezember 2026; das E2E prüft Bilder und
 Videos am Stream, NDI nutzt dasselbe unsichtbare Fenster):
 
 1. Nur NDI oder Stream an, eine Playlist aus Videos und Bildern: die Mottulbox minimieren, danach ein
-   anderes Werkzeug öffnen. Läuft beim Empfänger alles weiter, auch der Ton?
+   anderes Werkzeug öffnen. Läuft beim Empfänger alles weiter, auch der Ton? Am 30. Dezember 2026 nicht
+   (Matthias, mit `npm run dev`): NDI blieb stehen, die Zeiten auch, und nach der Rückkehr begann die Vorschau
+   an der alten Stelle. Ursache war B65, behoben mit B66 – bitte noch einmal.
 2. Dazu das Vollbild auf dem zweiten Monitor starten und wieder beenden: Läuft es beim Empfänger ohne
    Sprung weiter?
-3. Nichts sendet, die Vorschau spielt: zurück zum Startbildschirm. Es ist still, und beim Öffnen steht der
-   Player an derselben Stelle.
+3. ✅ Nichts sendet, die Vorschau spielt: zurück zum Startbildschirm. Es ist still, und beim Öffnen steht der
+   Player an derselben Stelle (Matthias, 30. Dezember 2026).
 4. Kommt der Ton des Rechners aus dem HDMI-Monitor: diesen abziehen, während NDI oder der Stream ein Video
    mit Ton zeigt. Läuft es beim Empfänger weiter?
 5. Am Mac: ein Video mit Ton, länger als eine Minute, über den Stream. Bleibt es im Tempo, und liegt der
    Ton beim Bild? (Vorher lief es auf den Macs der CI nach 30 Sekunden zu langsam.)
 
-⏳ **Seit B63, Vorschau des Players nach dem Minimieren** (28. Dezember 2026, an echten minimierten Fenstern
+🟡 **Seit B63, Vorschau des Players nach dem Minimieren** (28. Dezember 2026, an echten minimierten Fenstern
 gemessen):
 
 1. Vollbild auf dem zweiten Monitor, Live-Vorschau an: die Mottulbox ein paar Mal minimieren oder ganz
    verdecken und zurückholen. Zeigt die Vorschau gleich wieder dasselbe wie die Wand?
-2. Nichts sendet, eine Playlist läuft in der Vorschau: minimieren und nach einer Minute zurück. Ist sie
-   weitergelaufen?
+2. ✅ Nichts sendet, eine Playlist läuft in der Vorschau: minimieren und nach einer Minute zurück. Sie ist
+   weitergelaufen (Matthias, 30. Dezember 2026).
 
-⏳ **Seit B64, Playlist ansehen und starten** (29. Dezember 2026):
+🟡 **Seit B64, Playlist ansehen und starten** (29. Dezember 2026):
 
 1. Eine gespeicherte Playlist läuft auf dem zweiten Monitor: einen anderen Reiter anklicken. Läuft die Wand
    ohne Ruckler weiter, und siehst du auf einen Blick, was läuft und was du nur ansiehst?
 2. „Starten“, danach ein Klick auf einen Titel in einer anderen Playlist: Wechselt die Wand ohne schwarzes
    Bild dazwischen?
-3. Dasselbe am Handy: Ist der Knopf „Starten“ gut zu treffen, und startet beim Durchsehen nichts aus Versehen?
+3. ✅ Dasselbe am Handy: „Starten“ ist gut zu treffen, und beim Durchsehen startet nichts aus Versehen
+   (Matthias, 30. Dezember 2026).
 4. Während eine läuft: „+ Neu“, Medien hineinlegen, umsortieren, dann starten. Ist immer klar, dass die Medien
    dort landen und nicht auf der Wand?
 
@@ -2302,6 +2307,13 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** NDI und Stream standen bei `npm run dev` still (B66, 31. Dezember; Mangel aus der Abnahme
+  vom 30. Dezember, Ursache B65). Beim ersten Titel mit Tonspur blieben Bild, Playlist und Zeiten stehen. Die
+  Entwicklungsfassung von React startet jeden Effekt erst zur Probe, und seit B65 bekam schon dieser
+  verworfene Start die Videos des Spiegels – ein `<video>` hängt aber für immer an seinem ersten
+  Ton-Kontext. Jetzt bindet erst der Start an, der bleibt. Die gebaute App war nie betroffen, deshalb blieb die CI
+  grün: Sie lässt `playlist-lauf` unter Linux jetzt ein zweites Mal laufen, mit der Oberfläche wie bei
+  `npm run dev` (`E2E_DEV=1`).
 - **Dezember 2026:** Stream und NDI ohne Tonausgabe am Rechner (B65, 30. Dezember). Die Videos des Spiegels
   hängen jetzt am Ton-Kontext, sobald es ihn gibt, bis zum Tap am stummen Ausgang – vorher erst nach dem Laden
   des Worklets. Startete ein Video früher, scheiterte es ohne Tonausgabe, der Stream blieb stumm, und die

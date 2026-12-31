@@ -101,6 +101,14 @@ jobs:
       - name: E2E
         if: runner.os != 'Linux'
         run: node e2e/run.mjs
+      # Noch einmal mit der Oberfläche wie bei `npm run dev`: Die Entwicklungsfassung von React startet
+      # jeden Effekt erst zur Probe, was sich nur einmal anbinden lässt, bricht nur dort (B66). Auf jedem
+      # System gleich, daher nur unter Linux.
+      - name: E2E wie bei npm run dev (virtuelles Display)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a --server-args="-screen 0 1920x1080x24" node e2e/run.mjs playlist-lauf
+        env:
+          E2E_DEV: '1'
       # Paket probeweise (entpackt, ohne Installer und Signatur) und die gepackte App starten:
       # Fehler in asar, asarUnpack (pdfjs-dist, better-sqlite3) und extraResources (ffmpeg) zeigen
       # sich erst im Paket. electron-builder kommt wie bei `npm run package` über npx.
