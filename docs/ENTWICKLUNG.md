@@ -342,7 +342,8 @@ Stummschalter, Tastaturen der Felder, Abnahme am Gerät), sammelt der Skill `rec
   ffmpeg aus dem Paket, PDF-Import mit pdfjs und SQLite – nur auf Wunsch, vorher
   `npm run package:dir`). `E2E_DEBUG=1` schreibt Ausgabe und Fenster des main-Prozesses mit,
   `E2E_FENSTER=1024x730` macht das Hauptfenster so klein wie auf den Bildschirmen der CI unter
-  Windows und macOS (dort schwebt die Schublade).
+  Windows und macOS (dort schwebt die Schublade), `E2E_DEV=1` nimmt die Oberfläche aus dem Vite-Server
+  wie `npm run dev` (Entwicklungsfassung von React, `out/` braucht es trotzdem für main und Preload).
   `e2e/harness.mjs`
   bringt `launchApp`, `openRoute`, `waitFor`, Dialog-Stubs, `openBrowserWindow` (unsichtbares
   Electron-Fenster als fremder Browser), `findFfmpeg`, `portFree` und `runSteps`. Ein neues Skript
@@ -353,7 +354,7 @@ Stummschalter, Tastaturen der Felder, Abnahme am Gerät), sammelt der Skill `rec
     Tests), Tests, Build der App und der Rechner-PWA.
   - **App** auf Linux, Windows und macOS: `npm ci`, gebündeltes ffmpeg (`ff:fetch`, je Woche
     gecacht), Unit-Tests samt Labortest des Video-Generators, Build und alle E2E-Skripte (Linux
-    mit `xvfb-run`); danach das Paket (`electron-builder --dir`, ohne Installer und Signatur)
+    mit `xvfb-run`, dort `playlist-lauf` ein zweites Mal mit `E2E_DEV=1`); danach das Paket (`electron-builder --dir`, ohne Installer und Signatur)
     und `e2e/paket.mjs` gegen die gepackte App. Arbeits-Branches laufen nur über ihren Pull Request; ein neuer Push bricht
     den veralteten Lauf ab.
 - **Jobs ohne Rechner** (`.github/workflows/ci-neustart.yml`, `scripts/ci-neustart.mjs`): Endet ein

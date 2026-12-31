@@ -781,6 +781,14 @@ Aus der Playlist ohne Werkzeug (B60, 26.12.2026; in der gebauten App nachgestell
   jedes Video mit Tonspur: NDI und Stream zeigten nur das erste Bild (B60). Fehlt das Gerät, rechnet
   der Spiegel unter Windows und Linux ohne eines weiter (`setSinkId({ type: 'none' })`, dann
   `resume()`); der Ton liegt dabei so genau beim Bild wie sonst (−6 statt −4 ms, gemessen).
+- **Was sich nur einmal anbinden lässt, darf nicht der Probelauf eines Effekts bekommen** (B66, 31. Dezember
+  2026). Bei `npm run dev` startet React jeden Effekt erst zur Probe, räumt ihn auf und startet ihn dann richtig
+  (StrictMode). `createMediaElementSource` bindet ein `<video>` aber für immer: B65 rief es gleich im Effekt
+  auf, der verworfene Lauf bekam die Videos, und NDI und Stream standen beim ersten Titel mit Ton. Vorher stand
+  ein `await` davor, und danach war `cancelled` schon wahr – das schützte, ohne dass es jemand wusste. Heute
+  steht es da: erst `await Promise.resolve()`, dann `cancelled` prüfen, dann anbinden. Gilt ebenso für
+  `transferControlToOffscreen` und `attachShadow`. Und bei jedem `await`, das wegfällt oder nach hinten
+  rückt, fragen: Was hat die Pause bisher verhindert? Geprüft wird es mit `E2E_DEV=1` (Skill `electron-e2e`).
 - **Ein Ersatz, der läuft, läuft noch nicht im richtigen Tempo – gegen die Uhr messen, auf jedem
   System.** Am Mac waren die Videos mit diesem Ausweg drei- bis viermal zu langsam; gemerkt hat es erst
   die CI (PR 358). Ohne Gerät taktet Chromium den Kontext mit einem Zeitgeber alle 10 ms und lässt aus,
