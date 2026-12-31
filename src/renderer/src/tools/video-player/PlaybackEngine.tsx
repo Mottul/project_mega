@@ -4,6 +4,7 @@ import { istMac } from '@renderer/lib/istMac'
 import {
   currentItem,
   EMPTY_PLAYER_STATE,
+  inSchleife,
   nextIndex,
   treiber,
   type PlayerRolle
@@ -330,7 +331,7 @@ export function PlaybackEngine({
     clearImageTimer()
     const v = videoRefs.current[slot]
     if (!v) return
-    v.loop = state.loop === 'one' || (state.playlist.length === 1 && state.loop === 'all')
+    v.loop = inSchleife(state)
     // Zu hören ist das Ausgabefenster, ohne es die Vorschau – auch neben einem Stream, den der
     // Spiegel treibt. Der Spiegel selbst nie: Mit Audio-Tap koppelt MediaElementSource ihn von den
     // Lautsprechern ab, der Ton fließt ausschließlich in den Tap (Crossfades bleiben erhalten),

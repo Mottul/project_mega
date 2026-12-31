@@ -1518,7 +1518,7 @@ dort hierher übertragen, und was hier dazukommt oder wegfällt, dort nachziehen
 | ATEM-Steuerung am Mischer | ⏳ | alle sieben Punkte; im Probebetrieb blieb der Rechner wach (25.12.), der Bildschirm soll es seit B58 auch |
 | Mini-Manual und LED-Wall | ⏳ | alles |
 | Video-Konverter | 🟡 Quick Sync 6.12., NVENC 18.12. | AMF, VideoToolbox, ProRes 4444 am Mac |
-| Stream fürs Heimnetz und NDI | 🟡 Player, 6. und 25.12. | der Ton über Titelwechsel (seit B65); zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
+| Stream fürs Heimnetz und NDI | 🟡 Player, 6. und 25.12. | der Ton über Titelwechsel (seit B65; der Mangel vom 31.12. ist mit B66 und B67 behoben); zwei Streams und ein Import (seit ST10); NDI über Nacht nur im Protokoll; Stage-Timer am Rechner mit Skalierung, TV-Box über WLAN, AMF, macOS, Protokoll, NDI-Punkte |
 | Netzwerk-Scanner | ⏳ | alles |
 | Seit R1: Manuals-Suche, Stream in VLC | 🟡 VLC, 25.12. | Manuals-Suche |
 | Seit B26, B31 und B19: Startbildschirm | 🟡 helles Design, 25.12. | „Zuletzt benutzt“ und Strg+K (seit B18 und B2); Touch-Monitor (auch OSC-Kacheln), Farben auf Beamer oder mattem Monitor |
@@ -1773,7 +1773,11 @@ ffmpeg? Eine breite Wand (z. B. 3840 × 1080) mit der NDI-Auflösung „Wand (38
 Stream eingepasst mit schwarzem Rand?
 **Seit B65 (30. Dezember 2026), Ton über Titelwechsel:** Eine Playlist aus mehreren Videos mit Ton über Stream und
 NDI, über mindestens zwei Titelwechsel. Ist der Ton vom ersten Video an da, bleibt er, und passt er zum
-Bild? Sein Weg ist umgebaut, damit ein Rechner ohne Tonausgabe nicht stehen bleibt.
+Bild? Sein Weg ist umgebaut, damit ein Rechner ohne Tonausgabe nicht stehen bleibt. Am 31. Dezember 2026 nicht
+(Matthias, mit `npm run dev`, NDI und VLC am Android-Handy): Standbild vom ersten Bild jedes Titels, kein Ton,
+am Ende des Titels stand die Playlist, dazu die Meldung „Audio-Tap: Failed to execute
+'createMediaElementSource'“. Ursache war B65, behoben mit B66 – bitte noch einmal. Dass das Vollbild ein paar
+Sekunden zu früh begann, kam zum größten Teil auch daher, der Rest ist seit B67 weg.
 
 🟡 **Seit R1 (Review vom 4. Dezember):**
 
@@ -1933,7 +1937,9 @@ Videos am Stream, NDI nutzt dasselbe unsichtbare Fenster):
    (Matthias, mit `npm run dev`): NDI blieb stehen, die Zeiten auch, und nach der Rückkehr begann die Vorschau
    an der alten Stelle. Ursache war B65, behoben mit B66 – bitte noch einmal.
 2. Dazu das Vollbild auf dem zweiten Monitor starten und wieder beenden: Läuft es beim Empfänger ohne
-   Sprung weiter?
+   Sprung weiter, und beginnt das Vollbild dort, wo der Titel gerade ist (seit B67)? Bis es geladen ist,
+   bleibt am Rechner eine Pause von etwa 0,3 s (mit `npm run dev` bis 0,8 s). Stört sie? Dann müsste die
+   Vorschau weiterspielen, bis das Vollbild so weit ist – ein eigenes Paket.
 3. ✅ Nichts sendet, die Vorschau spielt: zurück zum Startbildschirm. Es ist still, und beim Öffnen steht der
    Player an derselben Stelle (Matthias, 30. Dezember 2026).
 4. Kommt der Ton des Rechners aus dem HDMI-Monitor: diesen abziehen, während NDI oder der Stream ein Video
@@ -2307,6 +2313,13 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Dezember 2026:** Ausgabe, NDI und Stream des Video-Players beginnen dort, wo der Titel gerade ist (B67,
+  31. Dezember; aus dem Mangel vom selben Tag). Solange das Fenster lädt, meldet niemand die Stelle – es begann
+  bei der letzten Meldung vor dem Klick, 0,3 bis 0,6 s zu früh (mit `npm run dev` bis 1,2 s), und blieb so weit
+  hinter Stream und NDI, bis der nächste Titel kam. Jetzt rechnet der main beim Laden die Zeit seit der letzten
+  Meldung dazu (`playerStateJetzt`): gemessen 0,15 bis 0,26 s daneben, so lange braucht das Video zum Anlaufen.
+  Neuer Schritt in `e2e/playlist-lauf.mjs` (das Fenster lädt dort 3 s länger), am alten Stand rot: 3,3 s neben
+  dem Stream.
 - **Dezember 2026:** NDI und Stream standen bei `npm run dev` still (B66, 31. Dezember; Mangel aus der Abnahme
   vom 30. Dezember, Ursache B65). Beim ersten Titel mit Tonspur blieben Bild, Playlist und Zeiten stehen. Die
   Entwicklungsfassung von React startet jeden Effekt erst zur Probe, und seit B65 bekam schon dieser

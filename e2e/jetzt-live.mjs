@@ -400,10 +400,16 @@ try {
         await zeigt(`Video-Player · Fenster | ${medium.title} · angehalten`)
         await befehl({ type: 'play' })
 
+        // Die Stelle, die jemand meldet: getState() rechnet dazwischen weiter (B67), auch wenn gar
+        // nichts mehr spielt
+        await page.evaluate(() => {
+          window.__stelle = 0
+          window.api.player.onTick((t) => (window.__stelle = t.positionSec))
+        })
         const spieler = () =>
           page.evaluate(async () => {
-            const { playing, positionSec } = await window.api.player.getState()
-            return { playing, positionSec }
+            const { playing } = await window.api.player.getState()
+            return { playing, positionSec: window.__stelle }
           })
         /** Läuft er, und zwar über diese Stelle hinaus? */
         const ueber = (stelle) =>

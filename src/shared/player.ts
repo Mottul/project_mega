@@ -68,6 +68,11 @@ export function vorschauGebraucht(
   return treiber(state) === 'vorschau' || !state.muted
 }
 
+/** Läuft der Titel in der Schleife? Dann meldet niemand sein Ende, das <video> beginnt selbst von vorn */
+export function inSchleife(state: Pick<PlayerState, 'playlist' | 'loop'>): boolean {
+  return state.loop === 'one' || (state.playlist.length === 1 && state.loop === 'all')
+}
+
 /** Index des nächsten Mediums (−1 = nichts mehr / gestoppt).
  *  Bewusst DETERMINISTISCH (auch bei Shuffle): main würfelt `shuffleNext` vorab,
  *  hier wird nur gelesen -> Engine-Preload und main wählen garantiert dasselbe
