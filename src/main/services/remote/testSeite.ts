@@ -2,7 +2,7 @@
 // ohne Netz. Elemente zum Antippen, `mbVerbindung` liefert, was der Test meldet, `fetch` schreibt mit,
 // die Uhr stellt der Test (auch die Wecker der Seite), und wie weit ein Upload kommt, bestimmt er.
 
-import { runInNewContext } from 'node:vm'
+import { createContext, runInContext } from 'node:vm'
 import type { MediaItem } from '@shared/types'
 
 /** Ein Medium für Bibliothek und Playlist; Kennung und Titel setzt der Test */
@@ -16,6 +16,7 @@ export const MEDIUM = {
 type Handler = (e: unknown) => void
 
 export class Element {
+  id = ''
   dataset: Record<string, string> = {}
   style: Record<string, string> = {}
   className = ''
@@ -26,6 +27,7 @@ export class Element {
   kinder: Element[] = []
   eltern: Element | null = null
   handler: Record<string, Handler[]> = {}
+  attribute: Record<string, string> = {}
   classList = { add: () => {}, remove: () => {} }
   constructor(public tag = 'div') {}
   get innerHTML(): string {
@@ -63,8 +65,11 @@ export class Element {
     if (daten ? daten in this.dataset : sel === this.tag) return this
     return this.eltern?.closest(sel) ?? null
   }
+  setAttribute(name: string, wert: string): void {
+    this.attribute[name] = wert
+  }
   getAttribute(name: string): string | null {
-    return this.dataset[name.replace(/^data-/, '')] ?? null
+    return this.attribute[name] ?? this.dataset[name.replace(/^data-/, '')] ?? null
   }
 }
 
@@ -102,7 +107,8 @@ export interface Seite {
   zustand: (s: unknown) => void
   /** … oder eine einzelne Meldung */
   meldung: (type: string, payload: unknown) => void
-  tippen: (ziel: string | Element) => void
+  /** `vor`: So viele ms liegt der Tipp schon zurück, wenn die Seite ihn verarbeitet (sie hing) */
+  tippen: (ziel: string | Element, vor?: number) => void
   element: (id: string) => Element
   /** Die Uhr der Seite (`performance.now`) weiterstellen; fällige Wecker laufen dabei ab */
   warten: (ms: number) => void
@@ -121,18 +127,23 @@ export interface Seite {
  * demselben `speicher` (localStorage) noch einmal geöffnet, ist sie neu geladen.
  */
 export function oeffnen(html: string, speicher = new Map<string, string>()): Seite {
-  const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-    .map((m) => m[1])
-    .find((s) => s.includes('mbVerbindung({'))
-  if (!js) throw new Error('Skript der Seite nicht gefunden')
+  const skript = (kennzeichen: string): string => {
+    const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+      .map((m) => m[1])
+      .find((s) => s.includes(kennzeichen))
+    if (!js) throw new Error(`Skript der Seite nicht gefunden: ${kennzeichen}`)
+    return js
+  }
 
   const ids = new Map<string, Element>()
   const element = (id: string): Element => {
     let e = ids.get(id)
     if (!e) {
-      // Tag und data-Attribute wie im HTML der Seite
-      const tag = new RegExp(`<(\\w+)[^>]*\\sid="${id}"[^>]*>`).exec(html)
+      // Tag, Text und data-Attribute wie im HTML der Seite
+      const tag = new RegExp(`<(\\w+)[^>]*\\sid="${id}"[^>]*>([^<]*)`).exec(html)
       e = new Element(tag?.[1])
+      e.id = id
+      e.textContent = tag?.[2] ?? ''
       for (const [, k, v] of (tag?.[0] ?? '').matchAll(/data-([\w-]+)="([^"]*)"/g)) e.dataset[k] = v
       if (tag?.[0].includes('style="display:none"')) e.style.display = 'none'
       ids.set(id, e)
@@ -152,7 +163,7 @@ export function oeffnen(html: string, speicher = new Map<string, string>()): Sei
     wecker.set(++weckerNr, { um: uhr + ms, alle, f })
     return weckerNr
   }
-  runInNewContext(js, {
+  const fenster: Record<string, unknown> = {
     document: {
       body: new Element('body'),
       getElementById: element,
@@ -187,13 +198,17 @@ export function oeffnen(html: string, speicher = new Map<string, string>()): Sei
     performance: { now: () => uhr },
     setInterval: (f: () => void, ms: number) => stelle(f, ms, ms),
     setTimeout: (f: () => void, ms: number) => stelle(f, ms, 0)
-  })
+  }
+  fenster.window = fenster
+  createContext(fenster)
+  // Die Sperre gegen den zweiten Tipp steht im gemeinsamen Kopf (remotePwa.ts) und läuft echt mit
+  for (const k of ['window.mbTipp=', 'mbVerbindung({']) runInContext(skript(k), fenster)
   return {
     zustand: (s) => zustand(s),
     meldung: (type, payload) => nachricht({ type, payload }),
-    tippen: (ziel) => {
+    tippen: (ziel, vor = 0) => {
       const target = typeof ziel === 'string' ? element(ziel) : ziel
-      const e = { target, stopPropagation: () => {} }
+      const e = { target, timeStamp: uhr - vor, stopPropagation: () => {} }
       // ein gesperrter Knopf löst im Browser nichts aus
       if (target.disabled) return
       target.onclick?.(e)

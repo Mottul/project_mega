@@ -59,9 +59,12 @@ function render(){
     var b=document.createElement('button');
     if(!p.loaded){b.className='pad empty';b.textContent='—';}
     else{b.className='pad'+(playing[p.id]?' playing':'');b.style.background=p.color||'#64748b';b.textContent=p.label||'Jingle';
-      // Toggle-Pad: den Zielzustand schicken – mit „trigger“ stoppte ein doppelter Tipp den
-      // Jingle gleich wieder. One-Shot spielt bei jedem Tipp von vorn
-      b.onclick=function(){post(p.toggle?{type:'setPlaying',padId:p.id,playing:!playing[p.id]}:{type:'trigger',padId:p.id});};}
+      // Toggle-Pad: den Zielzustand schicken, und nach einem Tipp kurz nichts annehmen (mbTipp) – sonst
+      // stoppte ein doppelter Tipp den Jingle gleich wieder. One-Shot spielt bei jedem Tipp von vorn
+      b.onclick=function(e){
+        if(!p.toggle)post({type:'trigger',padId:p.id});
+        else if(mbTipp(e,p.id))post({type:'setPlaying',padId:p.id,playing:!playing[p.id]});
+      };}
     grid.appendChild(b);
   });
 }

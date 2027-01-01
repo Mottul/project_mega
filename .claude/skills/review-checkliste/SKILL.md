@@ -100,6 +100,10 @@ einen Test **mit** und **ohne** Schrägstrich.
   erst im Renderer umschaltet und deshalb beim Durchsehen der Seite nicht auffiel). Frage je Knopf:
   Was geschieht, wenn derselbe Befehl zweimal ankommt? Auch Befehle mit Platz statt Kennung
   (`remove` mit Index, B40) treffen beim zweiten Mal etwas anderes.
+- **Zweimal tippen in beiden Netzen durchdenken, im langsamen und im schnellen.** Der Zielzustand fing nur
+  das langsame: Im schnellen WLAN steht der Knopf beim zweiten Tipp schon auf dem Gegenteil und schaltet
+  zurück (am Handy 31.12.2026, B68). Der Test dazu war grün, weil er beide Tipps schickte, bevor der neue
+  Stand ankam. Den zweiten erst schicken, wenn sich das Bild geändert hat, und verlangen, dass es das tat.
 - **Was liegt nach dem ersten Tipp unter dem Finger?** Rückt eine Liste nach, trifft der zweite Tipp
   den nächsten Eintrag, und zwar mit richtiger Kennung. Die Kennung im Befehl fing deshalb nur den
   Fall „Netz langsamer als der Doppeltipp“; bei 20 bis 50 ms Laufzeit stand die neue Liste schon
@@ -877,7 +881,9 @@ sprang dann ans Ende (B55); am Handy war unklar, „ob’s hängt oder funktioni
   der Import reichte ihn nur nicht weiter. Bei jedem Schritt über ein paar Sekunden: Wie heißt er für
   den, der davor sitzt, und woher kommt die Zahl?
 - **Stillstand zeigen statt einer Schätzung.** Eine Restzeit aus altem Tempo läuft weiter, wenn die
-  Verbindung steht. Kommt eine Weile nichts Neues, sagt die Anzeige das („stockt seit 12 s“).
+  Verbindung steht. Kommt eine Weile nichts Neues, sagt die Anzeige das („stockt seit 12 s“). Und umgekehrt:
+  Zwischen zwei Meldungen darf ein Tempo nicht sinken. Erst messen, wie oft überhaupt etwas kommt (Chromium
+  meldet beim Hochladen mit 90 KB/s nur alle 1 bis 1,5 s ein Stück, B68).
 - **Der Ausgang gehört in den Stand, nicht nur in eine Meldung.** Wer die Meldung verpasst (kein WLAN,
   Seite neu geladen, „Erledigte entfernen“ am Rechner), erfährt sonst nie, dass etwas scheiterte.
 - **„Steht nicht in der Liste“ gilt nur, wenn die Liste neuer ist als das Gesuchte.** Die Handy-Seite

@@ -5,13 +5,16 @@ import { MOBILE_PAGE } from './remotePage'
 
 // Hochladen vom Handy (B56): Was zeigt die Leiste unten am Rand, während eine Datei unterwegs ist, und
 // was danach, solange der Rechner sie verarbeitet? Bis dahin stand dort nur „Lade 1/1: Name“ – bei
-// 2 GB über eine Minute lang, ohne ein Zeichen, ob es weitergeht.
+// 2 GB über eine Minute lang, ohne ein Zeichen, ob es weitergeht. Im langsamen WLAN bewegten sich auch
+// Balken und Restzeit kaum; seit B68 steht daneben, wie schnell es gerade geht.
 
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp', isPackaged: false } }))
 
 const MB = 1024 ** 2
 const GB = 1024 ** 3
+const KB = 1024
 const GRUND = 'Ton im Format PCM spielt der Player nicht'
+const WACH = 'Display anlassen, bis alles hochgeladen ist'
 
 const oeffne = (speicher?: Map<string, string>): Seite => oeffnen(MOBILE_PAGE, speicher)
 
@@ -25,7 +28,8 @@ function leiste(s: Seite): Record<string, unknown> | null {
       was: e('upwas').textContent,
       zahl: e('upzahl').textContent,
       klein: e('upklein').textContent,
-      balken: balken.className === 'laeuft' ? 'läuft durch' : balken.style.width
+      balken: balken.className === 'laeuft' ? 'läuft durch' : balken.style.width,
+      ...(e('upwach').style.display !== 'none' && { wach: e('upwach').textContent })
     }),
     ...(e('upfehler').style.display !== 'none' && {
       fehler: e('upgrund').kinder.map((d) => d.kinder[0].textContent + d.textContent)
@@ -33,6 +37,8 @@ function leiste(s: Seite): Record<string, unknown> | null {
   }
 }
 const klein = (s: Seite): string => s.element('upklein').textContent
+/** Nur das Tempo daraus, '' = steht nicht da */
+const tempo = (s: Seite): string => /[\d,]+ [KM]B\/s/.exec(klein(s))?.[0] ?? ''
 
 /** Der Rechner meldet den Stand der Importe vom Handy */
 const importe = (s: Seite, ...liste: HandyImport[]): void => s.meldung('importe', liste)
@@ -45,7 +51,7 @@ function ganz(s: Seite, auftrag: string): void {
 }
 
 describe('Unterwegs zum Rechner', () => {
-  it('Balken und Prozent wachsen mit, daneben Größe und Restzeit', () => {
+  it('Balken und Prozent wachsen mit, daneben Größe, Tempo und Restzeit', () => {
     const s = oeffne()
     expect(leiste(s)).toBeNull()
     s.hochladen(['Aufnahme.mp4', 2 * GB])
@@ -54,7 +60,8 @@ describe('Unterwegs zum Rechner', () => {
       was: 'Lädt Aufnahme.mp4',
       zahl: '0 %',
       klein: '0,0 MB von 2,0 GB',
-      balken: '0.0%'
+      balken: '0.0%',
+      wach: WACH
     })
     for (let i = 1; i <= 10; i++) {
       s.warten(1000)
@@ -65,8 +72,9 @@ describe('Unterwegs zum Rechner', () => {
     expect(leiste(s)).toEqual({
       was: 'Lädt Aufnahme.mp4',
       zahl: '19 %',
-      klein: '400 MB von 2,0 GB · noch etwa 40 s',
-      balken: '19.5%'
+      klein: '400 MB von 2,0 GB · 40 MB/s · noch etwa 40 s',
+      balken: '19.5%',
+      wach: WACH
     })
   })
 
@@ -93,7 +101,76 @@ describe('Unterwegs zum Rechner', () => {
       s.warten(1000)
       s.uploads[0].geladen((200 + i) * MB)
     }
-    expect(klein(s)).toBe('205 MB von 1,0 GB · noch etwa 14 min')
+    expect(klein(s)).toBe('205 MB von 1,0 GB · 1,0 MB/s · noch etwa 14 min')
+  })
+
+  it.each([
+    [37 * KB, '37 KB/s'],
+    [314 * KB, '310 KB/s'],
+    [3.4 * MB, '3,4 MB/s'],
+    [48.7 * MB, '49 MB/s']
+  ])('Tempo bei %f Bytes je Sekunde: %s', (je, text) => {
+    const s = oeffne()
+    s.hochladen(['Aufnahme.mp4', 1 * GB])
+    for (let i = 1; i <= 9; i++) {
+      s.warten(1000)
+      s.uploads[0].geladen(i * je)
+    }
+    expect(tempo(s)).toBe(text)
+  })
+
+  // Der Grund für die Zahl: Bei 2 GB und 300 KB/s steht der Balken eine Minute auf demselben Prozent
+  it('im langsamen WLAN folgt das Tempo dem, was gerade durchkommt', () => {
+    const s = oeffne()
+    s.hochladen(['Aufnahme.mp4', 2 * GB])
+    let da = 0
+    const laufen = (je: number, sekunden: number): void => {
+      for (let i = 0; i < sekunden; i++) {
+        s.warten(1000)
+        s.uploads[0].geladen((da += je))
+      }
+    }
+    laufen(300 * KB, 10)
+    expect(tempo(s)).toBe('300 KB/s')
+    laufen(800 * KB, 4)
+    expect(Number.parseInt(tempo(s), 10)).toBeGreaterThan(500) // nach 4 s ist es deutlich zu sehen …
+    laufen(800 * KB, 3)
+    expect(tempo(s)).toBe('800 KB/s') // … nach 7 s stimmt es
+  })
+
+  it('kommt nichts mehr an, sinkt das Tempo jede Sekunde, bis dort „stockt“ steht', () => {
+    const s = oeffne()
+    s.hochladen(['Aufnahme.mp4', 1 * GB])
+    for (let i = 1; i <= 10; i++) {
+      s.warten(1000)
+      s.uploads[0].geladen(i * 5 * MB)
+    }
+    const verlauf = [tempo(s)]
+    for (let i = 0; i < 5; i++) {
+      s.warten(1000)
+      verlauf.push(tempo(s))
+    }
+    // bis zu 2 s ohne neues Stück sind auf langsamer Leitung normal
+    expect(verlauf).toEqual(['5,0', '5,0', '5,0', '4,0', '3,0', '2,0'].map((x) => `${x} MB/s`))
+    s.warten(1000)
+    expect(klein(s)).toBe('50 MB von 1,0 GB · stockt seit 6 s')
+  })
+
+  it('die Zahl zappelt nicht: höchstens eine neue je Sekunde, auch wenn es ruckweise geht', () => {
+    const s = oeffne()
+    s.hochladen(['Aufnahme.mp4', 1 * GB])
+    let da = 0
+    let wechsel = 0
+    let vorher = ''
+    for (let i = 0; i < 300; i++) {
+      s.warten(50)
+      // Stücke, wie sie im WLAN ankommen: mal nichts, mal viel
+      s.uploads[0].geladen((da += i % 7 === 0 ? 1.4 * MB : 0))
+      if (tempo(s) !== vorher) wechsel++
+      vorher = tempo(s)
+    }
+    expect(vorher).toMatch(/^[34],\d MB\/s$/)
+    expect(wechsel).toBeLessThanOrEqual(12) // 15 s, die ersten vier ohne Tempo
   })
 
   it('kommt nichts mehr an, sagt sie es – und nimmt es zurück, wenn es weitergeht', () => {
@@ -126,7 +203,7 @@ describe('Unterwegs zum Rechner', () => {
       s.warten(1000)
       s.uploads[0].geladen(i * 5 * MB)
     }
-    expect(klein(s)).toContain('noch etwa 10 s')
+    expect(klein(s)).toContain('5,0 MB/s · noch etwa 10 s')
     s.uploads[0].geladen(2 * MB)
     expect(leiste(s)).toMatchObject({ zahl: '2 %', klein: '2,0 MB von 100 MB' })
   })
@@ -176,6 +253,17 @@ describe('Danach: was der Rechner damit macht', () => {
     s.hochladen([name, 10 * MB])
     ganz(s, auftrag)
   }
+
+  it('das Display muss nur an bleiben, solange noch etwas unterwegs ist', () => {
+    const s = oeffne()
+    s.hochladen(['A.mov', MB], ['B.mov', MB])
+    expect(leiste(s)).toMatchObject({ was: 'Lädt 1/2 · A.mov', wach: WACH })
+    ganz(s, 'a')
+    expect(leiste(s)).toMatchObject({ was: 'Lädt 2/2 · B.mov', wach: WACH })
+    ganz(s, 'b')
+    expect(leiste(s)).toMatchObject({ klein: 'Noch 2 Dateien – das macht der Rechner allein' })
+    expect(leiste(s)).not.toHaveProperty('wach')
+  })
 
   it('dieselben Schritte wie am Rechner, bis das Medium in der Bibliothek ist', () => {
     const s = oeffne()

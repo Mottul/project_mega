@@ -5,14 +5,16 @@
 // geändert hat – ohne neu zu laden. Die Bühnen-Anzeige (derselbe Baustein) prüft timer.mjs.
 //
 // Dazu die Lücken im Show-Betrieb: Ein doppelter Tipp auf Play, Start oder ein Toggle-Pad dreht
-// nichts um (B17), einer auf ✕ in der Playlist nimmt nur einen Titel weg (B40), und eine
-// Verbindung, die nach einem WLAN-Aussetzer nur noch scheinbar offen ist, erkennen alle vier
-// Seiten (B21; vorher nur der Timer). Und „aus“ heißt aus: Was beim Ausschalten noch unterwegs ist,
+// nichts um, auch wenn der Knopf beim zweiten schon das Gegenteil zeigt (B17, B68), einer auf ✕ in der
+// Playlist nimmt nur einen Titel weg (B40), und eine Verbindung, die nach einem WLAN-Aussetzer nur noch
+// scheinbar offen ist, erkennen alle vier Seiten (B21; vorher nur der Timer). Die Bibliothek des Players
+// lässt sich einklappen (B68). Und „aus“ heißt aus: Was beim Ausschalten noch unterwegs ist,
 // endet sofort, nur eine Datei, die gerade hochlädt, kommt noch an (B42). So lange bleibt der Rechner
 // wach, und „Wirklich beenden?“ nennt sie (B47). Beendet man die App trotzdem, ist die halbe Datei
 // nach dem nächsten Start weg (B44). Löscht man am Rechner ein Medium, verschwindet es auch am Handy,
 // gespeicherte Playlists zählen dort weniger (B48), und kam es vom Handy, geht sein Original mit (B49).
-// Beim Hochladen zeigt eine Leiste, wie weit es ist, und danach, was der Rechner damit macht (B56).
+// Beim Hochladen zeigt eine Leiste, wie weit es ist und wie schnell es geht (B68), und danach, was der
+// Rechner damit macht (B56).
 //
 // Die Seiten laufen in unsichtbaren Fenstern ohne Preload-Brücke (wie der Browser eines Handys);
 // die Ports weichen von den Standardports ab, damit eine laufende Mottulbox nicht stört. Nichts
@@ -144,6 +146,30 @@ const doppelt = (pg, sel) =>
   pg.evaluate((s) => {
     document.querySelector(s).click()
     document.querySelector(s).click()
+  }, sel)
+
+/**
+ * Zweimal antippen, und der neue Stand kommt dazwischen an – so ist es im schnellen WLAN (B68). Der
+ * zweite Tipp entsteht gleich nach dem ersten, die Seite bekommt ihn, sobald der Knopf sein Gegenteil
+ * zeigt: Auf einem langsamen Rechner der CI dauert das länger als die Sperre, und ein Tipp, der erst
+ * dann entstünde, zählte zu Recht. Liefert, ob der Knopf umschlug – sonst prüfte der Schritt nichts.
+ */
+const doppeltNachWechsel = (pg, sel) =>
+  pg.evaluate(async (s) => {
+    const knopf = () => document.querySelector(s)
+    const vorher = knopf().outerHTML
+    const umgeschlagen = new Promise((fertig) => {
+      new MutationObserver(() => knopf()?.outerHTML !== vorher && fertig(true)).observe(
+        document.body,
+        { subtree: true, childList: true, attributes: true, characterData: true }
+      )
+      setTimeout(() => fertig(false), 5000)
+    })
+    knopf().click()
+    const zweiter = new MouseEvent('click', { bubbles: true, cancelable: true })
+    const ja = await umgeschlagen
+    knopf().dispatchEvent(zweiter)
+    return ja
   }, sel)
 
 /** Vier Bilder in die Bibliothek des Players übernehmen (Kennung und Titel) */
@@ -278,25 +304,25 @@ async function mitSeite(ns, lauf) {
 try {
   await runSteps('Handy-Steuerseiten: ein doppelter Tipp dreht nichts um', [
     [
-      'Stage-Timer: zweimal „Start“ läuft, zweimal „Pause“ steht',
+      'Stage-Timer: zweimal „Start“ läuft, zweimal „Pause“ steht – auch wenn der Knopf dazwischen umschlägt (B68)',
       () =>
         mitSeite('timer', async (pg) => {
           await titel('Keynote')
           const laeuft = () => w.evaluate(async () => (await window.api.timer.getState()).running)
           const knopf = (t) => waitFor(async () => (await text(pg, 'toggle')) === t)
           assert.ok(await knopf('Start'), 'Knopf zeigt nicht „Start“')
-          await doppelt(pg, '#toggle')
-          assert.ok(await knopf('Pause'), 'Timer läuft nach zwei Tipps nicht')
+          assert.ok(await doppeltNachWechsel(pg, '#toggle'), 'Knopf schlägt nicht um')
           await sleep(500)
           assert.equal(await laeuft(), true, 'zweiter Tipp hat den Timer wieder angehalten')
-          await doppelt(pg, '#toggle')
-          assert.ok(await knopf('Start'), 'Timer hält nach zwei Tipps nicht an')
+          assert.ok(await knopf('Pause'), 'Knopf zeigt nicht „Pause“')
+          assert.ok(await doppeltNachWechsel(pg, '#toggle'), 'Knopf schlägt nicht zurück')
           await sleep(500)
           assert.equal(await laeuft(), false, 'zweiter Tipp hat den Timer wieder gestartet')
+          assert.ok(await knopf('Start'), 'Knopf zeigt nicht „Start“')
         })
     ],
     [
-      'Video-Player: zweimal Play spielt, zweimal Pause hält an',
+      'Video-Player: zweimal Play spielt, zweimal Pause hält an – auch wenn der Knopf dazwischen umschlägt (B68)',
       () =>
         mitSeite('player', async (pg) => {
           if (!findFfmpeg()) throw new Skip('ffmpeg fehlt (npm run ffmpeg)')
@@ -328,14 +354,15 @@ try {
             waitFor(() => pg.evaluate((x) => !!document.querySelector('#play ' + x), symbol))
           assert.ok(await spielt(false))
           assert.ok(await knopf('polygon'), 'Knopf steht nicht auf Play')
-          await doppelt(pg, '#play')
-          assert.ok(await knopf('rect'), 'Player spielt nach zwei Tipps nicht')
+          const stand = async () => (await w.evaluate(() => window.api.player.getState())).playing
+          assert.ok(await doppeltNachWechsel(pg, '#play'), 'Knopf schlägt nicht um')
           await sleep(500)
-          assert.ok(await spielt(true), 'zweiter Tipp hat den Player wieder angehalten')
-          await doppelt(pg, '#play')
-          assert.ok(await knopf('polygon'), 'Player hält nach zwei Tipps nicht an')
+          assert.equal(await stand(), true, 'zweiter Tipp hat den Player wieder angehalten')
+          assert.ok(await knopf('rect'), 'Knopf steht nicht auf Pause')
+          assert.ok(await doppeltNachWechsel(pg, '#play'), 'Knopf schlägt nicht zurück')
           await sleep(500)
-          assert.ok(await spielt(false), 'zweiter Tipp hat den Player wieder gestartet')
+          assert.equal(await stand(), false, 'zweiter Tipp hat den Player wieder gestartet')
+          assert.ok(await knopf('polygon'), 'Knopf steht nicht auf Play')
           await w.evaluate(() => window.api.player.command({ type: 'replace', mediaIds: [] }))
         })
     ],
@@ -408,7 +435,7 @@ try {
         })
     ],
     [
-      'Jingles, Pad im Modus „Toggle“: zweimal tippen startet, noch zweimal stoppt',
+      'Jingles, Pad im Modus „Toggle“: zweimal tippen startet, noch zweimal stoppt – auch wenn es dazwischen umschlägt (B68)',
       () =>
         mitSeite('jingles', async (pg) => {
           const [datei] = await w.evaluate((pfad) => window.api.jingles.import([pfad]), stille(30))
@@ -450,7 +477,7 @@ try {
                 }, laeuft)
               )
             assert.ok(await pad(false), 'Pad erscheint nicht')
-            await doppelt(pg, '.pad:not(.empty)')
+            assert.ok(await doppeltNachWechsel(pg, '.pad:not(.empty)'), 'Pad schlägt nicht um')
             assert.ok(await pad(true), 'Jingle läuft nach zwei Tipps nicht')
             await sleep(1000) // länger als die Ausblendung
             assert.equal(
@@ -458,7 +485,7 @@ try {
               1,
               'zweiter Tipp hat den Jingle wieder gestoppt'
             )
-            await doppelt(pg, '.pad.playing')
+            assert.ok(await doppeltNachWechsel(pg, '.pad:not(.empty)'), 'Pad schlägt nicht zurück')
             assert.ok(await pad(false), 'Jingle stoppt nach zwei Tipps nicht')
             await sleep(1000)
             assert.equal(
@@ -469,6 +496,55 @@ try {
           } finally {
             await openRoute(w, '/')
           }
+        })
+    ],
+    [
+      'Video-Player: Bibliothek einklappen – „+ Hochladen“ bleibt an seinem Platz, ein doppelter Tipp startet keinen Titel, und nach dem Neuladen ist sie noch zu (B68)',
+      () =>
+        mitVierTiteln(async (pg, [a]) => {
+          await pg.setViewportSize({ width: 393, height: 710 })
+          const kopfzeile = () =>
+            pg.evaluate(() => {
+              const da = (s) => getComputedStyle(document.querySelector(s)).display !== 'none'
+              const { left, right } = document.querySelector('.uploadbtn').getBoundingClientRect()
+              return {
+                liste: da('#library'),
+                hochladen: da('.uploadbtn') && [left, right].map(Math.round).join('–'),
+                zeile: document.querySelector('.libhead').offsetHeight,
+                titel: document.getElementById('lib-auf').innerText.split(/\s+/).join(' ')
+              }
+            })
+          const medien = (await w.evaluate(() => window.api.player.libraryList())).length
+          const offen = await kopfzeile()
+          assert.equal(offen.titel, 'Bibliothek')
+          assert.equal(offen.liste, true, 'ab Werk eingeklappt')
+
+          // Kopfzeile ganz oben: Eingeklappt ist die Seite kürzer und rutscht nach
+          const tipp = await pg.evaluate(async () => {
+            const knopf = document.getElementById('lib-auf')
+            scrollBy(0, knopf.getBoundingClientRect().top - 70)
+            const r = knopf.getBoundingClientRect()
+            const unterDemFinger = () =>
+              document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+            unterDemFinger().click()
+            const zweiter = unterDemFinger()
+            zweiter.click()
+            await new Promise((f) => setTimeout(f, 500))
+            return [zweiter.id, !!unterDemFinger().closest('#playlist [data-goto]')]
+          })
+          // „true“: Dort liegt jetzt wirklich ein Titel, sonst prüfte der Schritt nichts
+          assert.deepEqual(tipp, ['schild', true])
+          assert.equal((await amRechner()).laeuft, a, 'der zweite Tipp hat einen Titel gestartet')
+
+          const zu = { ...offen, liste: false, titel: `Bibliothek ${medien}` }
+          assert.deepEqual(await kopfzeile(), zu)
+          await pg.reload()
+          assert.ok(
+            await waitFor(async () => isDeepStrictEqual(await kopfzeile(), zu), 5000),
+            `nach dem Neuladen: ${JSON.stringify(await kopfzeile())}`
+          )
+          await pg.evaluate(() => document.getElementById('lib-auf').click())
+          assert.deepEqual(await kopfzeile(), offen)
         })
     ]
   ])
@@ -759,11 +835,23 @@ try {
               Math.abs(s.balken - Number.parseInt(s.zeilen[1], 10) / 100) < 0.02,
               `Balken und Zahl passen nicht zusammen: ${JSON.stringify(s)}`
             )
+          const tempi = laedt.flatMap((s) => {
+            const t =
+              /^\d+(?:,\d)? MB von 14 MB · (\d+,\d) MB\/s · (?:noch etwa \d+ s|gleich da)$/.exec(
+                s.zeilen[2]
+              )
+            return t ? [Number(t[1].replace(',', '.'))] : []
+          })
+          // Gebremst auf 2 000 000 Bytes je Sekunde, das sind 1,9 MB/s (B68)
           assert.ok(
-            laedt.some((s) =>
-              /^\d+(,\d)? MB von 14 MB · (noch etwa \d+ s|gleich da)$/.test(s.zeilen[2])
-            ),
-            `keine Restzeit: ${laedt.map((s) => s.zeilen[2]).join(' | ')}`
+            tempi.length > 0 && tempi.every((t) => t > 1.2 && t < 2.7),
+            `Tempo oder Restzeit fehlen oder stimmen nicht: ${laedt.map((s) => s.zeilen[2]).join(' | ')}`
+          )
+          const anlassen = alles.filter((s) => s.zeilen.at(-1)?.startsWith('Display anlassen'))
+          assert.deepEqual(
+            anlassen,
+            laedt,
+            'der Hinweis aufs Display steht nicht genau beim Hochladen'
           )
 
           await pg.reload()

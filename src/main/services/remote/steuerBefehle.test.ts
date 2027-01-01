@@ -4,12 +4,13 @@ import { JINGLE_MOBILE_PAGE } from '../jingle/jingleRemotePage'
 import { MOBILE_PAGE } from '../player/remotePage'
 import { parsePlayerRemoteCommand } from '../player/remoteCommand'
 import { TIMER_MOBILE_PAGE } from '../timer/timerRemotePage'
-import { MEDIUM, oeffnen } from './testSeite'
+import { MEDIUM, oeffnen, type Element, type Seite } from './testSeite'
 
 // Welchen Befehl schickt eine Steuerseite, wenn man einen Knopf antippt? (Paket B17: den
 // Zielzustand, den der Knopf zeigt, nie „umschalten“ – sonst dreht ein zweiter Tipp bei trägem
-// WLAN den ersten wieder um. Paket B40: Ein doppelter Tipp auf ✕ entfernt nur einen Titel.) Das
-// Skript der Seite läuft hier in einer kleinen Nachbildung des Browsers (testSeite.ts).
+// WLAN den ersten wieder um. Paket B68: Ist das WLAN schnell, zeigt er beim zweiten Tipp schon das
+// Gegenteil – der zählt deshalb kurz nicht. Paket B40: Ein doppelter Tipp auf ✕ entfernt nur einen
+// Titel.) Das Skript der Seite läuft hier in einer kleinen Nachbildung des Browsers (testSeite.ts).
 
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp', isPackaged: false } }))
 // Player ohne Datenbank und Einstellungsdatei (wie playerState.test.ts)
@@ -34,6 +35,143 @@ const PLAYER = {
   transition: 'cut'
 }
 
+/** Jingle-Bank; `arten` sagt je Pad (p1, p2 …), ob es im Modus „Toggle“ steht */
+const bank = (arten: boolean[], playing: string[] = []): Record<string, unknown> => ({
+  connected: true,
+  bankName: 'Bank',
+  columns: 2,
+  pads: arten.map((toggle, i) => ({
+    ...{ id: `p${i + 1}`, label: 'Tusch', color: '#fff', loaded: true },
+    toggle
+  })),
+  playing
+})
+
+describe('Doppelter Tipp im schnellen WLAN: Der zweite nimmt den ersten nicht zurück (B68)', () => {
+  interface Knopf {
+    seite: string
+    stand: (an: boolean) => unknown
+    knopf: (s: Seite) => string | Element
+    befehl: (an: boolean) => unknown
+  }
+  const TIMER = {
+    ...{ current: 0, remainingSec: 300, warnSec: 60, alertSec: 30, message: null },
+    ...{ pausiert: false, displayMode: 'timer' },
+    segments: [{ id: 'a', speaker: 'Anna', title: 'Keynote', durationSec: 300 }]
+  }
+  const KNOEPFE: [string, Knopf][] = [
+    [
+      'Player, Play/Pause',
+      {
+        seite: MOBILE_PAGE,
+        stand: (playing) => ({ ...PLAYER, playing }),
+        knopf: () => 'play',
+        befehl: (an) => ({ type: an ? 'play' : 'pause' })
+      }
+    ],
+    [
+      'Stage-Timer, Start/Pause',
+      {
+        seite: TIMER_MOBILE_PAGE,
+        stand: (running) => ({ ...TIMER, running }),
+        knopf: () => 'toggle',
+        befehl: (an) => ({ type: an ? 'start' : 'pause' })
+      }
+    ],
+    [
+      'Jingle-Pad im Modus „Toggle“',
+      {
+        seite: JINGLE_MOBILE_PAGE,
+        stand: (an) => bank([true], an ? ['p1'] : []),
+        knopf: (s) => s.element('grid').kinder[0],
+        befehl: (playing) => ({ type: 'setPlaying', padId: 'p1', playing })
+      }
+    ]
+  ]
+
+  describe.each(KNOEPFE)('%s', (_name, k) => {
+    /** Ein Tipp, und nach 30 ms ist der neue Stand da: Der Knopf zeigt sein Gegenteil */
+    const getippt = (lief: boolean): Seite => {
+      const s = oeffnen(k.seite)
+      s.zustand(k.stand(lief))
+      s.tippen(k.knopf(s))
+      s.warten(30)
+      s.zustand(k.stand(!lief))
+      return s
+    }
+
+    it.each([50, 150, 299])('zweiter Tipp nach %i ms zählt nicht', (abstand) => {
+      for (const lief of [false, true]) {
+        const s = getippt(lief)
+        s.warten(abstand - 30)
+        s.tippen(k.knopf(s))
+        expect(s.befehle()).toEqual([k.befehl(!lief)])
+      }
+    })
+
+    it('nach 0,3 s gilt er dem, was der Knopf jetzt zeigt', () => {
+      for (const lief of [false, true]) {
+        const s = getippt(lief)
+        s.warten(270)
+        s.tippen(k.knopf(s))
+        expect(s.befehle()).toEqual([k.befehl(!lief), k.befehl(lief)])
+      }
+    })
+
+    it('hängt die Seite, zählt die Zeit des Tipps und nicht die der Verarbeitung (B52)', () => {
+      const s = getippt(false)
+      s.warten(500)
+      s.tippen(k.knopf(s), 400)
+      expect(s.befehle()).toEqual([k.befehl(true)])
+    })
+
+    it('ein Tipp vor dem ersten Stand bewirkt nichts und sperrt nichts', () => {
+      const s = oeffnen(k.seite)
+      const knopf = k.knopf(s)
+      if (knopf) s.tippen(knopf)
+      s.zustand(k.stand(false))
+      s.tippen(k.knopf(s))
+      expect(s.befehle()).toEqual([k.befehl(true)])
+    })
+  })
+
+  it('gesperrt ist nur der angetippte Knopf', () => {
+    const player = oeffnen(MOBILE_PAGE)
+    player.zustand(PLAYER)
+    for (const knopf of ['play', 'next', 'next']) player.tippen(knopf)
+    expect(player.befehle()).toEqual([{ type: 'play' }, { type: 'next' }, { type: 'next' }])
+
+    const timer = oeffnen(TIMER_MOBILE_PAGE)
+    timer.zustand({ ...TIMER, running: false })
+    for (const knopf of ['toggle', 'plus', 'plus']) timer.tippen(knopf)
+    const minute = { type: 'adjust', deltaSec: 60 }
+    expect(timer.befehle()).toEqual([{ type: 'start' }, minute, minute])
+
+    const jingles = oeffnen(JINGLE_MOBILE_PAGE)
+    jingles.zustand(bank([true, true]))
+    for (const pad of jingles.element('grid').kinder) jingles.tippen(pad)
+    expect(jingles.befehle()).toEqual(
+      ['p1', 'p2'].map((padId) => ({ type: 'setPlaying', padId, playing: true }))
+    )
+  })
+
+  it('Play startet die angesehene Playlist: Der zweite Tipp hält sie nicht gleich an', () => {
+    const s = oeffnen(MOBILE_PAGE)
+    const leer = { ...PLAYER, index: -1, playlist: [], playlistName: null }
+    const savedPlaylists = [{ name: 'Gala', mediaIds: ['A'] }]
+    s.zustand({ ...leer, savedPlaylists })
+    return s.bibliothek('A').then(() => {
+      s.tippen(s.element('playlists').kinder[1])
+      s.tippen('play')
+      s.warten(30)
+      s.zustand({ ...PLAYER, playing: true, playlistName: 'Gala', savedPlaylists })
+      s.warten(120)
+      s.tippen('play')
+      expect(s.befehle()).toEqual([{ type: 'replace', mediaIds: ['A'], name: 'Gala', index: 0 }])
+    })
+  })
+})
+
 describe('Video-Player am Handy: jeder Knopf schickt, was er zeigt', () => {
   it.each([
     ['Play', { playing: false }, 'play', { type: 'play' }],
@@ -49,6 +187,7 @@ describe('Video-Player am Handy: jeder Knopf schickt, was er zeigt', () => {
     const s = oeffnen(MOBILE_PAGE)
     s.zustand({ ...PLAYER, ...stand })
     s.tippen(knopf)
+    s.warten(300) // der neue Stand ist noch nicht da
     s.tippen(knopf)
     expect(s.befehle()).toEqual([befehl, befehl])
     // und der Server nimmt ihn an
@@ -60,6 +199,7 @@ describe('Video-Player am Handy: jeder Knopf schickt, was er zeigt', () => {
     s.zustand({ ...PLAYER, playing: false })
     s.tippen('play')
     s.zustand({ ...PLAYER, playing: true })
+    s.warten(1000)
     s.tippen('play')
     expect(s.befehle()).toEqual([{ type: 'play' }, { type: 'pause' }])
   })
@@ -79,7 +219,7 @@ describe('Video-Player am Handy: jeder Knopf schickt, was er zeigt', () => {
     expect(s.befehle()).toEqual([])
   })
 
-  it('zweimal schnell tippen: Der Player spielt', async () => {
+  it('träges WLAN, zweimal tippen: Der Player spielt', async () => {
     const player = await import('../player/playerState')
     const befehl = (b: string): void => {
       const cmd = parsePlayerRemoteCommand(b)
@@ -91,19 +231,18 @@ describe('Video-Player am Handy: jeder Knopf schickt, was er zeigt', () => {
     player.applyCommand({ type: 'pause' })
     expect(stand().playing).toBe(false)
 
+    // Beide Befehle gehen hinaus, bevor der neue Stand da ist
     const s = oeffnen(MOBILE_PAGE)
-    s.zustand(structuredClone(stand()))
-    s.tippen('play')
-    s.tippen('play')
-    s.gesendet.splice(0).forEach(befehl)
-    expect(stand().playing).toBe(true)
-
-    // ebenso zurück: zweimal auf „Pause“ hält an
-    s.zustand(structuredClone(stand()))
-    s.tippen('play')
-    s.tippen('play')
-    s.gesendet.splice(0).forEach(befehl)
-    expect(stand().playing).toBe(false)
+    for (const spielt of [true, false]) {
+      s.zustand(structuredClone(stand()))
+      s.warten(1000)
+      s.tippen('play')
+      s.warten(400)
+      s.tippen('play')
+      expect(s.gesendet).toHaveLength(2)
+      s.gesendet.splice(0).forEach(befehl)
+      expect(stand().playing).toBe(spielt)
+    }
   })
 })
 
@@ -418,6 +557,7 @@ describe('Stage-Timer am Handy: jeder Knopf schickt, was er zeigt', () => {
     s.zustand(stand())
     expect(s.element('toggle').textContent).toBe('Start')
     s.tippen('toggle')
+    s.warten(400) // der neue Stand ist noch nicht da
     s.tippen('toggle')
     expect(s.befehle()).toEqual([{ type: 'start' }, { type: 'start' }])
     s.gesendet.splice(0).forEach(befehl)
@@ -425,7 +565,9 @@ describe('Stage-Timer am Handy: jeder Knopf schickt, was er zeigt', () => {
 
     s.zustand(stand())
     expect(s.element('toggle').textContent).toBe('Pause')
+    s.warten(1000)
     s.tippen('toggle')
+    s.warten(400)
     s.tippen('toggle')
     expect(s.befehle()).toEqual([{ type: 'pause' }, { type: 'pause' }])
     s.gesendet.splice(0).forEach(befehl)
@@ -441,25 +583,11 @@ describe('Stage-Timer am Handy: jeder Knopf schickt, was er zeigt', () => {
 })
 
 describe('Jingles am Handy: Pads', () => {
-  const pad = (toggle: boolean): Record<string, unknown> => ({
-    id: 'p1',
-    label: 'Tusch',
-    color: '#fff',
-    loaded: true,
-    toggle
-  })
-  const bank = (toggle: boolean, playing: string[]): Record<string, unknown> => ({
-    connected: true,
-    bankName: 'Bank',
-    columns: 2,
-    pads: [pad(toggle)],
-    playing
-  })
-
-  it('Pad im Modus „Toggle“: zweimal schnell tippen startet, statt gleich wieder zu stoppen', () => {
+  it('Pad im Modus „Toggle“, träges WLAN: zweimal tippen startet, statt gleich wieder zu stoppen', () => {
     const s = oeffnen(JINGLE_MOBILE_PAGE)
-    s.zustand(bank(true, []))
+    s.zustand(bank([true]))
     s.tippen(s.element('grid').kinder[0])
+    s.warten(400)
     s.tippen(s.element('grid').kinder[0])
     const an = { type: 'setPlaying', padId: 'p1', playing: true }
     expect(s.befehle()).toEqual([an, an])
@@ -467,15 +595,18 @@ describe('Jingles am Handy: Pads', () => {
 
   it('Pad im Modus „Toggle“, das läuft: Tippen stoppt', () => {
     const s = oeffnen(JINGLE_MOBILE_PAGE)
-    s.zustand(bank(true, ['p1']))
+    s.zustand(bank([true], ['p1']))
     s.tippen(s.element('grid').kinder[0])
     expect(s.befehle()).toEqual([{ type: 'setPlaying', padId: 'p1', playing: false }])
   })
 
-  it('Pad im Modus „One-Shot“ spielt bei jedem Tipp von vorn, auch wenn es läuft', () => {
+  it('Pad im Modus „One-Shot“ spielt bei jedem Tipp von vorn, auch wenn es läuft und gleich danach', () => {
     const s = oeffnen(JINGLE_MOBILE_PAGE)
-    s.zustand(bank(false, ['p1']))
-    s.tippen(s.element('grid').kinder[0])
-    expect(s.befehle()).toEqual([{ type: 'trigger', padId: 'p1' }])
+    s.zustand(bank([false], ['p1']))
+    for (let i = 0; i < 3; i++) {
+      s.tippen(s.element('grid').kinder[0])
+      s.warten(80)
+    }
+    expect(s.befehle()).toEqual(Array(3).fill({ type: 'trigger', padId: 'p1' }))
   })
 })

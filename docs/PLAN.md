@@ -1511,7 +1511,7 @@ dort hierher übertragen, und was hier dazukommt oder wegfällt, dort nachziehen
 | Bereich | Stand | Offen |
 | ------- | ----- | ----- |
 | Handy-Steuerseiten, Pause des Stage-Timers | ✅ Android, 6.12. | – |
-| Seit B17, B21, B40, B42, B44 und B56: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten, langes Hochladen und die Leiste dabei | 🟡 Player, 25. und 30.12., Flugmodus überall | die Leiste nach dem Neuladen der Seite und am iPhone; zweimal auf Play; beim Hochladen ausschalten; wirklich über fünf Minuten hochladen und dabei sperren |
+| Seit B17, B21, B40, B42, B44, B56 und B68: Handy-Steuerseiten, doppelter Tipp, Flugmodus, Ausschalten, langes Hochladen und die Leiste dabei, Bibliothek einklappen | 🟡 Player, 25. bis 31.12., Flugmodus überall | seit B68 zweimal auf Play, die Bibliothek eingeklappt und das Tempo beim Hochladen; die Leiste nach dem Neuladen der Seite und am iPhone; beim Hochladen ausschalten; wirklich über fünf Minuten hochladen und dabei sperren |
 | Video-Player | 🟡 Windows, 6. und 25.12. | seit B55 die Anzeige beim Import, seit B57 „Unverändert“ mit Kamera-Video; seit B24 die Bühne mit 450 px; seit B41 ✕ in der Playlist, seit B43 in allen Listen; seit B25 die Aufteilung ohne Vorschau |
 | Testtongenerator, RTA, Rechner am Handy | 🟡 Android, 6. und 25.12. | Android der neue Betrachtungsabstand (G1) und die Vorgabe Radius im Curving-Rechner (F30); iPhone alles bis auf die Kopfzeile |
 | Testton am Rechner: Ausgabegerät wechseln | ⏳ | alles |
@@ -1975,7 +1975,7 @@ kein Satz ist unklar, und die Tooltips des Systems (`title`) stören daneben nic
 übrigen Werkzeuge bekommen ihre Sätze nach demselben Muster
 ([B34](#b34--info-zeile-kurze-erklärungen-je-werkzeug)).
 
-🟡 **Seit B17, B21, B40, B42, B44 und B56, Handy-Steuerseiten** (das E2E prüft alles mit
+🟡 **Seit B17, B21, B40, B42, B44, B56 und B68, Handy-Steuerseiten** (das E2E prüft alles mit
 eingefrorener und gebremster Verbindung, zwei Tipps ohne Abstand und halb geschickten Dateien, aber
 nicht mit echtem WLAN und Handy-Browser):
 
@@ -1983,13 +1983,19 @@ nicht mit echtem WLAN und Handy-Browser):
   der Rechner den Ton umrechnet (Matthias, 30. Dezember 2026, ein Video mit 2,2 GB). Offen: die Seite neu laden,
   solange der Rechner rechnet – die Leiste ist wieder da. Am iPhone: Ist die unterste Zeile frei vom
   Home-Balken?
+- ⏳ **Tempo beim Hochladen** (B68, aus der Abnahme: „bei langsamer übertragung passiert wenig“): weit weg vom
+  WLAN-Router ein Video hochladen. Zeigt die Leiste nach etwa drei Sekunden, wie schnell es geht, und siehst du
+  daran, dass etwas läuft? Darunter steht „Display anlassen, bis alles hochgeladen ist“ – reicht der Hinweis?
+- ⏳ **Bibliothek einklappen** (B68): auf „Bibliothek“ tippen. Ist sie zu, und bist du mit „+ Hochladen“ und der
+  Kamera so schnell wie vorher? Die Seite neu laden: Sie bleibt zu.
 - ✅ **Flugmodus** (B21) an allen vier Steuerseiten – Video-Player, Jingles, OSC und Stage-Timer: Im Flugmodus sind
   die Bedienelemente gesperrt, danach geht die Seite rasch wieder (Matthias, Player 25. Dezember, alle
   30. Dezember 2026).
-- ⏳ **Zweimal schnell tippen** (B17) auf Play im Player, Start im Timer und ein Jingle-Pad im
-  Modus „Toggle“, am besten weit weg vom WLAN-Router: Es spielt bzw. läuft. Im schnellen WLAN zeigt
-  der Knopf beim zweiten Tipp oft schon „Pause“ und schickt das dann auch – das ist kein Fehler
-  von B17, sondern Entscheidung 21.
+- ⏳ **Zweimal schnell tippen** (B17, seit B68 auch im schnellen WLAN) auf Play im Player, Start im Timer und
+  ein Jingle-Pad im Modus „Toggle“: Es spielt bzw. läuft und bleibt dabei, nah am Router und weit weg. Am
+  31. Dezember 2026 ging es kurz an und gleich wieder aus (Matthias: „Jeder Tipp zählt. Bei Pause bewirkt das
+  einmal kurz Play, dann wieder Pause“) – daraus wurde die Sperre von 0,3 Sekunden (Entscheidung 21). Danach
+  absichtlich kurz nacheinander Play und Pause: Kommt sie dir in die Quere?
 - 🟡 **Zweimal schnell auf ✕ tippen** (B40) in der Playlist des Players: Es ist genau einer weg (Matthias,
   25. Dezember 2026). Offen: weit weg vom WLAN-Router; mehrere Titel nacheinander
   entfernen: Geht das flott genug, oder kommt dir die Sperre von 0,3 Sekunden in die Quere? Beim
@@ -2009,8 +2015,8 @@ nicht mit echtem WLAN und Handy-Browser):
 
 ## Entscheidungen
 
-Offen sind Nr. 12 (seit dem 6. Dezember 2026), Nr. 19 (seit dem 17. Dezember 2026) und Nr. 21 (seit dem
-22. Dezember 2026). In Klammern steht jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst.
+Offen sind Nr. 12 (seit dem 6. Dezember 2026) und Nr. 19 (seit dem 17. Dezember 2026). In Klammern steht
+jeweils der Vorschlag; er gilt erst, wenn du ihn bestätigst.
 Entschiedene behalten ihre Nummer, damit Verweise darauf stimmen:
 
 1. **Reihenfolge** – entschieden am 6. Dezember 2026 („Ja, wie im Plan“): die Etappen wie in der
@@ -2071,11 +2077,10 @@ Entschiedene behalten ihre Nummer, damit Verweise darauf stimmen:
     Knopf „Radius“ unter „Vorgabe“ (im Rechner die Form im Kopf der Karte), gebaut wird die Form
     mit der kleinsten Abweichung vom Kreis (in cm angezeigt), nicht über den Halbkreis hinaus
     (mit Hinweis). Umgesetzt mit F30 (siehe Erledigt).
-21. **Zweiter Tipp im schnellen WLAN** (nach B17): Der Knopf schickt, was er zeigt. Kommt der neue
-    Stand schon zwischen zwei schnellen Tipps an, zeigt er beim zweiten das Gegenteil und schaltet
-    zurück (gemessen am selben Rechner: schon ab 5 ms Abstand). B17 hat eine Sperre bewusst
-    weggelassen. Soll derselbe Knopf nach einem Tipp kurz nichts annehmen? (Erst am Handy
-    ausprobieren; stört es, 300 ms Sperre nur für Play/Pause, Start/Pause und Toggle-Pads.) Fürs
+21. **Zweiter Tipp im schnellen WLAN** (nach B17) – entschieden am 31. Dezember 2026, nachdem Matthias es am
+    Handy ausprobiert hat („Jeder Tipp zählt. Bei Pause bewirkt das einmal kurz Play, dann wieder Pause.“):
+    Nach einem Tipp nimmt derselbe Knopf 300 ms nichts an, und zwar nur Play/Pause, Start/Pause und
+    Jingle-Pads im Modus „Toggle“ (umgesetzt mit B68). OSC-Schalter gehören nicht dazu. Fürs
     Löschen per ✕ gibt es die Sperre am Handy (B40) und am Rechner (B41, B43), für „Vollbild
     starten“ und die anderen Start-Knöpfe der Leiste am Rechner (B46), siehe unten. Keine haben am
     Rechner Play/Pause, Start/Pause, die Schalter der Leiste (NDI, Stream, Handy, Ton) und der Start
@@ -2110,8 +2115,8 @@ Entschieden – damit nichts neu gefragt wird:
   keine Befehle, keine weiteren Dateien. Kommt eine Minute lang nichts mehr, endet auch sie (B44).
 - **✕ und Papierkorb in Listen** (22. Dezember 2026; Playlist am Handy B40, „Mit 0,3 s Sperre“, am
   Rechner B41 dasselbe, alle anderen Listen B43): Ohne Rückfrage verschwindet nur der Eintrag, auf
-  den getippt oder geklickt wurde; rückt die Liste nach, nimmt ✕ kurz nichts an. Das gilt nur fürs
-  Löschen; Nr. 21 (Play/Pause, Start/Pause, Toggle-Pads) bleibt offen.
+  den getippt oder geklickt wurde; rückt die Liste nach, nimmt ✕ kurz nichts an. Für Play/Pause,
+  Start/Pause und Toggle-Pads am Handy gilt dieselbe Zeit (Nr. 21).
 - **Stage-Timer als Arbeitsfläche** (W2, 21. Dezember 2026, an den Skizzen
   `docs/bilder/stage-timer-layout-breit.svg`, `docs/bilder/stage-timer-layout-mittel.svg`,
   `docs/bilder/stage-timer-layout-schmal.svg` und einem Vergleich
@@ -2313,6 +2318,19 @@ Bewusst nicht geplant:
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
 
+- **Januar 2027:** Handy-Steuerseiten nach der Abnahme vom 31. Dezember (B68, 1. Januar). Am Gerät offen.
+  - **Doppelter Tipp** (Entscheidung 21): Play/Pause, Start/Pause und Toggle-Pads nehmen nach einem Tipp 300 ms
+    nichts an. Die Sperre ist ein Baustein für alle Steuerseiten (`mbTipp` in `remote/remotePwa.ts`), das ✕ der
+    Playlist benutzt ihn mit. Sie gilt je Knopf und rechnet mit der Zeit des Tipps, nicht der Verarbeitung (B52).
+    In `remote/steuerBefehle.test.ts` und `e2e/steuerseiten.mjs` schlägt der Knopf zwischen den beiden Tipps
+    wirklich um; am alten Stand sind alle drei Werkzeuge rot.
+  - **Bibliothek einklappen:** ab Werk offen, das Handy merkt es sich. Eingeklappt steht die Zahl der Medien
+    daneben, „+ Hochladen“ und die Kamera bleiben an ihrem Platz. Die Seite wird dabei kürzer und rutscht nach;
+    ein Schild fängt so lange den zweiten Tipp ab, sonst startete er den Titel, der dann dort liegt.
+  - **Hochladen:** Die Leiste zeigt das Tempo der letzten fünf Sekunden, höchstens jede Sekunde neu. Auf
+    langsamer Leitung meldet der Browser nur etwa alle 1 bis 1,5 s ein Stück (gemessen mit 90 und 420 KB/s), erst
+    nach 2 s ohne eins sinkt die Zahl, bis dort „stockt“ steht. Dazu „Display anlassen, bis alles hochgeladen
+    ist“: nur ein Satz, denn wach halten darf eine Seite das Handy nur über https.
 - **Dezember 2026:** Ausgabe, NDI und Stream des Video-Players beginnen dort, wo der Titel gerade ist (B67,
   31. Dezember; aus dem Mangel vom selben Tag). Solange das Fenster lädt, meldet niemand die Stelle – es begann
   bei der letzten Meldung vor dem Klick, 0,3 bis 0,6 s zu früh (mit `npm run dev` bis 1,2 s), und blieb so weit
@@ -2710,7 +2728,7 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   Rückweg im Netz nach 23 bis 26, mit 50 ms nach 53 bis 55 – beim zweiten Tipp, 60 bis 300 ms
   später, lag schon der nächste Titel unter dem Finger. Am alten Stand war er in allen 20 Versuchen
   mit weg. Deshalb nimmt ✕ nach einem Tipp und nach jeder neuen Reihenfolge 0,3 s nichts an
-  (`X_SPERRE_MS` in `player/remotePage.ts`); ein neuer Stand mit derselben Liste sperrt nicht.
+  (seit B68 über `mbTipp` in `remote/remotePwa.ts`); ein neuer Stand mit derselben Liste sperrt nicht.
   Abnahme: `remote/steuerBefehle.test.ts` (die Nachbildung des Browsers baut jetzt auch die Zeilen
   der Playlist und hat eine Uhr), `remoteCommand.test.ts` und `playerState.test.ts` (am alten Stand
   10 Tests rot), dazu zwei Schritte in `e2e/steuerseiten.mjs` (am alten Stand beide rot, nur mit
@@ -2739,8 +2757,8 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
   nur auf ruhigen Verbindungen). Abnahme: `remote/steuerBefehle.test.ts` (die Skripte der Seiten in
   einer Nachbildung des Browsers, bis in den echten Zustand von Player und Timer),
   `remoteHttp.test.ts` und `e2e/steuerseiten.mjs` (am alten Stand 18 Tests und 5 von 11 Schritten
-  rot: Player, Jingle und OSC merkten den Abriss nicht). Am Gerät ist B21 abgenommen (30. Dezember 2026), B17
-  offen; dazu Entscheidung 21.
+  rot: Player, Jingle und OSC merkten den Abriss nicht). Am Gerät ist B21 abgenommen (30. Dezember 2026); B17
+  reichte im schnellen WLAN nicht (31. Dezember 2026), siehe B68.
 - **Dezember 2026:** Video-Player: Bühne fest 450 px breit (B24, 22. Dezember; entschieden am
   6. Dezember) und kein Zwischenschritt „untereinander“ beim Schmalerziehen (B23, aus der Abnahme
   am 6. Dezember). Die Bühne steht in `breit` und `mittel` fest 450 px breit wie im Stage-Timer –

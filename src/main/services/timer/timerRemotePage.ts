@@ -182,7 +182,8 @@ label.flash input{width:20px;height:20px}
     paintTime();
   }
 
-  el('toggle').onclick=function(){var c=el('toggle').dataset.cmd;if(c)post({type:c});};
+  // Zeigt er schon das Gegenteil, nähme der zweite Tipp eines doppelten den ersten zurück (mbTipp)
+  el('toggle').onclick=function(e){var c=el('toggle').dataset.cmd;if(c&&mbTipp(e,'toggle'))post({type:c});};
   el('prev').onclick=function(){post({type:'prev'});};
   el('next').onclick=function(){post({type:'next'});};
   el('minus').onclick=function(){post({type:'adjust',deltaSec:-60});};
