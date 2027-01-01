@@ -178,7 +178,11 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
       (`schild()`, `#schild`) über der Seite – ein doppelter Tipp träfe sonst, was darunter lag. Dasselbe beim
       Einklappen der Bibliothek (B68): Die Seite wird kürzer und rutscht nach, unter dem Finger liegt ein Titel.
       Eingeklappt steht da, was drin ist (die Zahl), und was man oft braucht, bleibt außerhalb und an seinem
-      Platz („+ Hochladen“); gemerkt je Handy (`localStorage` `av-libzu`).
+      Platz („+ Hochladen“); gemerkt je Handy (`localStorage` `av-libzu`). Damit es dort wirklich bleibt,
+      braucht die Zeile in beiden Zuständen gleich viel Platz: Was fehlt, wird nur unsichtbar
+      (`visibility`), was dazukommt, steht `absolute`. Mit `display: none` brach sie auf schmalen Handys und
+      mit breiter Schrift nur aufgeklappt um, und der Knopf sprang um 48 px – gesehen hat es der Linux-Lauf
+      der CI, nicht der Rechner hier.
 12. **Ansehen und Auslösen sind zwei Tipps, wo das Auslösen auf der Wand landet** (B64, Playlists des
     Players). Was jemand nur ansieht, steht in einer Variablen der Seite (`offen`) und geht nie an den
     Rechner; was läuft, kommt aus dem Stand (`playlistName`). Sobald beides dasselbe ist oder das

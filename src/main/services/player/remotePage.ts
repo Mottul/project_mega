@@ -71,10 +71,10 @@ ${pwaHead('#09090b')}
   /* Abstände so knapp, dass alles auch bei 360 px Breite in eine Zeile passt (329 von 332 px) */
   .libhead { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:22px; margin-bottom:12px; }
   .libhead h3 { margin:0; }
-  #lib-auf { display:flex; align-items:center; gap:7px; min-height:40px; padding:0; border:none;
+  #lib-auf { position:relative; display:flex; align-items:center; gap:7px; min-height:40px; padding:0; border:none;
     background:transparent; color:inherit; font-weight:600; }
-  #libzahl { font-size:12px; }
-  #libzahl:empty { display:none; }
+  /* Nimmt keinen Platz weg: Sie ragt dorthin, wo aufgeklappt der Knopf für die Ansicht steht */
+  #libzahl { position:absolute; left:100%; margin-left:7px; font-size:12px; }
   .libtools { display:flex; align-items:center; gap:6px; }
   .uploadbtn { background:var(--muted); border:1px solid #3f3f46; border-radius:10px;
     padding:9px 12px; font-size:14px; cursor:pointer; flex:0 0 auto; }
@@ -434,11 +434,13 @@ ${pwaHead('#09090b')}
   }
 
   // Eingeklappt bleibt die Kopfzeile: mit der Zahl der Medien und allem zum Hochladen. Der Knopf für die
-  // Ansicht steht links davon, die anderen verrutschen also nicht, wenn er fehlt
+  // Ansicht wird nur unsichtbar und hält seinen Platz. Sonst bräche die Zeile auf einem schmalen Handy
+  // aufgeklappt um und eingeklappt nicht, und „+ Hochladen“ spränge unter dem Finger weg
   function renderLib(){
     var box=el('library');
     box.className = libView==='grid' ? 'grid' : 'list';
-    box.style.display = el('view-toggle').style.display = libZu ? 'none' : '';
+    box.style.display = libZu ? 'none' : '';
+    el('view-toggle').style.visibility = libZu ? 'hidden' : '';
     el('lib-auf').setAttribute('aria-expanded',String(!libZu));
     el('libzahl').textContent = libZu&&lib ? String(lib.length) : '';
     if(!lib) return;

@@ -2325,8 +2325,9 @@ sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log
     In `remote/steuerBefehle.test.ts` und `e2e/steuerseiten.mjs` schlägt der Knopf zwischen den beiden Tipps
     wirklich um; am alten Stand sind alle drei Werkzeuge rot.
   - **Bibliothek einklappen:** ab Werk offen, das Handy merkt es sich. Eingeklappt steht die Zahl der Medien
-    daneben, „+ Hochladen“ und die Kamera bleiben an ihrem Platz. Die Seite wird dabei kürzer und rutscht nach;
-    ein Schild fängt so lange den zweiten Tipp ab, sonst startete er den Titel, der dann dort liegt.
+    daneben, „+ Hochladen“ und die Kamera bleiben an ihrem Platz, auch auf schmalen Handys, wo die Zeile
+    umbricht. Die Seite wird dabei kürzer und rutscht nach; ein Schild fängt so lange den zweiten Tipp ab,
+    sonst startete er den Titel, der dann dort liegt.
   - **Hochladen:** Die Leiste zeigt das Tempo der letzten fünf Sekunden, höchstens jede Sekunde neu. Auf
     langsamer Leitung meldet der Browser nur etwa alle 1 bis 1,5 s ein Stück (gemessen mit 90 und 420 KB/s), erst
     nach 2 s ohne eins sinkt die Zahl, bis dort „stockt“ steht. Dazu „Display anlassen, bis alles hochgeladen

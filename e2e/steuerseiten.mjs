@@ -519,17 +519,28 @@ try {
           assert.equal(offen.titel, 'Bibliothek')
           assert.equal(offen.liste, true, 'ab Werk eingeklappt')
 
-          // Kopfzeile ganz oben: Eingeklappt ist die Seite kürzer und rutscht nach
+          // Eingeklappt ist die Seite kürzer und rutscht nach. Wo dann ein Titel liegt, hängt an der
+          // Schrift (unter Linux breiter): erst nachsehen, dann den Knopf genau dorthin rollen
           const tipp = await pg.evaluate(async () => {
             const knopf = document.getElementById('lib-auf')
-            scrollBy(0, knopf.getBoundingClientRect().top - 70)
-            const r = knopf.getBoundingClientRect()
-            const unterDemFinger = () =>
-              document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+            const mitte = (e) => {
+              const r = e.getBoundingClientRect()
+              return [r.left + r.width / 2, r.top + r.height / 2]
+            }
+            const schildWeg = () => new Promise((f) => setTimeout(f, 500))
+            knopf.click()
+            scrollTo(0, document.body.scrollHeight)
+            const titel = mitte([...document.querySelectorAll('#playlist [data-goto]')].at(-1))[1]
+            await schildWeg()
+            knopf.click()
+            await schildWeg()
+            scrollBy(0, mitte(knopf)[1] - titel)
+            const finger = mitte(knopf)
+            const unterDemFinger = () => document.elementFromPoint(...finger)
             unterDemFinger().click()
             const zweiter = unterDemFinger()
             zweiter.click()
-            await new Promise((f) => setTimeout(f, 500))
+            await schildWeg()
             return [zweiter.id, !!unterDemFinger().closest('#playlist [data-goto]')]
           })
           // „true“: Dort liegt jetzt wirklich ein Titel, sonst prüfte der Schritt nichts
@@ -543,8 +554,16 @@ try {
             await waitFor(async () => isDeepStrictEqual(await kopfzeile(), zu), 5000),
             `nach dem Neuladen: ${JSON.stringify(await kopfzeile())}`
           )
-          await pg.evaluate(() => document.getElementById('lib-auf').click())
+          const klappen = () => pg.evaluate(() => document.getElementById('lib-auf').click())
+          await klappen()
           assert.deepEqual(await kopfzeile(), offen)
+          // Schmal bricht die Kopfzeile um – dann in beiden Zuständen
+          await pg.setViewportSize({ width: 320, height: 710 })
+          const schmal = await kopfzeile()
+          await klappen()
+          assert.deepEqual(await kopfzeile(), { ...schmal, liste: false, titel: zu.titel })
+          // Die Wahl ist gemerkt – wieder auf, damit der nächste Schritt nicht darüber stolpert
+          await klappen()
         })
     ]
   ])

@@ -13,11 +13,12 @@ const sichtbar = (s: Seite, id: string): boolean => s.element(id).style.display 
 const bibliothek = (s: Seite): Record<string, unknown> => ({
   aufgeklappt: s.element('lib-auf').getAttribute('aria-expanded'),
   liste: sichtbar(s, 'library'),
-  ansicht: sichtbar(s, 'view-toggle'),
+  // unsichtbar, aber noch da: Fehlte er ganz, verrutschte auf schmalen Handys „+ Hochladen“
+  ansicht: sichtbar(s, 'view-toggle') && (s.element('view-toggle').style.visibility || 'da'),
   zahl: s.element('libzahl').textContent
 })
-const OFFEN = { aufgeklappt: 'true', liste: true, ansicht: true, zahl: '' }
-const ZU = { aufgeklappt: 'false', liste: false, ansicht: false }
+const OFFEN = { aufgeklappt: 'true', liste: true, ansicht: 'da', zahl: '' }
+const ZU = { aufgeklappt: 'false', liste: false, ansicht: 'hidden' }
 
 describe('Video-Player am Handy: Bibliothek einklappen', () => {
   it('ab Werk offen; ein Tipp klappt sie ein und nennt, wie viele Medien darin sind', async () => {
