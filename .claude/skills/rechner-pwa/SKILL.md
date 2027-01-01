@@ -175,6 +175,18 @@ Leitbild und Teil K.
     Jeder solche Kopf kostet 11 px Höhe; bei 393 und 320 px ansehen.
   - **Eine große Zeichnung** (Bildausschnitt des Kameraobjektivs) ist am Handy kleiner
     (`h-44 sm:h-64`): Mit voller Höhe war die Seite 726 px hoch, 69 zu viel.
+  - **Eine Zeichnung, die den freien Platz füllt** (Curving-Rechner, B70): Die Handy-Seite sagt
+    ihren Rechnern als `--seite-hoehe`, wie hoch sie unter der Kopfzeile ist (`pwa.css`, über
+    `cqh`). Im Fenster der App fehlt die Angabe mit Absicht: Es folgt der Höhe des Inhalts, beides
+    schaukelte sich hoch. Die Mindesthöhe trägt die Spalte aus Antwort, Zeichnung und Winkeln
+    (`SPALTE`), nicht die Zeichnung – bricht die Antwort um, gibt die Zeichnung nach, und die Felder
+    darunter verrutschen nicht. Abgezogen ist alles außerhalb der Spalte samt „Zurücksetzen“ (478,5
+    und 425 px, gemessen): Wer dort eine Zeile ergänzt, misst neu, sonst scrollt die Seite. Nie nach
+    der gerechneten Form richten, sonst springt es beim Tippen.
+  - **Klein wird eine Zeichnung oft durch ihre Beschriftung, nicht durch den Platz.** Der Halbkreis
+    war halb so breit wie ein flacher Bogen, weil links und rechts von ihm Winkel standen. Was
+    ohnehin als Zeile darunter steht, darf weichen (`wandMin` in `led-wall/topdown.ts`, Grenze in
+    `curving-calc/zeichnung.ts`). Erst über viele Formen messen, dann die Höhe ändern.
   - **Viele Möglichkeiten als Knopfgruppe** (Bildrate, zehn): `Segmented` mit `wrap={4.5}` –
     bei 393 px drei Reihen, bei 320 px vier, alle Beschriftungen lesbar. Kurz und aus den Daten
     gebildet („29,97 DF“ aus `exact` und `drop`), was die Liste dazusagte, hinter dem ⓘ.
@@ -285,7 +297,8 @@ Leitbild und Teil K.
 ## Handy quer und Vollbild
 
 - **Quer ohne Kopfzeile** (entschieden am 27. November 2026: von selbst, ohne Schalter):
-  `(orientation: landscape) and (max-height: 500px)` in `src/pwa/pwa.css`. Die Kopfzeile der
+  `(orientation: landscape) and (min-width: 500px) and (max-height: 500px)` in `src/pwa/pwa.css`
+  (die Mindestbreite wegen der Tastatur, siehe unten). Die Kopfzeile der
   Rechner-Seite (`pwa-quer-ohne`) fällt weg, links steht die Leiste `pwa-quer-leiste` mit dem
   runden „←“ (`BackLink rund` in `App.tsx`), rechts spart `pwa-quer-rechts` die Notch aus.
   Startseite und „Was ist neu“ behalten ihre Kopfzeile. Die Höhe entscheidet, nicht die Breite:
@@ -333,6 +346,25 @@ Leitbild und Teil K.
   `fullscreenEnabled` (am Prototyp auf `undefined` setzen, Seite wechseln) fehlt der Eintrag.
   Eine Queranordnung wie beim RTA zusätzlich unsichtbar aufnehmen (Skill `aufraeumen`, „Ohne
   sichtbare Fenster“: 844 × 390 mit Touch-Emulation) – und hochkant vorher/nachher vergleichen.
+
+## Offene Tastatur (B70, 1. Januar 2027)
+
+- **Chrome unter Android macht seit Version 108 nur den sichtbaren Ausschnitt kleiner, nicht die
+  Seite.** Hier scrollt nur `main`, die Seite ist genau so hoch wie der Bildschirm – also schob
+  Chrome sie als Ganzes hoch, notfalls bis an ihr leeres Ende: Kopfzeile weg, über der Tastatur bis
+  zu 473 px leer. Am schlimmsten war es bei kurzen Seiten (Kreisrechner), „Betrachtungsabstand“
+  fiel nicht auf. Abhilfe im Viewport von `src/pwa/index.html`: `interactive-widget=resizes-content`,
+  dann wird die Seite selbst niedriger. Safari wertet das nicht aus.
+- **Danach ist ein Handy auch hochkant breiter als hoch** (360 × 346). Jede Regel mit
+  `orientation: landscape` gilt dann beim Tippen: Ohne Mindestbreite verschwand die Kopfzeile, und
+  der RTA sprang in zwei Spalten. `pwa.css` und `quer:` in `tailwind.config.js` tragen dieselbe
+  Grenze; `src/pwa/tastatur.test.ts` vergleicht sie.
+- **Am Rechner nachstellen:** Den kleineren Ausschnitt allein kann kein Browser am Rechner zeigen.
+  Die alte Lage aus dem Bildschirmfoto vom Gerät ausmessen und nachrechnen (Seite um die Höhe der
+  Tastatur hochgeschoben – es passte auf den Pixel). Die neue ist einfach eine niedrigere Seite:
+  Feld antippen, die Höhe auf den sichtbaren Rest stellen (393 × 824 → 471, 360 × 690 → 346, quer
+  844 × 390 → 170), das Feld ins Bild scrollen. Jedes Feld muss danach ganz zu sehen sein, auch in
+  zugeklappten Karten und in der Schublade des RTA.
 
 ## Version und „Was ist neu“
 
@@ -428,6 +460,9 @@ Leitbild und Teil K.
      zeigt Änderungen sofort – gut, um einen Baustein, den noch kein Rechner nutzt, vorübergehend
      in einen einzusetzen und anzusehen (K2: `tone` an der Bewertung im Beamer-Lumen; danach
      zurücknehmen). Abnahme bleibt der gebaute Stand.
+   - **Im E2E:** `npm run e2e:run -- rechner-pwa` baut die Handy-App selbst und öffnet sie in
+     Handygröße – alle Werkzeuge, mit offener Tastatur, quer und die Maße der Zeichnung im
+     Curving-Rechner (B70, rund 10 s). Was nur die Handy-App betrifft, gehört dorthin.
 3. In der App: `e2e/layout.mjs` (kleines Fenster, 320 px ohne Querscrollen, ab Werk kein Feld als
    Fehleingabe markiert; lesbar, aber nicht rechenbar – Gain 0, Eigengewicht −10 – ist rot und
    ergibt „–“; Tastaturen von Timecode und Temperatur; Schalter des DMX-Dip-Schalters; Stromlast

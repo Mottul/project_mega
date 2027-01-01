@@ -2,7 +2,12 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- interactive-widget: Mit offener Tastatur wird unter Android die Seite niedriger. Sonst bleibt sie
+         so hoch wie ohne, reicht unter die Tastatur, und Chrome schiebt sie bis ans leere Ende hoch (B70) -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <!-- 'unsafe-inline' und ws: braucht nur der Vite-Dev-Server (React-Refresh, HMR) -->
     <meta
       http-equiv="Content-Security-Policy"

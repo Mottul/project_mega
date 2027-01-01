@@ -1044,11 +1044,15 @@ Konfigurator noch nicht.
   die Form kein Kreisbogen – das sagt das ⓘ am Radius. Bei der Vorgabe Radius steht dort der
   vorgegebene Radius und darunter, wie weit die Form höchstens danebenliegt („± 2,6 cm“ oder
   „genau“) – in einer eigenen Zeile, damit die Antwort beim Tippen nicht umbricht.
-- **Draufsicht** wie im Konfigurator mit Sehne und Stichhöhe, in fester Höhe (am Handy 96 px):
-  Tiefe Bögen werden schmaler, darunter verrutscht nichts. Keine Beschriftung überlappt (wie im
+- **Draufsicht** wie im Konfigurator mit Sehne und Stichhöhe. Am Handy füllt sie den Platz, der auf
+  der Seite frei ist: mindestens 96 px hoch, ein Segment bis 144 px, ein Kreis bis 240 px. Auf einem
+  Handy üblicher Größe sind ein flacher Bogen und ein Halbkreis damit gleich breit, ein Kreis ist etwa
+  dreimal so groß wie früher. Die Höhe hängt nur am Handy und an „Segment | Kreis“, nicht an der
+  gebauten Form – beim Tippen verrutscht darunter nichts. Keine Beschriftung überlappt (wie im
   Konfigurator): Winkel außerhalb der Kurve, bei 12 Modulen am Handy und im Fenster je Gruppe
-  („5 × 2,5°“ · „2 × 5°“ · „5 × 2,5°“), die Stichhöhe als Maßlinie rechts neben der Wand; ist
-  selbst dafür kein Platz, fallen die Winkel weg. Sie stehen ohnehin in der Zeile
+  („5 × 2,5°“ · „2 × 5°“ · „5 × 2,5°“), die Stichhöhe als Maßlinie rechts neben der Wand. Ist dafür
+  kein Platz oder würde die Wand in der niedrigen Zeichnung am Handy dadurch deutlich kleiner (tiefer
+  Bogen), fallen die Winkel weg. Sie stehen ohnehin in der Zeile
   **Winkel je Modul**, von links nach rechts in Gruppen („5 × 2,5° · 2 × 5° · 5 × 2,5°“).
 - **Eingaben unter dem Strich:** die Vorgabe (Sehne | Bogenlänge | Radius, ab Werk Bogenlänge)
   als Knopfgruppe, darunter Bogenlänge bzw. Sehne und Stichhöhe nebeneinander. Über
@@ -1067,8 +1071,8 @@ Konfigurator noch nicht.
 - Fehleingaben rot; ohne gültige Stichhöhe „–“ und keine Draufsicht, die Liste bleibt zum
   Wählen. Breiten über 500 m (das größte Raster des Konfigurators) rechnet er nicht.
 - Am Handy (393 × 710) füllt die Karte die Höhe genau und scrollt nicht, nur die Liste (gut
-  drei Zeilen). Mit „Kreis“ passt auch „Zurücksetzen“ darunter (die Form weicht dann vom
-  Beispielwert ab). Im Fenster der App 880 px breit dieselbe Karte in zwei Spalten: links Antwort,
+  drei Zeilen); ist das Handy höher, wächst die Draufsicht, und auch „Zurücksetzen“ passt darunter.
+  Mit „Kreis“ passt es schon bei 710 px (die Form weicht dann vom Beispielwert ab). Im Fenster der App 880 px breit dieselbe Karte in zwei Spalten: links Antwort,
   Draufsicht über die übrige Höhe und Winkel, rechts Eingaben und Liste mit acht Zeilen (rund
   510 px hoch); schmaler als 768 px eine Spalte wie am Handy. Gemerkt werden Form, Vorgabe,
   Breite, Stichhöhe, Radius und der Vollkreis.
@@ -1743,6 +1747,8 @@ fällt auf einer Rechner-Seite die Kopfzeile weg – sie kostete 53 von rund 390
 eine schmale Leiste mit einem runden Knopf „←“ zur Übersicht, der nicht mitscrollt. Die Ränder
 sparen Notch und Home-Balken aus. Startseite und „Was ist neu“ behalten ihre Kopfzeile, hochkant
 und auf dem Tablet bleibt alles wie gehabt; Drehen baut die Seite nicht neu auf.
+**Mit offener Tastatur** wird die Seite unter Android niedriger, statt als Ganzes nach oben zu
+rutschen: Die Kopfzeile bleibt stehen, und das Feld, in das man tippt, ist zu sehen.
 Eine neue Version meldet sich mit „Neu laden“, sonst greift sie beim nächsten Start – das kommt nur
 vor, wenn sich an den Rechnern selbst, an gemeinsamen Bedienelementen oder an den Farben etwas
 geändert hat, nicht bei Änderungen an anderen Werkzeugen. Ganz unten auf der Startseite steht

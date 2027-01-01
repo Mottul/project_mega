@@ -345,7 +345,7 @@ function CalcView({ lookButton }: { lookButton: ReactNode }): JSX.Element {
         <div className="pwa-quer-leiste shrink-0 items-start pt-2">
           <BackLink rund />
         </div>
-        <Scroll className="pwa-quer-rechts min-w-0">
+        <Scroll className="pwa-rechner pwa-quer-rechts min-w-0">
           <ErrorBoundary label={tool.name}>
             <Suspense
               fallback={

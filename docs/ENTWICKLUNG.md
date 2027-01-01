@@ -339,7 +339,8 @@ Stummschalter, Tastaturen der Felder, Abnahme am Gerät), sammelt der Skill `rec
   Browser samt Verbindungsabbruch, Zeitzone und totem Strom; öffnet kurz das Timer-Ausgabefenster),
   `player` (Playlist-Rückfrage, parallele Importe; braucht `npm run ff:fetch`), `video-generator`
   (Rechenlauf bild- und samplegenau, Zwischenspeicher, Schleife, Abbrechen, Eingabeprüfung,
-  Oberfläche; braucht ffmpeg), `paket` (die gepackte App aus `dist/`: Start aus dem `app.asar`,
+  Oberfläche; braucht ffmpeg), `rechner-pwa` (die Handy-App in Handygröße, auch mit offener
+  Tastatur; baut sie selbst), `paket` (die gepackte App aus `dist/`: Start aus dem `app.asar`,
   ffmpeg aus dem Paket, PDF-Import mit pdfjs und SQLite – nur auf Wunsch, vorher
   `npm run package:dir`). `E2E_DEBUG=1` schreibt Ausgabe und Fenster des main-Prozesses mit,
   `E2E_FENSTER=1024x730` macht das Hauptfenster so klein wie auf den Bildschirmen der CI unter
@@ -447,8 +448,10 @@ Werkzeug-Module ein wie die Desktop-App, nur ohne Electron.
   Worker und Installieren, `pwa.css` (Ränder für Statusleiste, Notch und Home-Balken – der
   obere am äußersten Element von `App.tsx`, installiert unter iOS 1rem mehr, weil iOS 26 unter
   der Statusleiste einen Verlauf zeichnet; Handy quer – `(orientation: landscape) and
-  (max-height: 500px)` – ohne Kopfzeile der Rechner-Seite, dafür die Leiste mit dem runden „←“,
-  per CSS, damit Drehen nichts neu aufbaut; 16-px-Felder gegen den iOS-Zoom),
+  (min-width: 500px) and (max-height: 500px)`, dieselbe Grenze wie `quer:` in
+  `tailwind.config.js` – ohne Kopfzeile der Rechner-Seite, dafür die Leiste mit dem runden „←“,
+  per CSS, damit Drehen nichts neu aufbaut; `--seite-hoehe`, die Höhe der Seite unter der
+  Kopfzeile, für eine Zeichnung, die den freien Platz füllt; 16-px-Felder gegen den iOS-Zoom),
   `public/icons/` (aus `build/icon.png` erzeugt, s. u.). Build: `vite.pwa.config.ts` (normales
   Vite, `base: './'` – läuft in jedem Unterordner), Ausgabe `out-pwa/`.
 - **Ohne Electron:** `src/pwa/build/plugin.ts` bricht den Build ab, sobald ein Rechner (auch über

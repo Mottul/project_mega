@@ -111,6 +111,30 @@ describe('topDownMarkup: Winkel einzeln, je Gruppe oder gar nicht (B29)', () => 
     })
     expect(svg).toBe(ohne)
   })
+
+  it('`wandMin`: Winkel, die die Wand stärker verkleinern, fallen weg (B70)', () => {
+    // Halbkreis aus 6 m in 327 × 144 px: Mit „2 × 12,5°“ links und rechts ist er halb so breit
+    const halb = fitArcLength(6, 1.9)
+    if (!halb) throw new Error('kein Kreissegment')
+    const b = halb.options[halb.index]
+    const platz = {
+      showChord: true,
+      chordHorizontal: true,
+      chordLabel: b.ca,
+      sagLabel: b.sa,
+      fill: true,
+      maxPx: 327,
+      maxHeightPx: 144
+    }
+    const svg = (wandMin?: number): string => topDownMarkup(b.dist.angles, { ...platz, wandMin })
+    expect(winkel(svg())).toEqual(['2 × 12,5°', '8 × 15°', '2 × 12,5°'])
+    expect(winkel(svg(0.85))).toEqual([])
+    // Sehne und Stichhöhe bleiben immer
+    expect(beschriftungen(svg(0.85))).toEqual(['Sehne: 3,905 m', 'h: 1,901 m'])
+    // flacher Bogen: Die Winkel über der Wand kosten nichts und bleiben auch bei 1
+    const flach = { ...segment, fill: true, maxPx: 327, maxHeightPx: 96, wandMin: 1 }
+    expect(winkel(topDownMarkup(o.dist.angles, flach))).toHaveLength(3)
+  })
 })
 
 describe('topDownMarkup: gezeichnet in Bildschirm-Pixeln (B29)', () => {

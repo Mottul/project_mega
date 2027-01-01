@@ -27,6 +27,7 @@ const all = [
   'steuerseiten',
   'atem',
   'rta',
+  'rechner-pwa',
   'video-generator',
   'video-generator-layout',
   'projektdatei',

@@ -1,10 +1,10 @@
 // Curving-Rechner (uS2+): Kreissegment und Vollkreis vor Ort rechnen und ansehen – ein kleines
 // Werkzeug nach Muster 2 (docs/PLAN.md), in der App im eigenen Fenster und in der Handy-PWA.
-// Eine Karte: im Kopf die Form, oben fest die Antwort, die Draufsicht in fester Höhe und die
-// Winkel je Modul, darunter die Eingaben und die Liste der baubaren Stichhöhen – wer am Handy
-// tippt, sieht über dem Feld, was gebaut wird („→ 0,509 m“, beim Radius „→ ± 2,6 cm“). Ab 768 px
-// Breite dieselbe Karte in zwei Spalten. Gerechnet wird in math.ts mit dem Kern des
-// LED-Wall-Konfigurators (dieselben Formen).
+// Eine Karte: im Kopf die Form, oben fest die Antwort, die Draufsicht (am Handy so hoch, wie Platz
+// ist) und die Winkel je Modul, darunter die Eingaben und die Liste der baubaren Stichhöhen – wer
+// am Handy tippt, sieht über dem Feld, was gebaut wird („→ 0,509 m“, beim Radius „→ ± 2,6 cm“).
+// Ab 768 px Breite dieselbe Karte in zwei Spalten. Gerechnet wird in math.ts mit dem Kern des
+// LED-Wall-Konfigurators (dieselben Formen), gezeichnet in zeichnung.ts.
 
 import { useId, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
 import { Alert } from '@renderer/components/ui/alert'
@@ -15,10 +15,10 @@ import { useElementSize } from '@renderer/lib/useElementSize'
 import { cn } from '@renderer/lib/utils'
 import { CIRCLE_TABLE } from '../led-wall/data'
 import { abweichungText, sagInputFor, type ArcFit, type WinkelGruppe } from '../led-wall/math'
-import { topDownMarkup } from '../led-wall/topdown'
 import { CalcPage, FieldBlock, NumInput, fmt, parseNum } from '../_calc/ui'
 import { useCalcFields, type CalcSpec } from '../_calc/useCalcFields'
 import { curving, type CurvingAntwort, type CurvingErgebnis, type Form, type Vorgabe } from './math'
+import { zeichnung } from './zeichnung'
 
 const FORMEN: { value: Form; label: string }[] = [
   { value: 'segment', label: 'Segment' },
@@ -54,6 +54,21 @@ const VORGABE_RADIUS_HINT =
   'Der vorgegebene Radius; daneben, wie weit die Vorderkante der gebauten Form höchstens neben dem Kreis liegt – die Wandmitte auf dem Kreis, die Enden laufen auseinander. „genau“: gleicher Winkel je Modul, ein echter Kreisbogen.'
 const RADIUS_FELD_HINT =
   'Radius des Kreises, auf dem die Wand stehen soll. Genau baubar ist er nur mit gleichem Winkel je Modul (2,865 m: 10° je Modul); sonst wird die Form gebaut, die am wenigsten danebenliegt – „→“ zeigt, wie weit. Kleinster Radius 0,637 m (45° je Modul), höchstens ein Halbkreis.'
+
+/**
+ * Spalte aus Antwort, Draufsicht und Winkeln: Am Handy füllt die Draufsicht den freien Platz
+ * (B70). `--seite-hoehe` (pwa.css) ist die Höhe der Seite unter der Kopfzeile, abgezogen ist
+ * alles außerhalb dieser Spalte samt „Zurücksetzen“ (gemessen: 478,5 und 425 px) – so passt
+ * weiter alles ohne Scrollen, und auf einem niedrigen Handy bleibt die Zeichnung 96 px hoch.
+ * Höchstens 144 px für ein Segment: Dann füllt auch ein Halbkreis die Breite. Ein Kreis bekommt
+ * bis 240 px. Die Höhe steht an der Spalte, nicht an der Zeichnung: Bricht die Antwort um, gibt
+ * die Zeichnung nach, und die Felder darunter verrutschen nicht. Im Fenster der App gibt es
+ * `--seite-hoehe` nicht.
+ */
+const SPALTE: Record<Form, string> = {
+  segment: 'min-h-[min(var(--seite-hoehe,0px)_-_478.5px,274.5px)]',
+  kreis: 'min-h-[min(var(--seite-hoehe,0px)_-_425px,370.5px)]'
+}
 
 /** Maß mit drei festen Stellen – so stehen die Zahlen der Liste sauber untereinander */
 const m3 = (n: number): string =>
@@ -106,7 +121,7 @@ export function CurvingCalc(): JSX.Element {
         </div>
         <div className="mt-4 grid gap-x-6 gap-y-3 md:grid-cols-2">
           {/* Antwort, Draufsicht und Winkel: oben, fest – darunter verrutscht nichts */}
-          <div className="flex min-w-0 flex-col gap-3">
+          <div className={cn('flex min-w-0 flex-col gap-3', SPALTE[form])}>
             <Antwort
               a={a}
               vorgabe={
@@ -293,36 +308,17 @@ function Antwort({
 }
 
 /**
- * Draufsicht wie im Konfigurator (Sehne und Stichhöhe), in fester Höhe: am Handy 96 px, im
- * breiten Fenster die übrige Höhe der linken Spalte. Tiefe Bögen werden schmaler, darunter
- * verrutscht nichts. Die Zeichnung liegt absolut im Rahmen – sie bestimmt seine Höhe nicht mit
- * (sonst schaukelten Rahmen und Zeichnung sich hoch). Passen die Winkel nicht einzeln, stehen
- * sie je Gruppe da, am Handy oft gar nicht – sie stehen ohnehin in der Zeile darunter (B29).
+ * Draufsicht wie im Konfigurator (Sehne und Stichhöhe): mindestens 96 px hoch, sonst die übrige
+ * Höhe der Spalte – nie nach der Form, darunter verrutscht nichts. Die Zeichnung liegt absolut im
+ * Rahmen: Sie bestimmt seine Höhe nicht mit (sonst schaukelten Rahmen und Zeichnung sich hoch).
+ * Passen die Winkel nicht einzeln, stehen sie je Gruppe da oder gar nicht – sie stehen ohnehin in
+ * der Zeile darunter (B29).
  */
 function Draufsicht({ a }: { a: CurvingAntwort | null }): JSX.Element {
   const [ref, size] = useElementSize<HTMLDivElement>()
-  const platz = { fill: true, maxPx: size.width, maxHeightPx: size.height }
-  const svg =
-    a && size.width > 0 && size.height > 0
-      ? topDownMarkup(
-          a.angles,
-          a.form === 'segment'
-            ? {
-                ...platz,
-                showChord: true,
-                chordHorizontal: true,
-                chordLabel: a.sehne,
-                sagLabel: a.stich
-              }
-            : { ...platz, audienceLabel: false }
-        )
-      : ''
+  const svg = a && size.width > 0 && size.height > 0 ? zeichnung(a, size.width, size.height) : ''
   return (
-    <div
-      ref={ref}
-      data-testid="curving-draufsicht"
-      className="relative h-24 shrink-0 md:h-auto md:min-h-24 md:flex-1"
-    >
+    <div ref={ref} data-testid="curving-draufsicht" className="relative min-h-24 flex-1">
       <div
         className="absolute inset-0 flex items-center justify-center"
         dangerouslySetInnerHTML={{ __html: svg }}

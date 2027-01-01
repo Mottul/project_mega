@@ -40,6 +40,9 @@ export interface TopDownOptions {
   /** ganze verfügbare Fläche nutzen statt der Faustgröße (110 px je Meter, mind. 280 px) */
   fill?: boolean
   audienceLabel?: boolean
+  /** So groß bleibt die Wand mit Winkeln und „Publikum“ mindestens, gemessen an ihrer Größe ganz
+   *  ohne (Vorgabe `WAND_MIN`) – mehr, wo die Größe zählt und die Winkel auch daneben stehen */
+  wandMin?: number
 }
 
 /** Schriftgrößen (px): Winkel und Maße */
@@ -91,8 +94,8 @@ type Stufe = (typeof STUFEN)[number]
 const WINKEL_MAX = 160
 
 /** Eine Stufe gilt nur, wenn die Wand darin mindestens halb so groß ist wie ganz ohne
- *  Winkel und „Publikum“ */
-const MASSSTAB_MIN = 0.5
+ *  Winkel und „Publikum“ (Vorgabe für `wandMin`) */
+const WAND_MIN = 0.5
 
 function esc(n: number): string {
   return (Math.round(n * 100) / 100).toString()
@@ -473,11 +476,12 @@ export function topDownMarkup(angles: number[], opts: TopDownOptions = {}): stri
   )
   const karg = stufen[stufen.length - 1]
   const sKarg = massstab(g, karg, opts)
+  const wandMin = opts.wandMin ?? WAND_MIN
   for (const stufe of stufen) {
     const s = stufe === karg ? sKarg : massstab(g, stufe, opts)
     // Beschriftungen dürfen die Wand nicht winzig machen (Kreis in 50 px Höhe: 4 px groß samt
     // Winkel und „Publikum“) – dann lieber die nächste Stufe
-    if (s == null || (sKarg != null && s < sKarg * MASSSTAB_MIN)) continue
+    if (s == null || (sKarg != null && s < sKarg * wandMin)) continue
     const plan = plane(g, s, stufe)
     const module = polygone(g, s)
     if (!ueberlappung(plan, module)) return markup(g, plan, module)
