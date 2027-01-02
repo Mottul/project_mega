@@ -57,7 +57,8 @@ export function pwaHead(themeColor: string = PWA_BACKGROUND): string {
     NAV_STYLE,
     EVENTSOURCE_GUARD,
     CONN_STYLE,
-    CONN_SCRIPT
+    CONN_SCRIPT,
+    TIPP_SCRIPT
   ].join('\n')
 }
 
@@ -223,6 +224,33 @@ window.mbVerbindung=function(o){
   setInterval(pruefen,500);
   zeigen();
 };
+</script>`
+
+/* ------------------------------ Doppelter Tipp ------------------------------ */
+// Im schnellen WLAN zeigt ein Knopf schon nach 25 bis 55 ms sein Gegenteil, und in einer Liste ist der
+// nächste Eintrag nachgerückt. Der zweite Tipp eines doppelten nähme den ersten gleich zurück („Bei
+// Pause bewirkt das einmal kurz Play, dann wieder Pause“, B68) oder träfe den falschen Titel (B40).
+// Darum nimmt ein solcher Knopf nach einem Tipp 0,3 s nichts an – so lange wie am Rechner (SPERRE_MS
+// in lib/doppelklick.ts). Nur, wo der zweite Tipp schadet: „Weiter“, „+1 min“ oder ein One-Shot-Pad
+// sollen bei jedem wirken.
+// In der Seite: `if(!mbTipp(e,'play'))return;` direkt vor dem Befehl – ein Tipp, der nichts bewirkt,
+// sperrt auch nichts. `mbTipp.sperren('x')` sperrt ohne Tipp, wenn eine Liste nachgerückt ist.
+const TIPP_SCRIPT = `<script>
+window.mbTipp=(function(){
+  var MS=300, frei={};
+  // Wann der Tipp kam, nicht wann die Seite ihn verarbeitet: Hängt sie kurz, wäre die Sperre sonst vorbei
+  // (B52). Alte Browser zählen timeStamp seit 1970 – dann gilt die Uhr
+  function zeit(e){var j=performance.now(),t=e.timeStamp;return t>0&&t<j?t:j;}
+  function sperren(knopf){frei[knopf]=performance.now()+MS;}
+  function tipp(e,knopf){
+    if(zeit(e)<(frei[knopf]||0))return false;
+    sperren(knopf);
+    return true;
+  }
+  tipp.sperren=sperren;
+  tipp.MS=MS;
+  return tipp;
+})();
 </script>`
 
 /** Web-App-Manifest. display 'fullscreen' fällt auf iOS auf 'standalone' zurück

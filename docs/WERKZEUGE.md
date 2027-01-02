@@ -478,8 +478,9 @@ Playlist-Player für LED-Wände und Beamer.
   Adressen, Empfänger und Datenrate. Laufen NDI und Stream gleichzeitig, spielt der Spiegel das
   Video nur einmal ab – NDI bestimmt dann die Größe, der Stream rechnet sie selbst um.
 - **Handy-Fernsteuerung** inklusive Upload von Dateien, Fotos und Videos direkt von der Kamera –
-  eine Leiste am Handy zeigt, wie weit er ist und was der Rechner danach mit der Datei macht;
-  Play und Pause schicken, was der Knopf zeigt (kein Umschalten bei doppeltem Tipp in trägem WLAN):
+  eine Leiste am Handy zeigt, wie weit er ist, wie schnell es gerade geht und was der Rechner danach
+  mit der Datei macht; die Bibliothek lässt sich dort einklappen. Ein doppelter Tipp auf Play spielt,
+  statt gleich wieder anzuhalten, in trägem wie in schnellem WLAN:
   [FERNSTEUERUNG.md](FERNSTEUERUNG.md).
 - **Am Startbildschirm** zeigt die Kachel „Ausgabe“, solange das Ausgabefenster offen ist oder NDI
   oder der Stream läuft.
@@ -525,7 +526,7 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
 - Die Dateien werden in die App-Ablage kopiert; die Belegung bleibt über Neustarts erhalten.
 - **Handy-Fernsteuerung:** Pad-Raster der aktuellen Bank mit Live-Status. Antwortet die
   Mottulbox nicht mehr (WLAN weg, App beendet), meldet die Seite das oben, statt still nichts zu
-  tun, und verbindet sich neu. Ein Toggle-Pad startet auch bei zwei Tipps in trägem WLAN, statt
+  tun, und verbindet sich neu. Ein Toggle-Pad startet auch bei zwei schnellen Tipps, statt
   gleich wieder zu stoppen.
 
 ### Stage-Timer & Uhr
@@ -593,7 +594,7 @@ Kurze Audios (Auftrittsmusik, Stinger) auf belegbaren Pads.
   gleichzeitig, malt die App die Anzeige nur einmal; der Stream rechnet das NDI-Bild selbst auf
   seine Größe um.
 - **NDI-Ausgabe** (optional): [NDI.md](NDI.md). **Handy-Fernsteuerung**, die auch bei
-  geschlossenem Werkzeug funktioniert.
+  geschlossenem Werkzeug funktioniert; ein doppelter Tipp auf Start hält nicht gleich wieder an.
 - **Am Startbildschirm** zeigt die Kachel, ob der Timer läuft und ob eine Ausgabe (Fenster, NDI
   oder Stream) aktiv ist.
 - **Ablauf bleibt erhalten:** Abschnitte, Schwellen, Ende-Verhalten und Anzeige merkt sich die App

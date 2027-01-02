@@ -81,21 +81,26 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
    (`knopf.dataset.cmd = state.playing ? 'pause' : 'play'` neben dem Symbol), nicht beim Tippen
    neu ausrechnen; vor dem ersten Stand schickt er nichts. Achtung, versteckte Umschalter: Der
    Befehl `trigger` der Jingles schaltet erst im Renderer um. `toggle` bleibt im Prüfer für
-   Companion, Stream Deck und Tastatur. Grenze: Kommt der neue Stand zwischen zwei Tipps an (im
-   schnellen Netz schon ab 5 ms, gemessen), gilt der zweite dem neuen Bild – ob dagegen eine
-   Sperre kommt, ist Entscheidung 21 im Gesamtplan.
+   Companion, Stream Deck und Tastatur.
+   **Startet und hält derselbe Knopf an, nimmt er nach einem Tipp 300 ms nichts an** (B68, Entscheidung 21).
+   Der Zielzustand hilft nur im langsamen Netz: Im schnellen ist der neue Stand ab 5 ms da (gemessen), der
+   Knopf zeigt beim zweiten Tipp das Gegenteil und schaltete zurück („kurz Play, dann wieder Pause“, am
+   Handy 31.12.2026). Direkt vor dem Befehl `if(!mbTipp(e,'play'))return;` (`TIPP_SCRIPT` in
+   `remotePwa.ts`, auf jeder Seite da). Die Kennung gilt je Knopf, bei Pads die des Pads. Erst prüfen, ob der
+   Tipp etwas schickt – einer, der nichts bewirkt, darf nicht sperren. Die Sperre haben nur Play/Pause,
+   Start/Pause und Toggle-Pads; „Weiter“, „Zurück“, One-Shot-Pads und OSC-Schalter wirken bei jedem Tipp.
    **Ein Befehl mit Platz nennt auch die Kennung, und was nachrückt, ist kurz gesperrt** (B40, ✕ in
    der Playlist). Beides ist nötig: `mediaId` neben `index` schützt, solange das Handy noch die alte
    Liste zeigt (träges WLAN, am Rechner umsortiert). Bei 20 bis 50 ms Laufzeit steht die neue Liste
    aber schon nach 25 bis 55 ms da (gemessen), und der zweite Tipp trifft den nächsten Titel mit
    richtiger Kennung – dagegen hilft nur die Zeit: ✕ nimmt nach einem Tipp und nach jeder neuen
    Reihenfolge 0,3 s nichts an.
-   Gesperrt wird beim Neuzeichnen, wenn sich die Folge der Kennungen geändert hat (die ganze Liste
+   Gesperrt wird beim Neuzeichnen (`mbTipp.sperren('x')`), wenn sich die Folge der Kennungen geändert hat (die ganze Liste
    vergleichen: bei A A B sieht die erste Zeile danach gleich aus), nicht bei jedem Stand – sonst
    sperrt jede Lautstärke-Änderung mit. Uhr ist `performance.now()` (`Date.now()` springt, wenn das
-   Handy die Zeit stellt), für den Tipp seine eigene Zeit (`tippZeit(e)`, sonst zählt er nach einem Hänger
-   doch, B52); ein gesperrtes ✕ darf nicht als Tipp auf die Zeile dahinter zählen
-   (Sprung). Am Rechner halten es alle Listen genauso (`SPERRE_MS` in `lib/doppelklick.ts`, B41 und
+   Handy die Zeit stellt), für den Tipp seine eigene Zeit (`event.timeStamp`, sonst zählt er nach einem
+   Hänger doch, B52) – beides macht `mbTipp`; ein gesperrtes ✕ darf nicht als Tipp auf die Zeile dahinter
+   zählen (Sprung). Am Rechner halten es alle Listen genauso (`SPERRE_MS` in `lib/doppelklick.ts`, B41 und
    B43): Dauer und Regel an beiden Stellen gleich halten.
 7. **Mehrere offene Fenster:** Befehle gehen nur an das Fenster, dessen Stand das Handy zeigt –
    nichts doppelt ausführen.
@@ -146,9 +151,15 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
 11. **Was länger als ein paar Sekunden dauert, zeigt am Handy eine Zahl, die sich bewegt** (B56) – und
     danach, was daraus wurde. Vorbild ist das Hochladen im Player (`remotePage.ts`, ab `onPick`):
     - Eine Leiste (`#uprog`) klebt unten am Rand (`position: fixed`, der `body` lässt dafür Platz), damit
-      sie da ist, während man etwas anderes bedient, und nichts verrutscht. „850 MB von 2,0 GB · noch etwa
-      40 s“ rechnet mit dem Tempo der letzten 10 s und ohne die erste Sekunde: Da füllt sich nur der
-      Puffer des Handys. Kommt 5 s nichts durch, sagt sie „stockt seit …“ statt weiter eine Restzeit.
+      sie da ist, während man etwas anderes bedient, und nichts verrutscht. „850 MB von 2,0 GB · 30 MB/s ·
+      noch etwa 40 s“: Die Restzeit rechnet mit dem Tempo der letzten 10 s und ohne die erste Sekunde, da
+      füllt sich nur der Puffer des Handys. Kommt 5 s nichts durch, sagt sie „stockt seit …“ statt weiter
+      eine Restzeit.
+    - Das Tempo daneben (B68) zählt die letzten 5 s, höchstens jede Sekunde neu, sonst flackert es. Auf
+      langsamer Leitung meldet Chromium nur alle 1 bis 1,5 s ein Stück (gemessen mit 90 KB/s). Deshalb bis zum
+      letzten Stück rechnen, nicht bis jetzt; erst nach 2 s ohne eins zählt die Zeit mit, und die Zahl sinkt.
+    - Was nur als Bitte geht, steht als Satz dabei, solange es gilt („Display anlassen, bis alles hochgeladen
+      ist“): Wake Lock gibt es nur über https, die Steuerseiten laufen über http.
     - Was der **Rechner** damit macht, kommt aus dem main: `handyImporte.ts` merkt sich jeden Import vom
       Handy samt Ausgang und schickt die Liste im Stand (`importe`) und bei jeder Änderung (Meldung
       `importe`). Im Stand muss sie stehen: Wer gerade kein WLAN hatte oder neu lädt, erfährt sonst nie,
@@ -164,7 +175,14 @@ QR-Code, Adressen – `title` wie das `label` des Schalters, weitere Seiten dess
       (`ohneOrdner`): Node nennt in seinen Fehlern den ganzen Pfad, unter Windows samt Benutzername, und die
       Seite kann jeder im Netz öffnen.
     - Verschwindet unter dem Finger etwas (die Leiste nach ✕), liegt 0,3 s ein durchsichtiges Schild
-      (`#schild`) über der Seite – ein doppelter Tipp träfe sonst, was darunter lag.
+      (`schild()`, `#schild`) über der Seite – ein doppelter Tipp träfe sonst, was darunter lag. Dasselbe beim
+      Einklappen der Bibliothek (B68): Die Seite wird kürzer und rutscht nach, unter dem Finger liegt ein Titel.
+      Eingeklappt steht da, was drin ist (die Zahl), und was man oft braucht, bleibt außerhalb und an seinem
+      Platz („+ Hochladen“); gemerkt je Handy (`localStorage` `av-libzu`). Damit es dort wirklich bleibt,
+      braucht die Zeile in beiden Zuständen gleich viel Platz: Was fehlt, wird nur unsichtbar
+      (`visibility`), was dazukommt, steht `absolute`. Mit `display: none` brach sie auf schmalen Handys und
+      mit breiter Schrift nur aufgeklappt um, und der Knopf sprang um 48 px – gesehen hat es der Linux-Lauf
+      der CI, nicht der Rechner hier.
 12. **Ansehen und Auslösen sind zwei Tipps, wo das Auslösen auf der Wand landet** (B64, Playlists des
     Players). Was jemand nur ansieht, steht in einer Variablen der Seite (`offen`) und geht nie an den
     Rechner; was läuft, kommt aus dem Stand (`playlistName`). Sobald beides dasselbe ist oder das
@@ -181,7 +199,8 @@ Unit-Tests wie `timerRemoteServer.test.ts` (Routen, Redirect, `api/time`, keine 
 `EventSource`, `XMLHttpRequest` und falscher Zeit), das Lebenszeichen in `remoteHttp.test.ts`. Was
 ein Knopf je Zustand schickt: `steuerBefehle.test.ts` – `oeffnen(SEITE)` lässt das Skript der Seite
 in einer kleinen Nachbildung des Browsers laufen (`remote/testSeite.ts`), `zustand(…)` gibt den Stand,
-`tippen('play')` tippt, `befehle()` liest mit; neue Knöpfe dort eintragen. Das Hochladen prüft
+`tippen('play')` tippt (`tippen('play', 200)`: der Tipp entstand schon vor 200 ms, die Seite hing so lange),
+`befehle()` liest mit; neue Knöpfe dort eintragen. Das Einklappen prüft `player/remoteBibliothek.test.ts`, das Hochladen
 `player/remoteHochladen.test.ts`: `hochladen(['Clip.mov', bytes])` wählt Dateien, an `uploads` hängen
 `geladen(bytes)`, `antwort(status, koerper)` und `abriss()`, `meldung('importe', liste)` schickt den Stand
 des Rechners; mit demselben `speicher` ist ein zweites `oeffnen` die neu geladene Seite. Auch Listen, die die Seite per
@@ -193,7 +212,8 @@ Stand ankommen). Die Seite selbst mit `/electron-e2e` im
 „fremden Browser“ prüfen: `e2e/steuerseiten.mjs` (je Steuerseite Fernsteuerung aus → Banner,
 Sperre; derweil am Rechner etwas ändern; wieder an → neuer Stand ohne Neuladen, auch unter der
 Fernsteuer-App; alle vier über `frierbareWeiterleitung`: ruhig ohne Neuaufbau, eingefroren →
-Banner, Netz zurück → neuer Stand; Hochladen über eine gebremste Leitung und ein Import, der scheitert; zwei Tipps ohne Abstand; ✕ noch einmal auf dieselbe Stelle,
+Banner, Netz zurück → neuer Stand; Hochladen über eine gebremste Leitung und ein Import, der scheitert; der
+zweite Tipp, sobald der Knopf umgeschlagen ist (`doppeltNachWechsel`); Bibliothek einklappen; ✕ noch einmal auf dieselbe Stelle,
 sobald die Liste nachgerückt ist; am Rechner ein Medium löschen → am Handy weg, Reiter zählen weniger,
 sein Original vom Handy geht mit; ausschalten, während Datei und Befehl erst halb da sind; danach
 bleibt der Rechner wach, und „Wirklich beenden?“ nennt die Datei; die App beenden, während eine
@@ -216,5 +236,7 @@ Video-Player: Nach zehn Sekunden Flugmodus verbindet sich die Seite selbst, zwei
 einen Titel weg, ein Video mit 2 GB kommt ganz an. Dabei fiel auf, was kein Test meldet: „Lade 1/1“ über
 eine Minute lang sah aus wie ein Hänger, und ein gescheiterter Import stand nur am Rechner. Daraus wurde
 Regel 11. Am 30. Dezember 2026 abgenommen: die neue Leiste beim Hochladen (2,2 GB, der Fortschritt ist gut
-zu erkennen) und der Flugmodus an allen vier Steuerseiten. Offen sind die Leiste nach dem Neuladen der Seite,
-der Home-Balken am iPhone und ein Upload über fünf Minuten.
+zu erkennen) und der Flugmodus an allen vier Steuerseiten. Am 31. Dezember 2026 fiel der doppelte Tipp durch
+(kurz Play, dann wieder Pause): Die Tests tippten zweimal, bevor der neue Stand da war – der Fall, der schon
+ging. Daraus wurde die Sperre in Regel 6, am Gerät noch offen. Offen sind auch die Leiste nach dem Neuladen der
+Seite, der Home-Balken am iPhone und ein Upload über fünf Minuten.

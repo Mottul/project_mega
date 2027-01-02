@@ -39,18 +39,22 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   läuft. Ein Medium aus der Bibliothek kommt in die laufende Playlist; neue anlegen und
   andere umbauen geht am Rechner, das Handy zeigt es gleich. Was am Rechner aus der Bibliothek
   gelöscht wird, verschwindet auch am Handy. Gespeicherte Playlists zählen dann weniger („2 von 3“); ist
-  von einer nichts mehr da, lässt sie sich nicht starten. **Hochladen** von Dateien sowie Fotos und Videos direkt mit der
+  von einer nichts mehr da, lässt sie sich nicht starten. Ein Tipp auf „Bibliothek“ **klappt sie ein**: Dann
+  steht daneben, wie viele Medien darin sind, und Kamera und „+ Hochladen“ bleiben erreichbar. Das Handy
+  merkt es sich. **Hochladen** von Dateien sowie Fotos und Videos direkt mit der
   Kamera – sie werden wie beim Import auf die Wand gerechnet. Höchstens 8 GB je Datei, und auf dem
   Rechner müssen danach noch 2 GB frei bleiben; abgewiesene Dateien meldet die Seite mit Grund.
-  Eine Leiste unten am Rand zeigt, wie weit die Datei ist („Lädt 1/3“, Prozent, „850 MB von 2,0 GB ·
-  noch etwa 40 s“); kommt fünf Sekunden lang nichts durch, steht dort „stockt seit …“. Danach zeigt
+  Eine Leiste unten am Rand zeigt, wie weit die Datei ist und wie schnell es gerade geht („Lädt 1/3“,
+  Prozent, „850 MB von 2,0 GB · 30 MB/s · noch etwa 40 s“) – so sieht man auch bei langsamem WLAN, dass
+  etwas läuft; kommt fünf Sekunden lang nichts durch, steht dort „stockt seit …“. Danach zeigt
   sie, was der Rechner damit macht („Misst die Lautheit“, „Rechnet um“) – dafür braucht er das Handy
   nicht mehr –, und zuletzt „In der Bibliothek“ oder den Grund, warum es nicht ging; der bleibt, bis du
   ✕ antippst. Jedes Handy zeigt nur seine eigenen Dateien, auch wenn du die Seite neu lädst.
   Das Original bleibt am Rechner, bis dort das letzte Medium gelöscht wird, das daraus entstand.
   Wie lange das Hochladen dauert, ist egal. Schließt du die Seite oder kommt eine Minute lang nichts
   mehr an (Handy aus dem WLAN), bricht der Rechner ab und behält nichts von der Datei – dann noch
-  einmal hochladen. Lass das Display dabei an: Ein gesperrtes Handy hält das Hochladen womöglich an.
+  einmal hochladen. Lass das Display dabei an, die Leiste erinnert daran: Ein gesperrtes Handy hält das
+  Hochladen womöglich an.
   Der Rechner bleibt so lange von selbst wach, und beim Beenden fragt die Mottulbox vorher nach – auch
   wenn die Fernsteuerung inzwischen aus ist.
   Dazu Übergang (Schnitt oder Überblenden samt Dauer), Bild-Standzeit und Aufbereitung neuer
@@ -72,8 +76,10 @@ Adresse antwortet, solange am Rechner mindestens eine Fernsteuerung läuft.
   drei Sekunden aus, baut die Seite neu auf.
 - **Doppelter Tipp:** Ein Knopf schickt, was er zeigt – „Play“ heißt spielen, nicht umschalten.
   Reagiert das WLAN träge und man tippt noch einmal, bleibt es dabei; das gilt für Play/Pause,
-  Start/Pause, Schleife, Zufall, Stumm und Jingle-Pads im Modus „Toggle“. Zeigt der Knopf schon
-  das Gegenteil, gilt der Tipp dem, was er jetzt zeigt. „Weiter“, „Zurück“ und One-Shot-Pads
+  Start/Pause, Schleife, Zufall, Stumm und Jingle-Pads im Modus „Toggle“. Im schnellen WLAN zeigt der
+  Knopf beim zweiten Tipp schon das Gegenteil. Play/Pause, Start/Pause und Toggle-Pads nehmen deshalb
+  nach einem Tipp 0,3 Sekunden nichts an: Zweimal schnell auf „Play“ spielt. Danach gilt ein Tipp dem,
+  was der Knopf jetzt zeigt. „Weiter“, „Zurück“ und One-Shot-Pads
   wirken bei jedem Tipp. Das ✕ in der Playlist des Players entfernt nur den Titel, auf den du
   getippt hast: Nach einem Tipp und immer, wenn die Liste nachrückt, nimmt es 0,3 Sekunden nichts
   an – mehrere Titel nacheinander entfernen geht weiter, etwa drei pro Sekunde. Steht am Rechner

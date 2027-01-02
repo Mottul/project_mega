@@ -8,7 +8,8 @@
 //
 // Ein Knopf schickt den Zielzustand, den er zeigt (Play → play, „Zufall“ aus → an), nie
 // „umschalten“: Zwei schnelle Tipps bei trägem WLAN drehten sich sonst gegenseitig um. `toggle`
-// bleibt für Companion, Stream Deck und die Tastatur.
+// bleibt für Companion, Stream Deck und die Tastatur. Im schnellen WLAN hält `mbTipp` (remotePwa.ts)
+// den zweiten Tipp eines doppelten auf.
 
 import {
   CONN_BANNER,
@@ -67,11 +68,16 @@ ${pwaHead('#09090b')}
     cursor:grab; touch-action:none; flex:0 0 auto; }
   .item.dragging { opacity:0.6; border-color:var(--gold); }
   .empty { color:var(--sub); font-size:13px; text-align:center; padding:14px; }
-  .libhead { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:22px; margin-bottom:12px; }
+  /* Abstände so knapp, dass alles auch bei 360 px Breite in eine Zeile passt (329 von 332 px) */
+  .libhead { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:22px; margin-bottom:12px; }
   .libhead h3 { margin:0; }
-  .libtools { display:flex; align-items:center; gap:8px; }
+  #lib-auf { position:relative; display:flex; align-items:center; gap:7px; min-height:40px; padding:0; border:none;
+    background:transparent; color:inherit; font-weight:600; }
+  /* Nimmt keinen Platz weg: Sie ragt dorthin, wo aufgeklappt der Knopf für die Ansicht steht */
+  #libzahl { position:absolute; left:100%; margin-left:7px; font-size:12px; }
+  .libtools { display:flex; align-items:center; gap:6px; }
   .uploadbtn { background:var(--muted); border:1px solid #3f3f46; border-radius:10px;
-    padding:9px 14px; font-size:14px; cursor:pointer; flex:0 0 auto; }
+    padding:9px 12px; font-size:14px; cursor:pointer; flex:0 0 auto; }
   .iconbtn { background:var(--muted); border:1px solid #3f3f46; border-radius:10px; padding:9px;
     min-height:0; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 auto; }
   /* Hochladen: klebt unten am Rand. So bleibt es im Bild, wohin man auch scrollt, und unter dem Finger
@@ -91,6 +97,7 @@ ${pwaHead('#09090b')}
   @media (prefers-reduced-motion: reduce){ #upbalken.laeuft { width:100%; opacity:.4; animation:none; } }
   #upklein { font-size:12px; color:var(--sub); font-variant-numeric:tabular-nums; }
   #upklein.stockt { color:#eab308; }
+  #upwach { margin-top:3px; font-size:12px; color:var(--sub); }
   #upfehler { display:flex; align-items:flex-start; gap:8px; margin-bottom:4px; font-size:13px; line-height:1.4; color:#fca5a5; }
   #upgrund { flex:1; min-width:0; max-height:40vh; overflow:auto; overflow-wrap:anywhere; }
   #upfehler .x { margin:-10px -12px 0 0; }
@@ -116,11 +123,11 @@ ${pwaHead('#09090b')}
     background:var(--card); border:1px solid var(--muted); border-radius:12px; }
   .setpanel > summary::-webkit-details-marker { display:none; }
   .setpanel[open] > summary { border-radius:12px 12px 0 0; }
-  .setpanel .caret { width:0; height:0; border-left:6px solid currentColor;
+  .caret { width:0; height:0; border-left:6px solid currentColor;
     border-top:5px solid transparent; border-bottom:5px solid transparent; transition:transform .15s; }
-  .setpanel[open] .caret { transform:rotate(90deg); }
+  .setpanel[open] .caret, [aria-expanded=true] > .caret { transform:rotate(90deg); }
   .setpanel .setcard { border-radius:0 0 12px 12px; border-top:none; }
-  @media (prefers-reduced-motion: reduce){ .setpanel .caret { transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .caret { transition:none; } }
   .modes.two { grid-template-columns:1fr 1fr; margin-top:0; }
   .modes.three { grid-template-columns:1fr 1fr 1fr; margin-top:0; }
   .modes.two { grid-template-columns:1fr 1fr; margin-top:6px; }
@@ -223,7 +230,7 @@ ${pwaHead('#09090b')}
   <div id="playlist" class="list"></div>
 
   <div class="libhead">
-    <h3>Bibliothek</h3>
+    <h3><button id="lib-auf" aria-controls="library"><span class="caret"></span>Bibliothek<span id="libzahl"></span></button></h3>
     <div class="libtools">
       <button id="view-toggle" class="iconbtn" aria-label="Ansicht umschalten"></button>
       <label class="iconbtn" aria-label="Foto aufnehmen"><span id="cam-ic"></span>
@@ -248,6 +255,7 @@ ${pwaHead('#09090b')}
       <div class="upkopf"><span id="upwas"></span><span id="upzahl"></span></div>
       <div class="upbahn"><div id="upbalken"></div></div>
       <div id="upklein"></div>
+      <div id="upwach">Display anlassen, bis alles hochgeladen ist</div>
     </div>
   </div>
   <div id="schild" style="display:none"></div>
@@ -256,19 +264,17 @@ ${pwaHead('#09090b')}
 (function(){
   var state=null, lib=null, seeking=false, volSeeking=false, volLast=0; // lib: null = noch nicht geladen
   var dragging=false, dragEl=null, dragFrom=-1;
-  // ✕ in der Playlist: Nach dem Tipp rückt die Liste nach, und der nächste Titel liegt unter dem
-  // Finger (gemessen nach 25 bis 55 ms, bei 20 bis 50 ms Laufzeit im Netz). Ein doppelter Tipp nähme
-  // ihn mit weg. Deshalb nimmt ✕ nach einem Tipp und nach jeder neuen Reihenfolge kurz nichts an
-  var X_SPERRE_MS=300, xFreiAb=0, folge='';
+  // Die Medien der Playlist, wie sie dastehen: Rückt sie nach, liegt unter dem Finger das ✕ des nächsten
+  // Titels (gemessen nach 25 bis 55 ms, bei 20 bis 50 ms Laufzeit im Netz). Deshalb nimmt ✕ nach einem
+  // Tipp und nach jeder neuen Reihenfolge kurz nichts an
+  var folge='';
   // Der offene Reiter, nur auf diesem Handy: Ansehen ändert auf der Wand nichts (B64). null = immer die
   // laufende Playlist, auch wenn sie wechselt
   var offen=null;
-  function xSperren(){ xFreiAb=performance.now()+X_SPERRE_MS; }
-  // Wann der Tipp kam, nicht wann die Seite ihn verarbeitet: Hängt sie kurz, wäre die Sperre sonst vorbei
-  // (B52). Alte Browser zählen timeStamp seit 1970 – dann gilt die Uhr
-  function tippZeit(e){ var j=performance.now(), t=e.timeStamp; return t>0&&t<j ? t : j; }
   var libView='list';
   try{ var lv=localStorage.getItem('av-libview'); if(lv==='grid'||lv==='list') libView=lv; }catch(_e){}
+  var libZu=false;
+  try{ libZu=localStorage.getItem('av-libzu')==='1'; }catch(_e){}
 
   function el(id){ return document.getElementById(id); }
   function api(cmd){ fetch('api/command',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(cmd)}); }
@@ -410,7 +416,7 @@ ${pwaHead('#09090b')}
     var p=angesehene();
     if(p){ renderAngesehen(p); return; }
     var neu=state?state.playlist.map(function(m){ return m.id; }).join():'';
-    if(neu!==folge){ folge=neu; xSperren(); }
+    if(neu!==folge){ folge=neu; mbTipp.sperren('x'); }
     var box=el('playlist');
     if(!state || state.playlist.length===0){ box.innerHTML='<div class="empty">Playlist leer</div>'; return; }
     var h='';
@@ -427,9 +433,16 @@ ${pwaHead('#09090b')}
     box.innerHTML=h;
   }
 
+  // Eingeklappt bleibt die Kopfzeile: mit der Zahl der Medien und allem zum Hochladen. Der Knopf für die
+  // Ansicht wird nur unsichtbar und hält seinen Platz. Sonst bräche die Zeile auf einem schmalen Handy
+  // aufgeklappt um und eingeklappt nicht, und „+ Hochladen“ spränge unter dem Finger weg
   function renderLib(){
     var box=el('library');
     box.className = libView==='grid' ? 'grid' : 'list';
+    box.style.display = libZu ? 'none' : '';
+    el('view-toggle').style.visibility = libZu ? 'hidden' : '';
+    el('lib-auf').setAttribute('aria-expanded',String(!libZu));
+    el('libzahl').textContent = libZu&&lib ? String(lib.length) : '';
     if(!lib) return;
     if(lib.length===0){ box.innerHTML='<div class="empty">Bibliothek leer</div>'; return; }
     var h='';
@@ -446,11 +459,17 @@ ${pwaHead('#09090b')}
 
   function updateViewToggle(){ el('view-toggle').innerHTML = svg(libView==='grid'?IC.list:IC.grid,20); }
   function setLibView(v){ libView=v; try{ localStorage.setItem('av-libview',v); }catch(_e){} renderLib(); updateViewToggle(); }
+  function setLibZu(zu){ libZu=zu; try{ localStorage.setItem('av-libzu',zu?'1':'0'); }catch(_e){} renderLib(); }
+
+  // Unter dem Finger liegt gleich etwas anderes, und ein doppelter Tipp träfe es: kurz eine Fläche darüber
+  function schild(){ el('schild').style.display=''; setTimeout(function(){ el('schild').style.display='none'; },mbTipp.MS); }
 
   // Tippen: Transport. Play/Pause bekommt seinen Befehl erst mit dem ersten Stand (render), und
   // Schleife, Zufall und Stumm schicken bis dahin nichts – ihr Ziel wäre geraten
   document.querySelector('.transport').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b||!b.dataset.cmd) return;
+    // Weiter und Zurück zählen bei jedem Tipp, Play/Pause kurz nicht: Es zeigt dann schon das Gegenteil
+    if(b.id==='play'&&!mbTipp(e,'play')) return;
     // Läuft nichts, startet Play die Playlist, die man gerade ansieht
     if(b.dataset.cmd==='play'&&state&&state.index<0&&angesehene()) starte(0);
     else api({type:b.dataset.cmd});
@@ -472,6 +491,8 @@ ${pwaHead('#09090b')}
   el('dur-dec').addEventListener('click',function(){ var v=(state&&state.imageDurationSec)||10; api({type:'setImageDuration',seconds:Math.max(1,v-1)}); });
   el('dur-inc').addEventListener('click',function(){ var v=(state&&state.imageDurationSec)||10; api({type:'setImageDuration',seconds:Math.min(3600,v+1)}); });
   el('view-toggle').addEventListener('click',function(){ setLibView(libView==='grid'?'list':'grid'); });
+  // Wird die Seite dabei kürzer, rutscht ein Titel der Playlist unter den Finger – ein Tipp darauf springt
+  el('lib-auf').addEventListener('click',function(){ setLibZu(!libZu); schild(); });
   el('playlists').addEventListener('click',function(e){
     var b=e.target.closest('[data-pl]'); if(!b||!state) return;
     var p=(state.savedPlaylists||[])[+b.dataset.pl];
@@ -502,8 +523,7 @@ ${pwaHead('#09090b')}
     var rm=e.target.closest('[data-remove]');
     if(rm){
       e.stopPropagation();
-      if(tippZeit(e)<xFreiAb) return;
-      xSperren();
+      if(!mbTipp(e,'x')) return;
       // mit dem Medium: Steht am Rechner dort schon ein anderes, bleibt es
       api({type:'remove',index:+rm.dataset.remove,mediaId:rm.dataset.medium});
       return;
@@ -583,7 +603,7 @@ ${pwaHead('#09090b')}
     // Grenze des Rechners vorab prüfen – sonst ginge die Datei erst ganz über das WLAN.
     var max=state&&state.maxUploadBytes;
     if(max&&f.size>max){ daneben(f.name,'zu groß (höchstens '+Math.round(max/1073741824)+' GB)'); return; }
-    laedt={name:f.name,alles:f.size,da:0,beginn:jetzt,zuletzt:jetzt,proben:[]};
+    laedt={name:f.name,alles:f.size,da:0,beginn:jetzt,zuletzt:jetzt,proben:[],tempo:'',gemessen:0};
     var xhr=new XMLHttpRequest();
     xhr.open('POST','api/upload');
     xhr.setRequestHeader('x-filename', encodeURIComponent(f.name));
@@ -603,13 +623,27 @@ ${pwaHead('#09090b')}
   function unterwegs(da){
     var jetzt=performance.now(), p=laedt.proben;
     // Reißt die Verbindung ab, beginnt der Browser von selbst noch einmal von vorn
-    if(da<laedt.da) p.length=0;
+    if(da<laedt.da){ p.length=0; laedt.tempo=''; laedt.gemessen=0; }
     if(da!==laedt.da) laedt.zuletzt=jetzt;
     laedt.da=da;
     // Zuerst füllt sich nur der Puffer des Handys, das zählt nicht als Tempo
     if(jetzt-laedt.beginn>1000) p.push([jetzt,da]);
     while(p.length>2&&jetzt-p[0][0]>10000) p.shift();
     uploadZeigen();
+  }
+  // Wie schnell es gerade geht: Im langsamen WLAN steht der Balken lange auf demselben Prozent, das hier
+  // bewegt sich (B68). Aus den letzten 5 s, einmal je Sekunde neu – die Zahl soll nicht zappeln
+  function tempo(){
+    var jetzt=performance.now(), p=laedt.proben, b=p[p.length-1], i=0;
+    if(!b||b[0]-p[0][0]<3000||jetzt-laedt.gemessen<1000) return laedt.tempo;
+    // Bis zum letzten Stück gerechnet: Auf langsamer Leitung meldet der Browser nur alle 1 bis 1,5 s eins
+    // (gemessen). Bleibt es länger als 2 s aus, zählt die Zeit mit – das Tempo sinkt, bis dort „stockt“ steht
+    var bis=Math.max(b[0],jetzt-2000);
+    while(i<p.length-2&&bis-p[i+1][0]>=5000) i++;
+    var n=(b[1]-p[i][1])*1000/(bis-p[i][0]), kb=n/1024;
+    laedt.gemessen=jetzt;
+    laedt.tempo=' · '+(kb<1000 ? (kb<100?Math.round(kb):Math.round(kb/10)*10)+' KB' : groesse(n))+'/s';
+    return laedt.tempo;
   }
   // aus dem Tempo der letzten 10 s, gerundet: Im WLAN schwankt es, die Zahl soll nicht zappeln
   function restzeit(){
@@ -662,7 +696,7 @@ ${pwaHead('#09090b')}
       anteil=laedt.da/(laedt.alles||1);
       zahl=Math.floor(anteil*100)+' %';
       klein=ganz?'Ganz da – der Rechner legt sie ab'
-        :groesse(laedt.da)+' von '+groesse(laedt.alles)+(stockt?' · stockt seit '+Math.round(still/1000)+' s':restzeit());
+        :groesse(laedt.da)+' von '+groesse(laedt.alles)+(stockt?' · stockt seit '+Math.round(still/1000)+' s':tempo()+restzeit());
     } else if(meine.length){
       // die, an der gearbeitet wird – sonst die erste, die wartet
       var m=meine.filter(function(x){ return x.stand&&x.stand.progress!==0; })[0]||meine[0], s=m.stand;
@@ -680,6 +714,8 @@ ${pwaHead('#09090b')}
     el('upzahl').textContent=zahl;
     el('upklein').textContent=klein;
     el('upklein').className=stockt?'stockt':'';
+    // Gesperrt hält manches Handy das Hochladen an, und wach halten darf es eine Seite über http nicht
+    el('upwach').style.display=laedt?'':'none';
     el('upbalken').className=laeuft?'laeuft':'';
     el('upbalken').style.width=laeuft?'':(anteil*100).toFixed(1)+'%';
     el('upstand').style.display=was?'':'none';
@@ -703,8 +739,7 @@ ${pwaHead('#09090b')}
   }
   el('upweg').addEventListener('click',function(){
     fehler=[]; geschafft=0; uploadZeigen();
-    // Unter dem ✕ liegt jetzt die Bibliothek: Ein doppelter Tipp legte ein Medium in die Playlist
-    el('schild').style.display=''; setTimeout(function(){ el('schild').style.display='none'; },X_SPERRE_MS);
+    schild(); // Unter dem ✕ liegt jetzt die Bibliothek: Ein doppelter Tipp legte ein Medium in die Playlist
   });
   setInterval(function(){ if(meine.length) auswerten(); else if(laedt||geht) uploadZeigen(); },1000);
 
@@ -732,6 +767,7 @@ ${pwaHead('#09090b')}
   el('vid-ic').innerHTML = svg(IC.video,20);
   el('starten').innerHTML = svg(IC.play,16)+'<span>Starten</span>';
   updateViewToggle();
+  renderLib();
 
   connect();
 })();
