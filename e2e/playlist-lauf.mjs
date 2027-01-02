@@ -522,7 +522,13 @@ try {
         console.log(
           `    Tempo des Videos: anfangs ${vorher.toFixed(2)}, nach 33 s ${nachher.toFixed(2)}`
         )
-        assert.ok(Math.abs(nachher - 1) < 0.1, `nach 33 s Tempo ${nachher.toFixed(2)} statt 1`)
+        // Unter Linux und Windows immer 1,00. Die Macs der CI stocken zuweilen, auch schon am Anfang:
+        // 0,85 bis 1,00 auf 23 Rechnern, mit dem Fehler 0,44 und 0,63 (CI 51993736094)
+        const mindestens = process.platform === 'darwin' ? 0.75 : 0.9
+        assert.ok(
+          nachher > mindestens && nachher < 1.1,
+          `nach 33 s Tempo ${nachher.toFixed(2)} statt 1`
+        )
       }
     ],
     [

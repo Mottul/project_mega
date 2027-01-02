@@ -488,6 +488,12 @@ eigener Branch mit einem eigenen kleinen Ablauf misst in etwa 10 min (PR 358, 26
   Prüfungen beim Lockern nie weglassen. So geht die Gegenprobe ohne PR und ohne Commit mit
   kaputter App: Wegwerf-Branch, in dem `ci.yml` nur auf `push` dieses Branches hört, einen
   macOS-Job mit dem einen Skript startet und die App-Zeile erst im Runner ersetzt; danach löschen.
+  **Vorher die alten Läufe auslesen:** Schreibt der Schritt seinen Messwert ins Protokoll, liegen beide
+  Seiten oft schon da (`gh run view <Lauf> --job <Job> --log`, mit `--attempt` auch frühere Versuche).
+  So beim Tempo des langen Videos in `playlist-lauf.mjs`, rot mit 0,86 in einem Pull Request, der den
+  Player nicht berührt (PR 371, 1.1.2027): 23 Macs der CI 0,85 bis 1,00, auch schon vor den 30 s, mit
+  dem Fehler 0,44 und 0,63, Linux und Windows immer 1,00. Die Grenze liegt am Mac deshalb bei 0,75, sonst
+  bei 0,9.
 - **`stream.mjs` ist still, aber nicht unsichtbar:** Der Testclip piept nur im Strom – der Spiegel
   gibt nichts aus, und die Vorschau im Werkzeug ist ab Werk stumm (`muted: true` in
   `shared/player.ts`). Kein Vollbild; das normale Hauptfenster geht auf, und die Importe lasten
