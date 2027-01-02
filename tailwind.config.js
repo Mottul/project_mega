@@ -8,9 +8,10 @@ module.exports = {
       screens: {
         // `quer:` Handy quer und breite, niedrige Fenster (RTA) – dieselbe Grenze wie die
         // Kopfzeile der Rechner-PWA (src/pwa/pwa.css): Die Höhe entscheidet, ein Tablet quer ist
-        // hoch genug für die Anordnung hochkant. Als Bildschirm (nicht als Plugin-Variante) steht
-        // sie im CSS hinter `sm:` bis `2xl:` und gewinnt gegen deren Höhen und Abstände.
-        quer: { raw: '(orientation: landscape) and (max-height: 500px)' }
+        // hoch genug für die Anordnung hochkant. Ab 500 px Breite: Mit offener Tastatur ist ein
+        // Handy auch hochkant breiter als hoch (B70). Als Bildschirm (nicht als Plugin-Variante)
+        // steht sie im CSS hinter `sm:` bis `2xl:` und gewinnt gegen deren Höhen und Abstände.
+        quer: { raw: '(orientation: landscape) and (min-width: 500px) and (max-height: 500px)' }
       },
       colors: {
         // Semantische Tokens (CSS-Variablen in assets/main.css), shadcn-aehnlich

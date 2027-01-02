@@ -198,15 +198,16 @@ ohne Tastatur):
 | Projektionsverhältnis | passt: 522 px (vor K6 556; mit beiden Karten offen 654) | Leinwand 424 offen, Objektiv 50 zugeklappt (vor K6 337 und 171) | – (vor K6 Seitenverhältnis (6)) | K6 erledigt (26. November 2026) |
 | DMX-Dip-Schalter | passt | eine (287; vor K3 mit der Zeile „Adresse“ 389) | – | nichts |
 | Kreisrechner | passt | eine (267) | – | nichts |
-| Curving-Rechner | passt genau: 657 px (28. November 2026; seit F30 mit der Form im Kopf wieder 657, gemessen mit Fingerbedienung) | eine (625) | – (die Liste der baubaren Stichhöhen scrollt in sich, seit F30 gut drei Zeilen) | neu mit G14 (29. November 2026), Vorgabe Radius mit F30 (19. Dezember 2026) |
+| Curving-Rechner | passt genau: 657 px (28. November 2026; seit F30 mit der Form im Kopf wieder 657, gemessen mit Fingerbedienung); auf einem höheren Handy wächst seit B70 die Zeichnung in den freien Platz | eine (625) | – (die Liste der baubaren Stichhöhen scrollt in sich, seit F30 gut drei Zeilen) | neu mit G14 (29. November 2026), Vorgabe Radius mit F30 (19. Dezember 2026) |
 | Betrachtungsabstand & Schrift | passt: 636 px (6. Dezember 2026; beide Karten offen 954) | Abstand 538 offen, Schrift 50 zugeklappt (offen 368) | – | neu mit G1 (6. Dezember 2026) |
 | NovaStar-Steuerung (nur App: Fenster 520 px breit, Höhe mit Kopfzeile) | verbunden 509 px, getrennt 584, beide Karten offen 737 (20. Dezember 2026; verbunden passt es auch auf einen Laptop mit 552 px Arbeitsfläche) | Verbindung 50 (getrennt 125), Bedienung 238, Ausblenden und Roh-Befehl je 50 zugeklappt (offen 150 und 178) | – (Presets als Knopfgruppe 1–8) | neu mit W4 (20. Dezember 2026), vorher eine Seite im Hauptfenster |
 
 **Wo die Antwort steht:** In jeder Karte mit eigener Antwort steht das hervorgehobene Ergebnis
 über den Feldern – in der Stromlast seit K5 (vorher endete „Max. Geräte“ bei 757 px von 710), in
 den übrigen Rechnern seit K6 (vorher lagen „Kraft je Strang“ und der Bildausschnitt unter dem
-Rand des Bildschirms, Unterkante bei 795 und 797 px, „Pegel in Ziel-Distanz“ halb). Ob sie mit
-offener Tastatur sichtbar bleibt, ist am Gerät zu prüfen.
+Rand des Bildschirms, Unterkante bei 795 und 797 px, „Pegel in Ziel-Distanz“ halb). Mit offener
+Tastatur wird die Seite unter Android seit B70 niedriger, die Kopfzeile bleibt stehen; ob die Antwort
+dabei sichtbar bleibt, ist am Gerät zu prüfen.
 
 ## So wird ein Paket umgesetzt
 
@@ -1529,6 +1530,7 @@ dort hierher übertragen, und was hier dazukommt oder wegfällt, dort nachziehen
 | Seit W4: NovaStar-Steuerung als kleines Werkzeug | ⏳ | alle vier Punkte, mit echtem Prozessor |
 | Seit B29: Curving-Zeichnung ohne Überlappung | ⏳ | Handy (iPhone und Android), Konfigurator und PDF |
 | Seit B36: Vollkreis im PDF, Curving-Rechner mit „Kreis“ am Handy | ⏳ | PDF quer, Handy (iPhone und Android) |
+| Seit B70: Rechner mit offener Tastatur, größere Zeichnung im Curving-Rechner | ⏳ | Android; am iPhone nur nachsehen |
 | Seit B34: Sätze der Info-Zeile in Video-Player und Stage-Timer | ✅ 25.12. | – (die Tooltips bleiben) |
 | Seit F25: Leiste „Jetzt live“ am Startbildschirm | ⏳ | mit zweitem Monitor, Stream und Ton in einem anderen Fenster |
 | Seit B60: Playlist über NDI und Stream, ohne das Werkzeug | 🟡 30.12. | alles, was sendet: der erste Punkt noch einmal (der Mangel vom 30.12. ist mit B66 behoben), mit Vollbild, HDMI-Monitor abziehen, am Mac |
@@ -1916,6 +1918,22 @@ PDF ist still über `printToPDF` geprüft, das E2E misst den Rechner nur unter W
 - ⏳ **Curving-Rechner am Handy**, Form „Kreis“ (darunter steht dann „Zurücksetzen“): Unter Android
   ohne Scrollen, „Zurücksetzen“ ganz zu sehen? Am iPhone: Stehen „12 Module · je 30°“ und
   „R 0,955 m“ in einer Zeile, auch bei „16 Module · je 22,5°“? Wenn nicht, gilt B37.
+
+⏳ **Seit B70, Rechner am Handy mit offener Tastatur und größerer Zeichnung** (1. Januar 2027, aus der Abnahme
+vom 31. Dezember; die Lücke ist aus dem Bildschirmfoto nachgerechnet und die Abhilfe mit einer niedrigeren
+Seite nachgestellt, an einem echten Android noch nicht gesehen). Vorher auf der Startseite unten nachsehen,
+dass die neue Version läuft:
+
+- ⏳ **Tastatur, Android:** im Curving-Rechner in „Radius“ tippen. Bleibt die Kopfzeile oben stehen, ist das Feld zu
+  sehen, und ist die große leere Fläche über der Tastatur weg? Dasselbe im Kreisrechner, im DMX-Dip-Schalter, im
+  Testtongenerator und in der Projektion: Dort war sie am größten. Im Kreisrechner und im DMX-Dip-Schalter
+  bleibt ein kleiner Rest frei, weil ihre Seite so kurz ist. Tastatur zu: Steht alles wie vorher?
+- ⏳ **Tastatur, Android quer:** im RTA unter „Einstellungen“ und in der Stromlast in ein Feld tippen: Siehst du,
+  was du tippst? Mit laufender Messung im RTA: Zeichnet er danach weiter?
+- ⏳ **Zeichnung im Curving-Rechner, Android:** 6 m mit 0,5 m und mit 1,9 m Stichhöhe, dann „Kreis“. Sind die
+  Zeichnungen jetzt groß genug und etwa gleich groß? Passt die Seite weiter ohne Scrollen, auch wenn „Zurücksetzen“
+  darunter steht? Beim Halbkreis stehen die Winkel nur noch in der Zeile unter der Zeichnung: Fehlen sie dir darin?
+- ⏳ **iPhone:** die Zeichnung ebenso. Die Tastatur sollte sich dort verhalten wie vorher – springt etwas?
 
 ⏳ **Seit F25, Leiste „Jetzt live“ am Startbildschirm** (26. Dezember 2026; das E2E prüft Ausgaben als
 Fenster, stille Jingles und den Testton, einen zweiten Monitor hat die CI nicht):
@@ -2317,6 +2335,24 @@ Bewusst nicht geplant:
 
 Damit nichts doppelt geplant wird. Was die App kann, steht in [WERKZEUGE.md](WERKZEUGE.md), wie
 sie gebaut ist, in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Einzelheiten im Git-Log.
+- **Januar 2027:** Rechner am Handy nach der Abnahme vom 31. Dezember (B70, 1. Januar). Am Gerät offen.
+  - **Lücke über der Tastatur:** Chrome unter Android macht seit Version 108 nur den sichtbaren Ausschnitt
+    kleiner, die Seite bleibt so hoch wie ohne Tastatur. In der Handy-App scrollt nur der Inhalt, also schob Chrome
+    die ganze Seite hoch, bis an ihr leeres Ende: Die Kopfzeile war weg, über der Tastatur blieben bis zu 473 px
+    leer (Kreisrechner; DMX-Dip-Schalter 453, Testtongenerator 136, Projektion 117, Curving-Rechner 114; nachgerechnet
+    an allen 13 Werkzeugen, am Foto auf den Pixel). „Betrachtungsabstand“ fiel nicht auf, weil seine Seite den
+    Bildschirm füllt. Jetzt wird die Seite selbst niedriger (`interactive-widget=resizes-content` in
+    `src/pwa/index.html`). Das Querformat gilt dafür erst ab 500 px Breite – mit Tastatur ist ein Handy
+    auch hochkant breiter als hoch, und die Kopfzeile wäre beim Tippen verschwunden.
+  - **Zeichnung im Curving-Rechner:** Sie war am Handy fest 96 px hoch, ein Halbkreis nicht halb so breit wie ein flacher
+    Bogen, weil links und rechts von ihm Winkel standen. Jetzt füllt sie den freien Platz, und Winkel, die die Wand in
+    der niedrigen Zeichnung deutlich verkleinern, fallen weg (sie stehen in der Zeile darunter). Bei 393 × 824: flacher
+    Bogen 236 px breit wie vorher, Halbkreis 236 statt 107, Vollkreise 173 bis 192 statt 54 bis 72. Kein Knopf
+    zum Vergrößern, keine Seite scrollt, die vorher nicht scrollte. Der Kreisrechner blieb, wie er ist: Er hat
+    keine Zeichnung, gemeint war „Kreis“ im Curving-Rechner.
+  - **Abnahme:** neues `e2e/rechner-pwa.mjs`, das erste E2E der Handy-App: alle 13 Werkzeuge in Handygröße, mit offener
+    Tastatur, dazu die Maße der Zeichnung (am alten Stand zwei von drei Schritten rot). Nebenbei endet jeder
+    E2E-Lauf 20 s früher, ein Zeitgeber hielt ihn nach dem Schließen der App noch offen.
 
 - **Januar 2027:** Handy-Steuerseiten nach der Abnahme vom 31. Dezember (B68, 1. Januar). Am Gerät offen.
   - **Doppelter Tipp** (Entscheidung 21): Play/Pause, Start/Pause und Toggle-Pads nehmen nach einem Tipp 300 ms

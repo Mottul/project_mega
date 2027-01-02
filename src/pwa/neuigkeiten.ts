@@ -15,6 +15,13 @@ export interface Neuigkeit {
 
 export const NEUIGKEITEN: Neuigkeit[] = [
   {
+    datum: '2027-01-01',
+    punkte: [
+      'Curving-Rechner: Die Zeichnung füllt den freien Platz. Tiefe Bögen und Kreise sind viel größer als vorher.',
+      'Wenn du unter Android etwas eintippst, bleibt über der Tastatur keine große Lücke mehr.'
+    ]
+  },
+  {
     datum: '2026-12-24',
     punkte: [
       'Eine Erklärung hinter dem ⓘ bleibt beim Wischen offen und läuft mit. Tippe daneben, dann schließt sie.',

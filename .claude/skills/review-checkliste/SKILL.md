@@ -110,6 +110,10 @@ einen Test **mit** und **ohne** Schrägstrich.
   nach 25 bis 55 ms da (B40, 22.12.2026). Erst messen, wie schnell das neue Bild kommt, dann die
   Abhilfe wählen. Mit der Maus gilt dasselbe (B41, unten bei der Playlist des Video-Players).
 
+- **`orientation: landscape` heißt nur „breiter als hoch“.** Wird die Seite mit offener Tastatur
+  niedriger, gilt das auch hochkant (360 × 346), und die Anordnung springt beim Tippen um (B70,
+  1.1.2027). Mindestbreite dazu. Und jede Seite, in der nur ein innerer Bereich scrollt, mit
+  offener Tastatur durchdenken: Was wird kleiner, die Seite oder nur der Ausschnitt?
 - **„Im selben Netz“ schließt Websites ein, die dort in einem Browser offen sind.** Die
   Fernsteuerungen nahmen einen blinden POST jeder fremden Seite an (10.11.2026, in der gebauten
   App gemessen: 200 statt 403). Jeder Server läuft deshalb über `createRemoteHost` und damit durch
@@ -1149,6 +1153,9 @@ Aus ST9 (Import ließ den Stream stocken, 18. Dezember 2026; gemessen in der ech
   `expect(liste.some((t) => /…/.test(t))).toBe(false)`. Und kein stilles `if (…) return` im Test,
   wenn eine Vorbedingung fehlt – dann prüft er nichts und bleibt grün; die Vorbedingung selbst
   erwarten (`expect(ids).toContain('lib-wand-dunkel')`).
+  Dasselbe gilt für `continue` in einer Schleife über alle Werkzeuge: Der Schritt „Tastatur“
+  übersprang still jedes ohne Feld (B70). Mitschreiben, was übersprungen wurde, und die Liste
+  erwarten (`['rta']`).
 - **Zufall im Test festlegen – und jeden Wurf darüber hinaus scheitern lassen.** „Danach bleibt
   derselbe Eintrag“ ist auch dann grün, wenn der Code neu gewürfelt hat und zufällig dasselbe
   herauskam (P7, 15.11.2026). `vi.spyOn(Math, 'random')` mit einer Vorgabe, die wirft, dazu je

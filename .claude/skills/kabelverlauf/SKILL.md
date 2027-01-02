@@ -62,6 +62,8 @@ Einspeisepunkt, keine Automatik.
   `plane()` und durchläuft dieselbe Überlappungsprüfung – nie nachträglich ins Markup. Ein
   Ausweich-Schritt (z. B. Winkel über die Hilfslinie am Scheitel) braucht etwas mehr Abstand als
   die Prüfung (`luft + 1,5`), sonst landet er genau auf ihrer Grenze und die Stufe fällt weg.
+  Wie viel Größe die Winkel kosten dürfen, sagt `wandMin` (Vorgabe 0,5; der Curving-Rechner nimmt
+  in seiner niedrigen Zeichnung am Handy 0,85, B70) – im Konfigurator und im PDF bleibt es bei 0,5.
   `<path>` sind nur die Module (`e2e/layout.mjs` zählt sie), Pfeile `<polygon>`. Vor einer
   Änderung am Markup `e2e/layout.mjs` nach `locator('path')`/`svg` durchsuchen – es läuft nur in
   der CI. Im PDF hat die Draufsicht Breite UND Höhe (`maxPx`/`maxHeightPx` in `druckAuftrag` von

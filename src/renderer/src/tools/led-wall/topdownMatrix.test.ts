@@ -211,7 +211,18 @@ const GROESSEN: Groesse[] = [
   },
   {
     name: 'Curving-Rechner Handy 327 × 96',
-    opts: { fill: true, maxPx: 327, maxHeightPx: 96 },
+    opts: { fill: true, maxPx: 327, maxHeightPx: 96, wandMin: 0.85 },
+    rechner: true
+  },
+  // Handy mit Platz (B70): Segment und Kreis
+  {
+    name: 'Curving-Rechner Handy 327 × 144',
+    opts: { fill: true, maxPx: 327, maxHeightPx: 144, wandMin: 0.85 },
+    rechner: true
+  },
+  {
+    name: 'Curving-Rechner Handy 327 × 215',
+    opts: { fill: true, maxPx: 327, maxHeightPx: 215 },
     rechner: true
   }
 ]

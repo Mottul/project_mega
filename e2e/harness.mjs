@@ -180,13 +180,17 @@ export async function launchApp({
             dialog.showMessageBox = async () => ({ response: 0, checkboxChecked: false })
           })
           .catch(() => {})
+      let frist
       const zu = await Promise.race([
         app.close().then(
           () => true,
           () => true
         ),
-        sleep(CLOSE_TIMEOUT_MS).then(() => false)
+        new Promise((r) => {
+          frist = setTimeout(() => r(false), CLOSE_TIMEOUT_MS)
+        })
       ])
+      clearTimeout(frist) // sonst hielte sie den Lauf 20 s lang offen, obwohl die App zu ist
       if (!zu && proc.exitCode === null && proc.signalCode === null) {
         console.log(
           `  [e2e] App nach ${CLOSE_TIMEOUT_MS / 1000} s nicht beendet – Prozess wird beendet`
@@ -471,19 +475,24 @@ export async function pruefeDoppelklick(page, { knopf, eintrag }) {
 /**
  * Öffnet eine Adresse in einem unsichtbaren Electron-Fenster – als „fremder Browser“ für die
  * Seiten der Fernsteuerungen (ohne Preload-Brücke). `timezoneId` stellt die Zeitzone des
- * Anzeigegeräts ein (z. B. 'America/New_York').
+ * Anzeigegeräts ein (z. B. 'America/New_York'). `fluessig`: zeichnet mit voller Rate (offscreen) –
+ * ein nur verstecktes Fenster zeichnet etwa einmal je Sekunde, und darauf wartet Playwright bei
+ * jedem Klick und jeder neuen Größe (B70: 13 Seiten in 26 statt 2 s).
  */
-export async function openBrowserWindow(app, url, { timezoneId } = {}) {
+export async function openBrowserWindow(app, url, { timezoneId, fluessig = false } = {}) {
   const opened = app.waitForEvent('window')
-  await app.evaluate(({ BrowserWindow }, u) => {
-    const win = new BrowserWindow({
-      show: false,
-      width: 1280,
-      height: 720,
-      webPreferences: { backgroundThrottling: false }
-    })
-    void win.loadURL(u)
-  }, url)
+  await app.evaluate(
+    ({ BrowserWindow }, [u, offscreen]) => {
+      const win = new BrowserWindow({
+        show: false,
+        width: 1280,
+        height: 720,
+        webPreferences: { backgroundThrottling: false, offscreen }
+      })
+      void win.loadURL(u)
+    },
+    [url, fluessig]
+  )
   const page = await opened
   if (timezoneId) {
     const cdp = await app.context().newCDPSession(page)
